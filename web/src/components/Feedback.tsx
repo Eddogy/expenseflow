@@ -6,7 +6,7 @@ import { Icon } from './Icon.tsx';
 // Pranešimai naudotojui: pastaba, tuščias vaizdas, kraunama, klaida.
 
 /**
-  * Pranešimas virš turinio: „warning“ (dėmesio) arba „danger“ (nepavyko). Empty rodomas vietoje turinio.
+ * Pranešimas virš turinio: „warning“ (dėmesio) arba „danger“ (nepavyko). Empty rodomas vietoje turinio.
  */
 export function Notice({ kind, title, children }: { kind: 'warning' | 'danger' | 'success'; title?: string; children: ReactNode }) {
   return (

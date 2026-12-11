@@ -14,20 +14,13 @@ import { useRole } from '../../auth/useAuth.ts';
 import { categoryLabels } from '../../lib/labels.ts';
 import { DEFAULT_PAGE_SIZE, useCatalogList } from '../../lib/useCatalogList.ts';
 
-// ============================================================================
-// VendorListPage.tsx – „Pardavėjai“ (P13, naudojimo atvejis UC8; vaidmuo B1 – buhalteris keičia, A1 – tik žiūri).
-// Pardavėjų žinynas: iš jo darbuotojai renkasi pardavėją naujoje išlaidoje. Čia – sąrašas su paieška, „Rodyti“
-// ir puslapiavimu; paspaudus pavadinimą atsiveria peržiūra. „Naujas pardavėjas“ atidaro formą (VendorFormPage.tsx);
-// mygtuką mato tik buhalteris.
-// ============================================================================
+// P13: pardavėjų žinynas su paieška ir puslapiavimu; naujus kuria ir keičia tik buhalteris.
 
-// Ką paieška ieško: pavadinime, PVM kode, įmonės kode ir mieste (paieškos tekstas jau be diakritikų ir mažosiomis – fold)
+// Ieškoma pavadinime, PVM kode, įmonės kode ir mieste
 const matches = (v: Vendor, text: string) =>
   [v.name, v.vatCode, v.companyCode, v.city].some((field) => fold(field).includes(text));
 
 export function VendorListPage() {
-  // Sąrašas – iš serverio (TanStack Query): po sukūrimo ar pakeitimo talpykla atnaujinama, todėl pakeitimai matosi iškart.
-  // Kol duomenų nėra, sąrašas tuščias (query.data ?? []); įkėlimo ir klaidos būsenas rodome žemiau.
   const query = useQuery(vendorsQuery());
   const list = useCatalogList(query.data ?? [], matches);
   const canEdit = useRole() === 'Buhalteris'; // administratorius pardavėjus tik peržiūri (P13)

@@ -17,11 +17,7 @@ export interface ExpenseFormSource {
   receiptNumber: string;
 }
 
-// ============================================================================
-// expenseFormValues.ts – išlaidos formos reikšmės ir jų vertimas į „užklausą“ (tą, kurią vėliau siųsime POST/PUT
-// /api/v1/expenses). Formos laukuose VISKAS – tekstas (taip veikia HTML <input>: „12,40“), o užklausoje – skaičiai.
-// Verčiama tik siunčiant, kai laukai jau patikrinti. Tą pačią formą naudoja „Nauja išlaida“ ir „Išlaidos taisymas“.
-// ============================================================================
+// Formos reikšmės (tekstai, pvz., „12,40“) ir jų vertimas į užklausą su skaičiais – tik siunčiant.
 
 export interface ExpenseFormValues {
   expenseDate: string;
@@ -83,7 +79,7 @@ export function expenseFormFromDetails(e: ExpenseFormSource): ExpenseFormValues 
     category: e.category,
     amount: amountToInput(e.amount),
     vatRate: String(e.vatRate),
-    // Apskaičiuotas PVM paliekamas tuščias – pakeitus sumą ar tarifą jis persiskaičiuos; rodomas tik ranka įvestas
+    // Apskaičiuotas PVM paliekamas tuščias – persiskaičiuos pakeitus sumą ar tarifą
     vatAmount: isManualVat(e) ? amountToInput(e.vatAmount) : '',
     documentType: e.documentType,
     description: e.description,
@@ -104,11 +100,11 @@ export function toExpenseRequest(v: ExpenseFormValues): ExpenseRequest {
     category: v.category,
     amount,
     vatRate,
-    // R13: tuščias PVM – apskaičiuojamas pagal tarifą (serveryje tai darys VatCalculator)
+    // Tuščias PVM – apskaičiuojamas pagal tarifą (R13)
     vatAmount: v.vatAmount.trim() === '' ? vatFromGross(amount, vatRate) : (parseAmount(v.vatAmount) ?? 0),
     documentType: v.documentType,
     description: v.description.trim(),
-    // R15: dalyviai saugomi tik reprezentacijai – pakeitus kategoriją, senas tekstas neliks „pasislėpęs“
+    // Dalyviai saugomi tik reprezentacijai (R15)
     participants: v.category === 'Reprezentacija' ? v.participants.trim() : null,
     receiptNumber: v.receiptNumber.trim().toUpperCase(),
   };

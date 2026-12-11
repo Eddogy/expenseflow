@@ -3,16 +3,8 @@ import { useLocation, useNavigate } from 'react-router';
 import { listenToasts, showToast, type ToastMessage } from '../lib/toast.ts';
 import { Icon } from './Icon.tsx';
 
-// ============================================================================
-// Toast.tsx – trumpas pranešimas ekrano apačioje („Išlaida #66 patvirtinta.“), kuris po kelių sekundžių pats dingsta.
-// Anksčiau toks pranešimas buvo žalia juosta puslapio viršuje ir stumdė visą turinį žemyn; dabar jis atsiranda virš
-// turinio, netrukdo ir pasitraukia pats – kaip daugumoje programų.
-//
-// Iš kur ateina pranešimai:
-//   1) po perėjimo į kitą puslapį – per nuorodos būseną: navigate('/approvals', { state: { flash: '…' } });
-//   2) be perėjimo (pvz., masinis tvirtinimas tame pačiame puslapyje) – iškvietus showToast('…') (lib/toast.ts).
-// ToastHost dedamas į rėmus (Layout, AuthLayout) vieną kartą; pranešimą skaitytuvas perskaito pats (role="status").
-// ============================================================================
+// Trumpas pranešimas apačioje („Išlaida #66 patvirtinta.“), dingsta pats.
+// Ateina per navigate(..., { state: { flash } }) arba showToast().
 
 const SHOW_MS = 5000; // tiek laiko pranešimas matomas (klaidos – dvigubai ilgiau, kad spėtum perskaityti)
 
@@ -23,7 +15,6 @@ export function ToastHost() {
   const [leaving, setLeaving] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
-  // Užsiregistruojame kaip pranešimų gavėjas
   useEffect(() => {
     return listenToasts((next) => {
       setLeaving(false);
@@ -31,8 +22,7 @@ export function ToastHost() {
     });
   }, []);
 
-  // Pranešimas iš nuorodos būsenos ({ flash: '…' }). Parodžius jis iš būsenos išimamas (kitos reikšmės lieka),
-  // kad perkrovus puslapį neatsirastų dar kartą.
+  // Parodžius flash išimamas iš būsenos – perkrovus neatsiras dar kartą
   const state: unknown = location.state;
   const flash = typeof state === 'object' && state !== null && 'flash' in state && typeof state.flash === 'string' ? state.flash : null;
   useEffect(() => {
@@ -42,7 +32,6 @@ export function ToastHost() {
     void navigate(location.pathname + location.search, { replace: true, state: rest });
   }, [flash, state, navigate, location.pathname, location.search]);
 
-  // Laikmatis: po kelių sekundžių pranešimas pradeda trauktis (animacija), o pasibaigus animacijai – dingsta
   useEffect(() => {
     if (toast === null) return;
     window.clearTimeout(timer.current);

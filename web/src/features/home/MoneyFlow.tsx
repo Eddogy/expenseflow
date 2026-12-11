@@ -4,12 +4,8 @@ import { AnimatedNumber } from '../../components/AnimatedNumber.tsx';
 import { StatusBadge } from '../../components/Badges.tsx';
 import { formatMoney, plural } from '../../lib/format.ts';
 
-// ============================================================================
-// MoneyFlow.tsx – „Mano išlaidos“ kaip vienas pinigų kelias: Pateikta → Patvirtinta → Apmokėta. Juostos dalies ilgis –
-// pagal sumą, spalva tamsėja artėjant prie darbuotojo (šviesi → mėtinė → tamsiai žalia). Atmestos – ne kelyje, o
-// atskirai, už linijos: jos grąžintos taisyti. Kiekviena dalis – nuoroda į „Mano išlaidas“ su ta būsena.
-// Juosta piešiama SVG: dalių plotis – SVG atributas (ne inline stilius), todėl tinka ir svetainės taisyklei.
-// ============================================================================
+// „Mano išlaidos“ kaip pinigų kelias: Pateikta → Patvirtinta → Apmokėta, dalies ilgis – pagal sumą.
+// Atmestos – atskirai. Pločiai – SVG atributai, ne inline stilius.
 
 interface StatusTotal {
   status: ExpenseStatus;
@@ -17,7 +13,6 @@ interface StatusTotal {
   sum: number;
 }
 
-// Kelio dalys iš eilės ir paaiškinimas po suma (ką ta būsena reiškia darbuotojui)
 const path: readonly { status: ExpenseStatus; note: string }[] = [
   { status: 'Pateikta', note: 'laukia vadovo' },
   { status: 'Patvirtinta', note: 'laukia buhalterijos' },
@@ -33,10 +28,9 @@ export function MoneyFlow({ totals, animate }: { totals: readonly StatusTotal[];
   const rejected = of('Atmesta');
   const total = parts.reduce((s, p) => s + p.sum, 0);
 
-  // Dalių pločiai procentais: tuščia dalis – 0, bet netuščia ne siauresnė nei 2 % (kitaip maža suma nesimatytų)
+  // Netuščia dalis ne siauresnė nei 2 %, kad maža suma matytųsi
   const visible = parts.filter((p) => p.sum > 0);
   const room = 100 - GAP * Math.max(visible.length - 1, 0);
-  // Kiekviena dalis prasideda ten, kur baigėsi ankstesnė (+ tarpas); reduce – be kintamojo perrašymo piešiant
   const segments = parts.reduce<{ status: ExpenseStatus; x: number; width: number }[]>((list, p) => {
     const prev = list.findLast((s) => s.width > 0);
     const x = prev ? prev.x + prev.width + GAP : 0;
@@ -48,7 +42,6 @@ export function MoneyFlow({ totals, animate }: { totals: readonly StatusTotal[];
     <section className={animate ? 'home-part money-flow is-first' : 'home-part money-flow'} aria-labelledby="money-flow-title">
       <div className="money-flow-top">
         <h2 id="money-flow-title">Mano išlaidos</h2>
-        {/* Tik bendra suma: kiek jau grąžinta, rodo dalis „Apmokėta“ iškart po juosta */}
         <p>
           iš viso <b>{formatMoney(total)}</b>
         </p>
@@ -56,7 +49,7 @@ export function MoneyFlow({ totals, animate }: { totals: readonly StatusTotal[];
 
       <div className="money-flow-body">
         <div>
-          {/* Juosta – dekoracija (tą patį pasako sumos po ja), todėl aria-hidden */}
+          {/* Juosta dekoratyvi – tą patį pasako sumos po ja */}
           <svg className="money-track" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
             {segments.map((s) => s.width > 0 && <rect key={s.status} className={`seg seg-${s.status.toLowerCase()}`} x={s.x} y={0} width={s.width} height={10} rx={1.2} />)}
           </svg>

@@ -1,14 +1,10 @@
 import type { ReactNode } from 'react';
 
-// ============================================================================
-// Field.tsx – bendras formos laukas: užrašas, pats laukas, užuomina ir klaida po lauku. Parašytas VIENĄ kartą, kad
-// kiekvienoje formoje (išlaida, pardavėjas, registracija) laukai atrodytų ir veiktų vienodai, o prieinamumo atributus
-// (aria-*) nereikėtų kartoti ranka. Pats laukas (<input>, <select>…) paduodamas kaip „vaikas-funkcija“ (angl. render prop):
+// Bendras formos laukas: užrašas, laukas, užuomina ir klaida. Laukas paduodamas kaip funkcija,
+// kuriai Field perduoda id ir aria-* atributus:
 //   <Field label="Pavadinimas" htmlFor="name" required error={errors.name?.message}>
 //     {(a11y) => <input {...a11y} className="input" {...register('name')} />}
 //   </Field>
-// Field „paskolina“ laukui id ir aria-* atributus (a11y) – laukas jų pats nežino, nes nežino, kokia klaida ar užuomina yra šalia.
-// ============================================================================
 
 /** Ką Field perduoda pačiam laukui: id ir aria-* atributus, kad ekrano skaitytuvas perskaitytų užrašą, užuominą ir klaidą. */
 export interface FieldControlProps {
@@ -41,10 +37,8 @@ export function Field({ label, htmlFor, required, hideMark, error, hint, childre
   const control: FieldControlProps = {
     id: htmlFor,
     'aria-invalid': !!error,
-    // Formos su noValidate (patikrą atlieka React Hook Form), todėl HTML atributo „required“ nenaudojame, o
-    // privalomumą skaitytuvui praneša aria-required.
+    // Formos su noValidate, todėl privalomumą skaitytuvui praneša aria-required
     'aria-required': required || undefined,
-    // Skaitytuvas perskaito užrašą, o po jo – klaidą (arba užuominą), į kurią rodo aria-describedby
     'aria-describedby': error ? errorId : showHint ? hintId : undefined,
   };
 
@@ -52,7 +46,6 @@ export function Field({ label, htmlFor, required, hideMark, error, hint, childre
     <div className="field">
       <label htmlFor={htmlFor} className="field-label">
         {label}
-        {/* Žvaigždutė – tik akims (aria-hidden); skaitytuvui privalomumą pasako aria-required */}
         {required && !hideMark && (
           <span className="req" aria-hidden="true">
             {' '}

@@ -4,18 +4,8 @@ import { isStatus } from '../../lib/labels.ts';
 import { readPageSize } from '../../lib/pagination.ts';
 import { emptyFilters, isSort, type ExpenseFilters } from './filterExpenses.ts';
 
-// ============================================================================
-// useExpenseListState.ts – išlaidų sąrašo filtrai ir puslapis, laikomi ADRESE, pvz.:
-//   /all-expenses?status=Pateikta&vendor=10&from=2026-08-01&page=2
-//
-// Kodėl adrese, o ne useState: (1) perkrovus puslapį filtrai išlieka; (2) naršyklės „Atgal“ grąžina į tą pačią
-// filtruotą vaizdą (grįžus iš išlaidos puslapio filtrai nedingsta); (3) vaizdu galima pasidalinti nuoroda;
-// (4) „Pradžios“ kortelės gali vesti į jau sufiltruotą sąrašą (/expenses?status=Atmesta).
-//
-// Saugumas: adresą gali pakeisti bet kas, todėl KIEKVIENA reikšmė tikrinama: būsena ir rikiavimas – tik iš leidžiamų
-// sąrašų, numeriai – griežtu regex ir tik egzistuojantys, datos – tikros kalendoriaus datos, paieška – ne ilgesnė nei 100 simbolių.
-// Netinkama reikšmė tiesiog ignoruojama (naudojama numatytoji), puslapis nelūžta.
-// ============================================================================
+// Sąrašo filtrai ir puslapis laikomi adrese: išlieka perkrovus, veikia „Atgal“, galima pasidalinti nuoroda.
+// Kiekviena adreso reikšmė tikrinama (leidžiami sąrašai, regex, tikros datos); netinkama ignoruojama.
 
 /** Kokie numeriai šiame sąraše egzistuoja (kad adrese įrašytas neegzistuojantis darbuotojas ar projektas būtų ignoruotas). */
 export interface ListIds {
@@ -41,7 +31,7 @@ function readId(value: string | null, valid: ReadonlySet<number>): number | null
   return valid.has(id) ? id : null;
 }
 
-// Data tinka tik jei ji TIKRA („2026-02-30“ – ne): tikrina ta pati funkcija kaip kalendorius (lib/dates.ts)
+// Tik tikra data („2026-02-30“ – ne)
 function readDate(value: string | null): string {
   return value !== null && parseIso(value) !== null ? value : '';
 }
@@ -84,11 +74,8 @@ export function toSearchParams({ filters: f, page, pageSize }: ListState): URLSe
 }
 
 /**
- * Sąrašo būsena iš adreso. Grąžina filtrus ir puslapį bei funkcijas jiems keisti:
- *   update({ status: 'Atmesta' }) – pakeičia tik nurodytus filtrus ir grįžta į 1 puslapį (kitaip galėtume likti 2 puslapyje,
- *   kurio po filtravimo nebėra); setPage(2) – keičia tik puslapį; clear() – nuima visus filtrus.
- * { replace: true } – pakeitimas NEPRIDEDA naujo įrašo į naršyklės istoriją, todėl „Atgal“ išveda iš sąrašo, o ne
- * perjungia filtrus vieną po kito.
+ * Sąrašo būsena iš adreso: update() keičia filtrus ir grąžina į 1 puslapį, setPage(), clear().
+ * replace: true – filtrų keitimas nekuria naujų „Atgal“ žingsnių.
  */
 export function useExpenseListState(ids: ListIds) {
   const [params, setParams] = useSearchParams();
@@ -102,9 +89,9 @@ export function useExpenseListState(ids: ListIds) {
     pageSize,
     update: (patch: Partial<ExpenseFilters>) => write({ filters: { ...filters, ...patch }, page: 1, pageSize }),
     setPage: (next: number) => write({ filters, page: next, pageSize }),
-    // Pakeitus dydį grįžtama į 1 puslapį (kitaip 3 puslapis po 100 eilučių galėtų neegzistuoti)
+    // Pakeitus dydį – į 1 puslapį
     setPageSize: (size: number) => write({ filters, page: 1, pageSize: size }),
-    // Valomi tik FILTRAI: rikiavimas (paspaustas antraštėje) ir „rodyti po“ lieka, nes tai ne filtrai
+    // Valomi tik filtrai: rikiavimas ir puslapio dydis lieka
     clear: () => write({ filters: { ...emptyFilters, sort: filters.sort }, page: 1, pageSize }),
   };
 }

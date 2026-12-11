@@ -7,7 +7,6 @@ import { Icon } from '../../components/Icon.tsx';
 import { formatDate, formatDateTime, formatFileSize, formatMoney } from '../../lib/format.ts';
 import { categoryLabels, documentTypeLabels } from '../../lib/labels.ts';
 
-/** Tai, ką rodo išlaidos peržiūra: tinka tiek serverio atsakymui, tiek pavyzdiniams duomenims. */
 export interface ExpenseView {
   id: number;
   employeeName: string;
@@ -47,18 +46,7 @@ export interface ApprovalView {
   decidedAt: string;
 }
 
-// ============================================================================
-// ExpenseParts.tsx – išlaidos peržiūra, kurią rodo du puslapiai: išlaidos puslapis (P6) ir vadovo sprendimas (P9).
-// Vadovas prieš spręsdamas mato TĄ PATĮ, ką darbuotojas, todėl parašyta vieną kartą.
-//
-// Kiekviena informacija – VIENOJE vietoje (anksčiau ta pati data ir būsena kartojosi 3 kartus: eigos juostoje,
-// antspaude ir „Istorijoje“; dokumento tipas – „Duomenyse“, o failai – atskiroje kortelėje):
-//   • Duomenys – suma ir išlaidos laukai;
-//   • Dokumentas – tipas, numeris ir failai kartu;
-//   • Eiga – viena laiko juosta: kas ir kada pateikė, patvirtino, atmetė (su komentaru), apmokėjo (su mokėjimo Nr.),
-//     o dar neįvykę žingsniai – blankūs, su paaiškinimu, ko laukiama.
-// Be kortelių: skyriai ant puslapio fono, atskirti plona linija – kaip naujos išlaidos formoje.
-// ============================================================================
+// Išlaidos peržiūra (P6) ir vadovo sprendimas (P9) rodo tą patį: duomenys, dokumentas ir eiga – kiekvienas vienoje vietoje.
 
 interface ExpenseOverviewProps {
   expense: ExpenseView;
@@ -75,8 +63,7 @@ export function ExpenseOverview({ expense: e, isOwn, canEdit = false, canOpenRec
     <div className="expense-view">
       <section className="expense-part expense-data" aria-labelledby="expense-data-title">
         <h2 id="expense-data-title">Duomenys</h2>
-        {/* <dl> – „pavadinimas: reikšmė“ poros; skaitytuvas supranta, kuri reikšmė kuriam pavadinimui priklauso.
-            Kiekviena pora – savo <div>, kad tinklelyje būtų viena „ląstelė“ (HTML tai leidžia). */}
+        {/* Kiekviena <dl> pora – savo <div>, kad tinklelyje būtų viena ląstelė */}
         <dl className="expense-fields">
           <div className="span-2">
             <dt>Suma su PVM</dt>
@@ -144,10 +131,9 @@ export function ExpenseOverview({ expense: e, isOwn, canEdit = false, canOpenRec
   );
 }
 
-// Failai (išlaidos įrodymai). Žodis „dokumentas“, ne „čekis“: išlaidą įrodo ir sąskaita faktūra ar banko operacijos
-// ekrano nuotrauka. Kode pavadinimas Receipt lieka – tai tik vidinis vardas.
+// Ekrane – „dokumentas“, ne „čekis“: įrodymas gali būti ir sąskaita faktūra. Kode lieka Receipt.
 function ReceiptFiles({ receipts, canOpen, onDelete }: { receipts: readonly ReceiptView[]; canOpen: boolean; onDelete?: (receiptId: number) => void }) {
-  // R3: be failo patvirtinti negalima – vienas aiškus sakinys (ne du skirtingi pranešimai)
+  // Be dokumento patvirtinti negalima (R3)
   if (receipts.length === 0) {
     return <p className="expense-doc-missing">Failo dar nėra – be jo vadovas išlaidos patvirtinti negali. Tinka čekis, sąskaita faktūra arba banko operacijos ekrano nuotrauka.</p>;
   }
@@ -157,7 +143,7 @@ function ReceiptFiles({ receipts, canOpen, onDelete }: { receipts: readonly Rece
         <li key={r.id}>
           <Icon name="receipt" className="file-list-icon" />
           <span className="file-name">
-            {/* Failą atiduoda serveris tik turintiems teisę (R10); administratoriui nuorodos nerodome */}
+            {/* Failą serveris atiduoda tik turintiems teisę (R10) */}
             {canOpen ? (
               <a href={receiptFileUrl(r.id)} target="_blank" rel="noreferrer">
                 {r.fileName}
@@ -169,7 +155,6 @@ function ReceiptFiles({ receipts, canOpen, onDelete }: { receipts: readonly Rece
               {formatFileSize(r.fileSize)}, įkelta {formatDateTime(r.uploadedAt)}
             </small>
           </span>
-          {/* Šalinti galima tik kol išlaidą galima taisyti; serveris tai patikrina dar kartą */}
           {onDelete && <ConfirmButton label="Pašalinti" question={`Pašalinti dokumentą „${r.fileName}“?`} className="btn btn-sm btn-quiet" onConfirm={() => onDelete(r.id)} />}
         </li>
       ))}
@@ -177,7 +162,7 @@ function ReceiptFiles({ receipts, canOpen, onDelete }: { receipts: readonly Rece
   );
 }
 
-// Vienas eigos įvykis. status – kuris būsenos ženklas rodomas (tas pats, kaip žymėse lentelėse); null – žingsnis dar neįvyko.
+// Eigos įvykis; status null – žingsnis dar neįvyko
 interface FlowEvent {
   key: string;
   title: string;
@@ -188,14 +173,14 @@ interface FlowEvent {
   rejected: boolean;
 }
 
-// Visa eiga: įvykę žingsniai iš duomenų + likę žingsniai iki apmokėjimo (blankūs). Gryna funkcija – be React.
+// Eiga: įvykę žingsniai + likę iki apmokėjimo
 function flowOf(e: ExpenseView, canEdit: boolean): FlowEvent[] {
   const events: FlowEvent[] = [{ key: 'submitted', title: 'Pateikta', status: 'Pateikta', note: `${e.employeeName}, ${formatDateTime(e.createdAt)}`, comment: null, rejected: false }];
   const decisions = [...e.approvals].sort((a, b) => a.decidedAt.localeCompare(b.decidedAt));
   decisions.forEach((a, i) => {
     const rejected = a.decision === 'Atmesta';
     events.push({ key: `a${a.id}`, title: a.decision, status: a.decision, note: `${a.approverName}, ${formatDateTime(a.decidedAt)}`, comment: a.comment ?? null, rejected });
-    // Po atmetimo sekė kitas sprendimas ARBA išlaida nebe „Atmesta“ – vadinasi, darbuotojas ją pataisė ir pateikė iš naujo
+    // Po atmetimo – kitas sprendimas arba išlaida jau ne „Atmesta“: vadinasi, pataisyta ir pateikta iš naujo
     if (rejected && (i < decisions.length - 1 || e.status !== 'Atmesta')) {
       events.push({ key: `r${a.id}`, title: 'Pataisyta ir pateikta iš naujo', status: 'Pateikta', note: e.employeeName, comment: null, rejected: false });
     }
@@ -204,7 +189,6 @@ function flowOf(e: ExpenseView, canEdit: boolean): FlowEvent[] {
     events.push({ key: 'paid', title: 'Apmokėta', status: 'Apmoketa', note: `${e.paidByName ?? 'Buhalterija'}, ${formatDateTime(e.paidAt)}`, comment: null, extra: e.paymentReference ? `Mokėjimo Nr. ${e.paymentReference}` : undefined, rejected: false });
   }
 
-  // Ko dar laukiama – kad būtų aišku, kur išlaida dabar ir kas toliau
   const todo = (key: string, title: string, note: string): FlowEvent => ({ key, title, status: null, note, comment: null, rejected: false });
   if (e.status === 'Pateikta') events.push(todo('t-approve', 'Patvirtinta', 'Laukia vadovo sprendimo'), todo('t-pay', 'Apmokėta', ''));
   if (e.status === 'Patvirtinta') events.push(todo('t-pay', 'Apmokėta', 'Laukia buhalterijos'));
@@ -212,13 +196,11 @@ function flowOf(e: ExpenseView, canEdit: boolean): FlowEvent[] {
   return events;
 }
 
-// Eiga – vertikali laiko juosta. <ol> (numeruotas sąrašas), nes eiliškumas svarbus.
 function ExpenseFlow({ expense, canEdit }: { expense: ExpenseView; canEdit: boolean }) {
   return (
     <ol className="flow">
       {flowOf(expense, canEdit).map((ev) => (
         <li key={ev.key} className={ev.status === null ? 'flow-step is-todo' : ev.rejected ? 'flow-step is-rejected' : 'flow-step'}>
-          {/* Ženklas – tas pats kaip būsenų žymėse; būsimas žingsnis – tuščias brūkšninis apskritimas */}
           {ev.status === null ? <span className="flow-todo" aria-hidden="true" /> : <StatusIcon status={ev.status} />}
           <div className="flow-text">
             <strong>{ev.title}</strong>

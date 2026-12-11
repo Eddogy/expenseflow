@@ -71,8 +71,7 @@ public sealed class ReceiptService(
 
         try
         {
-            // Čekis ir audito įrašas su jo Id – vienoje transakcijoje (Id žinomas tik po pirmo įrašymo).
-            // Po laikinos klaidos strategija kartoja visą bloką, todėl išlaida kiekvieną kartą užkraunama iš naujo.
+            // Dokumentas ir audito įrašas – vienoje transakcijoje; po laikinos klaidos blokas kartojamas
             var strategy = db.Database.CreateExecutionStrategy();
             var attempt = 0;
             var receipt = await strategy.ExecuteAsync(async () =>
@@ -98,7 +97,7 @@ public sealed class ReceiptService(
                     RecognitionStatus = upload.RecognitionStatus,
                 };
                 expense.AddReceipt(added, me.Id); // R9: ne daugiau kaip 5 failai; R1: atmesta → vėl pateikta
-                // Dokumentai – išlaidos dalis: keičiame ir jos eilutę (nauja RowVersion). Vadovas, matęs senus dokumentus, patvirtinti nebegalės (409).
+                // Keičiama ir išlaidos versija: vadovas, matęs senus dokumentus, patvirtinti nebegalės (409)
                 expense.UpdatedAt = added.UploadedAt;
 
                 await using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -165,8 +164,7 @@ public sealed class ReceiptService(
         var stream = await storage.OpenReadAsync(receipt.StoredName, ct)
             ?? throw new NotFoundException("Čekio failas nerastas.");
 
-        // Atsisiunčiamo failo plėtinys – pagal patikrintą turinį (saugomo vardo plėtinys), ne pagal naudotojo nurodytą vardą:
-        // PDF, įkeltas vardu „cekis.html“, kompiuteryje neturi būti išsaugotas kaip HTML failas (R9).
+        // Plėtinys – pagal patikrintą turinį, ne pagal naudotojo nurodytą vardą (R9)
         var downloadName = Path.ChangeExtension(receipt.FileName, Path.GetExtension(receipt.StoredName));
         return new FileDownload(stream, receipt.ContentType, downloadName);
     }

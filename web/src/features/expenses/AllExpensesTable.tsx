@@ -10,17 +10,12 @@ import { categoryLabels } from '../../lib/labels.ts';
 import type { AllExpenseRow } from '../../api/types.ts';
 import { nextSort, sortDirection, type ExpenseSort } from './filterExpenses.ts';
 
-// ============================================================================
-// AllExpensesTable.tsx – PLATI išlaidų lentelė puslapiui „Visos išlaidos“ (P11). Nuo ExpenseTable (P4) skiriasi tuo,
-// kad rodo ir DARBUOTOJĄ bei SKYRIŲ – čia matosi „JOIN“: kiekviena eilutė sudaryta iš keturių lentelių duomenų:
-//   Expenses (suma, data, būsena) + Employees (darbuotojas, skyrius) + Vendors (pardavėjas) + Projects (projekto kodas).
-// ============================================================================
-// Paspaudus „Data“, „Darbuotojas“ ar „Suma“ lentelė rikiuojama (sort – dabartinis rikiavimas, onSort – pranešimas puslapiui).
-// showStatus = false – būsena jau pasirinkta skirtuke, todėl stulpelis „Būsena“ visose eilutėse kartotų tą patį žodį.
+// P11 plati lentelė: kiekviena eilutė – iš keturių lentelių (išlaidos, darbuotojai, pardavėjai, projektai).
+// showStatus = false – kai būsena pasirinkta skirtuke.
 export function AllExpensesTable({ items, sort, onSort, showStatus = true }: { items: readonly AllExpenseRow[]; sort: ExpenseSort; onSort: (sort: ExpenseSort) => void; showStatus?: boolean }) {
-  // Dabartinis adresas (su filtrais ir puslapiu): išlaidos puslapis pagal jį sugrąžins tiksliai čia (lib/backTarget.ts)
+  // Dabartinis adresas – kad iš išlaidos būtų kur grįžti
   const location = useLocation();
-  // Administratorius svetimų išlaidų neatidaro (serveris atsakytų „nerasta“), todėl jam eilutės nėra nuorodos
+  // Administratorius svetimų išlaidų neatidaro – eilutės be nuorodų
   const canOpen = useRole() === 'Buhalteris';
   const Row = canOpen ? ClickableRow : PlainRow;
 

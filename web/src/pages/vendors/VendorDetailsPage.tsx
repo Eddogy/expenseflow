@@ -13,24 +13,17 @@ import { categoryLabels } from '../../lib/labels.ts';
 import { useIdParam } from '../../lib/params.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
 
-// ============================================================================
-// VendorDetailsPage.tsx – vieno pardavėjo peržiūra (adresas /vendors/:id). Duomenys – iš serverio (API).
-// Taisyklė: pardavėjas, kurį jau naudoja išlaidos, NETRINAMAS – tik deaktyvuojamas (išlaidų istorija turi išlikti su
-// pardavėjo pavadinimu); ištrinti galima tik tokį, kurio išlaidų nėra – tai tikrina ir serveris (409). Patvirtinimo langas
-// prieš negrįžtamą veiksmą – ConfirmButton.
-// Pardavėjo išlaidų sąrašas dar rodomas iš pavyzdinių duomenų: išlaidos bus prijungtos prie serverio vėliau.
-// ============================================================================
+// Pardavėjo peržiūra. Naudojamas išlaidose pardavėjas netrinamas, tik deaktyvuojamas (serveris – 409).
 export function VendorDetailsPage() {
   const id = useIdParam();
   const vendorId = id ?? 0;
-  // Pardavėjus tvarko tik buhalteris; administratorius juos tik peržiūri, todėl mygtukų nemato (prisijungimas – vėliau)
+  // Pardavėjus keičia tik buhalteris; administratorius tik peržiūri
   const canEdit = useRole() === 'Buhalteris';
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  // enabled: neteisingam adresui (/vendors/abc) užklausos nesiunčiame
   const query = useQuery({ ...vendorQuery(vendorId), enabled: id !== null });
 
-  // Po pakeitimo „invaliduojame“ talpyklą: sąrašas ir šis puslapis atsisiunčia naujus duomenis
+  // Po pakeitimo sąrašas ir šis puslapis atsisiunčia naujus duomenis
   const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ['vendors'] }), queryClient.invalidateQueries({ queryKey: ['vendor'] })]);
 
   const remove = useMutation({
@@ -42,7 +35,7 @@ export function VendorDetailsPage() {
   });
 
   const deactivate = useMutation({
-    // PUT keičia visus laukus, todėl siunčiame esamus duomenis su isActive = false
+    // PUT keičia visus laukus – siunčiame esamus su isActive = false
     mutationFn: () => {
       const v = query.data;
       if (!v) throw new Error('Pardavėjas neįkeltas.');
@@ -62,7 +55,6 @@ export function VendorDetailsPage() {
   if (id === null) return <NotFoundPage />;
   if (query.isPending) return <Loading />;
   if (query.isError) {
-    // 404 – tokio pardavėjo nėra: rodome įprastą „Puslapis nerastas“
     return 'status' in query.error && query.error.status === 404 ? <NotFoundPage /> : <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />;
   }
   const vendor = query.data;
@@ -110,7 +102,6 @@ export function VendorDetailsPage() {
         </Notice>
       )}
 
-      {/* Pagrindiniai duomenys – be kortelės: poros „pavadinimas virš reikšmės“ keliais stulpeliais */}
       <section className="facts">
         <dl className="facts-list">
           <div>
@@ -132,7 +123,6 @@ export function VendorDetailsPage() {
         </dl>
       </section>
 
-      {/* Kiek išlaidų – prie antraštės (anksčiau buvo ir duomenyse, ir lentelėje) */}
       <h2 className="section-title">
         Išlaidos <span className="section-count">{vendor.expenseCount}</span>
       </h2>

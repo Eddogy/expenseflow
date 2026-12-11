@@ -10,25 +10,18 @@ import { currentYearLt, formatMoney } from '../../lib/format.ts';
 import { monthNames, monthShort } from '../../lib/labels.ts';
 import { parseId } from '../../lib/params.ts';
 
-// ============================================================================
-// DepartmentReportPage.tsx – „Skyriaus suvestinė“ (P10, naudojimo atvejis UC6, vaidmuo V1 – vadovas).
-// Vadovas mato TIK savo pavaldinių išlaidas (R2, NF18): kiek jų kiekvienoje būsenoje, kiek pinigų patvirtinta ir
-// apmokėta, ir kiek kiekvieną mėnesį. Tai tik peržiūra – duomenų nekeičia. Metus pasirenka sąraše „Metai“;
-// pasirinkimas laikomas adrese (?year=2026), todėl nuorodą galima nusiųsti ar išsaugoti.
-// Sumas skaičiuoja serveris viena SQL užklausa su GROUP BY (GET /api/v1/reports/department): į svetainę ateina
-// tik suvestinė „darbuotojas + mėnuo“, o lentelę „darbuotojai × mėnesiai“ iš jos sudeda features/reports/pivot.ts.
-// ============================================================================
+// P10: skyriaus suvestinė vadovui – tik pavaldinių išlaidos (R2, NF18) pagal būsenas ir mėnesius.
+// Sumas skaičiuoja serveris (GROUP BY), lentelę „darbuotojai × mėnesiai“ sudeda pivot.ts; metai – adrese.
 
-// Būsenų stulpelių tvarka tokia pati kaip išlaidos kelias: pateikta → patvirtinta → apmokėta; atmesta – gale.
+// Stulpeliai pagal išlaidos kelią: pateikta → patvirtinta → apmokėta; atmesta – gale
 const statusColumns: readonly ExpenseStatus[] = ['Pateikta', 'Patvirtinta', 'Apmoketa', 'Atmesta'];
 
 export function DepartmentReportPage() {
   const [params, setParams] = useSearchParams();
   const thisYear = currentYearLt();
-  // Galima rinktis einamuosius ir dvejus ankstesnius metus. Bet kokia kita adreso reikšmė (?year=abc, ?year=1999)
-  // tyliai keičiama einamaisiais metais – redaguojant adresą puslapio „sulaužyti“ negalima.
+  // Einamieji ir dveji ankstesni metai; kita adreso reikšmė keičiama einamaisiais
   const years = [thisYear, thisYear - 1, thisYear - 2];
-  // Tik skaitmenys (kaip lib/params.ts): Number('2.026e3') būtų 2026, o toks adresas – ne metai
+  // Tik skaitmenys: Number('2.026e3') būtų 2026
   const requested = parseId(params.get('year') ?? '') ?? 0;
   const year = years.includes(requested) ? requested : thisYear;
 
@@ -37,14 +30,11 @@ export function DepartmentReportPage() {
 
   return (
     <>
-      {/* Metų pasirinkimas – antraštės juostoje (anksčiau vienas laukas užėmė visą baltą kortelę).
-          Paantraštėje – tik bendra suma: patvirtinta ir apmokėta suma matosi lentelės eilutėje „Iš viso“. */}
       <PageHeader
         title="Skyriaus suvestinė"
         subtitle={pivot === null || pivot.rows.length === 0 ? 'Pavaldinių išlaidos pagal būsenas ir mėnesius' : `Iš viso ${formatMoney(pivot.grandTotal)} (be atmestų)`}
         actions={
           <form className="period" aria-label="Laikotarpis" onSubmit={(e) => e.preventDefault()}>
-            {/* Pasirinkus metus keičiamas tik adresas (?year=…); puslapis perpiešiamas pats. */}
             <select className="input" aria-label="Metai" value={year} onChange={(e) => setParams({ year: e.target.value })}>
               {years.map((y) => (
                 <option key={y} value={y}>
@@ -99,7 +89,6 @@ function Tables({ summary }: { summary: Pivot }) {
               </tr>
             ))}
           </tbody>
-          {/* tfoot – lentelės „Iš viso“ eilutė; ji lieka po duomenimis, o skaitytuvas ją supranta kaip sumą */}
           <tfoot>
             <tr>
               <th scope="row">Iš viso</th>
@@ -124,7 +113,6 @@ function Tables({ summary }: { summary: Pivot }) {
               <th scope="col">Darbuotojas</th>
               {monthNames.map((m, i) => (
                 <th key={m} scope="col" className="num">
-                  {/* abbr – trumpinys; užvedus pelę parodomas pilnas mėnesio pavadinimas */}
                   <abbr title={m}>{monthShort[i]}</abbr>
                 </th>
               ))}

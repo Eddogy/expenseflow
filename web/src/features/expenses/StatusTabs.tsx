@@ -1,14 +1,8 @@
 import { statusLabels } from '../../lib/labels.ts';
 import type { ExpenseStatus } from '../../api/types.ts';
 
-// ============================================================================
-// StatusTabs.tsx – būsenų „skirtukai“ su skaičiais: Visos 72 · Pateikta 28 · Patvirtinta 22 · Atmesta 8 · Apmokėta 14.
-// Kodėl vietoj išskleidžiamo sąrašo: iškart matyti, kiek išlaidų kiekvienoje būsenoje (kur laukia darbo), ir pasirinkti
-// užtenka vieno paspaudimo. Skaičiai atsižvelgia į KITUS filtrus (paiešką, darbuotoją…), todėl rodo, ką rastum paspaudęs.
-//
-// Tai ne tikri „tabs“ (nėra skirtingų skydelių), o vieno pasirinkimo grupė, todėl naudojame paprastus radijo mygtukus:
-// naršyklė pati duoda klaviatūrą (rodyklės perjungia), grupės pavadinimą ir „pasirinkta“ būseną, nereikia ARIA „iš nulio“.
-// ============================================================================
+// Būsenų skirtukai su skaičiais (Visos 72 · Pateikta 28 …); skaičiai paiso kitų filtrų.
+// Tai vieno pasirinkimo grupė, todėl – radijo mygtukai: klaviatūra ir prieinamumas iš naršyklės.
 const order: readonly ExpenseStatus[] = ['Pateikta', 'Patvirtinta', 'Atmesta', 'Apmoketa'];
 
 export function StatusTabs({
@@ -28,7 +22,6 @@ export function StatusTabs({
   ];
 
   return (
-    // fieldset + legend (paslėpta) – skaitytuvas pasako grupės pavadinimą „Būsena“
     <fieldset className="status-tabs">
       <legend className="visually-hidden">Būsena</legend>
       {tabs.map((tab) => (

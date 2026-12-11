@@ -1,11 +1,6 @@
 import { useRef, type ReactNode } from 'react';
 
-// ============================================================================
-// ConfirmButton.tsx – mygtukas su patvirtinimo langu PRIEŠ negrįžtamą veiksmą (trynimą, deaktyvavimą; NF6). Kodėl:
-// per klaidą paspaudus „Ištrinti“ įrašas dingtų iškart; langas paprašo dar vieno, sąmoningo paspaudimo.
-// Naudojamas HTML elementas <dialog>: naršyklė pati užtemdo foną, įveda fokusą į langą ir uždaro jį Esc klavišu –
-// todėl nereikia rašyti nei fokuso valdymo, nei „uždaryti“ kodo (prieinamumas gaunamas nemokamai).
-// ============================================================================
+// Mygtukas su patvirtinimo langu prieš negrįžtamą veiksmą (NF6). <dialog> pats užtemdo foną, valdo fokusą ir Esc.
 interface ConfirmButtonProps {
   label: string; // mygtuko tekstas, pvz., „Ištrinti“
   question: ReactNode; // klausimas lange
@@ -17,10 +12,10 @@ interface ConfirmButtonProps {
 }
 
 export function ConfirmButton({ label, question, confirmLabel = label, onConfirm, disabled, className = 'btn btn-danger', confirmClassName = 'btn btn-danger' }: ConfirmButtonProps) {
-  // ref – tiesioginė nuoroda į <dialog> elementą, nes jį atidaro ne React, o naršyklės metodas showModal()
+  // <dialog> atidaro naršyklės metodas showModal(), todėl reikia ref
   const dialog = useRef<HTMLDialogElement>(null);
   const danger = confirmClassName.includes('btn-danger'); // griaunantis veiksmas – koralinis ženklas ir mygtukas
-  // Klausimas „Ištrinti išlaidą #86? Šio veiksmo atšaukti negalima.“ → pavadinimas (iki „?“) ir paaiškinimas (likusi dalis)
+  // Klausimas skaidomas į pavadinimą (iki „?“) ir paaiškinimą
   const split = typeof question === 'string' ? question.indexOf('? ') : -1;
   const title = split >= 0 && typeof question === 'string' ? question.slice(0, split + 1) : question;
   const text = split >= 0 && typeof question === 'string' ? question.slice(split + 2) : null;
@@ -31,10 +26,9 @@ export function ConfirmButton({ label, question, confirmLabel = label, onConfirm
         {label}
       </button>
       <dialog ref={dialog} className={danger ? 'confirm-dialog is-danger' : 'confirm-dialog'} aria-label={label}>
-        {/* method="dialog" – bet kuris formos mygtukas uždaro langą pats, jokio „setOpen(false)“ nereikia */}
+        {/* method="dialog" – bet kuris mygtukas uždaro langą */}
         <form method="dialog">
-          {/* Tamsus lapas iš apačios (kaip pranešimai ir žymėjimo juosta): be ženklo – klausimas ir paaiškinimas.
-              Ar veiksmas griaunantis, pasako mygtuko spalva (koralinė – trinti, mėtinė – kiti veiksmai). */}
+          {/* Griaunantį veiksmą rodo mygtuko spalva (koralinė – trinti) */}
           <div className="confirm-body">
             <p className="confirm-title">{title}</p>
             {text && <p className="confirm-text">{text}</p>}

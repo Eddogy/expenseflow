@@ -2,20 +2,15 @@ import { formatMoney } from '../../lib/format.ts';
 import { monthNames } from '../../lib/labels.ts';
 import type { MonthTotal } from '../../api/types.ts';
 
-// ============================================================================
-// MonthlyChart.tsx – „Išlaidos per 6 mėnesius“ (vadovui – jo skyriaus, buhalteriui – visos įmonės) kaip
-// SKAIČIUS IR TENDENCIJA: didžiausia – šio mėnesio suma, po ja – palyginimas su praeitu mėnesiu ir kiek dar laukia
-// sprendimo, o šalia – maži 6 mėnesių stulpeliai tendencijai (dabartinis – mėtinis). Kaip banko programėlėse:
-// pirmiausia atsakoma „kiek šį mėnesį?“, o ne verčiama skaityti didelę diagramą.
-// Piešiama SVG be bibliotekos; spalvos – site.css klasėse. Skaitytuvui – paslėpta lentelė su visais skaičiais.
-// ============================================================================
+// Šio mėnesio išlaidų suma, palyginimas su praeitu ir 6 mėnesių stulpeliai. SVG be bibliotekos;
+// skaitytuvui – paslėpta lentelė.
 
 const W = 360; // mažų stulpelių drobė
 const H = 96;
 const BAR = 30;
 const PLOT = 70;
 
-// Trumpi mėnesių vardai po stulpeliais: rugpjūtis ir rugsėjis abu prasidėtų „Rug.“, todėl – savi trumpiniai
+// Savi trumpiniai: rugpjūtis ir rugsėjis abu prasidėtų „Rug.“
 const shortNames = ['Sau', 'Vas', 'Kov', 'Bal', 'Geg', 'Bir', 'Lie', 'Rgp', 'Rgs', 'Spa', 'Lap', 'Gru'];
 const short = (month: string) => shortNames[Number(month.slice(5, 7)) - 1] ?? '';
 
@@ -40,7 +35,7 @@ export function MonthlyChart({ title, data, embedded = false }: { title: string;
             {now && now.waiting > 0 && <>, laukia sprendimo {formatMoney(now.waiting)}</>}
           </span>
         </div>
-        {/* aria-hidden – skaičius perskaito iš lentelės žemiau; užvedus pelę ant stulpelio parodoma jo suma */}
+        {/* Skaitytuvas skaičius perskaito iš lentelės žemiau */}
         <svg className="trend-bars" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
           {data.map((m, i) => {
             const h = Math.max((totals[i] ?? 0) / max * PLOT, 3);
@@ -59,7 +54,7 @@ export function MonthlyChart({ title, data, embedded = false }: { title: string;
           })}
         </svg>
       </div>
-      {/* Paslėptas apgaubiantis div (ne pati lentelė): lentelės antraštė (caption) „išlįsdavo“ ir matėsi po diagrama */}
+      {/* Slepiamas apgaubiantis div – kitaip caption „išlįsdavo“ */}
       <div className="visually-hidden">
         <table>
           <caption>{title}</caption>

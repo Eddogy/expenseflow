@@ -13,14 +13,8 @@ import { ExpenseForm } from '../../features/expenses/ExpenseForm.tsx';
 import { emptyExpenseForm, type ExpenseRequest } from '../../features/expenses/expenseFormValues.ts';
 import { todayLt } from '../../lib/dates.ts';
 
-// ============================================================================
-// NewExpensePage.tsx – „Nauja išlaida“ (P5, /expenses/new, UC1). Pateikti gali darbuotojas, vadovas ir buhalteris.
-// Pardavėjų ir projektų sąrašą (tik AKTYVŪS, R16) atsiunčia serveris – GET /api/v1/lookups/expense-form; tai siauras
-// sąrašas be biudžetų, nes darbuotojas viso katalogo nemato. Išsaugojus siunčiamas POST /api/v1/expenses: serveris
-// pakartotinai patikrina VISAS taisykles ir atsako 201 (sėkmė), 400 (klaida prie lauko) arba 409 (dublikatas, R5b).
-// Dokumentus (iki 5) galima pasirinkti jau čia: išlaida sukuriama pirma, tada failai įkeliami po vieną
-// (failą priima ir tikrina serveris).
-// ============================================================================
+// P5: nauja išlaida. Sąrašuose – tik aktyvūs pardavėjai ir projektai (R16); serveris patikrina visas taisykles
+// (400 – laukas, 409 – dublikatas, R5b). Dokumentai įkeliami po vieną, kai išlaida jau sukurta.
 export function NewExpensePage() {
   const lookups = useQuery(expenseFormLookupsQuery());
   if (lookups.isPending) return <><PageHeader title="Nauja išlaida" /><Loading /></>;
@@ -32,14 +26,13 @@ function NewExpenseForm({ lookups }: { lookups: ExpenseFormLookups }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const today = todayLt();
-  // Pasirinkti dokumentai laukia, kol išlaida bus sukurta (įkėlimui reikia jos Id)
+  // Dokumentai laukia, kol išlaida bus sukurta (reikia jos Id)
   const [files, setFiles] = useState<File[]>([]);
 
-  // useMutation – siunčia duomenis serveriui (POST). Klaidą (ApiError) pagauna pati forma ir parodo prie laukų.
   const create = useMutation({
     mutationFn: async (body: ExpenseRequest) => {
       const created = await unwrap(api.POST('/api/v1/expenses', { body }));
-      // Išlaida jau sukurta. Jei kuris nors failas nepriimamas, išlaidos neatšaukiame – pasakome, kuris ir kodėl
+      // Nepriimto failo atveju išlaidos neatšaukiame – pasakome, kuris failas ir kodėl
       const failed: string[] = [];
       for (const file of files) {
         try {
@@ -51,9 +44,8 @@ function NewExpenseForm({ lookups }: { lookups: ExpenseFormLookups }) {
       return { created, failed };
     },
     onSuccess: async ({ created, failed }) => {
-      // Išlaidų sąrašai tapo pasenę: kitą kartą juos atsisiųs iš naujo
       await queryClient.invalidateQueries({ queryKey: ['expenses'] });
-      // Be dokumento vadovas išlaidos patvirtinti negalės (R3) – todėl ne „pateikta vadovui“, o priminimas, ką padaryti
+      // Be dokumento vadovas negalės patvirtinti (R3) – primename
       const flash =
         failed.length > 0
           ? `Išlaida #${created.id} pateikta, bet nepavyko įkelti: ${failed.join('; ')}`
@@ -97,7 +89,6 @@ function FilePicker({ files, onChange }: { files: File[]; onChange: (files: File
         onFiles={(picked) => onChange([...files, ...picked].slice(0, MAX_FILES))}
       />
       {files.length > 0 && (
-        // Pasirinkti failai – sąrašas po plotu, kiekvieną galima pašalinti prieš pateikiant
         <ul className="file-list">
           {files.map((f, i) => (
             <li key={`${f.name}-${i}`}>
