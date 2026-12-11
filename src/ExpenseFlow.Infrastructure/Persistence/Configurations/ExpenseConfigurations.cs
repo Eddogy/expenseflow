@@ -24,8 +24,7 @@ public sealed class ExpenseConfiguration : IEntityTypeConfiguration<Expense>
         b.HasOne(e => e.Project).WithMany().HasForeignKey(e => e.ProjectId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(e => e.PaidBy).WithMany().HasForeignKey(e => e.PaidById).OnDelete(DeleteBehavior.Restrict);
 
-        // Cascade: ištrynus išlaidą ištrinami ir jos dokumentai bei tvirtinimai (trinti leidžia tik servisas, kai
-        // būsena Pateikta ar Atmesta). Sąrašai privatūs, todėl EF juos pildo tiesiai per lauką (inkapsuliacija).
+        // Cascade: su išlaida trinami jos dokumentai ir tvirtinimai; sąrašai privatūs – EF pildo per lauką
         b.HasMany(e => e.Receipts).WithOne(r => r.Expense).HasForeignKey(r => r.ExpenseId).OnDelete(DeleteBehavior.Cascade);
         b.HasMany(e => e.Approvals).WithOne(a => a.Expense).HasForeignKey(a => a.ExpenseId).OnDelete(DeleteBehavior.Cascade);
         b.Navigation(e => e.Receipts).UsePropertyAccessMode(PropertyAccessMode.Field);

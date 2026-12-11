@@ -2,11 +2,7 @@ import type { ApprovalQueueItem, ExpenseCategory } from '../../api/types.ts';
 import { categoryLabels } from '../../lib/labels.ts';
 import { fold } from '../../lib/text.ts';
 
-// ============================================================================
-// filterQueue.ts – tvirtinimo eilės paieška, filtrai ir rikiavimas. Atskirai nuo puslapio, kad būtų galima ištestuoti
-// be naršyklės. Filtruojama naršyklėje: eilėje tik vieno vadovo laukiančios išlaidos (dešimtys, ne tūkstančiai),
-// todėl rezultatas matomas iškart, be naujos užklausos serveriui.
-// ============================================================================
+// Tvirtinimo eilės paieška, filtrai ir rikiavimas – naršyklėje (eilė maža).
 
 export type QueueSort = 'oldest' | 'newest' | 'amountDesc' | 'amountAsc';
 
@@ -21,7 +17,7 @@ export interface QueueFilters {
 
 export const emptyQueueFilters: QueueFilters = { search: '', employeeId: null, project: '', category: '', warningsOnly: false, sort: 'oldest' };
 
-// Viskas, ką vadovas gali prisiminti apie išlaidą, viename tekste (be diakritikų: „zukauskiene“ randa „Žukauskienė“)
+// Paieškos tekstas be diakritikų: „zukauskiene“ randa „Žukauskienė“
 function haystack(i: ApprovalQueueItem): string {
   return fold([`#${i.id}`, i.employeeName, i.vendorName, i.projectCode, categoryLabels[i.category]].join(' '));
 }

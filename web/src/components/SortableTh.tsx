@@ -1,9 +1,4 @@
-// ============================================================================
-// SortableTh.tsx – lentelės stulpelio antraštė, kurią paspaudus lentelė perrikiuojama (kaip Excel ar bet kurioje verslo
-// programoje). Rodyklė rodo dabartinę kryptį: ↑ didėjimo, ↓ mažėjimo, ↕ – pagal šį stulpelį dar nerikiuota.
-// Prieinamumas: antraštė yra tikras <button> (veikia klaviatūra), o aria-sort pasako ekrano skaitytuvui, kaip lentelė
-// rikiuota („ascending“ / „descending“).
-// ============================================================================
+// Rikiuojamo stulpelio antraštė: <button> (klaviatūra) ir aria-sort skaitytuvui; rodyklės ↑ ↓ ↕.
 interface SortableThProps {
   label: string;
   direction: 'asc' | 'desc' | null; // null – lentelė pagal šį stulpelį nerikiuota

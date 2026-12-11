@@ -1,13 +1,8 @@
 import { useState } from 'react';
 import { Icon } from './Icon.tsx';
 
-// ============================================================================
-// FileDrop.tsx – failo pasirinkimo plotas „Pasirinkite failą arba nutempkite jį čia“.
-// Kodėl ne paprastas <input type="file">: jo mygtuką ir tekstą („Choose Files“, „No file chosen“) piešia naršyklė
-// ir jie būna angliški. Čia tikras <input> lieka (veikia klaviatūra, skaitytuvas, telefono kamera / galerija), bet jis
-// permatomas ir uždėtas ant viso ploto – todėl ir paspaudimas, ir failo nutempimas pelė pataiko tiesiai į jį.
-// Mes tik piešiame lietuvišką tekstą po juo.
-// ============================================================================
+// Failo pasirinkimo plotas lietuviškai: tikras <input type="file"> permatomas ir uždėtas ant viso ploto,
+// todėl veikia paspaudimas, nutempimas, klaviatūra ir telefono kamera.
 interface FileDropProps {
   id: string;
   label: string;

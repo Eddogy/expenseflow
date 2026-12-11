@@ -12,17 +12,12 @@ import { Pagination } from '../../components/Pagination.tsx';
 import { CatalogFilters } from '../../features/catalog/CatalogFilters.tsx';
 import { DEFAULT_PAGE_SIZE, useCatalogList } from '../../lib/useCatalogList.ts';
 
-// ============================================================================
-// EmployeeListPage.tsx – „Darbuotojai“ (P16, naudojimo atvejis UC11; vaidmuo A1 – administratorius). Įmonės
-// darbuotojų sąrašas su vadovu (kas ką tvirtina – R2). Darbuotojas, turintis išlaidų, netrinamas, tik deaktyvuojamas
-// (R16). IBAN čia nerodomas (asmens duomuo) – jis matomas tik peržiūros puslapyje.
-// ============================================================================
+// P16: darbuotojai su vadovu (R2). Turintis išlaidų netrinamas, tik deaktyvuojamas (R16); IBAN – tik peržiūroje.
 
 const matches = (e: Employee, text: string) =>
   [`${e.firstName} ${e.lastName}`, e.email, e.department, e.position].some((field) => fold(field).includes(text));
 
 export function EmployeeListPage() {
-  // Darbuotojai – iš serverio (TanStack Query); kol duomenų nėra, sąrašas tuščias, o įkėlimo ir klaidos būsenas rodome žemiau
   const query = useQuery(employeesQuery());
   const list = useCatalogList(query.data ?? [], matches);
 

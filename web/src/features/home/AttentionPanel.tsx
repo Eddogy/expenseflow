@@ -3,16 +3,11 @@ import type { AttentionItem } from '../../api/types.ts';
 import { cameFrom } from '../../lib/backTarget.ts';
 import { formatMoney } from '../../lib/format.ts';
 
-// ============================================================================
-// AttentionPanel.tsx – „Reikia jūsų dėmesio“: konkretūs įrašai, kuriems reikia ŠIO žmogaus veiksmo, su aiškiu mygtuku.
-// Ką daryti, sprendžiama pagal tai, kur įrašas veda: išlaida – „Taisyti“, tvirtinimas – „Spręsti“,
-// apmokėjimas – „Apmokėti“, paskyra – „Aktyvuoti“. Sąrašą ir priežastis apskaičiuoja serveris (GET /api/v1/dashboard).
-// ============================================================================
+// „Reikia jūsų dėmesio“: įrašai, laukiantys šio žmogaus veiksmo; sąrašą sudaro serveris.
 
 const LIMIT = 5; // pradžia turi likti trumpa – pilni sąrašai savuose puslapiuose
 
-// Pirmiausia – pagal įrašo rūšį (rakto raidė: p – apmokėti, f – pataisyti): buhalteriui apmokėtina išlaida veda
-// į išlaidos puslapį, todėl vien pagal adresą ji būtų klaidingai pavadinta „Taisyti“.
+// Veiksmas pagal įrašo rūšį (p – apmokėti, f – pataisyti), ne pagal adresą
 function actionFor(item: AttentionItem): string {
   if (item.key.startsWith('p')) return 'Apmokėti';
   if (item.key.startsWith('f')) return 'Taisyti';

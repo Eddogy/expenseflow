@@ -8,16 +8,10 @@ import { cameFrom } from '../../lib/backTarget.ts';
 import { formatDate, formatMoney } from '../../lib/format.ts';
 import { categoryLabels } from '../../lib/labels.ts';
 
-// ============================================================================
-// LinkedExpenses.tsx – „Išlaidos“ lentelė pardavėjo ir projekto peržiūros puslapiuose: rodo naujausias
-// išlaidas, susietas su tuo įrašu (tai ir yra ryšys tarp lentelių: Expenses → Vendors / Projects).
-// Rodome tik 10 naujausių, kad puslapis liktų trumpas; pilnas sąrašas – „Visos išlaidos“. Išlaidas atsiunčia serveris
-// (GET /api/v1/expenses/all su pardavėjo ar projekto filtru) – tai tikras ryšys tarp lentelių.
-// ============================================================================
+// Pardavėjo ar projekto 10 naujausių išlaidų (ryšys Expenses → Vendors / Projects); pilnas sąrašas – „Visos išlaidos“.
 const LIMIT = 10;
 
-// context – kurio įrašo puslapyje lentelė: to stulpelio nerodome (pardavėjo puslapyje stulpelis „Pardavėjas“ visur būtų
-// tas pats), o jo vietoje rodome naudingą – pvz., projektą.
+// context – to stulpelio nerodome (visur būtų tas pats), jo vietoje rodome kitą
 export function LinkedExpenses({ by, id, context }: { by: 'vendorId' | 'projectId'; id: number; context: 'vendor' | 'project' }) {
   const location = useLocation(); // išlaidos puslapis pagal tai žinos, kur grąžinti „← Atgal“ (lib/backTarget.ts)
   const query = useQuery(linkedExpensesQuery(by, id));

@@ -4,11 +4,7 @@ import { Notice } from '../../components/Feedback.tsx';
 import { FileDrop } from '../../components/FileDrop.tsx';
 import { errorMessage } from '../../api/errors.ts';
 
-// ============================================================================
-// ReceiptUploader.tsx – dokumento (čekio, sąskaitos) pridėjimas prie išlaidos. Rodomas tik tada, kai serveris leido
-// taisyti (permissions.canEdit). Naršyklė paprašo failo; tipą (JPG, PNG, PDF), dydį (iki 5 MB) ir „ne daugiau 5 failų“
-// galutinai tikrina serveris – čia tik pasakome, kas leidžiama. Pavykus išlaidos duomenys atsisiunčiami iš naujo.
-// ============================================================================
+// Dokumento pridėjimas (kai leidžia permissions.canEdit); tipą, dydį ir kiekį galutinai tikrina serveris.
 export function ReceiptUploader({ expenseId }: { expenseId: number }) {
   const queryClient = useQueryClient();
 

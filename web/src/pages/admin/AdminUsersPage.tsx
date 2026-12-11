@@ -124,7 +124,7 @@ export function AdminUsersPage() {
 
       <section className="home-section" aria-labelledby="active-title">
         <h2 id="active-title">Aktyvios paskyros</h2>
-        {/* Kad „Vadovas“ ir „Papildoma teisė: Nėra“ neatrodytų prieštaringi; suskleista, kad netrukdytų žinantiems */}
+        {/* Paaiškinimas apie vaidmenis; suskleistas, kad netrukdytų */}
         <details className="hint-details">
           <summary>Ką reiškia vaidmenys?</summary>
         <ul className="role-legend">
@@ -172,7 +172,7 @@ export function AdminUsersPage() {
   );
 }
 
-// Buhalteris arba administratorius, ne abu: kas kuria darbuotojus ir jų IBAN, tas negali ir mokėti (pareigų atskyrimas)
+// Buhalteris arba administratorius, ne abu – pareigų atskyrimas
 function ExtraRoleSelect({ label, value, onChange }: { label: string; value: Extra; onChange: (extra: Extra) => void }) {
   return (
     <select className="input" aria-label={`Papildoma teisė: ${label}`} value={value} onChange={(e) => onChange(e.target.value as Extra)}>

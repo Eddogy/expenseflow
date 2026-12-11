@@ -71,7 +71,7 @@ export function formatFileSize(bytes: number): string {
   return `${formatNumber(bytes / (1024 * 1024))} MB`;
 }
 
-// Šių metų skaičius pagal LIETUVOS laiką (ne naršyklės): naujųjų metų naktį kompiuteris kitoje juostoje rodytų kitus metus.
+// Metai pagal Lietuvos laiką, ne naršyklės
 export function currentYearLt(): number {
   return Number(new Intl.DateTimeFormat('en-CA', { year: 'numeric', timeZone: 'Europe/Vilnius' }).format(new Date()));
 }
@@ -83,7 +83,6 @@ export function currentMonthLt(): number {
 
 /**
  * Lietuviška daugiskaita pagal skaičių: 1 išlaida, 2–9 išlaidos, 10–20 ir 0 išlaidų, 21 išlaida, 22 išlaidos…
- * Taisyklė: baigiasi 1 (bet ne 11) – pirma forma; baigiasi 2–9 (bet ne 12–19) – antra; kitaip – trečia.
  * Pvz.: plural(3, ['išlaida', 'išlaidos', 'išlaidų']) → „3 išlaidos“.
  */
 export function plural(count: number, forms: readonly [string, string, string]): string {

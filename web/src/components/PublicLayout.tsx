@@ -2,16 +2,11 @@ import { Outlet, useNavigate } from 'react-router';
 import { Logo } from './Logo.tsx';
 import { ThemeToggle } from './ThemeToggle.tsx';
 
-// ============================================================================
-// PublicLayout.tsx – rėmas viešiems informaciniams puslapiams (privatumo pranešimas, P19), kuriuos turi matyti ir
-// NEPRISIJUNGĘS žmogus (pvz., iš prisijungimo puslapio apačios). Meniu čia nėra: jis veda į vidinius puslapius,
-// kurių neprisijungęs atidaryti negali. Viršuje – tik logotipas ir „Grįžti atgal“.
-// ============================================================================
+// Rėmas viešiems puslapiams (privatumo pranešimas, P19) – be meniu, tik logotipas ir „Grįžti“.
 export function PublicLayout() {
   const navigate = useNavigate();
 
-  // Grįžtame ten, iš kur atėjo (prisijungimas ar sistemos puslapis). Jei puslapis atidarytas tiesiogiai
-  // (naršyklės istorijoje nėra ankstesnio puslapio) – į pradžią: neprisijungusį Guard ten nukreips į /login.
+  // Grįžtame atgal; jei istorijos nėra – į pradžią (Guard nukreips į /login)
   const goBack = () => {
     if (window.history.length > 1) void navigate(-1);
     else void navigate('/');

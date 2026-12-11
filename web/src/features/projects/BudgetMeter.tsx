@@ -1,12 +1,7 @@
 import { formatMoney } from '../../lib/format.ts';
 
-// ============================================================================
-// BudgetMeter.tsx – projekto biudžeto panaudojimas (R6): juosta + suma + procentai.
-// Juostai naudojamas HTML elementas <meter> (reikšmė tarp min ir max): naršyklė pati nupiešia užpildymą, todėl NEREIKIA
-// inline stiliaus „style={{ width: … }}“, kurio projekto taisyklės neleidžia. Spalva keičiasi pagal ribas
-// low / high (žr. site.css, skyrius KATALOGAI): iki 50 % – žalia, 50–80 % – gintaro, virš 80 % – raudona
-// (optimum={0} reiškia „geriausia – tuščia juosta“, todėl kuo pilnesnė, tuo blogiau).
-// ============================================================================
+// Biudžeto panaudojimas (R6): <meter> piešia naršyklė, todėl nereikia inline stiliaus.
+// Spalva pagal ribas: iki 50 % žalia, iki 80 % gintaro, daugiau – raudona (optimum=0).
 export function BudgetMeter({ used, limit }: { used: number; limit: number }) {
   // Biudžeto nėra (0) – procentų skaičiuoti nėra iš ko, rodome tik sumą
   if (limit <= 0) return <span className="muted">{formatMoney(used)}</span>;

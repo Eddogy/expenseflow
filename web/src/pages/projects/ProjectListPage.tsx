@@ -15,11 +15,7 @@ import { useRole } from '../../auth/useAuth.ts';
 import { formatDate, formatMoney } from '../../lib/format.ts';
 import { DEFAULT_PAGE_SIZE, useCatalogList } from '../../lib/useCatalogList.ts';
 
-// ============================================================================
-// ProjectListPage.tsx – „Projektai“ (P14, naudojimo atvejis UC8; vaidmuo B1 – buhalteris keičia, A1 – tik žiūri).
-// Kiekviena išlaida priskiriama projektui, o projektas turi biudžetą. Stulpelyje „Panaudota“ – biudžeto juosta
-// (patvirtintos ir apmokėtos išlaidos / biudžetas, R6): vadovas ir buhalteris iš karto mato, kuris projektas arti ribos.
-// ============================================================================
+// P14: projektai su biudžeto juosta (patvirtintos ir apmokėtos išlaidos / biudžetas, R6).
 
 const matches = (p: Project, text: string) =>
   [p.code, p.name, p.clientName, p.managerName ?? ''].some((field) => fold(field).includes(text));

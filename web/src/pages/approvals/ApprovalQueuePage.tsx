@@ -328,7 +328,7 @@ function QueueTable({ items, leavingIds, onLeft, selectedIds, onSelect }: QueueT
                 <WarningList warnings={d.receiptCount > 0 ? d.warnings : [{ code: 'NoReceipt', message: 'Nėra dokumento – patvirtinti negalima' }, ...d.warnings]} />
               </td>
               <td className="row-action-cell">
-                {/* Spaudžiama visa eilutė, todėl kompiuteryje užrašas matomas tik užvedus pelę ar fokusavus; telefone – visada */}
+                {/* Telefone užrašas matomas visada, kompiuteryje – užvedus pelę */}
                 <Link to={`/approvals/${d.id}`} className="row-action">
                   Spręsti <span aria-hidden="true">→</span>
                 </Link>

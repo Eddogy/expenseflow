@@ -12,12 +12,8 @@ import { todayLt } from '../../lib/dates.ts';
 import { useIdParam } from '../../lib/params.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
 
-// ============================================================================
-// EditExpensePage.tsx – „Išlaidos taisymas“ (P7, /expenses/:id/edit). R1: taisyti gali TIK autorius ir tik tol, kol
-// išlaida „Pateikta“ arba „Atmesta“ (pataisius ji vėl keliauja vadovui). Teisę nusprendžia serveris (permissions.canEdit).
-// Kartu su naujais duomenimis siunčiame ir įrašo versiją (rowVersion), kurią matėme atidarę formą: jei tuo tarpu kas nors
-// išlaidą pakeitė, serveris atsako 409 ir niekas tyliai neperrašoma (R17).
-// ============================================================================
+// P7: taisyti gali tik autorius, kol išlaida „Pateikta“ arba „Atmesta“ (R1). Siunčiama ir matyta versija –
+// jei išlaidą tuo metu pakeitė kitas, serveris atsako 409 (R17).
 export function EditExpensePage() {
   const id = useIdParam();
   if (id === null) return <NotFoundPage />;
@@ -63,7 +59,7 @@ function EditView({ expense, lookups }: { expense: ExpenseDetailsDto; lookups: E
     );
   }
 
-  // R16: neaktyvus pardavėjas ar projektas naujose išlaidose nesiūlomas, bet šioje išlaidoje jis jau yra – paliekame
+  // Neaktyvus pardavėjas ar projektas, jau esantis šioje išlaidoje, paliekamas sąraše (R16)
   const vendors = lookups.vendors.some((v) => v.id === expense.vendorId)
     ? lookups.vendors
     : [...lookups.vendors, { id: expense.vendorId, name: expense.vendorName, vatCode: expense.vendorVatCode, category: expense.category }];

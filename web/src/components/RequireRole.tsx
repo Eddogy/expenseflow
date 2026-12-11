@@ -4,21 +4,14 @@ import { useRole } from '../auth/useAuth.ts';
 import type { Role } from '../api/types.ts';
 import { PageHeader } from './PageHeader.tsx';
 
-// ============================================================================
-// RequireRole.tsx – puslapio „sargas“: jei dabartinis vaidmuo neturi teisės į puslapį, vietoj jo rodomas „Prieiga
-// draudžiama“ (specifikacija 5.2: kiti naudotojai nuorodos meniu nemato, o įvedę adresą ranka gauna šį pranešimą).
-// Be jo darbuotojas, įrašęs /approvals, matytų vadovo eilę su svetimomis išlaidomis.
-// Tai tik naršyklės patogumas: TIKRĄJĄ patikrą daro serveris (atsakymas 403), nes naršyklės kodą galima apeiti.
-// Vaidmuo – prisijungusio naudotojo (auth/useAuth.ts).
-// ============================================================================
+// Puslapio sargas: kitam vaidmeniui rodoma „Prieiga draudžiama“. Tai tik patogumas – tikrą patikrą daro serveris (403).
 export function RequireRole({ roles, children }: { roles: readonly Role[]; children: ReactNode }) {
   const role = useRole();
   if (roles.includes(role)) return children;
   return <AccessDenied />;
 }
 
-/** „Prieiga draudžiama“ – ta pati išvaizda kaip „Puslapis nerastas“ (NotFoundPage): sakinys ant fono, klaidos kodas
- *  ir vienas pagrindinis mygtukas atgal. Naudoja ir puslapiai, kuriems 403 grąžina pats serveris (PaymentsPage). */
+/** „Prieiga draudžiama“ – kaip „Puslapis nerastas“; naudoja ir puslapiai, kuriems 403 grąžina serveris. */
 export function AccessDenied() {
   return (
     <>

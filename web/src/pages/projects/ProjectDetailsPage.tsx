@@ -14,10 +14,7 @@ import { formatDate, formatMoney } from '../../lib/format.ts';
 import { useIdParam } from '../../lib/params.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
 
-// ============================================================================
-// ProjectDetailsPage.tsx – vieno projekto peržiūra (P14, adresas /projects/:id): duomenys, biudžeto panaudojimas ir
-// projekto išlaidos. Kaip ir pardavėjai, projektas su išlaidomis netrinamas – tik deaktyvuojamas (R16); tai tikrina ir serveris (409). Duomenys – iš serverio (API).
-// ============================================================================
+// Projekto peržiūra: duomenys, biudžetas ir išlaidos. Projektas su išlaidomis netrinamas, tik deaktyvuojamas (R16).
 export function ProjectDetailsPage() {
   const id = useIdParam();
   // Projektus tvarko tik buhalteris; administratorius juos tik peržiūri (P14), todėl mygtukų nemato
@@ -106,7 +103,6 @@ export function ProjectDetailsPage() {
         </Notice>
       )}
 
-      {/* Pagrindiniai duomenys – be kortelės: poros „pavadinimas virš reikšmės“ keliais stulpeliais */}
       <section className="facts">
         <dl className="facts-list">
           <div>

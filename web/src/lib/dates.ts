@@ -15,7 +15,7 @@ export function parseIso(value: string): DateParts | null {
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-  // Date.UTC netikrą dieną „perverčia“ į kitą mėnesį (02-30 → 03-02), todėl lyginame atgal: jei skiriasi, data netikra
+  // Date.UTC netikrą dieną perverčia (02-30 → 03-02) – lyginame atgal
   const check = new Date(Date.UTC(year, month - 1, day));
   if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return null;
   return { year, month, day };
@@ -58,7 +58,7 @@ export function addMonths(iso: string, months: number): string {
 
 /** Šiandienos data pagal LIETUVOS laiką (ne naršyklės): metai-mėnuo-diena sudedami iš dalių. */
 export function todayLt(): string {
-  // Dalys, ne gatava eilutė: „en-CA“ formatas skiriasi tarp naršyklių (Safari grąžindavo „12/1/2026“)
+  // Dalys, ne gatava eilutė: „en-CA“ formatas skiriasi tarp naršyklių
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Vilnius', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
   return `${get('year')}-${get('month')}-${get('day')}`;

@@ -1,12 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useMediaQuery } from '../../lib/useMediaQuery.ts';
 
-// ============================================================================
-// FilterPanel.tsx – filtrų apgaubas. Plačiame ekrane (kompiuteris) filtrai visada matomi. Siaurame (telefonas) septyni
-// laukai užimtų visą ekraną ir lentelė prasidėtų labai žemai, todėl jie slepiami už mygtuko „Filtrai“ (su įjungtų filtrų
-// skaičiumi) – kaip daro dauguma programų telefone. <details> / <summary> – naršyklės „atsidaro / užsidaro“ elementas:
-// klaviatūra (Enter, tarpas) ir skaitytuvas veikia patys, nereikia jokio ARIA.
-// ============================================================================
+// Filtrų apgaubas: telefone slepiami už „Filtrai“ (<details>), kompiuteryje visada matomi.
 export function FilterPanel({ activeCount, children }: { activeCount: number; children: ReactNode }) {
   const wide = useMediaQuery('(min-width: 641px)'); // tas pats slenkstis kaip site.css telefono taisyklėse
   const [open, setOpen] = useState(false);

@@ -58,11 +58,10 @@ function EmployeeForm({ employee, employees, projects }: { employee: Employee | 
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const today = todayLt();
 
-  // Paskyra (prisijungimas) jau yra → el. pašto keisti negalima: paskyra siejama pagal el. paštą, todėl pakeitus kortelė
-  // prarastų ryšį su paskyra.
+  // Turint paskyrą el. pašto keisti negalima – paskyra siejama pagal jį
   const emailLocked = employee?.hasAccount === true;
 
-  // Ką šis darbuotojas dabar tvirtina ar prižiūri – su tuo deaktyvuoti negalima (R12, R16): pavaldiniai liktų be vadovo
+  // Turint aktyvių pavaldinių deaktyvuoti negalima (R12, R16)
   const activeSubordinates = employee === undefined ? 0 : employees.filter((e) => e.managerId === employee.id && e.isActive).length;
   const activeProjects = employee === undefined ? 0 : projects.filter((p) => p.managerId === employee.id && p.isActive).length;
 
@@ -80,8 +79,7 @@ function EmployeeForm({ employee, employees, projects }: { employee: Employee | 
   // Skyriai – iš esamų darbuotojų (pasiūlymai laukui), bet galima įrašyti ir naują
   const departments = useMemo(() => [...new Set(employees.map((e) => e.department))].sort((a, b) => a.localeCompare(b, 'lt')), [employees]);
 
-  // Klaidos rodomos tik paspaudus mygtuką (onSubmit), o ne vos išėjus iš lauko – kaip daugumoje svetainių;
-  // po pirmo bandymo lauko klaida dingsta iš karto, kai jis pataisomas (reValidateMode: 'onChange').
+  // Klaidos rodomos paspaudus mygtuką, vėliau – iš karto pataisius lauką
   const {
     register,
     handleSubmit,
@@ -267,7 +265,7 @@ function EmployeeForm({ employee, employees, projects }: { employee: Employee | 
                 autoCorrect="off"
                 {...register('iban', {
                   // Tarpai ignoruojami: žmonės IBAN rašo grupėmis po 4 (LT83 8139 …)
-                  // Po formato – kontroliniai skaitmenys: perrašymo klaida pastebima čia, o ne kai bankas atmes pavedimą
+                  // Kontroliniai skaitmenys – klaida pastebima čia, ne kai bankas atmes pavedimą
                   validate: (v) => {
                     const iban = v.replaceAll(' ', '').toUpperCase();
                     if (v.trim() === '') return 'Įveskite IBAN.';

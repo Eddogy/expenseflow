@@ -1,11 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Notice } from './Feedback.tsx';
 
-// ============================================================================
-// ServerStatus.tsx – rodo, ar svetainė pasiekia serverį (API). Tai pirmas „tikras“ svetainės kreipimasis į serverį.
-// Kodėl paprastas fetch, o ne TanStack Query: kol kas norime matyti, kas vyksta žingsnis po žingsnio; vėliau
-// visus kreipimusis perims TanStack Query ir sugeneruoti API tipai.
-// ============================================================================
+// Rodo, ar svetainė pasiekia serverį (API).
 
 // Trys galimos būsenos: kol laukiame atsakymo, serveris atsiliepė, serveris nepasiekiamas.
 type State = 'checking' | 'ok' | 'down';
@@ -14,7 +10,7 @@ export function ServerStatus() {
   const [state, setState] = useState<State>('checking');
 
   useEffect(() => {
-    // AbortController leidžia nutraukti užklausą, jei naudotojas išeina iš puslapio, kol dar nesulaukta atsakymo.
+    // Išėjus iš puslapio užklausa nutraukiama
     const controller = new AbortController();
     // Adresas be https://localhost:7080: kreipiamės į tą patį adresą, iš kurio atsiųsta svetainė,
     // o Vite (vite.config.ts) užklausą persiunčia serveriui. Todėl naršyklei CORS tikrinimo nereikia.
