@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Kodo padengimo matavimas (dotnet test --coverage) -->
+    <!-- Kodo padengimo matavimas (dotnet test su parametru coverage) -->
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <!-- Integraciniai testai: programa paleidžiama testo viduje, DB – laikinas SQL Server konteineris -->
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
