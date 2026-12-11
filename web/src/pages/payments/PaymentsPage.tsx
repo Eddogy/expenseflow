@@ -22,20 +22,12 @@ import { cameFrom } from '../../lib/backTarget.ts';
 import { formatDate, formatDateTime, formatIban, formatMoney } from '../../lib/format.ts';
 import { parseId } from '../../lib/params.ts';
 
-// ============================================================================
-// PaymentsPage.tsx – „Apmokėjimai“ (P12, naudojimo atvejis UC7, vaidmuo B1 – buhalteris). Čia buhalteris mato vadovo
-// PATVIRTINTAS išlaidas, kurių dar neapmokėjo. Įprastas būdas – pažymėti varnelėmis ir „Apmokėti per banką“: sistema
-// pati siunčia pavedimus į banką ir įrašo banko grąžintus mokėjimo numerius (BankPayment.tsx). Atsarginis būdas – ranka
-// įrašyti mokėjimo numerį eilutėje (pvz., kai sumokėta ne per sistemą).
-// Duomenis atsiunčia serveris (GET /api/v1/payments). Taisyklės (tikrina serveris): R7 (apmokėti galima tik „Patvirtinta“),
-// R11 (keturių akių principas: neapmokėsi savo išlaidos ir tos, kurią pats patvirtinai), R17 (jei išlaidą tuo metu pakeitė
-// kitas naudotojas – 409). Mokėjimo numerio formatą (regex) irgi tikrina serveris, o klaida rodoma prie lauko.
-// Paieška, filtrai ir rikiavimas – naršyklėje (filterPayments.ts), laikomi ADRESE, todėl išlieka grįžus iš išlaidos.
-// ============================================================================
+// P12: patvirtintos, bet dar neapmokėtos išlaidos. Apmokama per banką arba įrašant mokėjimo Nr. ranka.
+// Taisykles (R7, R11, R17) tikrina serveris; filtrai laikomi adrese, kad išliktų grįžus.
 export function PaymentsPage() {
   const query = useQuery(paymentsQuery());
   if (query.isPending) return <><PageHeader title="Apmokėjimai" /><Loading /></>;
-  // 403: paprastas vadovas (ne direktorius) – kaip ir kitiems nepriklausantiems vaidmenims, „Prieiga draudžiama“
+  // Paprastas vadovas (ne direktorius) gauna 403
   if (query.error instanceof ApiError && query.error.status === 403) return <AccessDenied />;
   if (query.isError) return <><PageHeader title="Apmokėjimai" /><ErrorNotice error={query.error} onRetry={() => void query.refetch()} /></>;
   return <PaymentsView items={query.data} />;
@@ -64,7 +56,6 @@ function usePaymentFilters() {
   const update = (patch: Partial<PaymentFilters>) => {
     const next = { ...filters, ...patch };
     const p = new URLSearchParams();
-    // Į adresą rašome tik tai, kas nustatyta – „tuščias“ adresas lieka trumpas
     if (next.search.trim() !== '') p.set('q', next.search);
     if (next.employeeId !== null) p.set('emp', String(next.employeeId));
     if (next.payableOnly) p.set('mine', '1');
@@ -89,12 +80,10 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
   }, [items]);
 
   const shown = filterPayments(items, filters);
-  // Antraštėje – tik tos, kurias šis žmogus GALI apmokėti (be filtrų): tas pats skaičius kaip meniu ir „Pradžioje“.
-  // Savo išlaida sąraše lieka su paaiškinimu, bet į „laukia apmokėjimo“ neįskaičiuojama – ją apmoka kitas
+  // Antraštėje – tik tos, kurias šis žmogus gali apmokėti (kaip meniu skaičius)
   const toPay = items.filter((p) => p.canPay);
 
-  // Varnelės „apmokėti per banką“: pažymėtų numeriai. Skaičiuojamos tik RODOMOS ir galimos apmokėti išlaidos, todėl
-  // pakeitus filtrą paslėpta išlaida į banką netyčia neišsiųs
+  // Žymimos tik rodomos ir galimos apmokėti – paslėpta filtru išlaida į banką neišeis
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<number>>(new Set());
   const payable = shown.filter((p) => p.canPay);
   const selected = payable.filter((p) => selectedIds.has(p.id));
@@ -110,7 +99,6 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
 
   const employeeName = employeeOptions.find((o) => o.value === String(filters.employeeId))?.label ?? '';
 
-  // Įjungtų filtrų žymės virš lentelės – kiekvieną galima nuimti atskirai
   const chips: FilterChip[] = [];
   if (filters.search.trim() !== '') chips.push({ key: 'q', label: 'Paieška', value: filters.search, onRemove: () => update({ search: '' }) });
   if (filters.employeeId !== null) chips.push({ key: 'emp', label: 'Darbuotojas', value: employeeName, onRemove: () => update({ employeeId: null }) });
@@ -123,9 +111,7 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
         title="Apmokėjimai"
         subtitle={toPay.length === 0 ? 'Patvirtintos išlaidos, laukiančios apmokėjimo' : `Laukia apmokėjimo: ${toPay.length}, iš viso ${formatMoney(totalCents(toPay) / 100)}`}
         actions={
-          // Pagrindinis puslapio veiksmas visada matomas (anksčiau apie mokėjimą per banką sužinodavai tik pažymėjęs eilutę).
-          // Paspaudus pažymimos VISOS rodomos išlaidos, kurias šis žmogus gali apmokėti (paisant filtrų), ir apačioje
-          // atsiranda juosta su suma: nereikalingas galima atžymėti, o siunčiama tik patvirtinus – atsitiktinai nieko neišeina.
+          // Pažymi visas rodomas išlaidas; siunčiama tik patvirtinus juostoje apačioje
           payable.length > 0 && (
             <button type="button" className="btn btn-primary" onClick={() => setSelectedIds(new Set(payable.map((d) => d.id)))}>
               <Icon name="wallet" />
@@ -139,7 +125,6 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
         <Empty>Visos patvirtintos išlaidos apmokėtos. Kai vadovai patvirtins naujų, jos atsiras čia.</Empty>
       ) : (
         <>
-          {/* Telefone filtrai paslėpti už mygtuko „Filtrai“ (skaičius ant jo – kiek įjungta) */}
           <FilterPanel activeCount={countPaymentFilters(filters)}>
             <form className="filters" aria-label="Apmokėjimų filtrai" onSubmit={(e) => e.preventDefault()}>
               <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder="Nr., darbuotojas, IBAN, pardavėjas" />
@@ -165,14 +150,12 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
 
           <ActiveFilters chips={chips} onClear={clear} />
 
-          {/* Kiek rasta ir už kiek – buhalteriui svarbu žinoti, kokią sumą pervesti; skaitytuvas praneša pakeitus filtrą */}
+          {/* Rasta ir suma; skaitytuvas praneša pakeitus filtrą */}
           <p className="queue-count" aria-live="polite">
-            {/* Kiek iš viso – jau antraštėje; čia tik filtruojant (tuščias <p> lieka – kad skaitytuvas praneštų pasikeitus) */}
             {shown.length === items.length ? '' : `Rasta ${shown.length} iš ${items.length}, suma ${formatMoney(totalCents(shown) / 100)}`}
           </p>
 
-          {/* Apmokėjimas per banką: pažymėjus eilutes apačioje atsiranda juosta; sistema pati siunčia pavedimus ir įrašo
-              banko numerius, o rezultatas parodomas pranešimu apačioje (žr. BankPayment.tsx) */}
+          {/* Pažymėjus eilutes apačioje atsiranda apmokėjimo per banką juosta */}
           <BankPayBar selected={selected} onClear={() => setSelectedIds(new Set())} onDone={() => setSelectedIds(new Set())} />
 
           {shown.length === 0 ? (
@@ -182,7 +165,6 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
             <table className="data table-cards">
               <thead>
                 <tr>
-                  {/* Antraštės varnelė – pažymi visas rodomas išlaidas, kurias šis žmogus gali apmokėti */}
                   <th scope="col" className="check-col">
                     <input
                       type="checkbox"
@@ -207,7 +189,7 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
               <tbody>
                 {shown.map((d) => (
                   <ClickableRow key={d.id} to={`/expenses/${d.id}`} state={cameFrom(location)}>
-                    {/* Varnelė tik tai išlaidai, kurią šis žmogus gali apmokėti (R11); jos paspaudimas eilutės neatidaro */}
+                    {/* Varnelė tik tai išlaidai, kurią šis žmogus gali apmokėti (R11) */}
                     <td className="check-col" data-label="Per banką">
                       {d.canPay && (
                         <input type="checkbox" aria-label={`Pažymėti išlaidą #${d.id} apmokėjimui per banką`} checked={selectedIds.has(d.id)} onChange={(e) => toggle(d.id, e.target.checked)} />
@@ -220,10 +202,9 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
                     </td>
                     <td className="nowrap" data-label="Data">{formatDate(d.expenseDate)}</td>
                     <td data-label="Darbuotojas">{d.employeeName}</td>
-                    {/* IBAN – mono šriftu ir grupėmis po 4, kad būtų lengva palyginti su banko pavedimu */}
+                    {/* IBAN grupėmis po 4 – lengviau palyginti su banko pavedimu */}
                     <td className="iban" data-copy data-label="IBAN">{formatIban(d.iban)}</td>
                     <td data-label="Patvirtino">
-                      {/* <div> – telefone langelis yra tinklelis (žyma + turinys); be jo data nukristų po žyma, o ne po vardu */}
                       <div>
                         {d.approverName ?? '–'}
                         <span className="muted block">{d.approvedAt ? formatDateTime(d.approvedAt) : ''}</span>
@@ -237,7 +218,6 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
                       {d.canPay ? (
                         <PayForm item={d} />
                       ) : (
-                        // R11: šios išlaidos šis žmogus apmokėti negali
                         <span className="muted">
                           {d.employeeId === personId ? 'Jūsų išlaida – ją pažymi apmokėta kitas apmokėtojas.' : 'Šios išlaidos apmokėti negalite: ją patvirtinote jūs.'}
                         </span>
@@ -259,15 +239,12 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
   );
 }
 
-/** Vienos eilutės forma: mokėjimo numeris + mygtukas. Kiekviena eilutė turi savo būseną, todėl klaida rodoma tik prie jos.
- *  Įprastai moka bankas (numerį įrašo sistema), todėl laukas suskleistas už mygtuko „Įrašyti Nr.“ – lentelė nebūna
- *  pilna vienodų laukų. Paspaudus atsiveria tas pats laukas kaip anksčiau (rankinis numeris, FR-9, lieka). */
+/** Rankinis mokėjimo Nr. eilutėje (FR-9); suskleistas, nes įprastai moka bankas. */
 function PayForm({ item }: { item: PaymentItem }) {
   const queryClient = useQueryClient();
   const [reference, setReference] = useState('');
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  // Atvėrus lauką mygtuku – žymeklis iškart jame (naudotojas pats paprašė, todėl fokuso perkėlimas laukiamas)
   useEffect(() => {
     if (open) input.current?.focus();
   }, [open]);
@@ -277,12 +254,12 @@ function PayForm({ item }: { item: PaymentItem }) {
       ensureOk(
         api.POST('/api/v1/payments/{expenseId}', {
           params: { path: { expenseId: item.id } },
-          // Numeris saugomas didžiosiomis raidėmis; versija – ta, kurią buhalteris matė (R17)
+          // Versija – ta, kurią matė buhalteris (R17)
           body: { paymentReference: reference.trim().toUpperCase(), rowVersion: item.rowVersion },
         }),
       ),
     onSuccess: async () => {
-      // Eilė, išlaidos peržiūra ir sąrašai pasenę – atsisiunčiami iš naujo; apmokėta išlaida dingsta iš šio sąrašo
+      // Apmokėta išlaida dingsta iš sąrašo – atnaujiname susijusias užklausas
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['payments'] }),
         queryClient.invalidateQueries({ queryKey: ['expense', item.id] }),
@@ -291,14 +268,12 @@ function PayForm({ item }: { item: PaymentItem }) {
     },
   });
 
-  // Serverio klaida prie lauko (regex) arba bendra (pvz., 409)
   const fieldError = pay.error instanceof ApiError ? pay.error.fieldErrors['paymentReference']?.join(' ') : undefined;
   const generalError = pay.isError && !fieldError ? errorMessage(pay.error) : undefined;
   const conflict = pay.error instanceof ApiError && pay.error.status === 409;
 
   if (!open) {
     return (
-      // Tylus veiksmas su pieštuku (ne balta dėžutė kiekvienoje eilutėje): įprastai moka bankas, ranka – retai
       <button type="button" className="btn btn-sm btn-quiet pay-open" aria-label={`Įrašyti mokėjimo Nr. ranka išlaidai #${item.id}`} onClick={() => setOpen(true)}>
         <Icon name="pen" />
         Įrašyti Nr.

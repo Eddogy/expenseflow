@@ -8,8 +8,7 @@ public interface IPaymentService
 }
 
 /// <summary>
-/// Apmokėjimas: patvirtintos išlaidos ir jų pažymėjimas apmokėtomis. Apmoka buhalteris; buhalterio PAČIO išlaidą
-/// apmoka direktorius (R11: autorius savo išlaidos neapmoka; direktorius buhalterės išlaidą ir tvirtina, ir apmoka).
+/// Apmokėjimas: buhalteris apmoka patvirtintas išlaidas, o buhalterės išlaidą – direktorius (R11).
 /// </summary>
 public sealed class PaymentService(
     IAppDbContext db,
@@ -20,22 +19,18 @@ public sealed class PaymentService(
     ExpenseWarningCalculator warnings,
     IBankGateway bank) : IPaymentService
 {
-    // Vienu kartu – ne daugiau kaip 50 (tas pats skaičius kaip BatchPaymentRequest [MaxLength]): patikra ir servise,
-    // nes servisą gali kviesti ne tik API (pvz., testai), o verslo taisyklės gyvena čia
+    // Ne daugiau kaip 50 vienu kartu – taisyklė tikrinama ir servise, ne tik API
     private const int MaxBatch = 50;
     /// <summary>Kas yra apmokėtojas: buhalteris ir (arba) direktorius (vadovas, neturintis savo vadovo).</summary>
     private sealed record Payer(CurrentEmployee Employee, bool IsAccountant, bool IsDirector)
     {
-        /// <summary>
-        /// Direktorius (ne buhalteris) apmoka tik buhalterių išlaidas (MayPayAsync), o jas tvirtina irgi jis – todėl jam
-        /// taisyklė „tvirtinęs neapmoka“ netaikoma (Expense.EnsureCanBePaidBy), kitaip tokios išlaidos niekas neapmokėtų.
-        /// </summary>
+        /// <summary>Direktoriui netaikoma „tvirtinęs neapmoka“ – kitaip buhalterės išlaidos niekas neapmokėtų.</summary>
         public bool PaysAccountant => IsDirector && !IsAccountant;
     }
 
     private async Task<Payer> RequirePayerAsync(CancellationToken ct)
     {
-        // Vadovo vaidmuo įleidžia tik tiek, kad patikrintume, ar jis direktorius; paprastas vadovas – 403
+        // Paprastas vadovas (ne direktorius) – 403
         var me = await currentUser.EnsureRoleAsync(ct, AppRoles.Buhalteris, AppRoles.Vadovas);
         var isAccountant = currentUser.IsInRole(AppRoles.Buhalteris);
         var isDirector = currentUser.IsInRole(AppRoles.Vadovas) &&
@@ -49,7 +44,7 @@ public sealed class PaymentService(
         return new Payer(me, isAccountant, isDirector);
     }
 
-    /// <summary>Buhalteris apmoka bet kurią išlaidą, direktorius – tik tas, kurias pateikė buhalteris (sprendimas 4).</summary>
+    /// <summary>Buhalteris apmoka bet kurią išlaidą, direktorius – tik buhalterių.</summary>
     private async Task<bool> MayPayAsync(Payer payer, string? authorUserId, CancellationToken ct) =>
         payer.IsAccountant ||
         (payer.IsDirector && authorUserId is not null &&
@@ -81,7 +76,7 @@ public sealed class PaymentService(
                 e.DocumentType,
                 e.Status,
                 e.RowVersion,
-                // Paskutinis patvirtinimas: kas ir kada (vidinė užklausa virsta SQL pogrupiu)
+                // Paskutinis patvirtinimas: kas ir kada
                 LastApproval = e.Approvals
                     .Where(a => a.Decision == ApprovalDecision.Patvirtinta)
                     .OrderByDescending(a => a.DecidedAt)
@@ -95,7 +90,7 @@ public sealed class PaymentService(
             })
             .ToListAsync(ct);
 
-        // Direktoriui rodome tik buhalterių išlaidas: kitų jis neapmoka. Vaidmenį tikriname kartą kiekvienam autoriui.
+        // Direktoriui – tik buhalterių išlaidos
         var rows = allRows;
         if (!payer.IsAccountant)
         {
@@ -129,15 +124,14 @@ public sealed class PaymentService(
                 r.ExpenseDate,
                 r.EmployeeId,
                 r.EmployeeName,
-                // Direktorius (ne buhalteris) pilno IBAN nemato (NF22): jis tik apmoka buhalterių išlaidas
+                // Direktorius pilno IBAN nemato (NF22)
                 payer.IsAccountant ? r.Iban : IbanMask.Mask(r.Iban),
                 r.VendorName,
                 r.ProjectCode,
                 r.Amount,
                 r.LastApproval?.ApproverName,
                 r.LastApproval?.DecidedAt,
-                // Keturių akių principas: autorius neapmoka niekada; tvirtinęs vadovas neapmoka, išskyrus direktorių,
-                // apmokantį buhalterės išlaidą (jis vienintelis gali ją ir patvirtinti, ir apmokėti)
+                // Keturios akys: autorius neapmoka niekada, tvirtinęs vadovas – tik išimtis direktoriui (R11)
                 CanPay: me.Id != r.EmployeeId && (payer.PaysAccountant || me.Id != r.LastApproval?.ApproverId),
                 warningMap.TryGetValue(r.Id, out var list) ? list : [],
                 r.RowVersion))
@@ -149,7 +143,7 @@ public sealed class PaymentService(
         var payer = await RequirePayerAsync(ct);
         var me = payer.Employee;
 
-        // Include Approvals: taisyklė „tvirtinęs neapmoka“ žiūri į tvirtinimų sąrašą, o be Include jis būtų tuščias
+        // Approvals reikalingi taisyklei „tvirtinęs neapmoka“
         var expense = await db.Expenses
             .Include(e => e.Approvals)
             .Include(e => e.Employee)
@@ -169,17 +163,15 @@ public sealed class PaymentService(
     }
 
     /// <summary>
-    /// Kelių išlaidų apmokėjimas per banką: buhalteris pažymi išlaidas, sistema pati siunčia pavedimus ir įrašo banko
-    /// grąžintus mokėjimo numerius – nieko nereikia perrašinėti. Kiekviena išlaida apdorojama atskirai: jei vieną bankas
-    /// atmeta (pvz., neteisingas IBAN) ar jos negalima apmokėti (R11), kitos vis tiek apmokamos.
-    /// Tvarka svarbi: 1) patikrinamos VISOS taisyklės, 2) tik tada siunčiama į banką, 3) įrašoma „Apmokėta“.
+    /// Apmokėjimas per banką: kiekviena išlaida apdorojama atskirai, todėl viena atmesta netrukdo kitoms.
+    /// Tvarka: patikrinamos visos taisyklės, siunčiama į banką, tada įrašoma „Apmokėta“.
     /// </summary>
     public async Task<BatchPaymentResult> PayBatchAsync(BatchPaymentRequest request, CancellationToken ct)
     {
         var payer = await RequirePayerAsync(ct);
         var me = payer.Employee;
 
-        // Ta pati išlaida du kartus sąraše – apmokama vieną kartą (kitaip bankas gautų du pavedimus)
+        // Dubliai sąraše – apmokama vieną kartą
         var items = (request.Items ?? []).DistinctBy(i => i.ExpenseId).ToList();
         if (items.Count == 0)
         {
@@ -195,7 +187,7 @@ public sealed class PaymentService(
         var paidAmount = 0m;
         foreach (var item in items)
         {
-            // Kiekviena išlaida – „švariu lapu“: ankstesnės išlaidos klaida neturi patekti į šios įrašymą
+            // Kiekviena išlaida – atskirai, kad ankstesnės klaida nepatektų į šios įrašymą
             db.ChangeTracker.Clear();
             string? sentReference = null;
             try
@@ -237,8 +229,7 @@ public sealed class PaymentService(
             }
             catch (Exception ex) when (ex is BusinessRuleException or ForbiddenException or NotFoundException or ConflictException)
             {
-                // Retas atvejis: bankas pavedimą priėmė, bet išlaidą tą akimirką pakeitė kitas naudotojas. Pinigai jau
-                // išsiųsti, todėl buhalteriui pasakome banko numerį – jį galima įrašyti ranka (senasis būdas lieka)
+                // Bankas pavedimą priėmė, bet išlaidą ką tik pakeitė kitas – grąžiname banko numerį rankiniam įrašymui
                 var error = sentReference is null
                     ? ex.Message
                     : $"{ex.Message} Pavedimas banke jau išsiųstas (Nr. {sentReference}) – įrašykite šį numerį ranka.";
