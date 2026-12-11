@@ -9,11 +9,7 @@ import { categoryLabels } from '../../lib/labels.ts';
 import type { ExpenseCategory, ExpenseStatus } from '../../api/types.ts';
 import { nextSort, sortDirection, type ExpenseSort } from './filterExpenses.ts';
 
-// ============================================================================
-// ExpenseTable.tsx – išlaidų LENTELĖ. Ji nieko nežino apie filtrus ar kam priklauso išlaidos: gauna paruoštą
-// sąrašą (items) ir jį nupiešia. Ją naudoja „Mano išlaidos“ ir „Mano duomenys“ („Visos išlaidos“ turi savo lentelę AllExpensesTable su daugiau stulpelių).
-// Sumos lygiuojamos dešinėje, su kableliu ir €. Jei paduoti sort ir onSort, paspaudus „Data“ ar „Suma“ lentelė rikiuojama.
-// ============================================================================
+// Išlaidų lentelė „Mano išlaidoms“ ir „Mano duomenims“: gauna paruoštą sąrašą ir jį nupiešia.
 /** Laukai, kuriuos lentelė nupiešia (todėl ji tinka ir pilnoms, ir trumpoms sąrašo eilutėms). */
 export interface ExpenseTableRow {
   id: number;
@@ -36,22 +32,17 @@ interface ExpenseTableProps {
 }
 
 export function ExpenseTable({ items, empty, sort, onSort, showStatus = true }: ExpenseTableProps) {
-  // Dabartinis adresas (su filtrais): įdedamas į nuorodą, kad išlaidos puslapis žinotų, kur grąžinti (žr. lib/backTarget.ts)
+  // Dabartinis adresas su filtrais – kad iš išlaidos būtų kur grįžti
   const location = useLocation();
 
-  // Jei sąrašas tuščias – lentelės vietoje parodome paaiškinimą (tuščias vaizdas), o ne vien antraštes
   if (items.length === 0) return <Empty>{empty}</Empty>;
 
   return (
-    // Telefone lentelė tampa kortelėmis (table-cards, site.css): kiekvienas langelis turi žymą (data-label), o mažiau svarbūs
-    // stulpeliai (hide-sm) nerodomi. Platesniame ekrane – įprasta lentelė, prireikus slenkama į šoną. Klaviatūra ją pasiekia pati: kiekvienoje eilutėje yra
-    // nuoroda (#numeris), todėl Tab paspaudimai nuslenka lentelę į šoną. (Jei eilutėse nuorodų nebūtų, slenkamam
-    // elementui reikėtų atskiro fokuso.) role="region" + aria-label – lentelė gauna pavadinimą skaitytuvui.
+    // Telefone lentelė virsta kortelėmis (data-label), mažiau svarbūs stulpeliai slepiami
     <div className="table-wrap" role="region" aria-label="Išlaidų lentelė">
       <table className="data table-cards">
         <thead>
           <tr>
-            {/* scope="col" – pasako ekrano skaitytuvui, kad šis <th> yra STULPELIO antraštė */}
             <th scope="col">Nr.</th>
             {sort && onSort ? (
               <SortableTh label="Data" direction={sortDirection(sort, 'date')} onSort={() => onSort(nextSort(sort, 'date'))} />
@@ -75,13 +66,10 @@ export function ExpenseTable({ items, empty, sort, onSort, showStatus = true }: 
           </tr>
         </thead>
         <tbody>
-          {/* map – iš kiekvieno sąrašo įrašo padaro lentelės eilutę. key={e.id} – unikalus „vardas“, pagal kurį
-              React atpažįsta eilutę: pasikeitus sąrašui (pvz., filtras) jis perpiešia tik tas eilutes, kurios
-              pasikeitė, o ne visą lentelę. Be key React neturi kaip atskirti eilučių ir mėtytų įspėjimus. */}
           {items.map((e) => (
             <ClickableRow key={e.id} to={`/expenses/${e.id}`} state={cameFrom(location)}>
               <td data-label="Nr.">
-                {/* aria-label – skaitytuvas pasako „Išlaida #71“, o ne vien „#71“ (matomas tekstas „#71“ yra jo dalis) */}
+                {/* Skaitytuvui – „Išlaida #71“, ne vien „#71“ */}
                 <Link to={`/expenses/${e.id}`} state={cameFrom(location)} className="id-link" aria-label={`Išlaida #${e.id}`}>
                   #{e.id}
                 </Link>
@@ -89,7 +77,7 @@ export function ExpenseTable({ items, empty, sort, onSort, showStatus = true }: 
               <td className="nowrap" data-label="Data">{formatDate(e.expenseDate)}</td>
               <td data-label="Pardavėjas">
                 {e.vendorName}
-                {/* Dokumentų skaičiaus stulpelio nėra (beveik visur būtų „1“) – rodome tik tada, kai dokumento TRŪKSTA */}
+                {/* Rodoma tik kai dokumento trūksta */}
                 {e.receiptCount === 0 && <span className="cell-sub text-danger">be dokumento</span>}
               </td>
               <td className="nowrap hide-sm">{e.projectCode}</td>

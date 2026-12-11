@@ -2,13 +2,8 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { fold } from '../lib/text.ts';
 import { Icon } from './Icon.tsx';
 
-// ============================================================================
-// Combobox.tsx – sąrašas su paieška. Paprastas <select> su 28 pardavėjais verčia vartyti sąrašą; čia pradedi rašyti
-// („circ“) ir lieka tik tinkami variantai (be lietuviškų raidžių tinka: „zukauskas“ randa „Žukauskas“). Su šimtais įrašų
-// toks sąrašas būtinas. Variantai: paspaudimas, rodyklės ↑ ↓ + Enter, Esc uždaro. Pirmas variantas „Visi“ nuima filtrą.
-// Prieinamumas – W3C „combobox su sąrašu“ šablonas: <input role="combobox"> valdo sąrašą (listbox), o aria-activedescendant
-// pasako ekrano skaitytuvui, kuris variantas dabar paryškintas – fokusas visą laiką lieka lauke.
-// ============================================================================
+// Sąrašas su paieška (pvz., pardavėjai): rašai „zukauskas“ – randa „Žukauskas“. Valdomas ir klaviatūra.
+// Prieinamumas – W3C combobox šablonas: fokusas lieka lauke, paryškintą variantą nurodo aria-activedescendant.
 export interface ComboOption {
   value: string;
   label: string;
@@ -20,7 +15,6 @@ interface ComboboxProps {
   onChange: (value: string) => void;
   options: readonly ComboOption[];
   allLabel?: string; // pirmo varianto tekstas (numatyta „Visi“)
-  // Formoje (ne filtruose): lauko id, privalomumo žvaigždutė, klaidos būsena ir į ką rodo aria-describedby (klaida / užuomina)
   id?: string;
   required?: boolean;
   invalid?: boolean;
@@ -37,11 +31,9 @@ export function Combobox({ label, value, onChange, options, allLabel = 'Visi', i
 
   const all: ComboOption[] = [{ value: '', label: allLabel }, ...options];
   const selected = all.find((o) => o.value === value) ?? all[0];
-  // Paieška: kai kažkas surašyta – tik tinkami variantai (be „Visi“); kai tuščia – visi
   const needle = fold(query.trim());
   const shown = needle === '' ? all : all.filter((o) => o.value !== '' && fold(o.label).includes(needle));
 
-  // Paryškintas variantas visada matomas, nors sąrašas ilgas ir slenka
   useEffect(() => {
     if (open) listRef.current?.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [open, active]);
@@ -80,7 +72,7 @@ export function Combobox({ label, value, onChange, options, allLabel = 'Visi', i
   }
 
   return (
-    // onBlur: fokusui išėjus iš lauko sąrašas užsidaro (paspaudimas sąraše fokuso nepameta – žr. onMouseDown žemiau)
+    // Fokusui išėjus iš lauko sąrašas užsidaro
     <div
       className="combo"
       ref={wrapRef}
@@ -89,10 +81,9 @@ export function Combobox({ label, value, onChange, options, allLabel = 'Visi', i
       }}
     >
       <label className={required || id ? 'field-label combo-label' : undefined}>
-        {/* Užrašas ir žvaigždutė vienoje eilutėje (užrašas – stulpelis: tekstas virš lauko) */}
         <span>
           {label}
-          {/* Žvaigždutė – tik akims; skaitytuvui privalomumą pasako aria-required */}
+          {/* Privalomumą skaitytuvui pasako aria-required */}
           {required && (
             <span className="req" aria-hidden="true">
               {' '}
@@ -108,7 +99,7 @@ export function Combobox({ label, value, onChange, options, allLabel = 'Visi', i
           aria-required={required || undefined}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
-          // Uždarytas rodo pasirinktą variantą; atidarytas – tai, ką žmogus rašo (pasirinktas matomas kaip užuomina)
+          // Uždarytas rodo pasirinktą variantą, atidarytas – tai, ką žmogus rašo
           value={open ? query : selected?.label ?? ''}
           placeholder={selected?.label}
           autoComplete="off"
@@ -128,9 +119,7 @@ export function Combobox({ label, value, onChange, options, allLabel = 'Visi', i
       <Icon name="chevronDown" className="combo-icon" />
 
       {open && (
-        // onMouseDown preventDefault – paspaudus variantą fokusas lieka lauke (kitaip sąrašas užsidarytų prieš paspaudimą).
-        // Klaviatūrą valdo laukas (↑ ↓ Enter), todėl patys variantai fokusuojami nebūna. role="listbox" ant <ul> – W3C
-        // combobox šablono dalis (lentelė taisyklė tokio sąrašo nepažįsta, todėl išjungta tik čia).
+        // preventDefault – paspaudus variantą fokusas lieka lauke; klaviatūrą valdo laukas
         // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
         <ul id={listId} ref={listRef} className="combo-list" role="listbox" aria-label={label} onMouseDown={(event) => event.preventDefault()}>
           {shown.length === 0 ? (

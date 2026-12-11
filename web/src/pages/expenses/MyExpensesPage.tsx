@@ -17,15 +17,9 @@ import { EXPENSE_PAGE_SIZE, useExpenseListState } from '../../features/expenses/
 import { pageRange } from '../../lib/pagination.ts';
 import { parseId } from '../../lib/params.ts';
 
-// ============================================================================
-// MyExpensesPage.tsx – puslapis „Mano išlaidos“ (P4, naudojimo atvejis UC3: darbuotojas mato savo išlaidas).
-// Duomenis atsiunčia serveris (GET /api/v1/expenses): jis atiduoda TIK prisijungusio žmogaus išlaidas, todėl svetimų
-// čia pamatyti neįmanoma. Paieška, filtrai (būsena, projektas, laikotarpis) ir puslapiai po 50 daromi naršyklėje.
-// Filtrai ir puslapis laikomi ADRESE – žr. useExpenseListState.ts; todėl „Pradžios“ kortelė „Atmesta 1“ gali vesti
-// tiesiai į /expenses?status=Atmesta.
-// ============================================================================
+// P4: „Mano išlaidos“. Serveris atiduoda tik savo išlaidas; paieška, filtrai ir puslapiai – naršyklėje,
+// filtrai laikomi adrese (pvz., /expenses?status=Atmesta).
 
-/** Puslapis gauna eilutes iš serverio; kol kraunasi ar nepavyksta – atitinkama žinutė. */
 export function MyExpensesPage() {
   const query = useQuery(myExpensesQuery());
   if (query.isPending) return <><PageHeader title="Mano išlaidos" /><Loading /></>;
@@ -34,9 +28,8 @@ export function MyExpensesPage() {
 }
 
 function MyExpensesView({ myExpenses }: { myExpenses: readonly ExpenseListRow[] }) {
-  // useMemo – perskaičiuoja tik pasikeitus sąrašui, o ne kiekvieną kartą perpiešiant (pvz., rašant paieškoje)
   const { projectOptions, ids } = useMemo(() => {
-    // Projektų pasirinkimas – tik tie, kurie yra MANO išlaidose; tie patys numeriai tikrinami ir adrese
+    // Projektų pasirinkimas – tik tie, kurie yra mano išlaidose
     const options = [...new Map(myExpenses.map((e) => [e.projectId, e.projectCode])).entries()]
       .map(([id, code]) => ({ id, code }))
       .sort((a, b) => a.code.localeCompare(b.code));
@@ -48,7 +41,6 @@ function MyExpensesView({ myExpenses }: { myExpenses: readonly ExpenseListRow[] 
 
   const { filters, page, pageSize, update, setPage, setPageSize, clear } = useExpenseListState(ids);
 
-  // 1) filtruojame ir rikiuojame visas mano išlaidas, 2) paimame tik šio puslapio dalį
   const filtered = filterExpenses(myExpenses, filters);
   const { current, first, last } = pageRange(page, pageSize, filtered.length);
   const pageItems = filtered.slice(first - 1, last);
@@ -57,20 +49,18 @@ function MyExpensesView({ myExpenses }: { myExpenses: readonly ExpenseListRow[] 
   const total = counts.Pateikta + counts.Patvirtinta + counts.Atmesta + counts.Apmoketa;
   const activeFilters = countActiveFilters(filters);
   const chips = expenseFilterChips(filters, update, { project: (id) => projectOptions.find((p) => p.id === id)?.code ?? '' });
-  // „Nuo“ vėlesnė už „Iki“ – tokio laikotarpio nėra; pasakome aiškiai, o ne tik „nerasta“
+  // „Nuo“ vėlesnė už „Iki“ – pasakome aiškiai, ne tik „nerasta“
   const invalidRange = filters.from !== '' && filters.to !== '' && filters.from > filters.to;
 
   return (
     <>
-      {/* Mygtuko „Nauja išlaida“ čia nėra sąmoningai: jis jau yra meniu juostoje (kompiuteryje) ir kaip „+“
-          viršutinėje juostoje (telefone), todėl matomas iš bet kurio puslapio. Dubliuoti jo nereikia. */}
+      {/* „Nauja išlaida“ čia nedubliuojama – ji jau meniu juostoje */}
       <PageHeader title="Mano išlaidos" />
 
       <StatusTabs value={filters.status} counts={counts} total={total} onChange={(status) => update({ status })} />
 
-      {/* Telefone filtrai slepiami už mygtuko „Filtrai“ (žr. FilterPanel); būsena – skirtukuose, todėl į skaičių neįtraukiama */}
       <FilterPanel activeCount={activeFilters - (filters.status === '' ? 0 : 1)}>
-        {/* onSubmit su preventDefault – kad Enter paspaudimas laukuose neperkrautų puslapio (filtrai veikia iškart) */}
+        {/* preventDefault – Enter neperkrauna puslapio */}
         <form className="filters" aria-label="Išlaidų filtrai" onSubmit={(e) => e.preventDefault()}>
           <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder="Nr., pardavėjas, aprašymas" />
           <label>
@@ -84,17 +74,14 @@ function MyExpensesView({ myExpenses }: { myExpenses: readonly ExpenseListRow[] 
               ))}
             </select>
           </label>
-          {/* Laikotarpis (P4: filtras pagal datą) – tas pats lietuviškas kalendorius kaip „Visose išlaidose“ */}
           <DateField label="Nuo" value={filters.from} max={filters.to} invalid={invalidRange} onChange={(value) => update({ from: value })} />
           <DateField label="Iki" value={filters.to} min={filters.from} invalid={invalidRange} onChange={(value) => update({ to: value })} />
         </form>
       </FilterPanel>
 
-      {/* Įjungti filtrai – žymėmis virš lentelės (telefone paties filtrų skydelio nematyti, o žymės matomos visada) */}
       <ActiveFilters chips={chips} onClear={clear} />
 
-      {/* Tuščio vaizdo tekstas skiriasi pagal priežastį: blogas laikotarpis, visai neturime išlaidų (kviečiame sukurti)
-          arba tik filtras nieko neranda (siūlome pakeisti filtrą). Vienodas tekstas klaidintų. */}
+      {/* Tuščio sąrašo tekstas pagal priežastį: blogas laikotarpis, nėra išlaidų ar filtras nieko neranda */}
       {invalidRange ? (
         <Empty>Data „Nuo“ yra vėlesnė už datą „Iki“. Pakeiskite laikotarpį.</Empty>
       ) : (
@@ -110,7 +97,6 @@ function MyExpensesView({ myExpenses }: { myExpenses: readonly ExpenseListRow[] 
           }
         />
       )}
-      {/* Puslapiai ir „Rodoma 1–50 iš 72“ – tas pats komponentas kaip „Visose išlaidose“ */}
       <Pagination page={current} pageSize={pageSize} total={filtered.length} onPage={setPage} onPageSize={setPageSize} defaultPageSize={EXPENSE_PAGE_SIZE} />
     </>
   );
