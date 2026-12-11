@@ -9,13 +9,8 @@ using Microsoft.Extensions.Logging;
 namespace ExpenseFlow.Infrastructure.Seed;
 
 /// <summary>
-/// Testiniai duomenys iš db/seed_data.json: ≥ 25 įrašų kiekvienoje pagrindinėje lentelėje. Veikia tik tuščioje duomenų bazėje,
-/// todėl antras paleidimas nieko nedubliuoja.
-/// • Id lieka tokie pat kaip JSON (dokumentuose minimi numeriai): SQL Server tam reikia SET IDENTITY_INSERT ON,
-///   kuris galioja tik toje pačioje jungtyje, todėl viskas daroma vienoje transakcijoje.
-/// • Transakcija – „viskas arba nieko“: jei įkėlimas nutrūktų pusiaukelėje, nelieka „pusiau užpildytos“ duomenų bazės.
-/// • Naudotojų paskyrų čia nėra (jos bus prisijungimo žingsnyje), o dokumentų failų nėra – įrašai rodo į failus, kurie
-///   atsiras įkėlimo žingsnyje.
+/// Testiniai duomenys iš db/seed_data.json (≥ 25 įrašų lentelėse). Veikia tik tuščioje DB, vienoje transakcijoje.
+/// Id lieka kaip JSON, todėl naudojamas SET IDENTITY_INSERT ON (galioja tik toje pačioje jungtyje).
 /// </summary>
 public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeeder> logger)
 {
@@ -33,7 +28,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
         var today = LtTime.Today(time);
         var data = SeedDates.Shift(original, today);
 
-        // Strategija (EnableRetryOnFailure) po laikinos klaidos kartoja visą bloką, todėl kiekvienas bandymas turi būti švarus
+        // Po laikinos klaidos blokas kartojamas – kiekvienas bandymas turi būti švarus
         var strategy = db.Database.CreateExecutionStrategy();
         var attempt = 0;
         await strategy.ExecuteAsync(async () =>
@@ -63,7 +58,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
             data.Receipts.Count, data.Approvals.Count, SeedDates.ShiftDays(original, today));
     }
 
-    // JSON failas įdėtas į programą kaip resursas (žr. Infrastructure.csproj), todėl nereikia ieškoti jo kietajame diske
+    // JSON įdėtas į programą kaip resursas
     private static async Task<SeedData> LoadAsync(CancellationToken ct)
     {
         await using var stream = typeof(DbSeeder).Assembly.GetManifestResourceStream("ExpenseFlow.Seed.seed_data.json")
@@ -138,7 +133,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
     {
         foreach (var s in data.Expenses)
         {
-            // Jei JSON nenurodo, tarifas parenkamas pagal kategoriją, o dokumentas pagal sumą; PVM perskaičiuojamas
+            // Jei JSON nenurodo – tarifas pagal kategoriją, dokumentas pagal sumą
             var category = (ExpenseCategory)s.Category;
             var vatRate = s.VatRate ?? VatCalculator.DefaultRate(category);
             var documentType = s.DocumentType is { } type
@@ -148,13 +143,13 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
                 s.VendorId, s.ProjectId, s.ExpenseDate, s.Amount, vatRate, VatCalculator.FromGross(s.Amount, vatRate),
                 category, documentType, s.Description, s.Participants, s.ReceiptNumber);
 
-            // Create pati patikrina sumą, aprašymą ir kitas taisykles: blogų duomenų neįleistų
+            // Create patikrina taisykles – blogų duomenų neįleistų
             var expense = WithId(Expense.Create(s.EmployeeId, details), s.Id);
             expense.CreatedAt = Utc(s.CreatedAt);
             expense.UpdatedAt = s.UpdatedAt is { } updatedAt ? Utc(updatedAt) : null;
             db.Expenses.Add(expense);
 
-            // Vienintelė išimtis iš taisyklės „būseną keičia tik Expense metodai“: JSON jau turi galutines istorines būsenas
+            // Vienintelė išimtis iš „būseną keičia tik Expense metodai“: JSON turi galutines istorines būsenas
             var entry = db.Entry(expense);
             entry.Property(e => e.Status).CurrentValue = (ExpenseStatus)s.Status;
             if (s.PaidAt is { } paidAt)
@@ -209,9 +204,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
     }
 
     /// <summary>
-    /// Išsaugo pridėtas esybes su JSON Id. SQL Server identity stulpeliui tam reikia IDENTITY_INSERT ON; jis galioja tik
-    /// toje pačioje jungtyje ir tik vienai lentelei vienu metu, todėl po kiekvienos lentelės jį išjungiame.
-    /// Testuose naudojama duomenų bazė atmintyje, kuriai to nereikia.
+    /// Išsaugo esybes su JSON Id: IDENTITY_INSERT įjungiamas vienai lentelei ir po jos išjungiamas.
     /// </summary>
     private async Task SaveWithExplicitIdsAsync<TEntity>(CancellationToken ct) where TEntity : Entity
     {
@@ -221,8 +214,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
             return;
         }
 
-        // Lentelės pavadinimą duoda pats EF modelis (ne naudotojas), todėl SQL įterpimo pavojaus nėra;
-        // parametru lentelės pavadinimo SQL neleidžia perduoti, todėl analizatoriaus įspėjimas čia išjungtas
+        // Lentelės pavadinimas iš EF modelio, ne iš naudotojo – SQL įterpimo pavojaus nėra
 #pragma warning disable EF1002
         var table = $"[{db.Model.FindEntityType(typeof(TEntity))!.GetTableName()}]";
         await db.Database.ExecuteSqlRawAsync($"SET IDENTITY_INSERT {table} ON", ct);
@@ -237,7 +229,6 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
 #pragma warning restore EF1002
     }
 
-    // Id nustatomas prieš pridedant: EF mato ne numatytąją rakto reikšmę ir jos pats negeneruoja
     private T WithId<T>(T entity, int id) where T : Entity
     {
         db.Entry(entity).Property(e => e.Id).CurrentValue = id;

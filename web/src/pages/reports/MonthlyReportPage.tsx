@@ -13,14 +13,10 @@ import { currentMonthLt, currentYearLt, formatDate, formatMoney } from '../../li
 import { categoryLabels, documentTypeLabels, monthNames } from '../../lib/labels.ts';
 import { parseId } from '../../lib/params.ts';
 
-// ============================================================================
-// MonthlyReportPage.tsx – „Mėnesio ataskaita“ (P15, vaidmuo B1 – buhalteris). Vieno mėnesio patvirtintos ir apmokėtos išlaidos: suvestinė pagal skyrius ir darbuotojus, visa išlaidų
-// lentelė ir atskaitomas PVM (R14: tik PVM sąskaitai faktūrai; R15: reprezentacijai – pusė). Mygtukai PDF / CSV / XML
-// skirti ataskaitai atsisiųsti ar eksportuoti į buhalterinę programą – failą sukuria serveris, o naršyklė jį atsisiunčia. Metus ir mėnesį pasirenka sąrašai; pasirinkimas laikomas adrese (?year=2026&month=10).
-// ============================================================================
+// P15: mėnesio patvirtintos ir apmokėtos išlaidos pagal skyrius ir darbuotojus, atskaitomas PVM (R14, R15).
+// PDF, CSV ir XML failus sukuria serveris; laikotarpis laikomas adrese.
 
-// Failų formatai: PDF – skaitymui ir archyvui; CSV ir XML – importui į buhalterinę programą. Failą kiekvienam formatui
-// sukuria serveris: PDF – ataskaitos adresas, CSV ir XML – eksporto adresas su formato pavadinimu.
+// PDF – skaitymui ir archyvui; CSV ir XML – importui į buhalterinę programą
 const reportFiles = ['PDF', 'CSV', 'XML'] as const;
 type ReportFile = (typeof reportFiles)[number];
 const fileUrl = (format: ReportFile, year: number, month: number) =>
@@ -30,11 +26,10 @@ export function MonthlyReportPage() {
   const location = useLocation(); // išlaidos puslapis pagal tai žinos, kur grąžinti (lib/backTarget.ts)
   const [params, setParams] = useSearchParams();
 
-  // Metai: einamieji ir dveji ankstesni (kaip skyriaus suvestinėje). Mėnuo: 1–12. Bet kokia kita adreso reikšmė
-  // (?month=13, ?year=abc) tyliai keičiama numatyta – redaguojant adresą puslapio „sulaužyti“ negalima.
+  // Neteisinga adreso reikšmė (?month=13) keičiama numatyta
   const thisYear = currentYearLt();
   const years = [thisYear, thisYear - 1, thisYear - 2];
-  // Tik skaitmenys be nulio priekyje (kaip lib/params.ts): Number('1e1') būtų 10, o „?month=1e1“ – ne mėnuo
+  // Tik skaitmenys be nulio priekyje: Number('1e1') būtų 10
   const requestedYear = parseId(params.get('year') ?? '') ?? 0;
   const requestedMonth = parseId(params.get('month') ?? '') ?? 0;
   const year = years.includes(requestedYear) ? requestedYear : thisYear;
@@ -43,24 +38,19 @@ export function MonthlyReportPage() {
   const query = useQuery(monthlyReportQuery(year, month));
   const report = query.data;
 
-  // Atsisiuntimas: fetch su slapuku, atsakymas – failas (blob), kurį naršyklė išsaugo. Klaida (pvz., 403) rodoma virš lentelės
-  // Failą sudaro serveris (PDF – kelias sekundes), todėl mygtukas rodo „Ruošiama…“ su sukimosi ženklu, o pabaigoje –
-  // pranešimas apačioje: naudotojas mato, kad kažkas vyksta, ir žino, kad failas atsisiųstas
+  // Failas atsisiunčiamas su slapuku; kol serveris ruošia PDF, mygtukas rodo „Ruošiama…“
   const download = useMutation({
     mutationFn: (format: ReportFile) => downloadFile(fileUrl(format, year, month)),
     onSuccess: (_data, format) => showToast(`${format} failas atsisiųstas.`),
     onError: (error) => showToast(`Failo atsisiųsti nepavyko: ${errorMessage(error)}`, 'danger'),
   });
 
-  // Keičiant tik vieną sąrašą, kitas išlaiko dabartinę reikšmę (perrašome abu į adresą)
   function changePeriod(next: { year?: number; month?: number }) {
     setParams({ year: String(next.year ?? year), month: String(next.month ?? month) });
   }
 
   return (
     <>
-      {/* Laikotarpis (mėnuo ir metai) ir atsisiuntimai – antraštės juostoje. Paantraštės „2026 m. lapkritis“ nebereikia:
-          tą patį rodo pasirinkimo laukai šalia. */}
       <PageHeader
         title="Mėnesio ataskaita"
         actions={
@@ -119,7 +109,7 @@ export function MonthlyReportPage() {
                   </th>
                 </tr>
               </thead>
-              {/* Kiekvienas skyrius – savo <tbody>: pirma skyriaus suma, po ja – jo darbuotojai (įtraukti į dešinę) */}
+              {/* Kiekvienas skyrius – savo <tbody>: skyriaus suma, po ja jo darbuotojai */}
               {report.departments.map((d) => (
                 <tbody key={d.department}>
                   <tr className="subtotal">
@@ -212,7 +202,6 @@ export function MonthlyReportPage() {
                   </ClickableRow>
                 ))}
               </tbody>
-              {/* „Iš viso“ eilutės čia nėra – tos pačios sumos jau yra suvestinės lentelės viršuje (eilutė „Iš viso“) */}
             </table>
           </div>
           <p className="field-hint">Atskaitomas PVM – tik iš PVM sąskaitų faktūrų; reprezentacijai – 50 %.</p>

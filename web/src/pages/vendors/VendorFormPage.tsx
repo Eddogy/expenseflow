@@ -16,24 +16,16 @@ import { COMPANY_CODE, EU_VAT_CODE, FOREIGN_COMPANY_CODE, isLithuanianVat, VAT_C
 import type { ExpenseCategory } from '../../api/types.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
 
-// ============================================================================
-// VendorFormPage.tsx – „Naujas pardavėjas“ (/vendors/new) ir „Pardavėjo taisymas“ (/vendors/:id/edit), P13, UC8.
-// Ta pati forma abiem atvejams: taisant laukai užpildomi esamomis reikšmėmis. Patikra – React Hook Form su reguliariosiomis
-// išraiškomis iš lib/patterns.ts (tos pačios bus serveryje). Šalis nustatoma pagal PVM kodo pradžią: „LT“ – lietuviškos
-// taisyklės (PVM kodas LT + 9 arba 12 skaitmenų, įmonės kodas 9 skaitmenys), kitos ES šalys – bendras ES formatas
-// (pvz., Bolt – EE102345619). Duomenys siunčiami į serverį (POST / PUT /api/v1/vendors); serverio klaidos rodomos prie lauko.
-// ============================================================================
+// P13: naujas pardavėjas ir pardavėjo taisymas – ta pati forma. Šalis pagal PVM kodą: „LT“ – lietuviškos
+// taisyklės (LT + 9 arba 12 skaitmenų, įmonės kodas 9 skaitmenys), kitos ES šalys – bendras ES formatas.
 
-// Kategorijų pasirinkimai: pavadinimai iš labels.ts, kad visur būtų vienodi
 const categoryOptions = Object.entries(categoryLabels) as [ExpenseCategory, string][];
 
 export function VendorFormPage() {
-  // Du adresai: /vendors/new (id nėra) ir /vendors/:id/edit (id yra). Neteisingas ar neegzistuojantis id – „nerasta“,
-  // o ne tuščia naujo pardavėjo forma (kitaip žmogus manytų taisąs, o iš tikrųjų kurtų naują).
+  // Neteisingas id – „nerasta“, ne tuščia naujo pardavėjo forma
   const { id: idParam } = useParams();
   const isEdit = idParam !== undefined;
   const id = isEdit ? parseId(idParam) : null;
-  // Taisant pardavėją pirmiausia atsisiunčiame jo dabartinius duomenis (enabled: naujam ir neteisingam id – ne)
   const query = useQuery({ ...vendorQuery(id ?? 0), enabled: id !== null });
   if (isEdit && id === null) return <NotFoundPage />;
   if (isEdit && query.isPending) return <Loading />;
@@ -41,20 +33,18 @@ export function VendorFormPage() {
     return query.error instanceof ApiError && query.error.status === 404 ? <NotFoundPage /> : <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />;
   }
   const vendor = isEdit ? query.data : undefined;
-  // key – kitam pardavėjui forma sukuriama iš naujo (su jo reikšmėmis), o ne paliekamos ankstesnio
+  // key – kitam pardavėjui forma sukuriama iš naujo
   return <VendorForm key={vendor?.id ?? 'new'} vendor={vendor} />;
 }
 
-// Formos laukai, kuriems serveris gali grąžinti klaidą (rodoma prie lauko)
 const fieldNames = ['name', 'vatCode', 'companyCode', 'city', 'category'] as const;
 
 function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  // Klaidos, kurių negalima priskirti vienam laukui (pvz., „toks PVM kodas jau yra“), rodomos virš formos
+  // Klaidos, nepriskiriamos laukui (pvz., „toks PVM kodas jau yra“) – virš formos
   const [formErrors, setFormErrors] = useState<string[]>([]);
-  // Klaidos rodomos tik paspaudus mygtuką (onSubmit), o ne vos išėjus iš lauko – kaip daugumoje svetainių;
-  // po pirmo bandymo lauko klaida dingsta iš karto, kai jis pataisomas (reValidateMode: 'onChange').
+  // Klaidos rodomos paspaudus mygtuką, vėliau – iš karto pataisius lauką
   const {
     register,
     handleSubmit,
@@ -65,30 +55,24 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
     defaultValues: vendor
       ? { name: vendor.name, vatCode: vendor.vatCode, companyCode: vendor.companyCode, city: vendor.city, category: vendor.category, isActive: vendor.isActive }
       : { name: '', vatCode: '', companyCode: '', city: '', category: 'Kita', isActive: true },
-    // Klaida rodoma išėjus iš lauko, o vėliau tikrinama rašant – kad žmogus nebūtų „baramas“ nuo pirmos raidės
     mode: 'onSubmit', reValidateMode: 'onChange',
   });
 
-  // Ar pardavėjas lietuviškas – pagal įvestą PVM kodą; nuo to priklauso įmonės kodo užuomina. useWatch „klausosi“ vieno
-  // lauko ir perpiešia formą, kai jis pasikeičia (watch() daro tą patį, bet nesuderinamas su React optimizavimu)
-  // Kol PVM kodas neįvestas, laikome pardavėją lietuvišku – tokių dauguma
+  // Nuo PVM kodo šalies priklauso įmonės kodo taisyklė; kol neįvestas – laikome lietuvišku
   const vatInput = useWatch({ control, name: 'vatCode' });
   const lithuanian = vatInput.trim() === '' || isLithuanianVat(vatInput);
   const backTo = vendor ? `/vendors/${vendor.id}` : '/vendors';
 
-  // useMutation – siunčia duomenis serveriui: sukūrimas (POST) arba pakeitimas (PUT)
   const save = useMutation({
     mutationFn: (body: VendorRequest) =>
       vendor
         ? unwrap(api.PUT('/api/v1/vendors/{id}', { params: { path: { id: vendor.id } }, body }))
         : unwrap(api.POST('/api/v1/vendors', { body })),
     onSuccess: async (saved) => {
-      // Sąrašas ir peržiūra pažymimi pasenusiais, todėl atsisiunčia naujus duomenis (invalidavimas)
       await Promise.all([queryClient.invalidateQueries({ queryKey: vendorsQuery().queryKey }), queryClient.invalidateQueries({ queryKey: ['vendor'] })]);
       void navigate(`/vendors/${saved.id}`, { state: { flash: vendor ? 'Pakeitimai išsaugoti.' : 'Pardavėjas sukurtas.' } });
     },
     onError: (error) => {
-      // Serverio laukų klaidos – prie laukų; likusios – virš formos
       setFormErrors(error instanceof ApiError ? applyFieldErrors(error, setError, fieldNames) : []);
       if (!(error instanceof ApiError) || Object.keys(error.fieldErrors).length === 0) setFormErrors([errorMessage(error)]);
       scrollToFirstError(); // nuslenkame prie klaidos, kad naudotojas ją pamatytų
@@ -96,7 +80,7 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
   });
 
   const submit: SubmitHandler<VendorRequest> = (values) => {
-    // Tvarkingos reikšmės: be tarpų kraštuose, kodai didžiosiomis (lt100… → LT100…)
+    // Be tarpų kraštuose, kodai didžiosiomis (lt100… → LT100…)
     setFormErrors([]);
     save.mutate({
       ...values,
@@ -114,9 +98,8 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
       </Link>
       <PageHeader title={vendor ? 'Pardavėjo taisymas' : 'Naujas pardavėjas'} subtitle="Laukai, pažymėti *, privalomi." />
 
-      {/* Forma – ne atskira kortelė, o pats puslapis (form-page); siaura, nes laukų nedaug */}
       <section className="form-page narrow">
-        {/* noValidate – išjungia naršyklės angliškus „burbulus“: klaidas rodome patys, lietuviškai, prie lauko (NF8) */}
+        {/* noValidate – klaidos lietuviškai prie lauko (NF8) */}
         <form noValidate onSubmit={handleSubmit(submit)}>
           {formErrors.length > 0 && (
             <Notice kind="danger" title="Nepavyko išsaugoti">
@@ -155,7 +138,7 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
                     if (code === '') return 'Įveskite PVM mokėtojo kodą.';
                     if (isLithuanianVat(code) && !VAT_CODE.test(code)) return 'PVM kodas: LT ir 9 arba 12 skaitmenų.';
                     if (!isLithuanianVat(code) && !EU_VAT_CODE.test(code)) return 'PVM kodas: dvi šalies raidės ir 2–12 raidžių ar skaitmenų.';
-                    // Ar toks PVM kodas jau yra, tikrina serveris (409) ir parodo pranešimą virš formos
+                    // Dublikatą tikrina serveris (409)
                     return true;
                   },
                 })}
@@ -177,14 +160,13 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
                 inputMode={lithuanian ? 'numeric' : 'text'}
                 autoComplete="off"
                 {...register('companyCode', {
-                  // Taisyklė priklauso nuo šalies (pagal PVM kodą), todėl tikrinama funkcija, o ne vienas šablonas
                   validate: (v, all) => {
                     const code = v.trim().toUpperCase();
                     if (code === '') return 'Įveskite įmonės kodą.';
                     if (all.vatCode.trim() === '' || isLithuanianVat(all.vatCode)) return COMPANY_CODE.test(code) || 'Įmonės kodas – 9 skaitmenys.';
                     return FOREIGN_COMPANY_CODE.test(code) || 'Įmonės kodas – 2–20 raidžių, skaitmenų ar „-“.';
                   },
-                  // Pakeitus PVM kodą (šalį), įmonės kodas patikrinamas iš naujo
+                  // Pakeitus PVM kodą įmonės kodas tikrinamas iš naujo
                   deps: ['vatCode'],
                 })}
               />
@@ -222,7 +204,7 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
           </label>
 
           <div className="form-actions">
-            {/* „Atšaukti“ – aiškus adresas, ne navigate(-1): atidarius formą tiesiogiai „atgal“ nebūtų kur grįžti (NF7) */}
+            {/* „Atšaukti“ – konkretus adresas, ne „atgal“ (NF7) */}
             <Link to={backTo} className="btn btn-quiet">
               Atšaukti
             </Link>
