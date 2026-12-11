@@ -67,7 +67,7 @@ public sealed class XmlExportFormat : IExportFormat
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>XML 1.0 neleidžia valdymo simbolių (pvz., \u0001) – XmlWriter dėl jų mestų klaidą ir visas mėnesio
-    /// eksportas baigtųsi 500 (E4). Tokie simboliai praleidžiami; naujiems įrašams juos atmeta DTO patikra.</summary>
+    /// eksportas baigtųsi 500. Tokie simboliai praleidžiami; naujiems įrašams juos atmeta DTO patikra.</summary>
     private static string Text(string? value)
     {
         if (string.IsNullOrEmpty(value))

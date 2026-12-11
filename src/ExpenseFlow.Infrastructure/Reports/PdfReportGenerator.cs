@@ -17,7 +17,7 @@ public sealed class PdfReportGenerator : IPdfReportGenerator
     static PdfReportGenerator()
     {
         // Community licencija – nemokama asmenims, nekomercinėms organizacijoms ir įmonėms, kurių metinė apyvarta
-        // iki 1 mln. USD (mūsų klientas – maža įmonė). Didesnei įmonei reikia mokamos QuestPDF licencijos (E4).
+        // iki 1 mln. USD (mūsų klientas – maža įmonė). Didesnei įmonei reikia mokamos QuestPDF licencijos.
         QuestPDF.Settings.License = LicenseType.Community;
     }
 
@@ -149,7 +149,7 @@ public sealed class PdfReportGenerator : IPdfReportGenerator
         return document.GeneratePdf();
     }
 
-    /// <summary>Laikotarpis ir sugeneravimo laikas. Žmogui – Lietuvos laiku (A5, E4); DTO, CSV ir XML lieka UTC.</summary>
+    /// <summary>Laikotarpis ir sugeneravimo laikas. Žmogui – Lietuvos laiku; DTO, CSV ir XML lieka UTC.</summary>
     public static string Subtitle(MonthlyReportDto report) =>
         $"Laikotarpis: {report.Year}-{report.Month:00}. Sugeneruota: " +
         $"{LtTime.ToLocal(report.GeneratedAt).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)} (Lietuvos laiku).";
