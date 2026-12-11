@@ -1,0 +1,62 @@
+# Konteineriai: web (nginx + React), api (.NET), db (SQL Server 2025). Paslaptys – iš .env (žr. .env.example).
+# Dėmesio: „docker compose down -v“ ištrina DB ir čekius.
+services:
+  db:
+    # Žymė 2025-latest keičiasi, maiša (sha256) – ne: visada tas pats patikrintas atvaizdas. Atnaujinama sąmoningai.
+    image: mcr.microsoft.com/mssql/server:2025-latest@sha256:742481d1b1186cccc81220a1eaacef244ca8d0f7d19c8e5c70df8ae541ffbab2
+    # SQL Server leidžiamas tik amd64; Mac su Apple Silicon jį paleidžia per emuliaciją.
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?Nurodykite SA_PASSWORD faile .env}
+      MSSQL_MEMORY_LIMIT_MB: "2048" # SQL Server be ribos suvalgytų visą WSL2 atmintį
+    ports: ["127.0.0.1:1433:1433"] # tik vietiniam SSMS: 127.0.0.1 iš tinklo nepasiekiamas
+    volumes: ["sqldata:/var/opt/mssql"]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=db;Database=ExpenseFlowDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
+      Jwt__Key: ${JWT_KEY:?Nurodykite JWT_KEY faile .env}
+      Seed__Enabled: "true"
+      Seed__DemoPassword: ${DEMO_PASSWORD:?Nurodykite DEMO_PASSWORD faile .env}
+      Database__MigrateOnStartup: "true"
+      OpenApi__Enabled: "true"
+      Storage__ReceiptsPath: "/app/data/receipts"
+      DataProtection__KeysPath: "/app/data/keys"
+      Proxy__ForwardedHeaders: "true" # API pasiekiamas tik per nginx: lankytojo IP – iš X-Forwarded-For
+    volumes:
+      - receipts:/app/data/receipts
+      - dpkeys:/app/data/keys
+    # Be healthcheck: aspnet atvaizde nėra curl / wget. API ir DB sveikatą tikrina web.
+
+  web:
+    build: { context: ., dockerfile: web/Dockerfile }
+    restart: unless-stopped
+    depends_on:
+      # nginx „api“ adresą nuskaito tik paleidžiamas: perkūrus api, web perkraunamas (kitaip – 502).
+      api: { condition: service_started, restart: true }
+    ports: ["127.0.0.1:8080:8080"] # vienintelis įėjimas: svetainė ir /api
+    healthcheck:
+      # Tikrina visą grandinę: nginx → api → db.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  sqldata:
+  receipts:
+  dpkeys:

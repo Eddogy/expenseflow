@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "ExpenseFlow",
+    "slug": "expenseflow",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "scheme": "expenseflow",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#eef4f1",
+    "android": {
+      "package": "lt.expenseflow.mobile",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#0b7f56",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 2
+    },
+    "plugins": [
+      "./plugins/withCmakeVersion",
+      "./plugins/withMlKitModel",
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ExpenseFlow naudoja jūsų nuotraukas tik išlaidos čekiui pridėti.",
+          "cameraPermission": "ExpenseFlow naudoja kamerą tik išlaidos čekiui nufotografuoti.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

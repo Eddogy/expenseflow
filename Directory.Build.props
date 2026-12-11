@@ -1,0 +1,15 @@
+<Project>
+  <!-- Bendri nustatymai visiems C# projektams -->
+  <PropertyGroup>
+    <!-- .NET 10 LTS -->
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <!-- .editorconfig taisyklės tikrinamos ir kompiliuojant -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Įspėja apie paketus (ir netiesioginius) su žinomomis saugumo spragomis -->
+    <NuGetAuditMode>all</NuGetAuditMode>
+  </PropertyGroup>
+</Project>

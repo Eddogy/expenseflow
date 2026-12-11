@@ -1,0 +1,15 @@
+# Į atvaizdą nekeliama: sukompiliuoti failai, paslaptys, čekiai, priklausomybės ir programėlė
+**/bin/
+**/obj/
+.git/
+.vs/
+.env
+**/App_Data/
+**/node_modules/
+**/dist/
+**/TestResults/
+**/test-results/
+**/http-client.env.json.user
+mobile/
+tests/
+.github/

@@ -1,0 +1,17 @@
+<!-- Naršyklės kortelės ikona: tas pats ženklas kaip Logo.tsx (mėtinės → tamsiai žalios gradiento plytelė,
+     baltas čekis su iškirpta E ir brūkšniniu kodu). Spalvos įrašytos tiesiogiai, nes šis failas yra už React ir site.css ribų. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="f" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="64">
+      <stop offset="0" stop-color="#3ddc97" />
+      <stop offset="0.5" stop-color="#1aae72" />
+      <stop offset="1" stop-color="#0b7f56" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#f)" />
+  <path
+    fill="#ffffff"
+    fill-rule="evenodd"
+    d="M14 11L17 7L20 11L23 7L26 11L29 7L32 11L35 7L38 11L41 7L44 11L47 7L50 11V53L47 57L44 53L41 57L38 53L35 57L32 53L29 57L26 53L23 57L20 53L17 57L14 53Z M21 15H42V21H27V24H37V30H27V33H42V39H21Z M21 44h2v7h-2z M24 44h1v7h-1z M26 44h3v7h-3z M31 44h1v7h-1z M33 44h2v7h-2z M37 44h1v7h-1z M39 44h3v7h-3z"
+  />
+</svg>

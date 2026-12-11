@@ -1,0 +1,14 @@
+# {$DOMAIN} – iš .env. Caddy pats gauna ir atnaujina Let's Encrypt sertifikatą, http:// nukreipia į https://
+# (reikia DNS A įrašo į serverio IP ir atvirų 80, 443).
+{$DOMAIN} {
+	encode zstd gzip
+
+	# HSTS metams. defer – nustatoma paskutinė ir pakeičia API siunčiamą, todėl antraštė lieka viena.
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		defer
+	}
+
+	# Viskas – į nginx (web). Caddy prideda X-Forwarded-For ir X-Forwarded-Proto – juos naudoja nginx ir API.
+	reverse_proxy web:8080
+}

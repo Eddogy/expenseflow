@@ -1,0 +1,50 @@
+# Serverio priedas prie docker-compose.yml: Caddy (HTTPS), SQL Server Express, APK aplankas, žurnalų ribos.
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d --build
+# arba .env eilutė COMPOSE_FILE=docker-compose.yml:deploy/docker-compose.prod.yml. Keliai ./deploy/... – nuo projekto šaknies.
+# Internete atviri tik 80 ir 443: kiti prievadai susieti su 127.0.0.1.
+
+# Žurnalų riba (3 × 10 MB), kad neužpildytų serverio disko.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  caddy:
+    # Automatinis HTTPS (Let's Encrypt sertifikatą gauna ir atnaujina pats). Tiksli versija – atnaujinama sąmoningai.
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    depends_on: [web]
+    ports:
+      - "80:80"         # Let's Encrypt patikra ir nukreipimas į https://
+      - "443:443"       # HTTPS
+      - "443:443/udp"   # HTTP/3 (jei UDP uždarytas – naršyklė naudoja 443/tcp)
+    environment:
+      DOMAIN: ${DOMAIN:?Nurodykite DOMAIN faile .env (pvz., expenseflow-edgaras.duckdns.org)}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data       # sertifikatai ir raktai – išsaugomi, kad nereikėtų prašyti naujų
+      - caddy_config:/config
+    logging: *logging
+
+  web:
+    volumes:
+      # APK (expenseflow.apk) keliamas į šį aplanką – naujo atvaizdo nereikia
+      - ./deploy/downloads:/usr/share/nginx/html/downloads:ro
+    security_opt: ["no-new-privileges:true"] # procesas negali įgyti daugiau teisių, net jei būtų nulaužtas
+    logging: *logging
+
+  api:
+    environment:
+      OpenApi__Enabled: "true" # Swagger UI ir Scalar; kai nereikia – "false" (mažesnis atakos paviršius, OWASP A02)
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  db:
+    environment:
+      # Developer laida – tik kūrimui; viešam serveriui – nemokama Express (DB iki 50 GB, ~1,4 GB atminties).
+      MSSQL_PID: "Express"
+    logging: *logging
+
+volumes:
+  caddy_data:
+  caddy_config:

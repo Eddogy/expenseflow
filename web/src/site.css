@@ -1,0 +1,6750 @@
+/* ============================================================================
+   ExpenseFlow – vienintelis svetainės stilių failas.
+   Komponentai naudoja tik className, inline stilių nėra (tikrina „npm run lint“).
+   Tema „Miškas“: šviesi (numatytoji) ir tamsi.
+   ============================================================================ */
+
+/* ============================================================================
+   ŠRIFTAI
+   IBM Plex (SIL OFL) iš savų failų, ne iš Google Fonts – be užklausų trečiosioms šalims.
+   „latin-ext“ dalyje – lietuviškos raidės; naršyklė siunčiasi tik reikalingas dalis.
+   ============================================================================ */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/ibm-plex-sans-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/ibm-plex-sans-latin-ext-500-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./assets/fonts/ibm-plex-sans-latin-ext-600-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./assets/fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/ibm-plex-sans-latin-ext-700-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/ibm-plex-sans-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* IBM Plex Mono – sumoms ir kodams (visi skaitmenys vienodo pločio, todėl stulpeliai lygūs) */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/ibm-plex-mono-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/ibm-plex-mono-latin-ext-500-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ============================================================================
+   SPALVOS IR DYDŽIAI (šviesi tema)
+   Kontrastas (WCAG AA): tekstas ant paviršių ≥ 7:1, pagalbinis tekstas ≥ 4,5:1.
+   ============================================================================ */
+:root {
+  color-scheme: light;
+
+  /* --- Fonai ir paviršiai --- */
+  --bg: #eef4f1;
+  --surface: #ffffff; /* kortelės, lentelės */
+  --surface-2: #f5f9f7; /* antraeilis paviršius (pvz., „Atšaukti“) */
+  --surface-3: #e9f1ed; /* užvedus pelę */
+  --border: #dce7e1;
+  --border-strong: #c2d4ca; /* mygtukų ir laukų rėmelis */
+
+  /* --- Tekstas --- */
+  --text: #142a21;
+  --text-strong: #07140e; /* antraštės */
+  --muted: #4d6358; /* paaiškinimai, datos */
+
+  /* --- Pagrindinė (žalia) spalva --- */
+  /* Baltas tekstas ant šios žalios – 5,02:1 (WCAG AA reikalauja ≥ 4,5:1). */
+  --primary: #0b7f56;
+  --primary-hover: #0a734e;
+  --on-primary: #ffffff;
+  --primary-line: #93d4b6;
+  --primary-glow: rgb(13 138 94 / 35%);
+  --link: #0a6b48; /* ≥ 4,5:1 su balta */
+  --focus: #0d8a5e;
+
+  /* --- Meniu juosta: tamsi abiejose temose --- */
+  --nav-bg: #0b1a14;
+  --nav-border: #17291f;
+  --nav-pop: #102319; /* naudotojo langelio fonas */
+  --nav-divider: #1f342a; /* skyriklis tarp meniu grupių */
+  --nav-text: #c9dad1;
+  --nav-hover: rgb(255 255 255 / 5%);
+  --nav-active: rgb(61 220 151 / 11%);
+  --nav-accent: #3ddc97; /* linija po aktyviu punktu, žodis „Flow“ */
+  --nav-muted: #7f988b; /* ikonos, grupių pavadinimai */
+  --nav-hover-2: rgb(255 255 255 / 9%);
+
+  /* --- Lentelės, laukai, būsenos --- */
+  --row-hover: #f3f8f5;
+  --input-bg: #ffffff;
+  /* Laukų rėmelis – 3,74:1 su balta (WCAG 1.4.11 ≥ 3:1); --border-strong tam per blankus. */
+  --input-border: #74897e;
+  --primary-ring: rgb(11 127 86 / 18%); /* žiedas aplink aktyvų lauką */
+  --danger: #b4473d; /* klaidų tekstas (5,4:1 su balta) */
+  --chart-done: #1d6b4c; /* diagrama: patvirtinta */
+  --chart-wait: #9fb4c8; /* diagrama: laukia sprendimo */
+  --primary-soft: #def3e9; /* taškų aureolė laiko juostoje */
+  /* Įspėjimo pranešimas (Notice); tekstas 8,96:1 */
+  --warning-bg: #fff6df;
+  --warning-line: #f0d496;
+  --warning-text: #5f3e00;
+  --warning: #8a5a00; /* „!“ apskritimas įspėjimo žymėje */
+  --on-warning: #ffffff;
+  /* Būsenų ženklai. Tekstas šalia ženklo lieka tamsus (--text-strong), spalvą turi tik ženklas. */
+  --st-pending: #c4842a;
+  --st-approved: #1f9d6a;
+  --st-rejected: #cf6a5f;
+  --st-paid: #0b7f56;
+  --st-todo: #bccdc3; /* nepasiektas žingsnis: taško rėmelis */
+  --st-todo-line: #d3e0d8;
+  --st-on: #ffffff; /* „×“ ant spalvoto taško */
+
+  --content-w: 1520px; /* didžiausias turinio plotis */
+  --radius: 8px; /* mygtukai ir laukai */
+  --radius-lg: 10px; /* kortelės */
+  /* Kortelės be šešėlio – paviršių nuo fono skiria rėmelis. */
+  --shadow: none;
+  --shadow-lg: 0 30px 80px -24px rgb(10 40 28 / 30%); /* ištraukiamas meniu */
+  --font: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --mono: 'IBM Plex Mono', 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
+}
+
+/* ============================================================================
+   TAMSI TEMA – data-theme="dark" ant <html> (nustato lib/theme.ts)
+   ============================================================================ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Fonas tamsesnis už juostą (--nav-bg), kad jos riba aiškiai matytųsi */
+  --bg: #050b08;
+  --surface: #0e1814;
+  --surface-2: #13201a;
+  --surface-3: #1a2a22;
+  --border: #1d2e26;
+  --border-strong: #2b4237;
+
+  --text: #dce9e2;
+  --text-strong: #f3faf6;
+  --muted: #8ea69a;
+
+  --primary: #3ddc97;
+  --primary-hover: #6ae8b0;
+  --on-primary: #03140c; /* tamsus tekstas ant mėtos; keičia ir logotipo čekio spalvą */
+  --primary-line: rgb(61 220 151 / 38%);
+  --primary-glow: rgb(61 220 151 / 45%);
+  --link: #6fe3ad;
+  --focus: #7cf0bd;
+
+  /* Juosta ir iššokantys elementai šviesesni už foną – kitaip tamsiame fone susilieja */
+  --nav-bg: #0f2119;
+  --nav-border: #1a2c23;
+  --nav-pop: #1a3026;
+  --nav-divider: #2b4237;
+
+  --row-hover: #12201a;
+  --input-bg: #0b1511;
+  --input-border: #55766a; /* 3,7:1 su lauko fonu */
+  --primary-ring: rgb(61 220 151 / 22%);
+  --danger: #ff8f86;
+  --chart-done: #3aa57a;
+  --chart-wait: #6f8499;
+  --primary-soft: rgb(61 220 151 / 12%);
+  --warning-bg: rgb(244 197 90 / 9%);
+  --warning-line: rgb(244 197 90 / 32%);
+  --warning-text: #f7dc9b;
+  --warning: #f4c55a;
+  --on-warning: #1d1500;
+  /* Būsenų spalvos šviesesnės (≥ 6,8:1 su fonu); tamsi „apmokėta“ čia nesimatytų */
+  --st-pending: #e8ac57;
+  --st-approved: #4fe0a0;
+  --st-rejected: #f19287;
+  --st-paid: #3ddc97;
+  --st-todo: #3b5247;
+  --st-todo-line: #2b4237;
+  --st-on: #0e1814;
+
+  /* Ir tamsioje temoje kortelės be šešėlio; --shadow-lg lieka iššokančioms dalims */
+  --shadow: none;
+  --shadow-lg: 0 30px 80px -20px rgb(0 0 0 / 70%);
+}
+
+/* ============================================================================
+   PAGRINDAI
+   ============================================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Pasukus telefoną naršyklė nekeičia teksto dydžio */
+  -webkit-text-size-adjust: 100%;
+  /* Fokusuotas elementas neturi likti po prilipusia juosta (WCAG 2.4.11) */
+  scroll-padding-top: 5rem;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+  color: var(--text-strong);
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.panel h2 {
+  margin-top: 0;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--primary-hover);
+}
+
+/* Fokuso rėmelis rodomas tik naudojant klaviatūrą */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   PAGALBINĖS KLASĖS
+   ============================================================================ */
+
+.muted {
+  color: var(--muted);
+}
+
+/* Ikona perima šalia esančio teksto dydį ir spalvą (currentColor) */
+.icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   LOGOTIPAS (Logo)
+   ============================================================================ */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.logo-mark {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+/* Plytelės gradientas ir čekio spalva – skyriuje „Logotipas“ failo pabaigoje */
+
+.logo-text {
+  color: var(--text-strong);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.logo-text b {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* ============================================================================
+   PUSLAPIO ANTRAŠTĖ (PageHeader): pavadinimas kairėje, veiksmai dešinėje
+   ============================================================================ */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.page-head h1 {
+  margin: 0;
+}
+
+.page-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ============================================================================
+   RĖMAS (Layout): meniu juosta, turinys, poraštė
+   ≤ 1180 px meniu tampa ištraukiamu (žr. skyrių apie siauresnius ekranus).
+   ============================================================================ */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh; /* iOS: 100vh neįskaičiuoja adreso juostos, dvh – tikrasis matomas aukštis */
+}
+
+/* „Pereiti prie turinio“: paslėpta virš ekrano, matoma gavus fokusą */
+.skip-link {
+  position: absolute;
+  top: -4rem;
+  left: 1rem;
+  z-index: 60; /* virš meniu juostos */
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1rem;
+  color: var(--on-primary);
+}
+
+/* Meniu juosta – viena eilutė: logotipas | meniu | „Nauja išlaida“ | naudotojas */
+.app-header {
+  --bar-h: 3.5rem; /* naudoja ir naudotojo langelis */
+  position: sticky; /* meniu visada matomas (NF1) */
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-areas: 'brand nav cta bell user';
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  column-gap: 1.25rem;
+  min-height: var(--bar-h);
+  /* Plačiame ekrane juostos turinys lygiuojamas su .app-main */
+  padding: 0 max(2.5rem, calc((100% - var(--content-w)) / 2 + 2.5rem));
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--nav-border);
+  color: var(--nav-text);
+}
+
+/* Logotipas ir ✕ (✕ matomas tik ištraukiamame meniu) */
+.menu-head {
+  display: flex;
+  grid-area: brand;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ✕ rodomas tik ištraukiamame meniu (@media žemiau) */
+.menu-head .menu-close {
+  display: none;
+}
+
+.brand:hover {
+  color: inherit;
+}
+
+/* Tamsioje juostoje logotipo tekstas baltas, „Flow“ – šviesiai žalias */
+.app-header .logo-text,
+.topbar .logo-text,
+.public-bar .logo-text,
+.auth-hero .logo-text {
+  color: #fff;
+}
+
+.app-header .logo-text b,
+.topbar .logo-text b,
+.public-bar .logo-text b,
+.auth-hero .logo-text b {
+  color: var(--nav-accent);
+}
+
+/* Meniu punktai vienoje eilutėje; siaurame lange persikelia į kitą */
+.main-nav {
+  display: flex;
+  grid-area: nav;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Grupė kompiuteryje nematoma – reikalinga ekrano skaityklei ir telefono meniu */
+.nav-group,
+.nav-items {
+  display: flex;
+  align-items: center;
+}
+
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--bar-h); /* per visą juostos aukštį, kad linija būtų ties juostos apačia */
+  padding: 0 0.6rem;
+  color: var(--nav-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+
+.nav-link:hover {
+  color: #fff;
+}
+
+/* Klasę „active“ prideda NavLink */
+.nav-link.active {
+  color: #fff;
+}
+
+/* Aktyvaus punkto linija apačioje */
+.nav-link.active .nav-mark {
+  content: '';
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0;
+  left: 0.7rem;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--nav-accent);
+  box-shadow: 0 0 12px var(--nav-accent);
+}
+
+/* Grupės užrašas matomas tik ištraukiamame meniu; juostoje paslėptas, bet lieka ekrano skaityklei */
+.nav-title {
+  display: none;
+  margin: 0 0 0.3rem;
+  padding: 0 0.75rem;
+  color: var(--nav-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Ikonos juostoje paslėptos; ištraukiamame meniu rodomos (@media žemiau) */
+.nav-link .icon {
+  display: none;
+  width: 18px;
+  height: 18px;
+  color: var(--nav-muted);
+  transition: color 0.15s;
+}
+
+.nav-link:hover .icon {
+  color: var(--nav-text);
+}
+
+.nav-link.active .icon {
+  color: var(--nav-accent);
+}
+
+/* „Nauja išlaida“ juostoje – kontūrinis mygtukas; ištraukiamame meniu – užpildytas */
+.app-header .menu-cta {
+  grid-area: cta;
+  min-height: 34px;
+  background: transparent;
+  border-color: var(--nav-accent);
+  color: var(--nav-accent);
+}
+
+.app-header .menu-cta:hover:not(:disabled) {
+  background: rgb(61 220 151 / 12%);
+  color: var(--nav-accent);
+}
+
+/* Juostoje mygtukas mažesnis, kad meniu punktams liktų vietos */
+@media (min-width: 1181px) {
+  .app-header .menu-cta {
+    gap: 0.35rem;
+    min-height: 32px;
+    padding-inline: 0.7rem;
+    font-size: 0.85rem;
+  }
+
+  .app-header .menu-cta .icon {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* 1181–1440 px: buhalterio 8 punktai vos telpa, todėl juosta suspaudžiama */
+@media (min-width: 1181px) and (max-width: 1440px) {
+  .app-header {
+    padding-inline: 1.25rem;
+    column-gap: 0.75rem;
+  }
+
+  .nav-link {
+    padding-inline: 0.4rem;
+  }
+
+  /* Linija po aktyviu punktu – užrašo pločio */
+  .nav-link.active .nav-mark {
+    right: 0.5rem;
+    left: 0.5rem;
+  }
+}
+
+/* 1181–1279 px: dar mažesnis šriftas ir tarpai, kad viskas tilptų vienoje eilutėje */
+@media (min-width: 1181px) and (max-width: 1279px) {
+  .app-header {
+    padding-inline: 1rem;
+    column-gap: 0.5rem;
+  }
+
+  .nav-link {
+    padding-inline: 0.3rem;
+    font-size: 0.82rem;
+  }
+
+  .nav-link.active .nav-mark {
+    right: 0.4rem;
+    left: 0.4rem;
+  }
+}
+
+/* 1281–1440 px: tarpas tarp punktų tolygiai auga nuo 0,4 iki 0,6 rem */
+@media (min-width: 1281px) and (max-width: 1440px) {
+  .app-header {
+    --nav-pad: clamp(0.4rem, calc(0.4rem + (100vw - 1280px) * 0.02), 0.6rem);
+  }
+
+  .nav-link {
+    padding-inline: var(--nav-pad);
+  }
+
+  .nav-link.active .nav-mark {
+    right: calc(var(--nav-pad) + 0.1rem);
+    left: calc(var(--nav-pad) + 0.1rem);
+  }
+}
+
+/* Temos jungiklis (naudotojo ir ištraukiamame meniu) */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nav-text);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.theme-toggle .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--nav-muted);
+}
+
+.theme-toggle:hover {
+  background: var(--nav-hover-2);
+  color: #fff;
+}
+
+/* ---- Varpelis (AttentionBell): laukiantys darbai ---- */
+.bell-desktop {
+  grid-area: bell;
+}
+
+.bell-btn {
+  position: relative;
+}
+
+/* Skaičius prie meniu punkto – rami piliulė; raudona lieka tik varpeliui */
+.nav-count {
+  min-width: 1.25rem;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 14%);
+  color: var(--nav-text);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2rem;
+  text-align: center;
+}
+
+.bell-count {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  /* Raudona abiejose temose: juosta visada tamsi, o tamsios temos --danger baltam skaičiui per šviesi */
+  background: #c62828;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.05rem;
+  text-align: center;
+}
+
+/* Kaip .user-panel, tik platesnis */
+.bell-panel {
+  width: 22rem;
+}
+
+/* max-height – langelis neišlenda už ekrano apačios */
+.bell-panel:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--bar-h) - 1rem);
+}
+
+.bell-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem 0.65rem 0.6rem;
+  border-bottom: 1px solid var(--nav-divider);
+  font-weight: 600;
+}
+
+.bell-title-count {
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--nav-hover-2);
+  font-size: 0.8rem;
+}
+
+/* Slenka tik sąrašas; overscroll-behavior – kartu neslenka puslapis */
+.bell-list {
+  display: grid;
+  gap: 0.1rem;
+  min-height: 0;
+  padding-top: 0.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.bell-empty {
+  margin: 0;
+  padding: 0.75rem 0.65rem;
+  color: var(--nav-muted);
+  font-size: 0.9rem;
+}
+
+/* Dvi klasės, kad laimėtų prieš .account-link { display: block } žemiau */
+.account-link.bell-item {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.bell-item-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.bell-item-note {
+  color: var(--nav-muted);
+  font-size: 0.8rem;
+}
+
+.bell-all {
+  margin-top: 0.3rem;
+  border-top: 1px solid var(--nav-divider);
+  border-radius: 0 0 8px 8px;
+  font-size: 0.85rem;
+}
+
+/* ---- Naudotojo meniu (UserMenu) ---- */
+.user-menu {
+  grid-area: user;
+}
+
+.user-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--nav-divider);
+  border-radius: 50%;
+  background: var(--nav-hover);
+  color: #fff;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.user-trigger:hover {
+  background: var(--nav-hover-2);
+}
+
+/* Langelį atidaro useDropdown (veikia ir senuose iPhone); pozicija – po juosta, lygiuota su jos turiniu */
+.user-panel {
+  position: fixed;
+  z-index: 50;
+  inset: auto;
+  top: calc(var(--bar-h) + 0.25rem);
+  right: max(2.5rem, calc((100vw - var(--content-w)) / 2 + 2.5rem));
+  width: 17rem;
+  margin: 0;
+  padding: 0.4rem;
+  background: var(--nav-pop);
+  border: 1px solid var(--nav-divider);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  color: var(--nav-text);
+}
+
+.user-panel[hidden] {
+  display: none;
+}
+
+.account-head {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0.65rem 0.65rem;
+  margin-bottom: 0.3rem;
+  border-bottom: 1px solid var(--nav-divider);
+}
+
+.account-head strong {
+  color: #fff;
+  font-size: 0.92rem;
+}
+
+.account-head span {
+  color: var(--nav-muted);
+  font-size: 0.8rem;
+}
+
+.account-link {
+  display: block;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  color: var(--nav-text);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.account-link:hover {
+  background: var(--nav-hover-2);
+  color: #fff;
+}
+
+/* Demonstracinio vaidmens pasirinkimas; fieldset + legend – grupės pavadinimas ekrano skaityklei */
+.account-roles {
+  min-width: 0;
+  margin: 0.3rem 0 0;
+  padding: 0.65rem 0 0.2rem;
+  border: 0;
+  border-top: 1px solid var(--nav-divider);
+}
+
+.account-roles legend {
+  padding: 0 0.65rem;
+  color: var(--nav-muted);
+  font-size: 0.78rem;
+}
+
+.account-role {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  color: var(--nav-text);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.account-role input {
+  margin: 0;
+  accent-color: var(--nav-accent);
+}
+
+.account-role:hover {
+  background: var(--nav-hover-2);
+  color: #fff;
+}
+
+/* Pasirinktas vaidmuo matomas ir be spalvų */
+.account-role:has(input:checked) {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Ištraukiamo meniu apatinė dalis – tik telefone */
+.account-inline {
+  display: none;
+}
+
+/* Mygtukas tik su ikona (☰, ✕): 36×36 px – patogu paspausti pirštu */
+.icon-btn {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--nav-muted);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.icon-btn .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.icon-btn:hover {
+  background: var(--nav-hover-2);
+  color: #fff;
+}
+
+/* Siaura juosta su ☰ – tik telefone (@media žemiau) */
+.topbar {
+  display: none;
+}
+
+/* Tamsus fonas už ištraukiamo meniu */
+.backdrop {
+  display: none;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-w);
+  margin: 0 auto;
+  padding: 2.25rem 2.5rem 2.5rem;
+}
+
+/* Klaidos puslapis – be bendro rėmo */
+.error-page {
+  max-width: 560px;
+  padding-top: 6vh;
+}
+
+.error-page .logo {
+  margin-bottom: 1.5rem;
+}
+
+/* Techninė informacija (tik kūrimo režime) */
+.error-details {
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.error-details summary {
+  cursor: pointer;
+}
+
+.error-details pre {
+  margin: 0.75rem 0 0;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+/* Fokusas po „Pereiti prie turinio“ – be rėmelio */
+.app-main:focus {
+  outline: none;
+}
+
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  width: 100%;
+  max-width: var(--content-w);
+  margin: 0 auto;
+  padding: 1.1rem 2.5rem 1.6rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.app-footer a {
+  color: var(--muted);
+}
+
+/* ============================================================================
+   PRISIJUNGIMO RĖMAS (AuthLayout): prisijungimas, registracija – be meniu.
+   Kairėje tamsi juosta su čekiu, dešinėje forma; ≤ 900 px lieka tik forma.
+   ============================================================================ */
+.auth-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* minmax(0, …) – ilgas tekstas neišpučia stulpelio */
+  min-height: 100vh;
+  min-height: 100dvh; /* telefone – be šuolių, kai dingsta adreso juosta */
+}
+
+/* Ta pati tamsi spalva kaip meniu juosta */
+.auth-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  /* Tarpai pagal ekrano aukštį – nešiojamame kompiuteryje telpa be slinkimo */
+  padding: clamp(1.5rem, 4vh, 3rem) clamp(2rem, 5vw, 4rem);
+  overflow: hidden; /* pasuktas čekis neišlenda už juostos */
+  background: var(--nav-bg);
+  color: var(--nav-text);
+}
+
+.auth-hero h2 {
+  max-width: 16ch; /* antraštė laužoma į trumpas eilutes */
+  margin: clamp(0.5rem, 4vh, 3rem) 0 0.8rem;
+  color: #fff;
+  /* Imamas mažesnis iš pločio ir aukščio dydžių – žemame ekrane antraštė neperaukšta */
+  font-size: clamp(1.7rem, min(1.2rem + 2vw, 5.4vh), 2.8rem);
+  line-height: 1.12;
+}
+
+.auth-lead {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--nav-muted);
+  font-size: 1.05rem;
+}
+
+/* Popierinis kvitas: šiltai balta, mono šriftas, šiek tiek pasuktas */
+.auth-receipt {
+  position: relative;
+  align-self: center;
+  width: 22em; /* dydžiai em – čekis mastelinamas kartu su šriftu */
+  margin-top: auto;
+  padding: 1.4em 1.6em 1.9em;
+  background: #fffefa;
+  color: #2b2b2b;
+  font-family: 'IBM Plex Mono', monospace;
+  /* Čekio dydis pagal ekrano aukštį, kad tilptų su dantytu kraštu */
+  font-size: clamp(0.56rem, 1.45vh, 0.75rem);
+  line-height: 1.55;
+  transform: rotate(-5deg);
+  /* Dantytas apatinis kraštas (nuplėštas kvitas) */
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}
+
+.auth-receipt p {
+  margin: 0;
+}
+
+.auth-receipt .rc {
+  text-align: center;
+}
+
+.auth-receipt .rb,
+.auth-receipt .tot {
+  font-weight: 600;
+}
+
+.auth-receipt .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.auth-receipt hr {
+  margin: 0.6em 0;
+  border: none;
+  border-top: 1px dashed #b9b4a8;
+}
+
+/* Antspaudas „PATVIRTINTA“ */
+.auth-stamp {
+  position: absolute;
+  top: 13em;
+  right: 1.1em;
+  padding: 0.35em 0.9em 0.3em;
+  border: 3px solid #2e7d46;
+  border-radius: 8px;
+  color: #2e7d46;
+  font-family: inherit;
+  font-size: 1.15em;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  text-align: center;
+  opacity: 0.88;
+  transform: rotate(-12deg);
+}
+
+.auth-stamp small {
+  display: block;
+  font-size: 0.72em;
+  letter-spacing: 0.5px;
+}
+
+/* Dešinė dalis: kortelė per vidurį, poraštė apačioje */
+.auth-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 1rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 26rem;
+  margin-block: auto;
+  padding: clamp(1.25rem, 3.5vh, 2rem) 1.75rem;
+}
+
+/* Logotipas kortelėje – tik telefone */
+.auth-brand {
+  display: none;
+  margin-bottom: 1.5rem;
+}
+
+.auth-intro {
+  margin: 0 0 1.4rem;
+  color: var(--muted);
+}
+
+/* Mygtukas per visą formos plotį */
+.btn-block {
+  width: 100%;
+  margin-top: 0.4rem;
+}
+
+.auth-links {
+  margin: 1.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.auth-footer {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.auth-footer a {
+  color: var(--muted);
+}
+
+/* ≤ 900 px: lieka tik forma su logotipu */
+@media (max-width: 900px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-hero {
+    display: none;
+  }
+
+  .auth-brand {
+    display: block;
+  }
+
+  .auth-card {
+    margin-block: 6vh auto; /* telefone – arčiau viršaus, kad klaviatūra neuždengtų laukų */
+  }
+}
+
+/* ============================================================================
+   MYGTUKAI: .btn – forma, .btn-primary / .btn-ghost – spalva
+   ============================================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 40px; /* patogu paspausti pirštu */
+  padding: 0 1.05rem;
+  border: 1px solid transparent; /* variantai keičia rėmelio spalvą nekeisdami dydžio */
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none; /* ir nuorodoms su .btn */
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s,
+    transform 0.06s;
+}
+
+/* Paspaudus mygtukas nusileidžia 1 px */
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Pagrindinis veiksmas (vienas puslapyje) */
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  color: var(--on-primary);
+}
+
+/* Antraeilis veiksmas (pvz., „Atšaukti“) */
+.btn-ghost {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: var(--primary-line);
+  color: var(--text-strong);
+}
+
+/* ============================================================================
+   PAVIRŠIAI – kortelė
+   ============================================================================ */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+/* Vidinis tarpas atskirai – kortelė gali būti ir be jo (pvz., su lentele iki kraštų) */
+.panel-body {
+  padding: 1.3rem 1.45rem;
+}
+
+/* ============================================================================
+   BŪSENOS (StatusBadge, StatusStamp, StatusSteps)
+   Kelio juosta: Pateikta → Patvirtinta → Apmokėta (arba Atmesta). Būseną rodo ne vien
+   spalva – skiriasi ir taško forma, visada yra žodis. Spalva perduodama kintamuoju --c.
+   ============================================================================ */
+.status-pateikta {
+  --c: var(--st-pending);
+}
+
+.status-patvirtinta {
+  --c: var(--st-approved);
+}
+
+.status-atmesta {
+  --c: var(--st-rejected);
+}
+
+.status-apmoketa {
+  --c: var(--st-paid);
+}
+
+/* Kompaktiškas žymuo: kelio juosta ir žodis; spalvą turi tik juosta */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text-strong);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-track {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Kelio taškas: žingsnis įveiktas */
+.status-node {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--c);
+  border-radius: 50%;
+  background: var(--c);
+}
+
+/* Dabartinis žingsnis: žiedas */
+.status-node.is-now {
+  width: 13px;
+  height: 13px;
+  border-width: 3px;
+  background: transparent;
+}
+
+/* Nepasiektas žingsnis */
+.status-node.is-todo {
+  border-color: var(--st-todo);
+  background: transparent;
+}
+
+/* Atmesta: raudonas taškas su „×“ */
+.status-node.is-x {
+  position: relative;
+  width: 15px;
+  height: 15px;
+}
+
+.status-node.is-x::before,
+.status-node.is-x::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--st-on);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.status-node.is-x::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* Linija tarp taškų */
+.status-link {
+  width: 9px;
+  height: 2px;
+  background: var(--st-todo-line);
+}
+
+.status-link.is-on {
+  background: var(--c);
+}
+
+/* Būsenų skirtukai (StatusTabs) – radijo mygtukų grupė; <input> paslėptas, matomas .status-tab-face */
+.status-tabs {
+  display: flex;
+  gap: 0.2rem;
+  min-width: 0; /* fieldset pagal nutylėjimą nesitraukia – telefone išplėstų puslapį */
+  margin: 0 0 0.9rem;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden; /* kitaip dėl -1px atsiranda vertikali slinkties juosta */
+  scrollbar-width: none; /* dalinai matomas paskutinis skirtukas rodo, kad yra daugiau */
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.status-tabs::-webkit-scrollbar {
+  display: none; /* tas pats Chrome / Safari */
+}
+
+.status-tab {
+  position: relative; /* kad .visually-hidden liktų skirtuko viduje */
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.status-tab-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: -1px; /* apatinė linija uždengia bendrą grupės liniją */
+  padding: 0.6rem 0.85rem 0.65rem;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    color 0.12s,
+    border-color 0.12s;
+}
+
+.status-tab:hover .status-tab-face {
+  color: var(--text-strong);
+}
+
+/* Pasirinktas skirtukas */
+.status-tab input:checked + .status-tab-face {
+  border-bottom-color: var(--primary);
+  color: var(--text-strong);
+}
+
+/* Klaviatūros fokusas (rodyklės perjungia skirtukus) */
+.status-tab input:focus-visible + .status-tab-face {
+  border-radius: 6px;
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.status-tab-count {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-tab input:checked + .status-tab-face .status-tab-count {
+  color: var(--text-strong);
+}
+
+
+/* ============================================================================
+   LENTELĖS (ExpenseTable)
+   ============================================================================ */
+/* Lentelės dėžutė: telefone slenka į šoną */
+.table-wrap {
+  /* Kad .visually-hidden liktų lentelės viduje ir neišplėstų puslapio telefone */
+  position: relative;
+  margin-bottom: 1rem;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+table.data th,
+table.data td {
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+/* Antraštė pritemdyta – atskiria nuo duomenų, bet su jais nekonkuruoja */
+table.data thead th {
+  background: transparent;
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+table.data tbody tr {
+  transition: background-color 0.12s;
+}
+
+table.data tbody tr:hover {
+  background: var(--row-hover);
+}
+
+/* Paskutinė eilutė be linijos – ją daro dėžutės rėmelis */
+table.data tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+/* Nuorodos lentelėje tamsios, be pabraukimo. :not(.btn) – kitaip perrašytų mygtuko
+   teksto spalvą (tamsioje temoje kontrastas būdavo 1,7:1). */
+table.data a:not(.btn) {
+  color: var(--text-strong);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+table.data a:not(.btn):hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+/* Numeris mažas, bet paspaudimo plotas didesnis: padding kompensuojamas neigiamu margin */
+.id-link {
+  display: inline-block;
+  padding: 0.55rem 0.6rem;
+  margin: -0.55rem -0.6rem;
+}
+
+/* ----------------------------------------------------------------------------
+   SPAUDŽIAMA EILUTĖ (ClickableRow): paspaudus eilutę atsidaro įrašas, bet tekstą galima pažymėti.
+   Langeliai su data-copy (IBAN, kodai, el. paštas) eilutės neatidaro – žymeklis ten tekstinis.
+   ---------------------------------------------------------------------------- */
+.row-clickable {
+  cursor: pointer;
+}
+
+.row-clickable [data-copy] {
+  cursor: text;
+}
+
+/* Tylus veiksmas eilutės gale („Spręsti →“) */
+table.data a.row-action {
+  color: var(--link);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+table.data tr:hover a.row-action {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+/* Skaičiai dešinėje, vienodo pločio skaitmenys – sumų stulpelis lygus */
+.num {
+  font-family: var(--mono);
+  font-size: 0.93em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+table.data th.num,
+table.data td.num {
+  text-align: right;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.text-danger {
+  color: var(--danger); /* šalia visada yra žodis, ne vien spalva */
+}
+
+/* ============================================================================
+   FILTRAI IR FORMŲ LAUKAI
+   ============================================================================ */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end; /* laukai sulygiuoti apačioje, net jei užrašai skirtingo aukščio */
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.filters .input {
+  min-width: 160px;
+  /* Laukas paveldi užrašo šriftą (font: inherit), todėl grąžiname įprastą dydį ir svorį */
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+
+/* Paieškos laukas užima laisvą vietą */
+.filter-search {
+  flex: 1 1 260px;
+}
+
+/* Varnelė filtrų eilėje: užrašas šalia, aukštis kaip laukų */
+.filters .filters-check {
+  flex-direction: row;
+  align-items: center;
+  min-height: 2.5rem;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+/* „Rasta 3 iš 12“ virš tvirtinimo eilės */
+.queue-count {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* „Apmokėti per banką“ juosta; siaurame ekrane – vienas po kitu */
+.bank-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 0.8rem;
+  padding: 0.7rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-lg);
+}
+
+.bank-bar-text {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+/* Pranešimas po siuntimo: kiekviena išlaida atskiroje eilutėje */
+.bank-lines {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+/* Siauras varnelių stulpelis lentelės kairėje */
+.check-col {
+  width: 2.25rem;
+  text-align: center;
+}
+
+/* Telefone filtrai paslėpti už „Filtrai“ (FilterPanel, <details>) */
+.filter-panel {
+  margin-bottom: 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.filter-panel > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 46px; /* patogu paspausti pirštu */
+  padding: 0 1.1rem;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.filter-panel > summary::-webkit-details-marker {
+  display: none; /* Safari: be standartinio trikampio */
+}
+
+.filter-panel > summary::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.2rem 0 0 auto;
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  transform: rotate(45deg); /* „žemyn“ */
+}
+
+.filter-panel[open] > summary::after {
+  margin-top: 0.2rem;
+  transform: rotate(-135deg); /* „aukštyn“ */
+}
+
+/* Viduje – be atskiros kortelės, tik linija viršuje */
+.filter-panel .filters {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+/* Įjungtų filtrų skaičius ant mygtuko „Filtrai“ */
+.filter-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Bendras formų lauko stilius (<input>, <select>) */
+.input {
+  width: 100%;
+  min-height: 42px; /* patogu paspausti pirštu */
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--input-border); /* ≥ 3:1 – laukas aiškiai matomas */
+  border-radius: var(--radius);
+  background: var(--input-bg);
+  color: var(--text-strong);
+  font: inherit;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+/* Slaptažodžio laukas su mygtuku „rodyti / slėpti“ dešinėje */
+.password-field {
+  position: relative;
+  display: block;
+}
+
+.password-input {
+  padding-right: 2.9rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem; /* paspaudžiamas taikinys ≥ 44 px */
+  border: none;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: var(--text-strong);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.input:hover {
+  border-color: var(--primary);
+}
+
+/* Netinkama reikšmė; ekrano skaityklė tai sužino per aria-invalid */
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+/* Firefox kartais palieka šviesų tekstą ant šviesaus fono, todėl spalvos nurodomos aiškiai */
+select.input option {
+  background-color: var(--input-bg);
+  color: var(--text-strong);
+}
+
+/* Aktyvus laukas: žalias rėmelis ir žiedas */
+.input:focus-visible {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-ring);
+}
+
+/* ============================================================================
+   IŠLAIDOS PERŽIŪRA (ExpenseDetailsPage)
+   ============================================================================ */
+/* Nuoroda „← Mano išlaidos“ virš antraštės */
+.back-link {
+  display: inline-flex;
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+/* Tiek stulpelių, kiek telpa (bent 320 px); min() – 320 px telefone stulpelis traukiasi */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 1.1rem;
+  align-items: start; /* kortelės neištempiamos iki aukščiausios kaimynės */
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+/* „Pavadinimas – reikšmė“ poros (<dl>) */
+.details {
+  display: grid;
+  grid-template-columns: minmax(140px, max-content) 1fr;
+  gap: 0.6rem 1.25rem;
+  margin: 0;
+}
+
+.details dt {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.details dd {
+  margin: 0;
+  color: var(--text-strong);
+}
+
+.amount {
+  color: var(--text-strong);
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.plain-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plain-list li + li {
+  margin-top: 0.5rem;
+}
+
+/* ============================================================================
+   PRANEŠIMAS (Notice)
+   ============================================================================ */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 0 0 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 0.92rem;
+}
+
+.notice .icon {
+  margin-top: 0.12em; /* piktograma sulygiuojama su pirma teksto eilute */
+}
+
+/* Spalvota juostelė kairėje rodo svarbą: gintaro – dėmesio, raudona – nepavyko */
+.notice {
+  background: var(--surface);
+  border-color: var(--border);
+  border-left: 3px solid var(--notice-c, var(--warning));
+  border-radius: 0 var(--radius) var(--radius) 0; /* apvalūs tik dešinieji kampai – juostelė lieka tiesi */
+  color: var(--text);
+}
+
+.notice-warning {
+  --notice-c: var(--warning);
+}
+
+.notice-danger {
+  --notice-c: var(--danger);
+}
+
+/* Pavyko – žalia juostelė */
+.notice-success {
+  --notice-c: var(--primary);
+}
+
+.notice .icon {
+  color: var(--notice-c, var(--warning));
+}
+
+.notice-title {
+  display: block;
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+/* ============================================================================
+   ĮSPĖJIMAI (WarningList)
+   Įspėjimai netrukdo veiksmui (sprendžia žmogus), todėl jie ne raudoni.
+   ============================================================================ */
+.warning-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Įspėjimas – gintarinis žiedas ir trumpas tekstas vienoje eilutėje */
+.warning-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text);
+  font-size: 0.82rem;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.warning-dot {
+  flex-shrink: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid var(--warning);
+  border-radius: 50%;
+}
+
+
+/* ============================================================================
+   SUVESTINĖS KORTELĖS (StatCard, puslapis „Pradžia“). Visa kortelė – nuoroda.
+   ============================================================================ */
+.home-section + .home-section {
+  margin-top: 2rem;
+}
+
+.home-section h2 {
+  margin-bottom: 0.8rem;
+}
+
+/* Diagrama „Išlaidos pagal mėnesį“ (SVG) */
+.chart {
+  margin: 1rem 0 0;
+}
+
+.chart-title {
+  margin-bottom: 0.6rem;
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+}
+
+.chart-axis {
+  stroke: var(--border);
+}
+
+.chart-grid {
+  stroke: var(--border);
+  opacity: 0.8;
+}
+
+/* Stulpeliai kampuoti, vienspalviai */
+.bar-done {
+  fill: var(--chart-done);
+}
+
+.bar-wait {
+  fill: var(--chart-wait);
+}
+
+.chart-value {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chart-label {
+  fill: var(--muted);
+  font-size: 13px;
+}
+
+/* Legenda: spalvotas kvadratėlis per ::before */
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.chart-legend span::before {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.4rem;
+  background: var(--chart-done);
+  content: '';
+  vertical-align: -1px;
+}
+
+.chart-legend .legend-wait::before {
+  background: var(--chart-wait);
+}
+
+.stat-grid {
+  display: grid;
+  /* Dalys bent 13 rem pločio; siaurame ekrane krenta viena po kitos */
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  /* 1 px tarpas parodo fono spalvą kaip skyriklį tarp dalių (veikia ir persikėlus į kitą eilutę) */
+  gap: 1px;
+  overflow: hidden; /* suapvalina plokštės kampus */
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+
+.stat-card:hover {
+  background: var(--row-hover);
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.stat-value {
+  color: var(--text-strong);
+  font-family: var(--mono);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* ============================================================================
+   PUSLAPIAVIMAS (Pagination), MAŽAS MYGTUKAS, PAGALBINĖS KLASĖS
+   ============================================================================ */
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* Mažesnis mygtukas (lentelės eilutėje, puslapiavime) */
+.btn-sm {
+  min-height: 32px;
+  padding: 0 0.75rem;
+  border-radius: 8px;
+  font-size: 0.84rem;
+}
+
+/* Elementai eilute; netilpę persikelia į kitą */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Matoma tik ekrano skaityklei; display: none netiktų – skaityklė irgi nematytų */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================================
+   TUŠČIAS VAIZDAS (Empty)
+   ============================================================================ */
+.empty {
+  padding: 2.25rem 1.5rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ============================================================================
+   SIAURESNI EKRANAI
+   Blokai failo gale sąmoningai: esant vienodam specifiškumui laimi vėlesnė taisyklė.
+   ============================================================================ */
+
+/* ≤ 1180 px: juosta su ☰, meniu ištraukiamas iš kairės */
+@media (max-width: 1180px) {
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.9rem;
+    background: var(--nav-bg);
+    border-bottom: 1px solid var(--nav-border);
+  }
+
+  /* Juosta tampa šoniniu skydu prie kairio krašto */
+  .app-header {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40; /* virš fono (30) ir siauros juostos (20) */
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.1rem;
+    width: min(300px, 86vw);
+    padding: 1.25rem 1rem 1rem;
+    height: 100vh;
+    height: 100dvh; /* iOS: apatinė naršyklės juosta neuždengia „Atsijungti“ */
+    overflow-y: auto;
+    overscroll-behavior: contain; /* slinkimas neperšoka į puslapį */
+    border-right: 1px solid var(--nav-border);
+    border-bottom: none;
+    box-shadow: var(--shadow-lg);
+    /* Uždarytas meniu ir paslėptas (visibility), kad Tab nepatektų į nematomus punktus */
+    visibility: hidden;
+    transform: translateX(-105%);
+    /* Transition čia sąmoningai nėra: keičiant lango plotį per 1180 px ribą juosta „išsitrauktų“.
+       Animacija įjungiama tik po ☰ / ✕ paspaudimo (žemiau). */
+  }
+
+  /* Atidarytas meniu (.nav-open prideda Layout.tsx) */
+  .nav-open .app-header {
+    visibility: visible;
+    transform: none;
+  }
+
+  /* Animacija tik su .nav-animate (~0,3 s po paspaudimo) */
+  .nav-animate .app-header {
+    /* uždarant visibility vėluoja 0,22 s, kad animacija spėtų baigtis */
+    transition:
+      transform 0.22s ease,
+      visibility 0s linear 0.22s;
+  }
+
+  .nav-animate.nav-open .app-header {
+    transition: transform 0.22s ease;
+  }
+
+  .menu-head {
+    padding: 0 0.4rem 0.25rem;
+  }
+
+  .menu-head .menu-close {
+    display: inline-grid; /* ✕ matomas (laimi vėlesnė taisyklė) */
+  }
+
+  .main-nav {
+    flex: 1;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start; /* grupės prasideda viršuje, ne centre */
+    gap: 1.15rem;
+  }
+
+  .nav-items {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0.1rem;
+  }
+
+  .nav-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .nav-title {
+    display: block; /* grupių užrašai matomi tik telefone */
+  }
+
+  .nav-link {
+    gap: 0.75rem;
+    height: auto;
+    padding: 0.55rem 0.75rem;
+    border-radius: 9px;
+    color: var(--nav-text);
+    white-space: normal;
+  }
+
+  .nav-link:hover {
+    background: var(--nav-hover);
+  }
+
+  /* Skaičius – dešiniajame krašte */
+  .nav-count {
+    margin-left: auto;
+  }
+
+  .nav-link.active {
+    background: var(--nav-active);
+  }
+
+  .nav-link .icon {
+    display: block;
+  }
+
+  /* Aktyvaus punkto linija – vertikali, prie kairio skydo krašto */
+  .nav-link.active .nav-mark {
+    top: 9px;
+    right: auto;
+    bottom: 9px;
+    left: -0.95rem;
+    width: 3px;
+    height: auto;
+    border-radius: 0 3px 3px 0;
+  }
+
+  /* Ištraukiamo meniu tvarka kita nei DOM: logotipas, „Nauja išlaida“, punktai, naudotojo dalis */
+  .menu-head {
+    order: 0;
+  }
+
+  .app-header .menu-cta {
+    order: 1;
+    min-height: 40px;
+    margin: 0 0.15rem;
+    background: var(--primary);
+    border-color: transparent;
+    color: var(--on-primary);
+  }
+
+  .app-header .menu-cta:hover:not(:disabled) {
+    background: var(--primary-hover);
+    color: var(--on-primary);
+  }
+
+  .main-nav {
+    order: 2;
+  }
+
+  /* Telefone naudotojo meniu turinys rodomas ištraukiamo meniu apačioje */
+  .user-menu {
+    display: none;
+  }
+
+  .account-inline {
+    display: flex;
+    flex-direction: column;
+    order: 3;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--nav-border);
+  }
+
+  /* Telefone varpelis siauroje juostoje viršuje, ne meniu */
+  .bell-desktop {
+    display: none;
+  }
+
+  /* Varpelis ir „+“ – dešiniajame juostos krašte; tema – ištraukiamo meniu apačioje */
+  .topbar .bell {
+    margin-left: auto;
+  }
+
+  /* Telefone langelis per visą plotį su paraštėmis */
+  .bell-panel {
+    top: 3.6rem;
+    right: 0.75rem;
+    left: 0.75rem;
+    width: auto;
+  }
+
+  /* Langelis prasideda žemiau, todėl ir aukščio riba mažesnė */
+  .bell-panel:not([hidden]) {
+    max-height: calc(100dvh - 4.5rem);
+  }
+
+  /* „+“ žalias – pagrindinis veiksmas; dvi klasės laimi prieš bendrą .icon-btn spalvą */
+  .icon-btn.topbar-add {
+    border-color: var(--nav-accent); /* kaip „Nauja išlaida“ kompiuterio juostoje */
+    background: transparent;
+    color: var(--nav-accent);
+  }
+
+  .icon-btn.topbar-add:hover {
+    background: rgb(61 220 151 / 12%);
+    color: var(--nav-accent);
+  }
+
+  /* Užrašas šalia „+“: siaurame telefone paslėptas (lieka aria-label), nuo 520 px rodomas */
+  .topbar-add-text {
+    display: none;
+  }
+}
+
+@media (min-width: 520px) and (max-width: 1180px) {
+  .icon-btn.topbar-add {
+    display: inline-flex;
+    gap: 0.4rem;
+    width: auto;
+    padding-inline: 0.8rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .topbar-add-text {
+    display: inline;
+  }
+}
+
+@media (max-width: 1180px) {
+
+  /* Tamsus fonas už meniu, žemiau paties meniu (z-index 30 < 40) */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: block;
+    border: none;
+    background: rgb(2 8 5 / 62%);
+    backdrop-filter: blur(2px);
+  }
+}
+
+/* ≤ 960 px: mažesni tarpai */
+@media (max-width: 960px) {
+  .app-main {
+    padding: 1.4rem 1.1rem 2rem;
+  }
+
+  .app-footer {
+    padding: 1rem 1.1rem 1.4rem;
+  }
+}
+
+/* Telefone filtrai po du stulpelius, kad lentelė būtų arčiau viršaus; 320 px ekrane – po vieną.
+   Paieška ir „Išvalyti“ – per visą eilutę. */
+@media (max-width: 640px) {
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  }
+
+  .filters .input {
+    min-width: 0;
+  }
+
+  .filter-search,
+  .filters .btn {
+    grid-column: 1 / -1;
+  }
+
+  /* Telefone „pavadinimas – reikšmė“ vienas po kitu; ilgi žodžiai laužomi */
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem 0;
+  }
+
+  .details dt {
+    margin-top: 0.55rem;
+  }
+
+  .details dd {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* „Mažiau judesio“: animacijos išjungiamos; !important – turi nugalėti bet kurį transition */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
+   SPAUSDINIMAS: tik turinys – be meniu, mygtukų ir filtrų, juodas tekstas ant balto.
+   Fono spalvos nespausdinamos, todėl būsenos remiasi žodžiu ir rėmeliu.
+   ============================================================================ */
+@media print {
+  .skip-link,
+  .topbar,
+  .app-header,
+  .backdrop,
+  .app-footer,
+  .filters,
+  .status-tabs,
+  .pagination,
+  .page-actions,
+  .back-link {
+    display: none;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .app-main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .panel,
+  .table-wrap {
+    border-color: #999;
+    box-shadow: none;
+  }
+
+  .table-wrap {
+    overflow: visible; /* spausdinant slinkimo nėra – lentelė rodoma visa */
+  }
+
+  /* Būsenų juosta ir etapai turi išlikti su spalvomis ir spausdinant */
+  .status-track {
+    print-color-adjust: exact;
+  }
+}
+
+/* ============================================================================
+   DIDELIO KONTRASTO REŽIMAS (forced-colors)
+   Sistema panaikina fonus, todėl taškų užpildui – sisteminės spalvos (CanvasText, Canvas).
+   ============================================================================ */
+@media (forced-colors: active) {
+  .status-node {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+
+  .status-node.is-done,
+  .status-node.is-x {
+    background: CanvasText;
+  }
+
+  .status-link {
+    background: GrayText;
+  }
+
+  .status-link.is-on {
+    background: CanvasText;
+  }
+}
+
+/* ============================================================================
+   SPRENDIMAS (ApprovalDecisionPage) ir bendri formos laukai
+   .field – užrašas, laukas ir užuomina po juo.
+   ============================================================================ */
+/* Įspėjimai po antrašte – tarpas iki turinio (be įspėjimų tarpo nėra) */
+.page-head + .warning-list {
+  margin-bottom: 1.1rem;
+}
+
+/* Tarpas po dviejų stulpelių */
+.grid-2 + .decision,
+.grid-2 + .notice {
+  margin-top: 1.1rem;
+}
+
+.decision h2 {
+  margin-bottom: 0.9rem;
+}
+
+.field {
+  margin-bottom: 1.1rem;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--text-strong);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.field-hint {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* Klaida po lauku – tekstas, ne vien spalva */
+.field-error {
+  margin: 0.4rem 0 0;
+  color: var(--danger);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.field-label .req {
+  color: var(--danger);
+}
+
+/* Keičiamas tik aukštis – ištempimas į šoną sulaužytų kortelę */
+textarea.input {
+  min-height: 5.5rem;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+/* Išlaidos forma: telefone vienas stulpelis, platesniame ekrane – du */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: 1.2rem;
+}
+
+@media (min-width: 720px) {
+  .form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Ilgas laukas (aprašymas, dalyviai) – per abu stulpelius */
+  .form-grid .span-2 {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Datos laukas formoje – per visą stulpelį (filtruose siauresnis) */
+.form-grid .date-field {
+  max-width: none;
+}
+
+.form-grid .date-field-label {
+  color: var(--text-strong);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.date-field-label .req {
+  color: var(--danger);
+}
+
+/* Mygtukai formos apačioje, dešinėje */
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+/* Griaunantis veiksmas (Atmesti): tik rėmelis – pagrindinis veiksmas lieka vienas */
+.btn-danger {
+  background: var(--surface);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ============================================================================
+   APMOKĖJIMAI (PaymentsPage)
+   ============================================================================ */
+/* Antra eilutė tame pačiame langelyje (pvz., data po vardu) */
+.block {
+  display: block;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+/* IBAN – mono šriftu ir nelaužomas, kad būtų lengva palyginti su pavedimu */
+.iban {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  white-space: nowrap;
+}
+
+/* Mokėjimo Nr. laukas ir mygtukas vienoje eilutėje; siaurame ekrane mygtukas nukrenta */
+.pay-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pay-form .input {
+  width: 10.5rem; /* pakanka 14–20 simbolių numeriui */
+}
+
+/* Mokėjimo Nr. didžiosiomis – taip jį išsaugo ir serveris */
+.upper {
+  text-transform: uppercase;
+}
+
+.table-wrap + .field-hint {
+  margin-top: 0.7rem;
+}
+
+/* ============================================================================
+   SKYRIAUS SUVESTINĖ (DepartmentReportPage)
+   ============================================================================ */
+.section-title {
+  margin: 1.6rem 0 0.7rem;
+  font-size: 1.05rem;
+}
+
+/* Pirmas langelis – <th scope="row">, bet atrodo kaip įprastas duomuo */
+table.data tbody th,
+table.data tfoot th {
+  font-weight: 500;
+  text-align: left;
+}
+
+/* „Iš viso“ eilutė */
+table.data tfoot th,
+table.data tfoot td {
+  background: var(--surface-2);
+  border-top: 2px solid var(--border);
+  border-bottom: none;
+  color: var(--text-strong);
+}
+
+.strong {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+/* Mėnesių lentelė (14 stulpelių): pirmas stulpelis prilipęs kairėje slenkant į šoną */
+table.pivot th,
+table.pivot td {
+  padding: 0.6rem 0.55rem;
+  font-size: 0.84rem;
+}
+
+table.pivot tbody th,
+table.pivot tfoot th {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  white-space: nowrap;
+}
+
+table.pivot tfoot th {
+  background: var(--surface-2);
+}
+
+/* ============================================================================
+   MĖNESIO ATASKAITA (MonthlyReportPage)
+   ============================================================================ */
+.page-head + .field-hint {
+  margin: -0.5rem 0 1rem;
+}
+
+/* Skyriaus tarpinė suma */
+table.data tr.subtotal th,
+table.data tr.subtotal td {
+  background: var(--surface-2);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+/* Darbuotojas įtrauktas po savo skyriumi */
+table.data th.indent {
+  padding-left: 1.9rem;
+}
+
+/* ============================================================================
+   KATALOGAI (pardavėjai, projektai, darbuotojai)
+   ============================================================================ */
+/* Siauresnė kortelė peržiūros puslapiuose */
+.narrow {
+  max-width: 44rem;
+}
+
+.narrow + .field-hint,
+.narrow + .section-title {
+  margin-top: 1.2rem;
+}
+
+/* Kodai (PVM, įmonės, IBAN): mono šriftu, nelaužomi */
+.mono {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  white-space: nowrap;
+}
+
+/* „Aktyvus / Neaktyvus“: žodis ir taško forma – ne vien spalva */
+.active-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+.active-badge::before {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 2px solid var(--st-todo);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.active-badge.is-active {
+  color: var(--text-strong);
+}
+
+.active-badge.is-active::before {
+  background: var(--st-approved);
+  border-color: var(--st-approved);
+}
+
+/* Biudžeto juosta (<meter>): appearance: none – vienoda visose naršyklėse */
+.budget {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  white-space: nowrap;
+}
+
+.budget meter {
+  width: 7rem;
+  height: 0.6rem;
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+.budget meter::-webkit-meter-bar {
+  height: 0.6rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+/* Zonos: ≤ 50 % – žalia, 50–80 % – gintaro, > 80 % – raudona */
+.budget meter::-webkit-meter-optimum-value {
+  border-radius: 999px;
+  background: var(--st-approved);
+}
+
+.budget meter::-webkit-meter-suboptimum-value {
+  border-radius: 999px;
+  background: var(--warning);
+}
+
+.budget meter::-webkit-meter-even-less-good-value {
+  border-radius: 999px;
+  background: var(--danger);
+}
+
+.budget meter:-moz-meter-optimum::-moz-meter-bar {
+  background: var(--st-approved);
+}
+
+.budget meter:-moz-meter-sub-optimum::-moz-meter-bar {
+  background: var(--warning);
+}
+
+.budget meter:-moz-meter-sub-sub-optimum::-moz-meter-bar {
+  background: var(--danger);
+}
+
+/* Patvirtinimo langas (<dialog>) */
+.confirm-dialog {
+  max-width: min(28rem, calc(100% - 2rem)); /* telefone langas neliečia ekrano kraštų */
+  max-height: calc(100% - 2rem);
+  overflow-y: auto; /* žemame ekrane turinys slenka lange */
+  padding: 1.4rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.confirm-dialog::backdrop {
+  background: rgb(5 16 11 / 55%);
+}
+
+.confirm-dialog p {
+  margin: 0 0 1.2rem;
+  line-height: 1.5;
+}
+
+/* ============================================================================
+   PASKYROS, PRIVATUMAS, AUDITAS (P17–P21)
+   ============================================================================ */
+/* Ilgas tekstas: eilutė ~70 simbolių – lengviau skaityti */
+.prose {
+  max-width: 46rem;
+}
+
+.prose h2 {
+  margin: 1.8rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.prose p,
+.prose li {
+  line-height: 1.65;
+}
+
+.prose ul {
+  padding-left: 1.3rem;
+}
+
+/* Žymės paskyrų lentelėje (Jūs / Užrakinta / Laukia aktyvavimo) – visada su žodžiu */
+.tag {
+  /* Žymuo – žiedas ir žodis; žiedo spalva (--tag-c) rodo svarbą */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0.7rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.tag::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 2px solid var(--tag-c, var(--st-todo));
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.tag-pending {
+  --tag-c: var(--warning);
+  color: var(--text);
+}
+
+.tag-locked {
+  --tag-c: var(--danger);
+  color: var(--text);
+}
+
+/* Rolių paaiškinimas virš paskyrų lentelės */
+.role-legend {
+  margin: 0 0 0.4rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* Kiekviena rolė – atskira eilutė su žiedu */
+.role-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap; /* „Vadovas · 7 pavaldiniai“ nelaužomas į dvi eilutes */
+}
+
+.role-list li::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 2px solid var(--role-c, var(--st-todo));
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.role-list .role-manager {
+  --role-c: var(--primary);
+}
+
+.role-list .role-extra {
+  --role-c: var(--warning);
+}
+
+/* Vaidmenų pasirinkimas; siaurame ekrane laužoma */
+.role-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start; /* varnelė lieka pirmos eilutės lygyje */
+  gap: 0.5rem;
+  max-width: 100%;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  /* Be nowrap – siaurame telefone užrašas persikelia, o ne išlenda */
+}
+
+
+/* ============================================================================
+   PRIVATUMO PRANEŠIMAS (PrivacyPage)
+   ============================================================================ */
+.privacy-short {
+  max-width: 44rem;
+}
+
+.privacy-short > h2:first-child {
+  margin-top: 0;
+}
+
+/* ============================================================================
+   LENTELĖ → KORTELĖS TELEFONE (.table-stack)
+   Kiekviena eilutė tampa kortele, stulpelio pavadinimas – iš data-label.
+   Tekstinėms lentelėms; skaičių lentelės lieka su slinkimu į šoną.
+   ============================================================================ */
+@media (max-width: 640px) {
+  table.table-stack thead {
+    /* Antraštė paslėpta tik akims – ekrano skaityklei lieka */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  table.table-stack,
+  table.table-stack tbody,
+  table.table-stack tr,
+  table.table-stack td {
+    display: block;
+  }
+
+  table.table-stack tbody tr {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  table.table-stack td {
+    padding: 0.25rem 0;
+    border-bottom: none; /* liniją tarp kortelių daro pati eilutė, ne kiekvienas langelis */
+  }
+
+  table.table-stack td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  /* Pirmas langelis – kortelės pavadinimas */
+  table.table-stack td:first-child {
+    color: var(--text-strong);
+    font-weight: 500;
+  }
+
+  /* KORTELĖS SU EILUTĖMIS (.table-cards): sąrašams, tikrinamiems telefonu.
+     „Pavadinimas: reikšmė“ vienoje eilutėje; .hide-sm stulpeliai telefone nerodomi. */
+  table.table-cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  table.table-cards,
+  table.table-cards tbody,
+  table.table-cards tr {
+    display: block;
+  }
+
+  /* Kortelė ekrano pločio – lentelės 640 px minimumas netaikomas */
+  table.data.table-cards {
+    min-width: 0;
+  }
+
+  table.table-cards tbody tr {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Žyma kairėje (data-label), reikšmė dešinėje; ilgesnis selektorius laimi prieš .num taisykles */
+  table.data.table-cards tbody td {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.2rem 0;
+    border-bottom: none;
+    text-align: left; /* skaičiai prie žymos, ne prie dešinio krašto */
+    white-space: normal;
+  }
+
+  table.table-cards td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  /* Langelis be žymos (pvz., veiksmo nuoroda „Spręsti →“) – per visą plotį */
+  table.data.table-cards tbody td:not([data-label]) {
+    display: block;
+  }
+
+  /* Mažiau svarbūs stulpeliai telefone nerodomi */
+  table.data.table-cards tbody td.hide-sm {
+    display: none;
+  }
+
+  /* Tuščias langelis nerodomas – kitaip liktų žyma be reikšmės */
+  table.data.table-cards tbody td:empty {
+    display: none;
+  }
+}
+
+/* ============================================================================
+   PUSLAPIAVIMAS SU NUMERIAIS (Pagination): « ‹ 1 … 9 10 11 … 20 › »
+   ============================================================================ */
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pager-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pager-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums; /* numeriai nešokinėja */
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+
+.pager-btn:hover {
+  background: var(--row-hover);
+}
+
+/* Einamasis puslapis: mėtinis, tamsus tekstas; pažymėtas ir aria-current */
+.pager-btn.is-current {
+  background: var(--nav-accent);
+  color: #03140c;
+  font-weight: 600;
+  cursor: default;
+}
+
+/* Rodyklės tylios, mėtinis atspalvis tik užvedus */
+.pager-btn:not(.is-current):hover {
+  background: color-mix(in srgb, var(--nav-accent) 18%, transparent);
+}
+
+.pager-gap {
+  padding: 0 0.3rem;
+  color: var(--muted);
+  line-height: 34px;
+}
+
+/* ============================================================================
+   DATOS LAUKAS SU LIETUVIŠKU KALENDORIUMI (DateField)
+   ============================================================================ */
+.date-field {
+  position: relative;
+  flex: 1 1 160px; /* filtrų eilutėje elgiasi kaip kiti laukai */
+  max-width: 220px;
+}
+
+/* Užrašas, kai DateField naudojamas ne filtruose */
+.date-field > label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.date-field .input {
+  min-width: 0;
+  padding-right: 2.5rem; /* vieta ikonai */
+  cursor: pointer; /* paspaudus bet kur atsidaro kalendorius */
+}
+
+/* Ikona dekoratyvi: paspaudimas praeina į lauką */
+.date-field-icon {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 12px; /* (42 px laukas − 18 px ikona) / 2 */
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.date-popup {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  z-index: 40; /* virš lentelių ir filtrų */
+  width: 17.5rem;
+  padding: 0.7rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg); /* plūduriuojančiam langeliui šešėlis reikalingas */
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 400; /* neperimti pusjuodžio užrašo stiliaus */
+  line-height: 1.2;
+}
+
+/* Kalendorius lygiuojamas pagal dešinį kraštą, kai kitaip netilptų */
+.date-popup.is-right {
+  right: 0;
+  left: auto;
+}
+
+.date-head {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.date-title {
+  flex: 1;
+  color: var(--text-strong);
+  font-weight: 600;
+  text-align: center;
+}
+
+.date-nav {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.date-nav:hover {
+  background: var(--row-hover);
+}
+
+.date-weekdays,
+.date-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.date-weekdays span {
+  padding: 0.25rem 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.date-day {
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.date-day:hover {
+  background: var(--row-hover);
+}
+
+/* Šiandien – žalias rėmelis; pasirinkta diena – užpildyta */
+.date-day.is-today {
+  border-color: var(--primary);
+}
+
+.date-day.is-selected {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+
+/* Negalima diena (už ribų): pritemdyta */
+.date-day.is-off {
+  color: var(--muted);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.date-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.date-link {
+  padding: 0.25rem 0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--link);
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.date-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  /* Siaurame ekrane lieka tik rodyklės ir numeriai */
+  .pager-word {
+    display: none;
+  }
+
+  /* Datos laukas per visą eilutę, kad kalendorius neišlįstų už ekrano */
+  .date-field {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+/* ============================================================================
+   LENTELĖS TELEFONE, RIKIAVIMAS, FILTRŲ ŽYMĖS, IEŠKOMAS SĄRAŠAS, SELECT, SLINKTIES JUOSTOS
+   ============================================================================ */
+/* Telefone lentelė išlaiko minimalų plotį ir slenka į šoną, o ne suspaudžia stulpelius */
+@media (max-width: 640px) {
+  table.data {
+    min-width: 40rem;
+  }
+
+  /* Tekstas telefone nelaužomas – eilutė lieka žema, lentelė slenka į šoną */
+  table.data:not(.table-stack) td {
+    white-space: nowrap;
+  }
+
+  table.data.table-stack {
+    min-width: 0; /* tekstinė lentelė telefone virsta kortelėmis */
+  }
+}
+
+/* Rikiuojama antraštė – tikras mygtukas */
+.th-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.th-sort:hover {
+  color: var(--text-strong);
+}
+
+.th-sort-icon {
+  color: var(--border-strong); /* nerikiuoto stulpelio rodyklė – tik užuomina */
+  font-size: 0.8rem;
+}
+
+.th-sort:hover .th-sort-icon {
+  color: var(--muted);
+}
+
+.th-sort.is-active {
+  color: var(--text-strong);
+}
+
+.th-sort.is-active .th-sort-icon {
+  color: var(--primary);
+}
+
+/* Įjungtų filtrų žymės virš lentelės */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.2rem 0.15rem 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-strong);
+  font-size: 0.84rem;
+}
+
+.chip-label {
+  color: var(--muted);
+}
+
+.chip-remove {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.chip-remove:hover {
+  background: var(--row-hover);
+  color: var(--text-strong);
+}
+
+.chip-clear {
+  padding: 0.25rem 0.4rem;
+  border: 0;
+  background: transparent;
+  color: var(--link);
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.chip-clear:hover {
+  text-decoration: underline;
+}
+
+/* Ieškomas sąrašas (Combobox) */
+.combo {
+  position: relative;
+  flex: 1 1 180px;
+  max-width: 260px;
+}
+
+.combo > label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.combo .input {
+  min-width: 0;
+  padding-right: 2.3rem; /* vieta rodyklei */
+}
+
+.combo-icon {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 12px; /* lauko aukštis 42 px, ikona 18 px */
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.combo-list {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  z-index: 40;
+  min-width: 100%;
+  width: max-content; /* ilgi pavadinimai („Lukoil Kaunas Raudondvario pl.“) telpa viena eilute */
+  max-width: min(22rem, 90vw);
+  max-height: 17rem;
+  margin: 0;
+  padding: 0.3rem;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 400; /* neperimti smulkaus pusjuodžio užrašo stiliaus iš filtrų */
+}
+
+.combo-option {
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.combo-option.is-active {
+  background: var(--primary-ring); /* atsarginis variantas senesniems telefonams (iOS < 16.2 nepalaiko color-mix) */
+  background: color-mix(in srgb, var(--primary) 14%, transparent); /* paryškintas: pele ar rodyklėmis */
+}
+
+.combo-option.is-selected {
+  font-weight: 600;
+}
+
+.combo-empty {
+  padding: 0.6rem;
+  color: var(--muted);
+}
+
+/* „Rodyti po 25 / 50 / 100“ puslapiavime */
+.pagination-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.pager-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.pager-size .input {
+  width: auto;
+  min-height: 32px;
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+  font-size: 0.84rem;
+}
+
+/* Savas <select> rodyklės piešinys – visur vienodas; SVG be kintamųjų, todėl tamsiai temai atskiras */
+select.input {
+  appearance: none;
+  padding-right: 2.3rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234d6358' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  background-size: 16px;
+}
+
+:root[data-theme='dark'] select.input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238ea69a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* Plonos slinkties juostos */
+html,
+.table-wrap,
+.combo-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+@media (max-width: 640px) {
+  /* Siaurame ekrane ieškomi sąrašai – per visą eilutę */
+  .combo {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .combo-list {
+    width: 100%;
+  }
+}
+
+/* ============================================================================
+   PASIRINKIMO LANGELIAI IR RADIJO MYGTUKAI
+   Vienodi visose sistemose; tikras <input> lieka – klaviatūra ir ekrano skaityklė veikia.
+   ============================================================================ */
+input[type='checkbox'],
+input[type='radio'] {
+  appearance: none;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-content: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  border: 1.5px solid var(--input-border);
+  border-radius: 5px;
+  background: var(--input-bg);
+  vertical-align: middle;
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+
+input[type='radio'] {
+  border-radius: 50%;
+}
+
+input[type='checkbox']:hover,
+input[type='radio']:hover {
+  border-color: var(--primary);
+}
+
+input[type='checkbox']:checked,
+input[type='radio']:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+/* Varnelė: du kraštai (::after) pasukti */
+input[type='checkbox']:checked::after {
+  content: '';
+  width: 0.55rem;
+  height: 0.3rem;
+  margin-top: -0.1rem;
+  border-bottom: 2px solid var(--on-primary);
+  border-left: 2px solid var(--on-primary);
+  transform: rotate(-45deg);
+}
+
+/* Radijo taškas */
+input[type='radio']:checked::after {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--on-primary);
+}
+
+input[type='checkbox']:disabled,
+input[type='radio']:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Tamsiame naudotojo meniu – meniu spalvos */
+.account-role input {
+  border-color: var(--nav-muted);
+  background: transparent;
+}
+
+.account-role input:checked {
+  background: var(--nav-accent);
+  border-color: var(--nav-accent);
+}
+
+.account-role input:checked::after {
+  background: #03140c;
+}
+
+/* Užuomina – įprastomis raidėmis */
+.upper::placeholder {
+  text-transform: none;
+}
+/* Viešų puslapių rėmas: tamsi juosta su logotipu, be meniu */
+.public-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh; /* iOS: tikrasis matomas aukštis */
+}
+
+.public-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap; /* 320 px ekrane mygtukai nusileidžia į antrą eilutę */
+  gap: 0.5rem 1rem;
+  min-height: 3.5rem;
+  padding: 0.5rem max(2.5rem, calc((100% - var(--content-w)) / 2 + 2.5rem)); /* sulygiuota su turiniu */
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--nav-border);
+  color: var(--nav-text);
+}
+
+.public-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+@media (max-width: 600px) {
+  .public-bar {
+    padding: 0.5rem 1rem;
+  }
+}
+
+/* ============================================================================
+   JUTIKLINIAI EKRANAI
+   iOS priartina puslapį paspaudus lauką, kurio šriftas < 16 px, todėl laukai – 16 px.
+   ============================================================================ */
+@media (pointer: coarse) {
+  /* !important – kai kurie laukai turi mažesnį šriftą; 16 px čia svarbiau */
+  .input {
+    font-size: 16px !important;
+  }
+
+  /* manipulation – dukart palietus nepriartėja, paspaudimas nelaukia 0,3 s (iOS) */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+}
+
+/* Ilgi žodžiai (el. paštai, IBAN) neišplečia puslapio */
+.app-main,
+.content {
+  min-width: 0;
+}
+
+/* Telefone puslapis neslenka į šoną (lentelės slenka savo dėžėse) */
+@media (max-width: 1180px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  /* Atidarius meniu puslapis už jo neslenka (iOS) */
+  html:has(.nav-open) {
+    overflow: hidden;
+  }
+
+  .backdrop {
+    touch-action: none;
+  }
+}
+
+/* ============================================================================
+   BŪSENOS ŽENKLAS (StatusBadge): apskritimas su ženklu, apmokėta – pilnas
+   Tekstas tamsus, spalvą (--c) turi tik ženklas.
+   ============================================================================ */
+.status {
+  gap: 0.5rem;
+  color: var(--text-strong);
+  font-weight: 500;
+}
+
+.status-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--c); /* currentColor piešinyje = būsenos spalva */
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Apmokėta: pilnas apskritimas, varnelė kontrastinė */
+.status-icon .status-fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+.status-icon .status-on-fill {
+  stroke: var(--st-on);
+  stroke-width: 2;
+}
+
+/* ============================================================================
+   MENIU JUOSTELĖS SLYDIMAS (View Transitions)
+   Vardas nav-mark – naršyklė nuslydina seną juostelę į naują.
+   ============================================================================ */
+.nav-mark {
+  display: none;
+}
+
+.nav-link.active .nav-mark {
+  display: block;
+}
+
+/* Tik kompiuterio juostoje; telefone ištraukiamas meniu užsidaro pats */
+@media (min-width: 1181px) {
+  .nav-link.active .nav-mark {
+    view-transition-name: nav-mark;
+  }
+
+  /* Juosta su savo vardu – per perėjimą nemirga kartu su turiniu */
+  .app-header {
+    view-transition-name: app-header;
+  }
+}
+
+/* Senas turinys greitai išblėsta, naujas įsilieja (< 0,2 s) */
+::view-transition-old(root) {
+  animation: vt-out 0.12s ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: vt-in 0.18s ease-out both;
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+::view-transition-group(nav-mark) {
+  animation-duration: 0.26s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
+   TAMSI ANTRAŠTĖS JUOSTA (PageHeader)
+   Tęsiasi nuo meniu per visą plotį; tik rėme su meniu (.app-main).
+   ============================================================================ */
+
+/* Viršutinis tarpas kintamajame – juosta tiek pat pakyla prie meniu */
+.app-main {
+  --main-pt: 2.25rem;
+}
+
+@media (max-width: 960px) {
+  .app-main {
+    --main-pt: 1.4rem;
+  }
+}
+
+/* Visas plotis: box-shadow sklaida nudažo šonus, clip-path nukerpa viršų ir apačią – HTML nekeičiamas */
+.app-main .page-head {
+  margin-top: calc(-1 * var(--main-pt));
+  margin-bottom: 1.75rem;
+  padding: calc(var(--main-pt) + 0.4rem) 0 1.9rem;
+  background: var(--nav-bg);
+  box-shadow: 0 0 0 100vmax var(--nav-bg);
+  clip-path: inset(0 -100vmax);
+  color: #fff;
+}
+
+.app-main .page-head h1 {
+  color: #fff;
+}
+
+.app-main .page-sub {
+  color: var(--nav-text);
+}
+
+/* Būsenos ženklas paantraštėje: žodis šviesus */
+.app-main .page-head .status {
+  color: #fff;
+}
+
+/* „← Atgal“ – irgi juostoje, virš pavadinimo */
+.app-main > .back-link {
+  display: flex;
+  width: max-content;
+  margin: calc(-1 * var(--main-pt)) 0 0;
+  padding: calc(var(--main-pt) + 0.4rem) 0 0.55rem;
+  background: var(--nav-bg);
+  box-shadow: 0 0 0 100vmax var(--nav-bg);
+  clip-path: inset(0 -100vmax);
+  color: var(--nav-text);
+}
+
+.app-main > .back-link:hover {
+  color: #fff;
+}
+
+.app-main > .back-link + .page-head {
+  margin-top: 0;
+  padding-top: 0;
+  clip-path: inset(-2px -100vmax 0); /* užkloja pusės pikselio tarpelį tarp juostų */
+}
+
+/* Antraeiliai mygtukai tamsioje juostoje – permatomi su šviesiu rėmeliu */
+.app-main .page-head .btn-ghost {
+  background: rgb(255 255 255 / 6%);
+  border-color: rgb(255 255 255 / 20%);
+  color: #fff;
+}
+
+.app-main .page-head .btn-ghost:hover:not(:disabled) {
+  background: rgb(255 255 255 / 12%);
+  border-color: rgb(255 255 255 / 32%);
+  color: #fff;
+}
+
+.app-main .page-head .btn-danger {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--st-rejected) 70%, transparent);
+  color: #ffb9b1;
+}
+
+.app-main .page-head .btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--st-rejected) 18%, transparent);
+  color: #fff;
+}
+
+/* Spausdinant – be tamsios juostos */
+@media print {
+  .app-main .page-head,
+  .app-main > .back-link {
+    margin-top: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    clip-path: none;
+    color: #000;
+  }
+
+  .app-main .page-head h1,
+  .app-main .page-head .status {
+    color: #000;
+  }
+}
+
+/* ============================================================================
+   PRADŽIA: fono srautas, pinigų kelias, dvi kortelės, įėjimo animacijos
+   ============================================================================ */
+
+/* Tekstas ir mygtukai virš fono piešinio */
+.app-main .page-head {
+  position: relative;
+}
+
+.page-head-text,
+.page-actions {
+  position: relative;
+  z-index: 1;
+}
+
+.app-main .page-sub b {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Kortelė užlipa ant juostos (neigiama paraštė); position – kad būtų piešiama virš jos */
+.app-main .page-head-overlap {
+  padding-bottom: 5rem;
+  margin-bottom: -3.25rem;
+}
+
+.app-main .page-head-overlap + * {
+  position: relative;
+}
+
+/* ---------- Fono srautas (FlowBackground) ----------
+   Tęsiasi iki dešiniojo ekrano krašto, kairėje išnyksta (mask), kad netrukdytų tekstui. */
+.flow-bg {
+  position: absolute;
+  top: 0;
+  right: calc((100% - 100vw) / 2);
+  width: min(62vw, 980px);
+  height: 100%;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 40%);
+  mask: linear-gradient(90deg, transparent, #000 40%);
+}
+
+.flow-rail,
+.flow-dot {
+  fill: none;
+  vector-effect: non-scaling-stroke; /* linijos storis nepriklauso nuo piešinio ištempimo */
+}
+
+.flow-rail {
+  stroke: rgb(61 220 151 / 9%);
+  stroke-width: 1;
+}
+
+.flow-dot {
+  stroke: rgb(61 220 151 / 90%);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 99; /* visoje linijoje vienas taškas */
+  /* Be drop-shadow: animuojamas filtras perpiešiamas kiekviename kadre ir lėtino puslapius */
+  animation: flow-run 11s linear infinite;
+}
+
+/* Skirtingi greičiai ir pradžios – judėjimas neatrodo mechaniškas */
+.flow-dot-2 {
+  animation-duration: 14s;
+  animation-delay: -6s;
+}
+
+.flow-dot-3 {
+  animation-duration: 9s;
+  animation-delay: -3s;
+}
+
+.flow-dot-4 {
+  animation-duration: 13s;
+  animation-delay: -9s;
+}
+
+@keyframes flow-run {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* ---------- Pinigų kelias (MoneyFlow) ---------- */
+:root {
+  --flow-1: #cfe5d9; /* Pateikta */
+  --flow-2: #3ddc97; /* Patvirtinta */
+  --flow-3: #0b7f56; /* Apmokėta */
+}
+
+:root[data-theme='dark'] {
+  --flow-1: #2c4a3d;
+  --flow-2: #1f9d6a;
+  --flow-3: #3ddc97;
+}
+
+.money-flow {
+  margin-bottom: 1rem;
+  padding: 1.25rem 1.4rem 1.4rem;
+}
+
+.money-flow-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.9rem;
+  margin-bottom: 1.1rem;
+}
+
+.money-flow-top h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.money-flow-top p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.money-flow-top b {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.money-flow-body {
+  display: grid;
+  grid-template-columns: 1fr auto; /* kairėje – kelias, dešinėje – atmestos */
+  gap: 0 2rem;
+  align-items: start;
+}
+
+.money-track {
+  display: block;
+  width: 100%;
+  height: 12px;
+}
+
+.seg-pateikta {
+  fill: var(--flow-1);
+}
+
+.seg-patvirtinta {
+  fill: var(--flow-2);
+}
+
+.seg-apmoketa {
+  fill: var(--flow-3);
+}
+
+.money-legs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 0.9rem;
+}
+
+.money-leg {
+  display: grid;
+  gap: 0.15rem;
+  color: inherit;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+/* Didelė suma – įprastu šriftu, vienodo pločio skaitmenys */
+.money-big {
+  color: var(--text-strong);
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  transition: color 0.15s;
+}
+
+.money-leg small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.money-leg:hover .money-big {
+  color: var(--primary);
+}
+
+/* Atmestos – atskirai, už plonos linijos */
+.money-side {
+  margin-top: calc(12px + 0.9rem); /* sulygiuota su kelio užrašais */
+  padding-left: 1.6rem;
+  border-left: 1px solid var(--border);
+}
+
+/* Užvedus ant užrašo ryški tik ta juostos dalis */
+.seg {
+  transition: opacity 0.2s;
+}
+
+.money-flow:has(.leg-pateikta:hover) .seg:not(.seg-pateikta),
+.money-flow:has(.leg-patvirtinta:hover) .seg:not(.seg-patvirtinta),
+.money-flow:has(.leg-apmoketa:hover) .seg:not(.seg-apmoketa),
+.money-flow:has(.leg-pateikta:hover) .money-legs .money-leg:not(.leg-pateikta),
+.money-flow:has(.leg-patvirtinta:hover) .money-legs .money-leg:not(.leg-patvirtinta),
+.money-flow:has(.leg-apmoketa:hover) .money-legs .money-leg:not(.leg-apmoketa) {
+  opacity: 0.35;
+}
+
+/* ---------- Dvi kortelės: „Reikia jūsų dėmesio“ ir „Naujausios“ ---------- */
+.home-cols {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 1rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+
+.home-card {
+  overflow: hidden;
+}
+
+.home-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 1.1rem 1.4rem 0.4rem;
+}
+
+.home-card-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.home-card-count {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.home-empty {
+  margin: 0;
+  padding: 0.5rem 1.4rem 1.3rem;
+  color: var(--muted);
+}
+
+.home-card-foot {
+  margin: 0;
+  padding: 0.8rem 1.4rem 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+/* Lentelė kortelėje – be savo rėmelio (rėmelį turi kortelė) */
+.home-card .table-wrap {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.home-card table.data th:first-child,
+.home-card table.data td:first-child {
+  padding-left: 1.4rem;
+}
+
+.home-card table.data th:last-child,
+.home-card table.data td:last-child {
+  padding-right: 1.4rem;
+}
+
+/* „Reikia jūsų dėmesio“ sąrašas */
+.attention-list {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attention-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.75rem 1.4rem;
+  border-top: 1px solid var(--border);
+  transition: background-color 0.15s;
+}
+
+.attention-item:hover {
+  background: var(--row-hover);
+}
+
+.attention-what {
+  display: grid;
+  min-width: 0;
+}
+
+.attention-title {
+  color: var(--text-strong);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.attention-title:hover {
+  color: var(--link);
+}
+
+.attention-id {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Priežastis – viena eilutė, per ilga nukerpama */
+.attention-why {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attention-amount {
+  color: var(--text-strong);
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Įėjimo animacijos – tik pirmą kartą (.is-first, useFirstVisit) ---------- */
+.home.is-first .money-flow,
+.home.is-first .home-cols > .panel,
+.home.is-first .home-section {
+  animation: home-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.home.is-first .home-cols > .panel:nth-child(1) {
+  animation-delay: 0.08s;
+}
+
+.home.is-first .home-cols > .panel:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+/* Juostos dalys išauga iš kairės paeiliui */
+.home.is-first .seg {
+  transform-box: fill-box;
+  transform-origin: left;
+  animation: seg-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.home.is-first .seg-patvirtinta {
+  animation-delay: 0.15s;
+}
+
+.home.is-first .seg-apmoketa {
+  animation-delay: 0.3s;
+}
+
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes seg-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 960px) {
+  .home-cols,
+  .money-flow-body {
+    grid-template-columns: 1fr;
+  }
+
+  .money-legs {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.6rem;
+  }
+
+  .money-big {
+    font-size: 1.1rem;
+  }
+
+  .money-side {
+    margin-top: 1rem;
+    padding: 0.9rem 0 0;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+
+  .attention-item {
+    padding-inline: 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-dot {
+    animation: none;
+    opacity: 0; /* be judesio taškai nereikalingi */
+  }
+}
+
+/* ============================================================================
+   VADOVO, BUHALTERIO, ADMINISTRATORIAUS DALYS „PRADŽIOJE“
+   ============================================================================ */
+.role-card {
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+/* Skaičių eilutė kortelėje – be savo rėmelio */
+.role-card .stat-grid {
+  margin-top: 0.4rem;
+  border-width: 1px 0;
+  border-radius: 0;
+}
+
+.role-card .stat-card {
+  padding: 1rem 1.4rem;
+}
+
+/* Skaičius – įprastu šriftu (ne mono), kaip pinigų kelyje */
+.role-card .stat-value,
+.stat-value {
+  font-family: inherit;
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Diagrama kortelės viduje */
+.chart-embedded {
+  margin: 0;
+  padding: 1.1rem 1.4rem 1.2rem;
+}
+
+.chart-title {
+  font-size: 0.92rem;
+}
+
+.chart-scale {
+  fill: var(--muted);
+  font-size: 10px; /* drobė ištempiama ~1,3 karto, todėl ekrane ≈ 13 px */
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-grid {
+  stroke-dasharray: 3 4;
+}
+
+/* Kaip pinigų kelyje: apačioje – patvirtinta ar apmokėta, viršuje – laukia */
+.bar-done {
+  fill: var(--flow-3);
+}
+
+.bar-wait {
+  fill: var(--flow-1);
+}
+
+.chart-legend span::before {
+  border-radius: 3px;
+  background: var(--flow-3);
+}
+
+.chart-legend .legend-wait::before {
+  background: var(--flow-1);
+}
+
+.chart-value {
+  fill: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Dabartinis mėnuo paryškintas */
+.chart-col.is-now .chart-value,
+.chart-col.is-now .chart-label {
+  fill: var(--text-strong);
+  font-weight: 600;
+}
+
+/* Užvedus ant mėnesio kiti stulpeliai nublunka */
+.chart svg:has(.chart-col:hover) .chart-col:not(:hover) {
+  opacity: 0.4;
+}
+
+.chart-col {
+  transition: opacity 0.2s;
+}
+
+/* Pirmą kartą stulpeliai išauga paeiliui */
+.home.is-first .chart-col path,
+.home.is-first .chart-col rect {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: bar-grow 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.home.is-first .chart-col:nth-child(4) :is(path, rect) {
+  animation-delay: 0.05s;
+}
+
+.home.is-first .chart-col:nth-child(5) :is(path, rect) {
+  animation-delay: 0.1s;
+}
+
+.home.is-first .chart-col:nth-child(6) :is(path, rect) {
+  animation-delay: 0.15s;
+}
+
+.home.is-first .chart-col:nth-child(7) :is(path, rect) {
+  animation-delay: 0.2s;
+}
+
+.home.is-first .chart-col:nth-child(8) :is(path, rect) {
+  animation-delay: 0.25s;
+}
+
+.home.is-first .chart-col:nth-child(9) :is(path, rect) {
+  animation-delay: 0.3s;
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.home.is-first .role-card {
+  animation: home-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Per visą plotį, aukštis ribotas */
+.chart-embedded svg {
+  max-height: 300px;
+}
+
+.chart-embedded .chart-label {
+  font-size: 11px;
+}
+
+/* Viena kortelė eilutėje – per visą plotį */
+.home-cols > :only-child {
+  grid-column: 1 / -1;
+}
+
+/* ============================================================================
+   MENIU JUOSTA: „Nauja išlaida“, varpelio skaičius, profilio ratukas, užvedimo efektai
+   ============================================================================ */
+
+/* „Nauja išlaida“ – pilnai užpildyta mėtine; tamsus tekstas dėl kontrasto */
+.app-header .menu-cta,
+.icon-btn.topbar-add {
+  background: var(--nav-accent);
+  border-color: var(--nav-accent);
+  color: #03140c;
+  font-weight: 600;
+}
+
+.app-header .menu-cta:hover:not(:disabled),
+.icon-btn.topbar-add:hover {
+  background: #66e7b0;
+  border-color: #66e7b0;
+  color: #03140c;
+}
+
+/* Pliusas pasisuka užvedus */
+.app-header .menu-cta .icon,
+.icon-btn.topbar-add .icon {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-header .menu-cta:hover .icon,
+.icon-btn.topbar-add:hover .icon {
+  transform: rotate(90deg);
+}
+
+/* Užvedus tekstas pašviesėja su lengvu švytėjimu */
+.nav-link {
+  transition:
+    color 0.2s,
+    text-shadow 0.2s;
+}
+
+.nav-link:hover {
+  text-shadow: 0 0 12px rgb(61 220 151 / 35%);
+}
+
+/* Varpelio skaičius – švelni koralinė: meniu jau rodo tuos pačius skaičius */
+.bell-count {
+  background: #d9665a;
+  box-shadow: 0 0 0 2px var(--nav-bg); /* tamsus žiedas atskiria skaičių nuo varpelio */
+}
+
+/* Varpelis suskamba tik užvedus */
+.bell-btn .icon {
+  transform-origin: 50% 12%;
+}
+
+.bell-btn:hover .icon {
+  animation: bell-ring 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes bell-ring {
+  20% {
+    transform: rotate(14deg);
+  }
+
+  45% {
+    transform: rotate(-11deg);
+  }
+
+  70% {
+    transform: rotate(5deg);
+  }
+}
+
+/* Profilio ratukas */
+.user-trigger {
+  border-color: rgb(61 220 151 / 35%);
+  background: rgb(61 220 151 / 12%);
+  color: #e4f6ec;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.user-trigger:hover,
+.user-trigger[aria-expanded='true'] {
+  border-color: rgb(61 220 151 / 60%);
+  background: rgb(61 220 151 / 22%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bell-btn:hover .icon {
+    animation: none;
+  }
+}
+
+/* ============================================================================
+   SĄRAŠAI: būsenų skirtukai tamsioje juostoje, pirma kortelė užlipa ant juostos
+   Taisyklės remiasi tuo, kas eina po antrašte (:has, +) – puslapių kodas nekeičiamas.
+   ============================================================================ */
+
+/* Skirtukai – juostos tęsinys per visą plotį */
+.app-main .page-head:has(+ .status-tabs) {
+  margin-bottom: 0;
+  padding-bottom: 1rem;
+}
+
+.app-main .page-head + .status-tabs {
+  margin: 0 0 1.75rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 0;
+  background: var(--nav-bg);
+  box-shadow: 0 0 0 100vmax var(--nav-bg);
+  clip-path: inset(-2px -100vmax 0); /* -2 px viršuje – be pusės pikselio tarpelio tarp antraštės ir skirtukų */
+}
+
+.app-main .page-head + .status-tabs .status-tab-face {
+  margin: 0;
+  padding: 0.45rem 0.8rem;
+  border: 0;
+  border-radius: 8px;
+  color: var(--nav-text);
+  font-weight: 500;
+}
+
+.app-main .page-head + .status-tabs .status-tab:hover .status-tab-face {
+  color: #fff;
+}
+
+/* Pasirinktas – baltas, be linijos */
+.app-main .page-head + .status-tabs .status-tab input:checked + .status-tab-face {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Skaičius – piliulė: pasirinkto mėtinė, kitų blanki */
+.app-main .page-head + .status-tabs .status-tab-count {
+  min-width: 1.6rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 7%);
+  color: var(--nav-muted);
+  font-family: inherit;
+  font-weight: 600;
+  text-align: center;
+}
+
+.app-main .page-head + .status-tabs .status-tab input:checked + .status-tab-face .status-tab-count {
+  background: rgb(61 220 151 / 14%);
+  color: var(--nav-accent);
+}
+
+.app-main .page-head + .status-tabs .status-tab input:focus-visible + .status-tab-face {
+  outline-color: var(--nav-accent);
+}
+
+/* Jei po juosta iškart eina kortelė – juosta pailgėja, kortelė užlipa ant jos */
+.app-main .page-head:has(+ :is(.filter-panel, .filters, .table-wrap, .panel, .notice)),
+.app-main .page-head + .status-tabs:has(+ :is(.filter-panel, .filters, .table-wrap, .panel, .notice)) {
+  padding-bottom: 4.6rem;
+  margin-bottom: -3.25rem;
+}
+
+/* Kortelė piešiama virš juostos (abu su position – laimi vėlesnis) */
+.app-main :is(.page-head, .status-tabs) + :is(.filter-panel, .filters, .table-wrap, .panel, .notice) {
+  position: relative;
+}
+
+/* Tuščia „Rasta N iš M“ eilutė (nefiltruojant) – be tarpo */
+.queue-count:empty {
+  margin: 0;
+}
+
+/* ---- Tvirtinimo eilė: trumpesnė lentelė ---- */
+
+/* Antra eilutė langelyje – mažesnė ir blankesnė */
+.cell-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* „Dok.“ – sutrumpinimas su paaiškinimu; be taškinio pabraukimo */
+table.data th abbr {
+  text-decoration: none;
+  cursor: help;
+}
+
+/* „Spręsti →“ kompiuteryje – tik užvedus ar fokusavus eilutę; opacity, kad eilutės nešokinėtų.
+   Telefone (be hover) matomas visada. */
+@media (hover: hover) and (min-width: 721px) {
+  table.data td.row-action-cell a.row-action {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  table.data tr:hover td.row-action-cell a.row-action,
+  table.data tr:focus-within td.row-action-cell a.row-action {
+    opacity: 1;
+  }
+}
+
+/* ============================================================================
+   FORMOS: laukai ir formos puslapis
+   Laukas švelniai užpildytas, apatinė linija ryški (≥ 3:1) – aišku, kur laukas.
+   Forma – ne kortelė: grupės pavadinimas kairėje, laukai dešinėje.
+   ============================================================================ */
+:root {
+  --input-fill: #f3f7f5; /* lauko fonas */
+  --input-line: #d3dfd8; /* švelnus šonų rėmelis */
+}
+
+:root[data-theme='dark'] {
+  --input-fill: #101c17;
+  --input-line: #22362c;
+}
+
+.input {
+  min-height: 44px; /* ≥ 44 px – patogu pirštu */
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--input-line);
+  border-bottom-color: var(--input-border); /* ryški apatinė linija – lauko riba (≥ 3:1) */
+  border-radius: 8px;
+  background-color: var(--input-fill); /* background-color, ne background – kitaip dingtų <select> rodyklė */
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.input:hover {
+  border-color: var(--border-strong);
+  border-bottom-color: var(--input-border);
+  background-color: var(--input-bg);
+}
+
+/* Aktyvus laukas: baltas, žalias rėmelis ir žiedas. Bendro outline nėra – kitaip susidvigubintų su rėmeliu. */
+.input:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  background-color: var(--input-bg);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+/* Automatinis užpildymas: Chrome / Edge geltono fono per background pakeisti neleidžia,
+   todėl jį uždengiame vidiniu šešėliu, o teksto spalvą nurodome atskirai. */
+.input:autofill {
+  box-shadow: inset 0 0 0 100px var(--input-fill);
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+}
+
+.input:autofill:hover {
+  box-shadow: inset 0 0 0 100px var(--input-bg);
+}
+
+.input:autofill:focus-visible {
+  box-shadow:
+    inset 0 0 0 100px var(--input-bg),
+    0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+/* Klaida: raudona apatinė linija ir šonai, fonas nekinta; kas negerai – tekstas po lauku */
+.input[aria-invalid='true'] {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--input-line));
+  border-bottom-color: var(--danger);
+}
+
+/* Klaidingame lauke žiedas raudonas, ne žalias */
+.input[aria-invalid='true']:focus-visible {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent);
+}
+
+/* Užuomina blanki, kad nesimaišytų su reikšme */
+.input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+select.input:has(> option[value='']:checked) {
+  color: var(--muted);
+}
+
+/* Žvaigždutė ne raudona – raudona reiškia klaidą */
+.field-label,
+.form-grid .date-field-label {
+  font-weight: 500;
+}
+
+.field-label .req,
+.date-field-label .req {
+  color: var(--muted);
+}
+
+/* Failo pasirinkimo plotas (FileDrop).
+   Tikras <input type="file"> permatomas per visą plotą – jį galima spausti ir į jį nutempti failą. */
+.file-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 4.5rem;
+  padding: 1rem;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.92rem;
+  text-align: center;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.file-drop b {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.file-drop-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--primary);
+}
+
+.file-drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0; /* nematomas, bet paspaudžiamas ir pasiekiamas klaviatūra */
+  cursor: pointer;
+}
+
+.file-drop input:disabled {
+  cursor: default; /* įkeliant – be laukimo žymeklio */
+}
+
+/* Užvedus ar tempiant failą – žalias rėmelis */
+.file-drop:hover,
+.file-drop.is-over {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+}
+
+/* Fokusas paslėptame lauke – žiedas aplink visą plotą */
+.file-drop:has(input:focus-visible) {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-ring);
+}
+
+/* Pasirinkti failai: pavadinimas kairėje, „Pašalinti“ dešinėje */
+.file-list {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0.35rem 0.35rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.file-list li + li {
+  margin-top: 0.4rem;
+}
+
+.file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap; /* ilgas failo vardas nukerpamas „…“, o ne laužo eilutę */
+}
+
+/* Ką tik pridėtas failas trumpai išryškėja */
+@media (prefers-reduced-motion: no-preference) {
+  .file-list li {
+    animation: field-in 0.2s ease-out;
+  }
+}
+
+/* ---- Formos puslapis (išlaidos forma) ---- */
+
+/* Grupė: pavadinimas, paaiškinimas ir laukai; grupes skiria linija */
+.form-section {
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.form-section:first-of-type {
+  padding-top: 0.5rem;
+  border-top: none;
+}
+
+.form-section-head h2 {
+  margin: 0 0 0.2rem;
+  font-size: 1.02rem;
+}
+
+.form-section-head p {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+/* Ant puslapio fono laukai balti */
+.form-page .input {
+  background-color: var(--input-bg);
+}
+
+/* Kompiuteryje pavadinimas kairėje, laukai dešinėje */
+@media (min-width: 1000px) {
+  .form-section {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    column-gap: 2.5rem;
+  }
+
+  .form-section-head {
+    grid-row: 1 / span 9; /* per visas dešinės pusės eilutes (laukai, įspėjimas, failai) */
+  }
+
+  .form-section > :not(.form-section-head) {
+    grid-column: 2;
+  }
+}
+
+/* „Dalyviai ir tikslas“ atsiranda pasirinkus reprezentaciją – trumpas išryškėjimas */
+@media (prefers-reduced-motion: no-preference) {
+  .form-page .form-grid > .span-2:has(#participants) {
+    animation: field-in 0.25s ease-out;
+  }
+}
+
+@keyframes field-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Mygtukų juosta prilimpa prie apačios – „Pateikti“ visada matomas */
+.form-page .form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin-top: 0;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  box-shadow: 0 0 0 100vmax var(--bg);
+  clip-path: inset(0 -100vmax);
+}
+
+/* ============================================================================
+   PRILIMPANTYS FILTRAI – TIK TELEFONE
+   Kompiuteryje filtrai užimtų per daug aukščio, todėl slenka su puslapiu;
+   telefone prilimpa tik suskleistas „Filtrai“.
+   ============================================================================ */
+:root {
+  --sticky-top: calc(3.5rem + 1px); /* meniu juostos aukštis + apatinė linija */
+  --tabs-row: 2.35rem; /* būsenų skirtukų eilutės aukštis */
+}
+
+@media (max-width: 1180px) {
+  :root {
+    --sticky-top: 3.5rem; /* planšetėje ir telefone – siaura juosta su ☰ */
+  }
+}
+
+/* Tik telefone ir tik pakankamai aukštame ekrane */
+@media (max-width: 640px) and (min-height: 600px) {
+  .app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) {
+    position: sticky;
+    top: calc(var(--sticky-top) + 0.6rem);
+    z-index: 6;
+    container-type: scroll-state; /* leidžia @container sužinoti, kada kortelė prilipo */
+  }
+
+  /* Prilipus: fono juosta virš kortelės ir šešėlis po ja (sklandžiai išryškėja) */
+  .app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel)::before,
+  .app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel)::after {
+    content: '';
+    position: absolute;
+    pointer-events: none; /* nepagauna paspaudimų – laukai po jais veikia */
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel)::before {
+    right: -1px;
+    bottom: 100%;
+    left: -1px;
+    height: calc(0.6rem + 2px);
+    background: var(--bg);
+  }
+
+  .app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel)::after {
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: 0 10px 24px -12px rgb(7 20 14 / 35%);
+  }
+
+  @container scroll-state(stuck: top) {
+    .app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel)::before,
+    .app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel)::after {
+      opacity: 1;
+    }
+  }
+
+  /* Aukštesni už ekraną atidaryti filtrai slenka savo viduje */
+  .app-main .filter-panel[open] {
+    max-height: calc(100dvh - var(--sticky-top) - 1.2rem);
+    overflow-y: auto;
+  }
+}
+
+
+/* Fono srautas darbo puslapiuose – blankesnis ir lėtesnis, kad netrauktų akių */
+.flow-bg.is-quiet {
+  opacity: 0.8;
+}
+
+.flow-bg.is-quiet .flow-dot {
+  animation-duration: 16s;
+}
+
+.flow-bg.is-quiet .flow-dot-2 {
+  animation-duration: 20s;
+}
+
+@media print {
+  .flow-bg {
+    display: none;
+  }
+}
+
+/* ============================================================================
+   MYGTUKAI: pagrindinis – pilna mėtinė su tamsiu tekstu (įskaitomesnis už baltą),
+   antraeilis – baltas su šviesiu rėmeliu
+   ============================================================================ */
+.btn-primary {
+  background: var(--nav-accent);
+  border-color: var(--nav-accent);
+  color: #03140c;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #66e7b0;
+  border-color: #66e7b0;
+  color: #03140c;
+}
+
+.btn-ghost {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  box-shadow: 0 1px 2px rgb(7 20 14 / 6%);
+  color: var(--text-strong);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--input-border);
+  color: var(--text-strong);
+}
+
+/* Griaunantis veiksmas („Atmesti“, „Ištrinti“) */
+.btn-danger {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+  color: var(--danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 6%, var(--surface));
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* Klaviatūra: tas pats mėtinis žiedas kaip laukuose */
+.btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Tamsioje juostoje antraeiliai lieka permatomi (galioja specifiškesnės taisyklės aukščiau) */
+
+/* ============================================================================
+   SPRENDIMO JUOSTA (tvirtinimo puslapis): prilimpa ekrano apačioje
+   Kairėje – kas sprendžiama, dešinėje – mygtukai.
+   ============================================================================ */
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  box-shadow: 0 0 0 100vmax var(--bg);
+  clip-path: inset(0 -100vmax);
+}
+
+/* Santrauka užima laisvą vietą – mygtukai lieka dešinėje */
+.action-bar-summary {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+  margin: 0;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.action-bar-summary .text-danger {
+  font-size: 0.86rem;
+}
+
+/* Telefone santrauka – atskira eilutė virš mygtukų */
+@media (max-width: 640px) {
+  .action-bar-summary {
+    flex-basis: 100%;
+  }
+}
+
+/* Atidarius puslapį juosta pakyla iš apačios */
+@media (prefers-reduced-motion: no-preference) {
+  .action-bar {
+    animation: bar-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.15s backwards;
+  }
+}
+
+@keyframes bar-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* ============================================================================
+   NAUDOTOJO MENIU IR VARPELIO LANGELIAI
+   ============================================================================ */
+
+/* „Atsijungti“ – kaip .theme-toggle, atskirtas linija */
+.account-logout {
+  margin-top: 0.3rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--nav-divider);
+  border-radius: 0 0 8px 8px;
+}
+
+.account-logout:hover .icon {
+  color: #fff;
+}
+
+/* Langelis išnyra iš po mygtuko. @starting-style – pradinė būsena po hidden;
+   allow-discrete – animuojamas ir uždarymas. */
+@media (prefers-reduced-motion: no-preference) {
+  .user-panel {
+    transform-origin: top right;
+    transition:
+      opacity 0.16s ease,
+      transform 0.22s cubic-bezier(0.22, 1.2, 0.36, 1),
+      display 0.22s allow-discrete;
+  }
+
+  .user-panel[hidden] {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+
+  @starting-style {
+    .user-panel:not([hidden]) {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.96);
+    }
+  }
+
+  /* Varpelio eilutės pasirodo paeiliui (tik pirmos keturios) */
+  .bell-panel:not([hidden]) .bell-item {
+    animation: field-in 0.24s ease-out backwards;
+  }
+
+  .bell-panel:not([hidden]) .bell-item:nth-child(2) {
+    animation-delay: 0.04s;
+  }
+
+  .bell-panel:not([hidden]) .bell-item:nth-child(3) {
+    animation-delay: 0.08s;
+  }
+
+  .bell-panel:not([hidden]) .bell-item:nth-child(4) {
+    animation-delay: 0.12s;
+  }
+
+  /* Atidarius varpelis suskamba; atskiras keyframes vardas – animacija paleidžiama iš naujo */
+  .bell-btn[aria-expanded='true'] .icon {
+    animation: bell-open 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes bell-open {
+  20% {
+    transform: rotate(16deg);
+  }
+
+  45% {
+    transform: rotate(-12deg);
+  }
+
+  70% {
+    transform: rotate(6deg);
+  }
+}
+
+/* „Mano duomenys“ – nuoroda, atrodo kaip kiti meniu punktai */
+.account-item {
+  text-decoration: none;
+}
+
+.account-item:hover .icon {
+  color: #fff;
+}
+
+/* ============================================================================
+   IŠLAIDOS PERŽIŪRA (ExpenseOverview): be kortelių
+   Kompiuteryje kairėje Duomenys ir Dokumentas, dešinėje Eiga; telefone – vienas stulpelis.
+   ============================================================================ */
+.expense-view {
+  display: grid;
+  grid-template-areas: 'data' 'flow' 'doc' 'extra';
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.expense-data {
+  grid-area: data;
+}
+
+.expense-doc {
+  grid-area: doc;
+}
+
+.expense-extra {
+  grid-area: extra;
+}
+
+.expense-flow {
+  grid-area: flow;
+}
+
+/* Skyrius: linija viršuje (pirmas – be jos) */
+.expense-part {
+  padding: 1.4rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.expense-data {
+  padding-top: 0.4rem;
+  border-top: none;
+}
+
+.expense-part > h2 {
+  margin: 0 0 1rem;
+  font-size: 1.02rem;
+}
+
+@media (min-width: 1000px) {
+  .expense-view {
+    grid-template-areas:
+      'data flow'
+      'doc flow'
+      'extra flow'
+      '. flow';
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-rows: auto auto auto 1fr; /* aukštesnė eiga netempia kairės pusės skyrių */
+    column-gap: 3rem;
+  }
+
+  .expense-flow {
+    padding: 0.4rem 0 1.4rem 2rem;
+    border-top: none;
+    border-left: 1px solid var(--border);
+  }
+}
+
+/* Laukai: du stulpeliai (telefone – vienas), užrašas virš reikšmės */
+.expense-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem 2rem;
+  margin: 0;
+}
+
+.expense-fields .span-2 {
+  grid-column: 1 / -1;
+}
+
+.expense-fields dt {
+  margin-bottom: 0.2rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.expense-fields dd {
+  margin: 0;
+  color: var(--text-strong);
+}
+
+/* Suma – didžiausia; PVM po ja smulkiai */
+.expense-amount {
+  font-family: var(--mono);
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.expense-amount span {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-family: var(--font, inherit);
+  font-size: 0.86rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Dokumentas: tipas ir numeris, po jais – failai */
+.expense-doc-name {
+  margin: 0 0 0.8rem;
+  color: var(--text-strong);
+}
+
+.expense-doc-missing {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.92rem;
+}
+
+.expense-upload {
+  margin-top: 1rem;
+}
+
+/* Failų eilutė: ikona, pavadinimas, „Pašalinti“ dešinėje */
+.file-list-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+}
+
+.file-list .file-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.file-list .file-name small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* ---- Eiga: vertikali laiko juosta ---- */
+.flow {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: 0.8rem;
+  padding-bottom: 1.2rem;
+}
+
+.flow-step:last-child {
+  padding-bottom: 0;
+}
+
+.flow-step .status-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Linija tarp ženklų: ištisinė – įvykę, brūkšninė – dar ne */
+.flow-step::before {
+  content: '';
+  position: absolute;
+  top: 25px;
+  bottom: 4px;
+  left: 9.25px;
+  width: 1.5px;
+  background: var(--border-strong);
+}
+
+.flow-step:last-child::before {
+  display: none;
+}
+
+.flow-step:has(+ .is-todo)::before,
+.flow-step.is-todo::before {
+  width: 0;
+  background: none;
+  border-left: 1.5px dashed var(--border-strong);
+}
+
+/* Neįvykęs žingsnis – brūkšninis apskritimas */
+.flow-todo {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 50%;
+}
+
+.flow-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.flow-text strong {
+  color: var(--text-strong);
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.flow-text span {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.is-todo .flow-text strong {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Vadovo komentaras; atmetimo – rausvame fone */
+.flow-comment {
+  display: block;
+  margin-top: 0.45rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+.is-rejected .flow-comment {
+  background: color-mix(in srgb, var(--st-rejected) 12%, var(--surface));
+}
+
+/* Laukiamas žingsnis: gintarinis, lėtai sukasi – rodo, kur išlaida dabar */
+.flow-step:not(.is-todo) + .is-todo .flow-todo {
+  border-color: var(--st-pending);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flow-step:not(.is-todo) + .is-todo .flow-todo {
+    animation: todo-spin 9s linear infinite;
+  }
+}
+
+@keyframes todo-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Vadovo komentaras sprendimo puslapyje – be kortelės */
+.expense-extra .decision h2 {
+  margin: 0 0 0.9rem;
+  font-size: 1.02rem;
+}
+
+/* ============================================================================
+   MYGTUKAI: „Atmesti / Ištrinti“ ir tylus „Atšaukti“
+   ============================================================================ */
+:root {
+  --reject-ink: #9c3f35; /* atmetimo tekstas – 6:1 su švelniu fonu */
+}
+
+:root[data-theme='dark'] {
+  --reject-ink: #f6a59b;
+}
+
+/* Griaunantis veiksmas – ramus pilkšvas mygtukas; pavojų rodo koralinė ikona,
+   užvedus – ir tekstas. Nekonkuruoja su pagrindiniu veiksmu. */
+.btn-danger {
+  background: color-mix(in srgb, var(--text) 9%, var(--bg)); /* nuo puslapio fono – kitaip ant jo beveik nesimatytų */
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--text-strong);
+}
+
+.btn-danger .icon {
+  color: var(--st-rejected);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 14%, var(--bg));
+  border-color: transparent;
+  color: var(--reject-ink);
+}
+
+/* Tylus veiksmas („Atšaukti“): tik tekstas, fonas užvedus */
+.btn-quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-strong);
+}
+
+.btn-quiet:hover:not(:disabled) {
+  background: var(--surface-3);
+  color: var(--text-strong);
+}
+
+/* Ikona mygtuke – šiek tiek mažesnė, linija storesnė */
+.btn .icon {
+  width: 1.05em;
+  height: 1.05em;
+  stroke-width: 2.4;
+}
+
+/* Tamsioje juostoje „Ištrinti“ – permatomas, koralinė tik ikona */
+.app-main .page-head .btn-danger {
+  background: rgb(255 255 255 / 8%);
+  border-color: transparent;
+  color: #e6efea;
+}
+
+.app-main .page-head .btn-danger .icon {
+  color: #f19287;
+}
+
+.app-main .page-head .btn-danger:hover:not(:disabled) {
+  background: rgb(255 255 255 / 14%);
+  color: #ffc9c2;
+}
+
+@media (min-width: 560px) {
+  .expense-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ============================================================================
+   LAIKOTARPIO PASIRINKIMAS ANTRAŠTĖS JUOSTOJE (ataskaitos)
+   ============================================================================ */
+.period {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.app-main .page-head .period select.input {
+  width: auto;
+  min-height: 40px;
+  border-color: rgb(255 255 255 / 20%);
+  background-color: rgb(255 255 255 / 7%);
+  /* šviesi rodyklė tamsiame fone (tas pats piešinys kaip tamsiai temai) */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9d3c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color: #fff;
+  font-weight: 500;
+}
+
+.app-main .page-head .period select.input:hover {
+  border-color: rgb(255 255 255 / 34%);
+  background-color: rgb(255 255 255 / 12%);
+}
+
+/* Variantų sąrašas – įprastų spalvų (jį piešia naršyklė) */
+.app-main .page-head .period option {
+  background: var(--input-bg);
+  color: var(--text-strong);
+}
+
+/* ============================================================================
+   AKTYVUMO IR ĮSPĖJIMŲ ŽYMĖS
+   ============================================================================ */
+/* Aktyvus – be taško (tokių dauguma) */
+.active-badge::before {
+  display: none;
+}
+
+.active-badge.is-active {
+  color: var(--muted);
+}
+
+/* Neaktyvus – pilka piliulė brūkšniniu kraštu */
+.active-badge:not(.is-active) {
+  padding: 0.1rem 0.6rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.app-main .page-head .active-badge.is-active {
+  color: var(--nav-text);
+}
+
+.app-main .page-head .active-badge:not(.is-active) {
+  border-color: rgb(255 255 255 / 30%);
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+/* Įspėjimas – mažas gintarinis trikampis */
+.warning-icon {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  color: var(--st-pending);
+}
+
+/* ============================================================================
+   PARDAVĖJO, PROJEKTO, DARBUOTOJO DUOMENYS (.facts)
+   Poros „pavadinimas virš reikšmės“ tinkleliu, be kortelės.
+   ============================================================================ */
+.facts {
+  padding: 0.4rem 0 1.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.facts-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+  gap: 1.1rem 2rem;
+  margin: 0;
+}
+
+.facts-list dt {
+  margin-bottom: 0.2rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.facts-list dd {
+  margin: 0;
+  color: var(--text-strong);
+}
+
+/* Skaičius prie skyriaus antraštės („Išlaidos 8“) */
+.section-count {
+  margin-left: 0.35rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* ============================================================================
+   PASKYROS: rolės, suskleidžiamas paaiškinimas
+   ============================================================================ */
+/* Rolės – tik tekstas; vadovas ir papildoma teisė paryškinti */
+.role-list li::before {
+  display: none;
+}
+
+.role-list li {
+  color: var(--muted);
+}
+
+.role-list .role-manager,
+.role-list .role-extra {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+/* „Ką reiškia vaidmenys?“ – atsiskleidžiantis paaiškinimas */
+.hint-details {
+  margin: -0.3rem 0 0.9rem;
+  font-size: 0.88rem;
+}
+
+.hint-details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--link);
+  cursor: pointer;
+  list-style: none;
+}
+
+.hint-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.hint-details > summary::before {
+  content: '?';
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.hint-details[open] .role-legend {
+  margin-top: 0.5rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  background: var(--surface-3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hint-details[open] .role-legend {
+    animation: field-in 0.2s ease-out;
+  }
+}
+
+/* Ilgas sąrašas (pvz., pavaldiniai) – per visą duomenų plotį */
+.facts-list .span-all {
+  grid-column: 1 / -1;
+}
+
+/* ============================================================================
+   PRISIJUNGIMAS IR REGISTRACIJA: fono srautas, forma be kortelės, čekio ir antspaudo animacija
+   ============================================================================ */
+.auth-hero {
+  position: relative; /* srautas piešiamas šios juostos viduje */
+}
+
+/* Srautas per visą tamsią pusę */
+.auth-hero .flow-bg {
+  inset: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-mask: linear-gradient(160deg, transparent 15%, #000 60%);
+  mask: linear-gradient(160deg, transparent 15%, #000 60%);
+}
+
+/* Tekstas ir čekis – virš srauto */
+.auth-hero > :not(.flow-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Forma tiesiai ant fono, laukai balti */
+.auth-card {
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.auth-card .input {
+  background-color: var(--input-bg);
+}
+
+.auth-card h1 {
+  font-size: 1.7rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-receipt {
+    animation: receipt-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Antspaudas „krenta“ ant čekio su mažu atšokimu */
+  .auth-stamp {
+    animation: stamp-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 0.55s both;
+  }
+
+  .auth-card {
+    animation: field-in 0.4s ease-out both;
+  }
+}
+
+@keyframes receipt-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(-9deg);
+  }
+}
+
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(-18deg);
+  }
+}
+
+/* Didelėje tamsioje pusėje linijos ryškesnės */
+.auth-hero .flow-rail {
+  stroke: rgb(61 220 151 / 14%);
+}
+
+/* Tarpas po „Prisijungimas“ */
+.auth-card h1 {
+  margin-bottom: 1.3rem;
+}
+
+/* ============================================================================
+   ĮKĖLIMAS (Loading): eilučių kontūrai su šviesos blyksniu
+   ============================================================================ */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.2rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.skeleton-line {
+  height: 0.85rem;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--surface-3) 0%, var(--surface-2) 45%, var(--surface-3) 90%) 0 0 / 300% 100%;
+}
+
+/* Skirtingo ilgio eilutės – kaip tikras turinys */
+.skeleton-line:nth-child(2) {
+  width: 92%;
+}
+
+.skeleton-line:nth-child(3) {
+  width: 78%;
+}
+
+.skeleton-line:nth-child(4) {
+  width: 86%;
+}
+
+.skeleton-line:nth-child(5) {
+  width: 64%;
+}
+
+.skeleton-line:nth-child(6) {
+  width: 72%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-line {
+    animation: skeleton-shine 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes skeleton-shine {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* ============================================================================
+   VIEŠI PUSLAPIAI (privatumo pranešimas)
+   ============================================================================ */
+.public-bar .public-back {
+  color: var(--nav-text);
+}
+
+.public-bar .public-back:hover:not(:disabled) {
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+
+/* ============================================================================
+   LOGOTIPAS (Logo): gradiento plytelė, čekis visada baltas
+   Meniu juostoje kas ~14 s E virsta F ir atgal, „Flow“ trumpai sušvinta.
+   ============================================================================ */
+.logo-paper {
+  fill: #fff;
+}
+
+/* transform-box – juosta traukiasi nuo savo krašto, ne nuo viso SVG */
+.logo-e-foot {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-header .logo-e-foot,
+  .topbar .logo-e-foot {
+    animation: logo-e-to-f 14s cubic-bezier(0.65, 0, 0.35, 1) 4s infinite;
+  }
+
+  .app-header .logo-text b,
+  .topbar .logo-text b {
+    animation: logo-flow-glow 14s ease-in-out 4s infinite;
+  }
+}
+
+@keyframes logo-e-to-f {
+  0%,
+  84% {
+    transform: scaleX(1);
+  }
+
+  88%,
+  94% {
+    transform: scaleX(0);
+  }
+
+  98%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes logo-flow-glow {
+  0%,
+  84%,
+  98%,
+  100% {
+    text-shadow: none;
+  }
+
+  88%,
+  94% {
+    text-shadow: 0 0 12px rgb(61 220 151 / 75%);
+  }
+}
+
+/* ============================================================================
+   PRANEŠIMAS APAČIOJE (Toast)
+   Virš turinio – puslapio nestumdo; po kelių sekundžių nuslysta žemyn.
+   ============================================================================ */
+.toast {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  max-width: min(36rem, calc(100vw - 2rem));
+  padding: 0.7rem 0.6rem 0.7rem 1rem;
+  border: 1px solid var(--nav-divider);
+  border-radius: 12px;
+  background: var(--nav-pop);
+  box-shadow: var(--shadow-lg);
+  color: #fff;
+  font-size: 0.92rem;
+  transform: translateX(-50%);
+  animation: toast-in 0.32s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+.toast.is-leaving {
+  animation: toast-out 0.22s ease-in forwards;
+}
+
+.toast-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--nav-accent);
+}
+
+.toast-danger .toast-icon {
+  color: #f19287;
+}
+
+.toast-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: 0.2rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nav-muted);
+  cursor: pointer;
+}
+
+.toast-close:hover {
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.97);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+}
+
+/* Be judesio – tik išnyra ir išnyksta; animacija būtina, nes jai pasibaigus pranešimas pašalinamas */
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: toast-fade 0.01s;
+  }
+
+  .toast.is-leaving {
+    animation: toast-fade-out 0.01s forwards;
+  }
+}
+
+@keyframes toast-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes toast-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ============================================================================
+   PUSLAPIO SLUOKSNIAI
+   Tamsi juosta – pavadinimas ir pagrindinis veiksmas; fonas – skaitomas turinys;
+   baltas paviršius – lentelės, sąrašai, filtrai ir iššokantys langeliai.
+   ============================================================================ */
+.home-part {
+  padding: 1.4rem 0;
+  border-top: 1px solid var(--border);
+}
+
+/* Pirma dalis po antrašte – be linijos */
+.home > .page-head + .home-part {
+  padding-top: 0.4rem;
+  border-top: none;
+}
+
+.home .money-flow {
+  margin: 0;
+  padding: 1.4rem 0;
+}
+
+.home > .page-head + .money-flow {
+  padding-top: 0.4rem;
+}
+
+.home-part .chart-embedded {
+  padding: 0;
+}
+
+/* Du sąrašai šalia: pavadinimas ant fono, sąrašas baltame paviršiuje */
+.home-cols {
+  margin-top: 0;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--border);
+}
+
+.home-card {
+  overflow: visible;
+}
+
+.home-card-head {
+  padding: 0 0 0.7rem;
+}
+
+.home-empty {
+  padding: 0;
+}
+
+.home-card-foot {
+  padding: 0.7rem 0 0;
+  border-top: none;
+}
+
+.home-card .attention-list,
+.home-card .table-wrap {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.home-card .attention-item:first-child {
+  border-top: none;
+}
+
+/* Įėjimo animacija (pirmą kartą) */
+.home.is-first .home-part,
+.home.is-first .home-cols > .home-card {
+  animation: home-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.home.is-first .home-cols > .home-card:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+/* Veiksmų nuorodos sąraše „Reikia jūsų dėmesio“ – nuorodos spalva su rodykle */
+.home-card .attention-go {
+  color: var(--link);
+  font-weight: 600;
+}
+
+.home-card .attention-item:hover .attention-go {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--primary-hover);
+}
+
+/* Užrašai stambesni: siaurame ekrane drobė sumažinama */
+.chart-embedded .chart-label {
+  font-size: 13px;
+}
+
+.chart-embedded .chart-value {
+  font-size: 14px;
+}
+
+/* ============================================================================
+   PRANEŠIMAI PUSLAPYJE (Notice): nuspalvintas plotas su ženklu apskritime
+   Gintarinė – dėmesio, koralinė – nepavyko, žalia – pavyko.
+   ============================================================================ */
+.notice {
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--notice-c) 22%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--notice-c) 8%, var(--surface));
+  color: var(--text-strong);
+}
+
+.notice-warning {
+  --notice-c: var(--st-pending);
+}
+
+.notice-danger {
+  --notice-c: var(--st-rejected);
+}
+
+.notice-success {
+  --notice-c: var(--st-approved);
+}
+
+/* Ženklas mažame spalvotame apskritime */
+.notice > .icon {
+  box-sizing: content-box;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 0;
+  padding: 0.4rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--notice-c) 16%, transparent);
+  color: var(--notice-c);
+}
+
+.notice-title {
+  margin-bottom: 0.1rem;
+}
+
+/* ============================================================================
+   ŽYMĖJIMO JUOSTA (SelectionBar): atsiranda pažymėjus eilutes
+   ============================================================================ */
+.selection-bar {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.55rem 0.6rem 0.55rem 1.1rem;
+  border: 1px solid var(--nav-divider);
+  border-radius: 14px;
+  background: var(--nav-pop);
+  box-shadow: var(--shadow-lg);
+  color: #fff;
+  transform: translateX(-50%);
+  animation: toast-in 0.3s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+.selection-bar-text {
+  margin-right: 0.4rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* „Atžymėti“ – tylus mygtukas tamsiame fone */
+.selection-bar .selection-bar-clear {
+  border-color: transparent;
+  background: transparent;
+  color: var(--nav-text);
+}
+
+.selection-bar .selection-bar-clear:hover {
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+/* Kol juosta matoma, apačioje paliekama vietos. Klasė, o ne :has() – pigiau naršyklei. */
+html.has-selection .app-main {
+  padding-bottom: 5.5rem;
+}
+
+/* Telefone juosta per visą plotį, mygtukai vienoje eilutėje – kitaip uždengtų pusę sąrašo */
+@media (max-width: 600px) {
+  .selection-bar {
+    width: calc(100vw - 1.5rem);
+    bottom: 0.75rem;
+    padding: 0.6rem;
+  }
+
+  .selection-bar-text {
+    flex-basis: 100%;
+    margin: 0;
+    text-align: center;
+  }
+
+  .selection-bar .btn {
+    flex: 1;
+  }
+
+  html.has-selection .app-main {
+    padding-bottom: 8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selection-bar {
+    animation: none;
+  }
+}
+
+
+/* ============================================================================
+   VYKSTA (.btn.is-busy): sukimosi ženklas prieš tekstą
+   ============================================================================ */
+.btn.is-busy {
+  cursor: default; /* užtenka sukimosi ženklo */
+}
+
+.btn.is-busy:disabled {
+  opacity: 1; /* ruošiamas mygtukas neišblunka – tai ne „neleidžiama“, o „vyksta“ */
+}
+
+.btn.is-busy::before {
+  content: '';
+  width: 0.9em;
+  height: 0.9em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: busy-spin 0.7s linear infinite;
+}
+
+@keyframes busy-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+
+/* ============================================================================
+   SKAIČIUS IR TENDENCIJA (MonthlyChart): šio mėnesio suma ir 6 mėnesių stulpeliai
+   ============================================================================ */
+.trend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2.5rem;
+  margin-top: 0.4rem;
+}
+
+.trend-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.trend-label {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.trend-big {
+  color: var(--text-strong);
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.trend-note {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.trend-bars {
+  width: min(100%, 360px);
+  height: auto;
+}
+
+.trend-bar {
+  fill: color-mix(in srgb, var(--primary) 20%, var(--surface-3));
+  transition: fill 0.15s;
+}
+
+.chart-col.is-now .trend-bar {
+  fill: var(--nav-accent);
+}
+
+.chart-col:hover .trend-bar {
+  fill: var(--primary);
+}
+
+.trend-month {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.chart-col.is-now .trend-month {
+  fill: var(--text-strong);
+  font-weight: 600;
+}
+
+/* Stulpelio suma – tik užvedus */
+.trend-value {
+  fill: var(--text-strong);
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.chart-col:hover .trend-value {
+  opacity: 1;
+}
+
+/* Fiksuoto pločio drobė – bendros diagramos taisyklės ją ištemptų */
+.chart.chart-trend svg.trend-bars {
+  width: 360px;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+}
+
+/* ============================================================================
+   FILTRAI – ANTRAŠTĖS JUOSTOS DALIS
+   Filtrai tęsia tamsią juostą po pavadinimu ir skirtukais, po jais iškart lentelė.
+   ============================================================================ */
+
+/* Virš filtrų juosta be užlipimo tarpo */
+.app-main .page-head:has(+ :is(.filters, .filter-panel)),
+.app-main .page-head + .status-tabs:has(+ :is(.filters, .filter-panel)) {
+  margin-bottom: 0;
+  padding-bottom: 1.1rem;
+}
+
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) {
+  margin: 0 0 1.5rem;
+  padding: 0.2rem 0 1.5rem;
+  border: none;
+  border-radius: 0;
+  background: var(--nav-bg);
+  box-shadow: 0 0 0 100vmax var(--nav-bg);
+  clip-path: inset(-2px -100vmax 0); /* -2 px viršuje – be plono tarpelio tarp juostos dalių */
+  color: var(--nav-text);
+}
+
+.app-main :is(.page-head, .status-tabs) + .filters label,
+.app-main :is(.page-head, .status-tabs) + .filter-panel .filters label {
+  color: var(--nav-muted);
+  font-weight: 500;
+}
+
+/* Laukai tamsiame fone: permatomi, šviesus tekstas */
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) .input {
+  border-color: rgb(255 255 255 / 14%);
+  background-color: rgb(255 255 255 / 6%);
+  color: #fff;
+}
+
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) .input:hover {
+  border-color: rgb(255 255 255 / 26%);
+  background-color: rgb(255 255 255 / 9%);
+}
+
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) .input:focus-visible {
+  border-color: var(--nav-accent);
+  background-color: rgb(255 255 255 / 9%);
+  box-shadow: 0 0 0 3px rgb(61 220 151 / 25%);
+}
+
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) .input::placeholder {
+  color: var(--nav-muted);
+  opacity: 0.85;
+}
+
+/* Rodyklė šviesi; variantų sąrašas – įprastų spalvų (jį piešia naršyklė) */
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) select.input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9d3c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) select.input,
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) select.input:has(> option[value='']:checked) {
+  color: #fff;
+}
+
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) option {
+  background: var(--input-bg);
+  color: var(--text-strong);
+}
+
+/* Kalendoriaus ir išskleidimo ikonos – šviesios */
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) :is(.date-field-icon, .combo-icon) {
+  color: var(--nav-muted);
+}
+
+/* Varnelės („Tik su įspėjimais“) – šviesus tekstas */
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) .filters-check {
+  color: var(--nav-text);
+}
+
+/* Telefone: suskleistas „Filtrai“ – tamsios juostos eilutė */
+.app-main :is(.page-head, .status-tabs) + .filter-panel > summary {
+  color: #fff;
+}
+
+.app-main :is(.page-head, .status-tabs) + .filter-panel .filters {
+  margin: 0;
+  padding: 0.6rem 0 0;
+  border: none;
+  background: transparent;
+}
+
+/* Prilipusio „Filtrai“ fono juostelė – tamsi */
+.app-main :is(.page-head, .status-tabs) + .filter-panel::before {
+  background: var(--nav-bg);
+}
+
+/* ============================================================================
+   PATVIRTINTA EILUTĖ IŠNYKSTA (tvirtinimo eilė)
+   Animacija būtina: jai pasibaigus eilutė pašalinama (onAnimationEnd).
+   ============================================================================ */
+table.data tr.is-leaving {
+  pointer-events: none;
+  animation: row-leave 0.6s ease-in forwards;
+}
+
+@keyframes row-leave {
+  0% {
+    background-color: color-mix(in srgb, var(--st-approved) 16%, var(--surface));
+  }
+
+  45% {
+    opacity: 1;
+    background-color: color-mix(in srgb, var(--st-approved) 16%, var(--surface));
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  table.data tr.is-leaving {
+    animation: toast-fade-out 0.01s forwards;
+  }
+}
+
+/* ============================================================================
+   BŪSENOS PUSLAPIO VIDURYJE: klaida (ErrorNotice) ir „nieko nėra“ (Empty)
+   ============================================================================ */
+.state-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.state-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--st-rejected) 14%, transparent);
+  color: var(--st-rejected);
+}
+
+.state-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.state-title {
+  margin: 0;
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.state-text {
+  max-width: 46ch;
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* „Nieko nerasta“ – blankus dėžutės ženklas virš teksto */
+.empty {
+  padding: 3rem 1.5rem;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+}
+
+.empty::before {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 0.8rem;
+  background: currentColor;
+  opacity: 0.45;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13h5l1.5 2.5h5L16 13h5'/%3E%3Cpath d='M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13h5l1.5 2.5h5L16 13h5'/%3E%3Cpath d='M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Klaidos techninė eilutė (kodas, laikas, užklausos numeris) ir veiksmai */
+.state-meta {
+  margin: 0 0 0.8rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+.state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 1rem;
+}
+
+.state-countdown {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+/* Laukiant automatinio bandymo – ženklas lėtai pulsuoja */
+@media (prefers-reduced-motion: no-preference) {
+  .state-error:has(.state-countdown) .state-icon {
+    animation: state-pulse 2s ease-in-out infinite;
+  }
+}
+
+@keyframes state-pulse {
+  50% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--st-rejected) 10%, transparent);
+  }
+}
+
+/* Klaida be meniu (nepavyko patikrinti prisijungimo) */
+.state-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1rem;
+}
+
+/* ============================================================================
+   PATVIRTINIMO LAPAS (ConfirmButton): tamsus lapas iš ekrano apačios
+   Taisyklės prasideda .app-main, kad lapo nepaveiktų antraštės juostos mygtukų stiliai.
+   ============================================================================ */
+.confirm-dialog {
+  width: min(34rem, calc(100% - 2rem));
+  max-width: none;
+  margin: auto auto 1.5rem; /* prie apačios, per vidurį */
+  padding: 1.3rem 1.4rem 1.1rem;
+  border: 1px solid var(--nav-divider);
+  border-radius: 18px;
+  background: var(--nav-pop);
+  box-shadow: 0 24px 60px -18px rgb(0 0 0 / 55%);
+  color: var(--nav-text);
+}
+
+.confirm-dialog::backdrop {
+  background: rgb(5 16 11 / 35%);
+}
+
+.confirm-body {
+  margin-bottom: 1.2rem;
+}
+
+.confirm-dialog p.confirm-title {
+  margin: 0 0 0.3rem;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.confirm-dialog p.confirm-text {
+  margin: 0;
+  color: var(--nav-text);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* „Atšaukti“ – šviesus tekstas tamsiame lape */
+.app-main .confirm-dialog .btn-quiet,
+.confirm-dialog .btn-quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--nav-text);
+}
+
+.app-main .confirm-dialog .btn-quiet:hover:not(:disabled),
+.confirm-dialog .btn-quiet:hover:not(:disabled) {
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+/* Trynimas tamsiame lape – šviesiai pilkšvas su koraliniu tekstu */
+.app-main .confirm-dialog .btn-danger,
+.confirm-dialog .btn-danger {
+  border-color: transparent;
+  background: #e6eeea;
+  color: #8f3a31;
+}
+
+.app-main .confirm-dialog .btn-danger:hover:not(:disabled),
+.confirm-dialog .btn-danger:hover:not(:disabled) {
+  background: #fff;
+  color: #7a2f27;
+}
+
+/* Lapas išnyra iš apačios, fonas patamsėja */
+@media (prefers-reduced-motion: no-preference) {
+  .confirm-dialog[open] {
+    animation: sheet-up 0.3s cubic-bezier(0.22, 1.1, 0.36, 1);
+  }
+
+  .confirm-dialog[open]::backdrop {
+    animation: toast-fade 0.25s ease-out;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+/* Combobox formoje: užrašas virš lauko, laukas per visą stulpelį */
+.form-grid .combo {
+  width: 100%;
+  max-width: none;
+}
+
+.combo-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.combo-label .input {
+  width: 100%;
+  font-size: 1rem; /* užrašo šriftas smulkesnis – laukui grąžiname įprastą */
+  font-weight: 400;
+}
+
+/* ============================================================================
+   VARNELĖS: pažymėjus – mėtinis langelis su varnele (SVG kaukė)
+   ============================================================================ */
+input[type='checkbox'] {
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: inset 0 1px 2px rgb(7 20 14 / 6%);
+}
+
+input[type='checkbox']:hover:not(:disabled) {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+input[type='checkbox']:checked {
+  border-color: var(--nav-accent);
+  background: var(--nav-accent);
+  box-shadow: none;
+}
+
+input[type='checkbox']:checked::after {
+  width: 0.8rem;
+  height: 0.8rem;
+  margin: 0;
+  border: none;
+  background: #03140c;
+  transform: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+input[type='checkbox']:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  input[type='checkbox']:checked {
+    animation: check-pop 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+}
+
+@keyframes check-pop {
+  from {
+    transform: scale(0.8);
+  }
+}
+
+/* Tamsioje antraštės juostoje – permatomas langelis šviesiu rėmeliu */
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) input[type='checkbox']:not(:checked) {
+  border-color: rgb(255 255 255 / 30%);
+  background: rgb(255 255 255 / 6%);
+  box-shadow: none;
+}
+
+/* Varnelė su užrašu – tarpas tarp jų */
+.checkbox {
+  gap: 0.5rem;
+}
+
+/* „Įrašyti Nr.“ – nuorodos spalva, fonas tik užvedus */
+.btn.pay-open {
+  padding-inline: 0.5rem;
+  color: var(--link);
+}
+
+.btn.pay-open:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--primary-hover);
+}
+
+/* Atvertame lauke „Pažymėti apmokėta“ – irgi tylus */
+.pay-form .btn-ghost {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+  box-shadow: none;
+  color: var(--primary-hover);
+}
+
+/* ============================================================================
+   KRAUNASI (BusyIndicator): progress žymeklis ir plona juostelė viršuje
+   ============================================================================ */
+html.is-busy,
+html.is-busy * {
+  cursor: progress !important; /* !important – kad nugalėtų „ranką“ ant nuorodų ir mygtukų, kol laukiama */
+}
+
+.busy-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.busy-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, transparent, var(--nav-accent));
+  animation: busy-run 1s ease-in-out infinite;
+}
+
+@keyframes busy-run {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(260%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busy-bar::before {
+    width: 100%;
+    animation: none;
+    opacity: 0.6;
+  }
+}

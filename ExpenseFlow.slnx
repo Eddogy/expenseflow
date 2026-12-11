@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ExpenseFlow.Api/ExpenseFlow.Api.csproj" />
+    <Project Path="src/ExpenseFlow.Application/ExpenseFlow.Application.csproj" />
+    <Project Path="src/ExpenseFlow.Infrastructure/ExpenseFlow.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ExpenseFlow.Tests/ExpenseFlow.Tests.csproj" />
+  </Folder>
+</Solution>

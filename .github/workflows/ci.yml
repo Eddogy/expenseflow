@@ -1,0 +1,98 @@
+# Patikros kiekvienam PR ir main šakai: serveris, svetainė, programėlė, Docker.
+# Naršyklės (Playwright) ir našumo testai čia nepaleidžiami – jie lėti, paleidžiami ranka.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Naujas pakeitimas tame pačiame PR nutraukia seną, dar neužbaigtą patikrą
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: Serveris (kompiliavimas, formatas, testai)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore ExpenseFlow.slnx
+      # Įspėjimai = klaidos (Directory.Build.props)
+      - run: dotnet build ExpenseFlow.slnx --no-restore -c Release
+      - run: dotnet format ExpenseFlow.slnx --verify-no-changes --no-restore
+      # Integraciniai testai paleidžia SQL Server per Testcontainers; našumo testai praleidžiami.
+      - run: dotnet test --solution ExpenseFlow.slnx --no-build -c Release --filter-not-trait "Category=Performance"
+
+  web:
+    name: Svetainė (lint, build, testai, auditas)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      # npm ci – tiksliai pagal package-lock.json (tiekimo grandinė, OWASP A03)
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - run: npm audit --audit-level=high
+
+  mobile:
+    name: Programėlė (tipai, lint, testai)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      # expo-env.d.ts kuria `expo start` ir jis neįtrauktas į git – CI sukuria pats
+      - run: echo '/// <reference types="expo/types" />' > expo-env.d.ts
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+  docker:
+    name: Konteinerių atvaizdai (docker build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      # Atvaizdai tik surenkami, niekur nesiunčiami.
+      - run: docker build -t expenseflow-api .
+      - run: docker build -f web/Dockerfile -t expenseflow-web .
+      # Tikrinama su netikromis reikšmėmis – tikrų paslapčių CI nereikia
+      - run: docker compose config --quiet
+        env:
+          SA_PASSWORD: ci-netikras
+          JWT_KEY: ci-netikras
+          DEMO_PASSWORD: ci-netikras
+      # Tas pats serverio variantui (su Caddy)
+      - run: docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml config --quiet
+        env:
+          SA_PASSWORD: ci-netikras
+          JWT_KEY: ci-netikras
+          DEMO_PASSWORD: ci-netikras
+          DOMAIN: pavyzdys.example

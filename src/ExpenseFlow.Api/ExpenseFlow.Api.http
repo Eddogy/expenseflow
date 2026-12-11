@@ -1,0 +1,71 @@
+# API bandymas tiesiai iš Visual Studio: paspausk „Send request“ virš užklausos.
+# Adresas, el. paštas ir slaptažodis imami iš http-client.env.json (aplinka „dev“) ir asmeninio
+# http-client.env.json.user (slaptažodis, į git nepatenka). Aplinką pasirink lango viršuje.
+# Žetonas iš prisijungimo atsakymo įrašomas į @token – ranka kopijuoti nereikia.
+
+### Sveikatos patikra (be prisijungimo) – 200
+GET {{api}}/health
+
+### Programėlės prisijungimas: prieigos JWT (15 min.) ir atnaujinimo žetonas (14 d.)
+# @name login
+POST {{api}}/auth/token
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+###
+@token = {{login.response.body.$.accessToken}}
+@refresh = {{login.response.body.$.refreshToken}}
+
+### Mano išlaidos – 200
+GET {{api}}/expenses?page=1&pageSize=10
+Authorization: Bearer {{token}}
+
+### Sąrašai išlaidos formai (aktyvūs pardavėjai ir projektai, PVM tarifai) – 200
+GET {{api}}/lookups/expense-form
+Authorization: Bearer {{token}}
+
+### Nauja išlaida – 201. Pakartojus tą pačią užklausą – 409 (dublikatas). Datą pakeisk į šiandienos.
+POST {{api}}/expenses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "vendorId": 1,
+  "projectId": 1,
+  "expenseDate": "2026-11-27",
+  "amount": 23.45,
+  "vatRate": 21,
+  "vatAmount": null,
+  "category": "Maitinimas",
+  "documentType": "KasosKvitas",
+  "description": "Pietūs su klientu",
+  "participants": null,
+  "receiptNumber": "TEST-0001"
+}
+
+### Darbuotojas neturi buhalterio teisės – 403
+GET {{api}}/expenses/all
+Authorization: Bearer {{token}}
+
+### Be žetono – 401
+GET {{api}}/expenses
+
+### Žetono atnaujinimas (rotacija): grąžina NAUJĄ porą, senas atnaujinimo žetonas nebegalios
+POST {{api}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh}}"
+}
+
+### Atsijungimas programėlėje: atnaujinimo žetonas atšaukiamas – 204
+POST {{api}}/auth/revoke
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh}}"
+}

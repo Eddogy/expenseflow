@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Techninės detalės: duomenų bazė (EF Core), vėliau failų saugykla, PDF, CSV. Įgyvendina Application sąsajas.
+       Application apie šį projektą nieko nežino: priklausomybė eina tik viena kryptimi. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ExpenseFlow.Application\ExpenseFlow.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Testinių duomenų failas įdedamas į programą kaip resursas, todėl nereikia ieškoti jo diske -->
+    <EmbeddedResource Include="..\..\db\seed_data.json" LogicalName="ExpenseFlow.Seed.seed_data.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <PackageReference Include="QuestPDF" />
+  </ItemGroup>
+
+</Project>

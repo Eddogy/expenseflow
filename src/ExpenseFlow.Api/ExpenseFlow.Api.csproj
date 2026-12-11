@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <UserSecretsId>39721b30-b746-415d-a207-a9e6fb044924</UserSecretsId>
+    <!-- Rodoma serverio pradžios puslapyje -->
+    <Version>2.0.0</Version>
+    <!-- /// komentarai patenka į OpenAPI aprašą -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CS1591 (viešas narys be /// komentaro): ne kiekvienam DTO laukui reikia komentaro -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- TargetFramework ir kiti bendri nustatymai – Directory.Build.props -->
+  <ItemGroup>
+    <!-- Application ateina per Infrastructure: Api → Infrastructure → Application -->
+    <ProjectReference Include="..\ExpenseFlow.Infrastructure\ExpenseFlow.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
+    <PackageReference Include="Scalar.AspNetCore" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <!-- Tik dotnet ef migracijoms; į publikuotą programą nepatenka -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>
