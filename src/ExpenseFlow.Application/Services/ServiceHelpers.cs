@@ -5,10 +5,7 @@ public sealed record Viewer(int? EmployeeId, bool IsManager, bool IsAccountant, 
 
 public static class CurrentUserExtensions
 {
-    /// <summary>
-    /// Vaidmuo galioja tik paskyrai, susietai su AKTYVIU darbuotoju: deaktyvuotas darbuotojas su dar galiojančiu
-    /// prisijungimu neturi jokių teisių. Extension metodas – „priklijuoja“ metodą prie ICurrentUser (user.GetViewerAsync()).
-    /// </summary>
+    /// <summary>Vaidmuo galioja tik paskyrai, susietai su aktyviu darbuotoju.</summary>
     public static async Task<Viewer> GetViewerAsync(this ICurrentUser user, CancellationToken ct)
     {
         var employee = await user.GetEmployeeAsync(ct);
@@ -42,11 +39,8 @@ public static class CurrentUserExtensions
 public static class ExpenseAccess
 {
     /// <summary>
-    /// Kiekvienas mato tik tai, ką jam leidžia taisyklės. TIK buhalteris mato visas išlaidas; vadovas – savo, pavaldinių
-    /// ir tų darbuotojų, kurie neturi aktyvaus vadovo; darbuotojas ir administratorius – tik savo (administratoriui
-    /// finansų duomenų nereikia: mažiausių teisių principas). Svetima išlaida tiesiog „neegzistuoja“ (404), o ne
-    /// „draudžiama“ (403): taip neatskleidžiame, kad tokia išlaida yra.
-    /// IQueryable – užklausa dar NEįvykdyta: ši sąlyga virsta SQL WHERE, todėl atrenka pati duomenų bazė.
+    /// Ką mato kiekvienas vaidmuo: buhalteris – viską, vadovas – savo, pavaldinių ir darbuotojų be vadovo,
+    /// kiti – tik savo. Svetima išlaida grąžina 404, ne 403, kad neatskleistume, jog ji yra. Filtruoja pati DB.
     /// </summary>
     public static IQueryable<Expense> VisibleTo(this IQueryable<Expense> query, Viewer viewer)
     {
@@ -72,8 +66,7 @@ public static class ExpenseAccess
     }
 
     /// <summary>
-    /// Ar išlaida patenka į vadovo „tvirtinimo sritį“: pavaldinio išlaida arba autoriaus be aktyvaus vadovo, bet ne
-    /// savo paties. Tas pats, kas VisibleTo, tik atmintyje (reikia užkrauto Employee ir Employee.Manager).
+    /// Ar išlaida patenka į vadovo tvirtinimo sritį (tas pats kaip VisibleTo, tik atmintyje).
     /// </summary>
     public static bool IsInApproverScope(Expense expense, Viewer viewer) =>
         viewer.IsManager &&
@@ -102,13 +95,10 @@ internal static class Paging
         (Math.Clamp(page, 1, MaxPage), size is < 1 or > MaxPageSize ? DefaultPageSize : size);
 }
 
-/// <summary>Kokius veiksmus gali atlikti tik tam tikras vaidmuo (gynyba gilyn: tą patį tikrina ir API, ir servisas).</summary>
+/// <summary>Vaidmenų patikra servise (API tikrina tą patį – gynyba gilyn).</summary>
 public static class RoleExtensions
 {
-    /// <summary>
-    /// Reikalauja bent vieno iš nurodytų vaidmenų (kitaip 403) ir susieto AKTYVAus darbuotojo. Grąžina patį darbuotoją.
-    /// params – galima perduoti kelis vaidmenis per kablelį.
-    /// </summary>
+    /// <summary>Reikalauja vieno iš vaidmenų ir aktyvaus darbuotojo, kitaip 403.</summary>
     public static async Task<CurrentEmployee> EnsureRoleAsync(this ICurrentUser user, CancellationToken ct, params string[] roles)
     {
         if (!roles.Any(user.IsInRole))
@@ -124,8 +114,7 @@ public static class RoleExtensions
 public static class ApprovalScope
 {
     /// <summary>
-    /// Vadovo „tvirtinimo sritis“: tiesioginių pavaldinių išlaidos (R2) ir darbuotojų be aktyvaus vadovo (R12: pvz.,
-    /// direktoriaus išlaidas gali tvirtinti bet kuris kitas vadovas), bet ne savo paties (R11, keturių akių principas).
+    /// Tiesioginių pavaldinių (R2) ir darbuotojų be aktyvaus vadovo (R12) išlaidos, bet ne savo (R11).
     /// </summary>
     public static IQueryable<Expense> ApprovableBy(this IQueryable<Expense> query, int managerId) =>
         query.Where(e => e.EmployeeId != managerId &&
@@ -145,8 +134,7 @@ public static class CashReceiptRules
 }
 
 /// <summary>
-/// Optimistinis lygiagretumas: du žmonės atidarė tą pačią išlaidą; pirmas išsaugojo, antras turi senos versijos kopiją.
-/// Antram išsaugant duomenų bazė mato, kad RowVersion jau kita, ir pakeitimas atmetamas (409), o ne tyliai perrašo pirmo darbą.
+/// Optimistinis lygiagretumas: jei įrašą jau pakeitė kitas, išsaugojimas atmetamas su 409.
 /// </summary>
 internal static class Concurrency
 {

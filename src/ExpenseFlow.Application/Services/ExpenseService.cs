@@ -1,9 +1,6 @@
 namespace ExpenseFlow.Application.Services;
 
-/// <summary>
-/// Išlaidų paslauga. Sąsaja – kad valdiklis vėliau priklausytų nuo „lizdo“, o ne nuo konkrečios klasės
-/// (ir testuose būtų galima įstatyti netikrą).
-/// </summary>
+/// <summary>Išlaidų paslauga.</summary>
 public interface IExpenseService
 {
     Task<ExpensePage> ListMineAsync(ExpenseFilter filter, CancellationToken ct);
@@ -14,9 +11,7 @@ public interface IExpenseService
 }
 
 /// <summary>
-/// Servisas tik „orkestruoja“: užkrauna duomenis → patikrina teises ir taisykles → kviečia esybės metodus → įrašo.
-/// Taisyklių jame mažai, nes pagrindinės gyvena pačioje Expense klasėje.
-/// Priklausomybes (duomenų bazę, naudotoją) gauna per konstruktorių (priklausomybių įterpimas).
+/// Užkrauna duomenis, tikrina teises ir kviečia Expense metodus – pačios taisyklės gyvena esybėje.
 /// </summary>
 public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, IAuditLog audit, IReceiptStorage storage, TimeProvider time) : IExpenseService
 {
@@ -28,14 +23,12 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
 
     public async Task<ExpensePage> ListMineAsync(ExpenseFilter filter, CancellationToken ct)
     {
-        // Reikia vaidmens (bet kurio) IR susieto aktyvaus darbuotojo: paskyra be vaidmens (laukia administratoriaus) – 403
+        // Reikia vaidmens ir aktyvaus darbuotojo, kitaip 403
         var me = await currentUser.EnsureRoleAsync(ct, AppRoles.All);
 
-        // AsNoTracking – tik skaitome, todėl EF nereikia „sekti“ pakeitimų (greičiau). Where – filtras (SQL WHERE).
-        // Užklausa dar NEvykdoma: ji tik sudaroma, vykdys ją pirmas CountAsync / ToListAsync.
+        // Tik skaitome – be pakeitimų sekimo
         var query = db.Expenses.AsNoTracking().Where(e => e.EmployeeId == me.Id);
 
-        // Kiekvienas filtras pridedamas tik jei jis nurodytas
         if (filter.Status is { } status)
         {
             query = query.Where(e => e.Status == status);
@@ -56,11 +49,10 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
             query = query.Where(e => e.ExpenseDate <= to);
         }
 
-        // Svetainė „Mano išlaidų“ filtruoja pati, todėl leidžiama paimti iki 1000 eilučių (kaip „Visose išlaidose“)
+        // Svetainė filtruoja pati, todėl leidžiama iki 1000 eilučių
         var page = Math.Clamp(filter.Page, 1, Paging.MaxPage);
         var size = Math.Clamp(filter.PageSize, 1, MaxListPageSize);
 
-        // await – laukiame duomenų bazės, bet nelaikome serverio gijos užimtos
         var total = await query.CountAsync(ct);
         var items = await query
             .OrderByDescending(e => e.ExpenseDate).ThenByDescending(e => e.Id) // naujausios viršuje
@@ -78,7 +70,7 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
         await currentUser.EnsureRoleAsync(ct, AppRoles.All); // vaidmuo būtinas ir peržiūrai
         var viewer = await currentUser.GetViewerAsync(ct);
 
-        // Include – kartu su išlaida užkrauk ir susijusius įrašus (tai SQL JOIN); VisibleTo – matomumo taisyklė
+        // Include – susijusių lentelių JOIN; VisibleTo – matomumo taisyklė
         var expense = await db.Expenses.AsNoTracking()
             .Include(e => e.Employee).ThenInclude(e => e.Manager)
             .Include(e => e.Vendor)
@@ -95,22 +87,18 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
 
     public async Task<ExpenseDetailsDto> CreateAsync(ExpenseRequest request, CancellationToken ct)
     {
-        // Reikia vaidmens (bet kurio) IR susieto aktyvaus darbuotojo: paskyra be vaidmens (laukia administratoriaus) – 403
+        // Reikia vaidmens ir aktyvaus darbuotojo, kitaip 403
         var me = await currentUser.EnsureRoleAsync(ct, AppRoles.All);
 
-        // Įdarbinimo datos reikia taisyklei „išlaida ne anksčiau nei įdarbinimas“. Select – imame tik vieną lauką, ne visą darbuotoją.
+        // Įdarbinimo datos reikia taisyklei „išlaida ne anksčiau nei įdarbinimas“
         var hireDate = await db.Employees.Where(x => x.Id == me.Id).Select(x => x.HireDate).FirstAsync(ct);
 
         var details = request.ToDetails();
         await ValidateDetailsAsync(details, hireDate, checkMaxAge: true, ct); // taisyklės, kurioms reikia duomenų bazės
         _ = Expense.Create(me.Id, details); // esybės taisyklės (suma, PVM, reprezentacija) – klaidos dar prieš transakciją
 
-        // Išlaida ir jos audito įrašas – VIENOJE transakcijoje: Id žinomas tik po pirmo įrašymo, o jei antras
-        // įrašymas nepavyktų, atšaukiami abu. Dublikato patikra (R5b) – toje pačioje SERIALIZABLE transakcijoje:
-        // du vienu metu atsiųsti vienodi užklausimai nebegali abu „nerasti“ dublikato (antrasis gauna aklavietę,
-        // ji pakartojama ir tada dublikatas jau randamas → 409).
-        // Vykdymo strategija (SQL Server nustatyta EnableRetryOnFailure) kartoja VISĄ bloką po laikinos klaidos,
-        // todėl kiekvienas bandymas pradedamas švariai: nauja esybė, o nepavykusio bandymo objektai pamirštami.
+        // Išlaida ir audito įrašas – vienoje SERIALIZABLE transakcijoje: vienu metu atsiųsti dublikatai
+        // nebeprasmunka (R5b). Po laikinos klaidos visas blokas kartojamas nuo pradžių.
         var strategy = db.Database.CreateExecutionStrategy();
         var attempt = 0;
         var expenseId = await strategy.ExecuteAsync(async () =>
@@ -125,7 +113,7 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
             var expense = Expense.Create(me.Id, details);
             db.Expenses.Add(expense);
 
-            // Pirmas SaveChanges suteikia išlaidai Id; tik tada žinome, ką įrašyti į audito žurnalą
+            // Id atsiranda tik po pirmo SaveChanges – jo reikia audito įrašui
             await db.SaveChangesAsync(ct);
             audit.Add(AuditActions.ExpenseCreated, nameof(Expense), expense.Id.ToString(), Formats.Money(expense.Amount));
             await db.SaveChangesAsync(ct);
@@ -138,11 +126,11 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
 
     public async Task<ExpenseDetailsDto> UpdateAsync(int id, UpdateExpenseRequest request, CancellationToken ct)
     {
-        // Reikia vaidmens (bet kurio) IR susieto aktyvaus darbuotojo: paskyra be vaidmens (laukia administratoriaus) – 403
+        // Reikia vaidmens ir aktyvaus darbuotojo, kitaip 403
         var me = await currentUser.EnsureRoleAsync(ct, AppRoles.All);
         var viewer = await currentUser.GetViewerAsync(ct);
 
-        // Be AsNoTracking: šį kartą išlaidą KEIČIAME, todėl EF turi sekti pakeitimus. VisibleTo – svetima išlaida „nerasta“.
+        // Su pakeitimų sekimu; svetima išlaida – „nerasta“
         var expense = await db.Expenses
             .Include(e => e.Employee)
             .Include(e => e.Receipts)
@@ -151,13 +139,13 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
             .FirstOrDefaultAsync(e => e.Id == id, ct)
             ?? throw new NotFoundException("Išlaida nerasta.");
 
-        // Teisės ir būsena pirmiausia: ne autoriui – 403, netinkamai būsenai – 400. Tik tada tikriname laukus.
+        // Pirma teisės ir būsena (403 / 400), tik tada laukai
         expense.EnsureCanBeModifiedBy(me.Id);
         db.UseClientRowVersion(expense, request.RowVersion); // R17: lyginsime su versija, kurią žmogus matė
 
         var details = request.Expense.ToDetails();
 
-        // 90 dienų riba tikrinama tik jei data KEIČIAMA: kitaip seniai atmestos išlaidos nebūtų galima pataisyti
+        // 90 dienų riba tik keičiant datą – kitaip seniai atmestos išlaidos nebūtų galima pataisyti
         await ValidateDetailsAsync(details, expense.Employee.HireDate, checkMaxAge: details.ExpenseDate != expense.ExpenseDate, ct);
         await EnsureNotDuplicateAsync(details, expense.Id, me.Id, ct); // pati išlaida dublikatu nelaikoma
 
@@ -172,11 +160,11 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
 
     public async Task DeleteAsync(int id, CancellationToken ct)
     {
-        // Reikia vaidmens (bet kurio) IR susieto aktyvaus darbuotojo: paskyra be vaidmens (laukia administratoriaus) – 403
+        // Reikia vaidmens ir aktyvaus darbuotojo, kitaip 403
         var me = await currentUser.EnsureRoleAsync(ct, AppRoles.All);
         var viewer = await currentUser.GetViewerAsync(ct);
 
-        // Include čekius ir tvirtinimus: trinant išlaidą jie šalinami kartu (kaskada)
+        // Dokumentai ir tvirtinimai šalinami kartu (kaskada)
         var expense = await db.Expenses
             .Include(e => e.Receipts)
             .Include(e => e.Approvals)
@@ -192,7 +180,7 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
             $"{Labels.Of(expense.Status)}, {Formats.Money(expense.Amount)}, čekių: {files.Count}");
         await db.SaveWithConcurrencyCheckAsync(ct);
 
-        // Failus šaliname TIK po sėkmingo įrašymo: jei duomenų bazė nepavyktų, nelieka išlaidos be dokumento
+        // Failus triname tik po sėkmingo įrašymo į DB
         foreach (var storedName in files)
         {
             await storage.DeleteAsync(storedName, ct);
@@ -207,7 +195,7 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
             throw new BusinessRuleException($"Leidžiami PVM tarifai: {string.Join(", ", VatCalculator.AllowedRates)} %.", "vatRate");
         }
 
-        // Any – ar yra bent vienas toks įrašas (SQL: EXISTS). Neaktyvus pardavėjas naujose išlaidose nebesiūlomas.
+        // Neaktyvaus pardavėjo naujose išlaidose rinktis negalima
         if (!await db.Vendors.AnyAsync(v => v.Id == d.VendorId && v.IsActive, ct))
         {
             throw new BusinessRuleException("Pasirinkite aktyvų pardavėją.", "vendorId");
@@ -216,7 +204,7 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
         var project = await db.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == d.ProjectId && p.IsActive, ct)
             ?? throw new BusinessRuleException("Pasirinkite aktyvų projektą.", "projectId");
 
-        // „Šiandien“ – Lietuvos laiku iš TimeProvider (testuose jį galima sustabdyti)
+        // „Šiandien“ – Lietuvos laiku
         var today = LtTime.Today(time);
         if (d.ExpenseDate > today)
         {
@@ -241,9 +229,7 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
     }
 
     /// <summary>
-    /// Dublikatas: to paties darbuotojo išlaida su tuo pačiu pardavėju ir data, kai sutampa suma ARBA čekio numeris.
-    /// Atsakymas 409 (konfliktas). Registruojant kviečiama SERIALIZABLE transakcijoje, kad vienu metu atsiųsti vienodi
-    /// užklausimai abu neprasmuktų pro šią patikrą.
+    /// Dublikatas: to paties darbuotojo, pardavėjo ir datos išlaida, kai sutampa suma arba dokumento Nr. (409).
     /// </summary>
     private async Task EnsureNotDuplicateAsync(ExpenseDetails d, int? expenseId, int employeeId, CancellationToken ct)
     {
@@ -266,8 +252,7 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
         var me = viewer.EmployeeId;
         var canEdit = me is int editor && e.CanBeModifiedBy(editor);
 
-        // Patvirtinti gali vadovas, kurio „sričiai“ priklauso išlaida; apmokėti – buhalteris, kuris nėra nei autorius,
-        // nei tvirtinęs vadovas (keturių akių principas)
+        // Tvirtina vadovas, kurio sričiai priklauso išlaida; apmoka buhalteris – ne autorius ir ne tvirtinęs (keturios akys)
         var canApprove = e.Status == ExpenseStatus.Pateikta && ExpenseAccess.IsInApproverScope(e, viewer);
         var canPay = e.Status == ExpenseStatus.Patvirtinta && viewer.IsAccountant &&
                      me != e.EmployeeId && me != e.LastApproverId;
