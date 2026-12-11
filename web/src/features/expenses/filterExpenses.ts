@@ -2,11 +2,7 @@ import { categoryLabels } from '../../lib/labels.ts';
 import { fold } from '../../lib/text.ts';
 import type { ExpenseCategory, ExpenseStatus } from '../../api/types.ts';
 
-// ============================================================================
-// filterExpenses.ts – išlaidų PAIEŠKA, FILTRAVIMAS ir RIKIAVIMAS. Gryna funkcija (be React): paduodi sąrašą ir filtrus,
-// gauni naują sąrašą. Todėl ją galima ištestuoti, o puslapis lieka trumpas. Su serveriu šį darbą atliks SQL užklausa
-// (WHERE ir ORDER BY), todėl ši funkcija laikina – bet filtrų „forma“ (ExpenseFilters) liks tokia pati kaip API parametrai.
-// ============================================================================
+// Išlaidų paieška, filtravimas ir rikiavimas naršyklėje – gryna funkcija, todėl lengvai testuojama.
 
 /** Ką reikia žinoti apie išlaidą, kad ją būtų galima ieškoti ir filtruoti. Darbuotojo laukai neprivalomi: „Mano išlaidose“ jų nėra. */
 export interface FilterableExpense {
@@ -28,7 +24,6 @@ export interface FilterableExpense {
 
 export type ExpenseSort = 'date_desc' | 'date_asc' | 'amount_desc' | 'amount_asc' | 'employee' | 'employee_desc';
 
-// Rikiavimo reikšmės: čia, kad jas naudotų ir lentelės antraštės, ir adreso tikrinimas (useExpenseListState).
 const sortValues: readonly ExpenseSort[] = ['date_desc', 'date_asc', 'amount_desc', 'amount_asc', 'employee', 'employee_desc'];
 
 /** Tipo „sargas“: ar tekstas yra tikras rikiavimo pavadinimas (adresas gali pateikti bet ką). */
@@ -36,7 +31,6 @@ export function isSort(value: string): value is ExpenseSort {
   return sortValues.some((v) => v === value);
 }
 
-// Rikiuojama paspaudus stulpelio antraštę. Kiekvienas rikiavimas = stulpelis + kryptis.
 export type SortColumn = 'date' | 'amount' | 'employee';
 type Direction = 'asc' | 'desc';
 
@@ -49,9 +43,8 @@ const sortParts: Record<ExpenseSort, { column: SortColumn; direction: Direction 
   employee_desc: { column: 'employee', direction: 'desc' },
 };
 
-// Pirmas paspaudimas ant stulpelio: datai – naujausios viršuje, sumai – didžiausia viršuje, vardams – A–Z
+// Pirmas paspaudimas: data – naujausios viršuje, suma – didžiausia, vardai – A–Z
 const firstSort: Record<SortColumn, ExpenseSort> = { date: 'date_desc', amount: 'amount_desc', employee: 'employee' };
-// Antras paspaudimas ant to paties stulpelio apverčia kryptį
 const flipped: Record<ExpenseSort, ExpenseSort> = {
   date_desc: 'date_asc',
   date_asc: 'date_desc',
@@ -83,7 +76,6 @@ export interface ExpenseFilters {
   sort: ExpenseSort;
 }
 
-// Pradiniai (tušti) filtrai – naudojami pradžioje ir mygtukui „Išvalyti filtrus“
 export const emptyFilters: ExpenseFilters = {
   search: '',
   status: '',
@@ -108,25 +100,22 @@ export function countByStatus(items: readonly { status: ExpenseStatus }[]): Reco
   return counts;
 }
 
-// Tekstas, kuriame ieškome: viskas, ką darbuotojas ar buhalteris gali prisiminti apie išlaidą (numeris, pardavėjas,
-// aprašymas, darbuotojas, projektas, kvito numeris, kategorija).
+// Ieškoma numeryje, pardavėjuje, aprašyme, darbuotojuje, projekte, dokumento Nr. ir kategorijoje
 function haystack(e: FilterableExpense): string {
   return fold([`#${e.id}`, e.vendorName, e.description, e.employeeName ?? '', e.projectCode, e.projectName, e.receiptNumber, categoryLabels[e.category]].join(' '));
 }
 
-// Vienas paieškos žodis. „#63“ – TIKSLUS išlaidos numeris (kitaip „#6“ rastų ir #63); kitą tekstą ieškome kaip dalį teksto.
+// „#63“ – tikslus numeris (kitaip „#6“ rastų ir #63)
 function matches(e: FilterableExpense, text: string, token: string): boolean {
   if (/^#\d+$/.test(token)) return e.id === Number(token.slice(1));
   return text.includes(token);
 }
 
 export function filterExpenses<T extends FilterableExpense>(items: readonly T[], f: ExpenseFilters): T[] {
-  // Paieškos užklausą skaidome į žodžius ir reikalaujame, kad rastųsi VISI (AND): „kava klientas“ randa išlaidas, kuriose
-  // yra ir „kava“, ir „klientas“ – bet kokia tvarka. Anksčiau reikėjo, kad visa frazė eitų iš eilės.
+  // Visi žodžiai turi rastis (AND), bet kokia tvarka
   const tokens = fold(f.search).split(/\s+/).filter((t) => t !== '');
 
   const result = items.filter((e) => {
-    // Kiekviena sąlyga: „filtras nenustatytas ARBA išlaida atitinka“. Visos turi būti teisingos (&&).
     if (tokens.length > 0) {
       const text = haystack(e);
       if (!tokens.every((t) => matches(e, text, t))) return false;
@@ -136,13 +125,12 @@ export function filterExpenses<T extends FilterableExpense>(items: readonly T[],
       (f.employeeId === null || e.employeeId === f.employeeId) &&
       (f.vendorId === null || e.vendorId === f.vendorId) &&
       (f.projectId === null || e.projectId === f.projectId) &&
-      // ISO datos („2026-09-08“) palyginamos kaip tekstas teisingai
+      // ISO datos palyginamos kaip tekstas
       (f.from === '' || e.expenseDate >= f.from) &&
       (f.to === '' || e.expenseDate <= f.to)
     );
   });
 
-  // .filter() jau sukūrė NAUJĄ masyvą, todėl .sort() nekeičia pradinio sąrašo
   return result.sort((a, b) => {
     switch (f.sort) {
       case 'date_asc':
@@ -152,7 +140,7 @@ export function filterExpenses<T extends FilterableExpense>(items: readonly T[],
       case 'amount_asc':
         return a.amount - b.amount || a.id - b.id;
       case 'employee':
-        // Pagal PAVARDĘ (lietuviškuose sąrašuose taip įprasta), o ne pagal vardą; ta pati pavardė – pagal vardą, tada pagal datą
+        // Pagal pavardę, tada vardą ir datą
         return surnameFirst(a.employeeName ?? '').localeCompare(surnameFirst(b.employeeName ?? ''), 'lt') || b.expenseDate.localeCompare(a.expenseDate);
       case 'employee_desc':
         return surnameFirst(b.employeeName ?? '').localeCompare(surnameFirst(a.employeeName ?? ''), 'lt') || b.expenseDate.localeCompare(a.expenseDate);

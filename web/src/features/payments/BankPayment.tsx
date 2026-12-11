@@ -8,14 +8,10 @@ import { showToast } from '../../lib/toast.ts';
 import { formatMoney, plural } from '../../lib/format.ts';
 import { totalCents } from './filterPayments.ts';
 
-// ============================================================================
-// BankPayment.tsx – „Apmokėti per banką“: buhalteris pažymi išlaidas varnelėmis, o sistema pati nusiunčia pavedimus į
-// banką (POST /api/v1/payments/batch) ir įrašo banko grąžintus mokėjimo numerius. Taip numerio nebereikia perrašinėti
-// ranka. Bankas dabar imituotas (bandomasis), bet svetainė to nežino – ji kalba tik su mūsų serveriu.
-// ============================================================================
+// Apmokėjimas per banką: pažymėtos išlaidos siunčiamos į banką, mokėjimo Nr. įrašomi automatiškai.
+// Bankas imituotas – svetainė kalba tik su mūsų serveriu.
 
-/** Žymėjimo juosta apačioje (SelectionBar): kiek pažymėta, už kiek, ir mygtukas su patvirtinimo langu (pinigų siuntimas –
- *  negrįžtamas). Rezultatas – pranešimu apačioje (Toast): kiek priėmė bankas (su numeriais) ir kurių nepraleido (kodėl). */
+/** Žymėjimo juosta apačioje su patvirtinimu (pinigų siuntimas negrįžtamas). */
 export function BankPayBar({ selected, onClear, onDone }: { selected: readonly PaymentItem[]; onClear: () => void; onDone: () => void }) {
   const queryClient = useQueryClient();
   const total = formatMoney(totalCents(selected) / 100);
@@ -24,7 +20,7 @@ export function BankPayBar({ selected, onClear, onDone }: { selected: readonly P
     mutationFn: () =>
       unwrap(
         api.POST('/api/v1/payments/batch', {
-          // Kiekvienai išlaidai – versija, kurią buhalteris matė: jei kas nors ją ką tik pakeitė, serveris tą išlaidą praleis (R17)
+          // Versija, kurią matė buhalteris (R17)
           body: { items: selected.map((p) => ({ expenseId: p.id, rowVersion: p.rowVersion })) },
         }),
       ),
@@ -32,7 +28,6 @@ export function BankPayBar({ selected, onClear, onDone }: { selected: readonly P
       const failed = result.lines.filter((l) => !l.paid);
       showToast(resultText(result), failed.length > 0 ? 'danger' : 'success');
       onDone();
-      // Apmokėtos dingsta iš sąrašo; pasikeičia ir varpelio skaičius bei išlaidų būsenos kituose puslapiuose
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['payments'] }),
         queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
@@ -51,7 +46,7 @@ export function BankPayBar({ selected, onClear, onDone }: { selected: readonly P
         confirmClassName="btn btn-primary"
         confirmLabel="Siųsti į banką"
         disabled={pay.isPending}
-        // plural – linksnis pagal skaičių (1 ir 21 pavedimą, 2–9 pavedimus, 10–20 pavedimų); „11 pavedimus“ būtų klaida
+        // Linksnis pagal skaičių: 1 pavedimą, 2 pavedimus, 10 pavedimų
         question={`Siųsti į banką ${plural(selected.length, ['pavedimą', 'pavedimus', 'pavedimų'])} už ${total}? Bankas grąžins mokėjimo numerius, o išlaidos bus pažymėtos apmokėtomis.`}
         onConfirm={() => pay.mutate()}
       />
@@ -72,9 +67,7 @@ function resultText(result: BatchPaymentResult): string {
   return parts.join(' ');
 }
 
-/** Vienos išlaidos apmokėjimas tiesiai jos puslapyje (buhalteriui nereikia jos ieškoti „Apmokėjimuose“).
- *  Tas pats serverio veiksmas kaip sąraše (POST /api/v1/payments/batch su viena išlaida), todėl tikrinamos tos pačios
- *  taisyklės: R7 (tik patvirtinta), R11 (ne savo ir ne paties patvirtinta), R17 (versija, kurią žmogus matė). */
+/** Vienos išlaidos apmokėjimas jos puslapyje – tas pats serverio veiksmas ir taisyklės (R7, R11, R17). */
 export function PayNowButton({ expenseId, rowVersion, amount, employeeName }: { expenseId: number; rowVersion: string; amount: number; employeeName: string }) {
   const queryClient = useQueryClient();
   const pay = useMutation({

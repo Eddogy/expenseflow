@@ -18,15 +18,10 @@ import { parseId } from '../../lib/params.ts';
 import { pageRange } from '../../lib/pagination.ts';
 import type { AllExpenseRow } from '../../api/types.ts';
 
-// ============================================================================
-// AllExpensesPage.tsx – „Visos išlaidos“ (P11, B1 ir A1). Tai JOIN PUSLAPIS (duomenys iš ≥ 3 lentelių
-// vienoje lentelėje): išlaidos + darbuotojai + pardavėjai + projektai, su paieška, filtrais, rikiavimu ir puslapiavimu po 50.
-// Filtrai ir puslapis laikomi ADRESE (žr. useExpenseListState.ts), todėl išlieka perkrovus ir grįžus iš išlaidos puslapio.
-// Duomenis sujungia serveris SQL užklausa su trimis INNER JOIN (GET /api/v1/expenses/all); filtravimas čia kol kas daromas naršyklėje.
-// ============================================================================
+// P11: „Visos išlaidos“ – JOIN puslapis: išlaidos + darbuotojai + pardavėjai + projektai (INNER JOIN serveryje).
+// Paieška, filtrai, rikiavimas ir puslapiai po 50 – naršyklėje, filtrai laikomi adrese.
 
-// Filtrų pasirinkimai sudaromi iš pačių gautų eilučių (kokie darbuotojai, pardavėjai ir projektai šiuose duomenyse yra).
-// Ieškomų sąrašų (Combobox) variantai: reikšmė – numeris tekstu, užrašas – ką mato žmogus.
+// Filtrų pasirinkimai – iš pačių gautų eilučių
 type Option = { value: string; label: string };
 const optionLabel = (options: readonly Option[], id: number) => options.find((o) => o.value === String(id))?.label ?? '';
 
@@ -45,12 +40,11 @@ function buildOptions(rows: readonly AllExpenseRow[]) {
     employeeOptions: toOptions(employees),
     vendorOptions: toOptions(vendors),
     projectOptions: toOptions(projects),
-    // Egzistuojančių numerių rinkiniai adreso tikrinimui (netinkamas ?vendor=999 tyliai ignoruojamas)
+    // Netinkamas ?vendor=999 tyliai ignoruojamas
     ids: { employees: new Set(employees.keys()), vendors: new Set(vendors.keys()), projects: new Set(projects.keys()) },
   };
 }
 
-/** Puslapis gauna eilutes iš serverio (API JOIN per keturias lenteles); kol kraunasi ar nepavyksta – atitinkama žinutė. */
 export function AllExpensesPage() {
   const query = useQuery(allExpensesQuery());
   if (query.isPending) return <><PageHeader title="Visos išlaidos" /><Loading /></>;
@@ -62,12 +56,11 @@ function AllExpensesView({ rows }: { rows: readonly AllExpenseRow[] }) {
   const { employeeOptions, vendorOptions, projectOptions, ids } = useMemo(() => buildOptions(rows), [rows]);
   const { filters, page, pageSize, update, setPage, setPageSize, clear } = useExpenseListState(ids);
 
-  // 1) filtruojame ir rikiuojame VISĄ sąrašą, 2) iš jo paimame tik šio puslapio dalį (slice)
   const filtered = filterExpenses(rows, filters);
   const { current, first, last } = pageRange(page, pageSize, filtered.length);
   const pageItems = filtered.slice(first - 1, last); // slice(nuo, iki) – „iki“ nepriklauso; first skaičiuojamas nuo 1
 
-  // Skaičiai skirtukams: pritaikyti VISI filtrai, KAIP BŪSENOS (kad skirtukas rodytų, kiek išlaidų gautum jį paspaudęs)
+  // Skirtukų skaičiai su visais filtrais, išskyrus būseną
   const counts = countByStatus(filterExpenses(rows, { ...filters, status: '' }));
   const total = counts.Pateikta + counts.Patvirtinta + counts.Atmesta + counts.Apmoketa;
 
@@ -77,7 +70,7 @@ function AllExpensesView({ rows }: { rows: readonly AllExpenseRow[] }) {
     vendor: (id) => optionLabel(vendorOptions, id),
     project: (id) => optionLabel(projectOptions, id),
   });
-  // „Nuo“ vėlesnė už „Iki“ – intervalas neįmanomas; sakome tai aiškiai, o ne tik „nerasta“
+  // „Nuo“ vėlesnė už „Iki“ – pasakome aiškiai
   const invalidRange = filters.from !== '' && filters.to !== '' && filters.from > filters.to;
 
   return (
@@ -86,24 +79,18 @@ function AllExpensesView({ rows }: { rows: readonly AllExpenseRow[] }) {
 
       <StatusTabs value={filters.status} counts={counts} total={total} onChange={(status) => update({ status })} />
 
-      {/* Telefone filtrai slepiami už mygtuko „Filtrai“; skaičius rodo tik tuos, kurių nematyti skirtukuose (būsena – skirtukuose) */}
       <FilterPanel activeCount={activeFilters - (filters.status === '' ? 0 : 1)}>
         <form className="filters" aria-label="Išlaidų filtrai" onSubmit={(e) => e.preventDefault()}>
           <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder="Nr., pardavėjas, darbuotojas, projektas" />
-          {/* Combobox – sąrašas su paieška: rašai „circ“ ir lieka tik tinkami variantai (žr. komponentą) */}
           <Combobox label="Darbuotojas" value={filters.employeeId === null ? '' : String(filters.employeeId)} options={employeeOptions} onChange={(value) => update({ employeeId: parseId(value) })} />
           <Combobox label="Pardavėjas" value={filters.vendorId === null ? '' : String(filters.vendorId)} options={vendorOptions} onChange={(value) => update({ vendorId: parseId(value) })} />
           <Combobox label="Projektas" value={filters.projectId === null ? '' : String(filters.projectId)} options={projectOptions} onChange={(value) => update({ projectId: parseId(value) })} />
-          {/* DateField – lietuviškas kalendorius (žr. komponentą). max / min – kalendoriuje „Nuo“ vėlesnės už „Iki“ dienos
-              pažymimos kaip negalimos (rankiniu būdu įrašyti vis tiek galima, todėl žemiau dar patikriname).
-              invalid – skaitytuvas sužino, kad laukas netinkamas. */}
+          {/* min / max – negalimos dienos kalendoriuje; ranka įvestą intervalą tikriname atskirai */}
           <DateField label="Nuo" value={filters.from} max={filters.to} invalid={invalidRange} onChange={(value) => update({ from: value })} />
           <DateField label="Iki" value={filters.to} min={filters.from} invalid={invalidRange} onChange={(value) => update({ to: value })} />
         </form>
       </FilterPanel>
 
-      {/* Rikiuojama paspaudus lentelės antraštę (Data, Darbuotojas, Suma); įjungti filtrai – žymėmis, kad matytųsi ir telefone,
-          kur filtrų skydelis sulankstytas. Mygtuko „Išvalyti filtrus“ nebereikia: žymė nuima vieną, „Išvalyti viską“ – visas. */}
       <ActiveFilters chips={chips} onClear={clear} />
 
       {invalidRange ? (
