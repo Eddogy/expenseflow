@@ -1,10 +1,7 @@
 import type { PaymentItem } from '../../api/types.ts';
 import { fold } from '../../lib/text.ts';
 
-// ============================================================================
-// filterPayments.ts – „Apmokėjimų“ puslapio paieška, filtrai ir rikiavimas. Atskirai nuo puslapio, kad būtų galima
-// ištestuoti be naršyklės. Filtruojama naršyklėje: laukiančių apmokėjimo – dešimtys, todėl rezultatas matomas iškart.
-// ============================================================================
+// „Apmokėjimų“ paieška, filtrai ir rikiavimas – naršyklėje (sąrašas nedidelis).
 
 export type PaymentSort = 'oldest' | 'newest' | 'amountDesc' | 'amountAsc';
 

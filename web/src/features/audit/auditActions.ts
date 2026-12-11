@@ -1,7 +1,4 @@
-// ============================================================================
-// auditActions.ts – audito žurnalo veiksmai ir įrašų tipai, kaip juos rašo serveris (AuditActions.cs). Serveris žurnale
-// saugo jau lietuvišką tekstą, todėl čia jų nereikia versti – tik pateikiame filtro sąrašui.
-// ============================================================================
+// Audito veiksmai kaip serveryje (AuditActions.cs) – filtro sąrašui; tekstas jau lietuviškas.
 export const AUDIT_ACTIONS = [
   'Išlaida sukurta',
   'Išlaida pakeista',

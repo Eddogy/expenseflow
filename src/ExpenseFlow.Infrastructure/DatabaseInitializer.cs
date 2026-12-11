@@ -18,7 +18,7 @@ public static class DatabaseInitializer
     public static async Task InitializeDatabaseAsync(
         this IServiceProvider services, bool seedTestData, string? demoPassword = null, CancellationToken ct = default)
     {
-        // Scope: AppDbContext gyvena tik vienai „užklausai“; paleidimo metu užklausos nėra, todėl sukuriame savo
+        // Paleidimo metu užklausos nėra, todėl AppDbContext reikia savo scope
         await using var scope = services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync(ct);
 

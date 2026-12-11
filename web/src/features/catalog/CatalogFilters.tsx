@@ -1,11 +1,7 @@
 import { SearchField } from '../expenses/SearchField.tsx';
 import type { Show } from '../../lib/useCatalogList.ts';
 
-// ============================================================================
-// CatalogFilters.tsx – paieškos laukas ir „Rodyti“ sąrašas, bendri pardavėjų, projektų ir darbuotojų sąrašams
-// (parašyta vieną kartą, naudojama trijuose puslapiuose). Paieškos tekstas siunčiamas į adresą su 250 ms vėlavimu
-// (žr. SearchField.tsx).
-// ============================================================================
+// Paieška ir „Rodyti“ – bendri pardavėjų, projektų ir darbuotojų sąrašams.
 export function CatalogFilters({
   search,
   show,

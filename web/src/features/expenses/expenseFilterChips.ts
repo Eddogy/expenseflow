@@ -1,10 +1,7 @@
 import type { FilterChip } from '../../components/ActiveFilters.tsx';
 import type { ExpenseFilters } from './filterExpenses.ts';
 
-// ============================================================================
-// expenseFilterChips.ts – iš išlaidų filtrų padaro „žymių“ sąrašą (ActiveFilters). Būsena žymės negauna: ji ir taip
-// matoma skirtukuose virš lentelės. Pavadinimus (darbuotojo, pardavėjo, projekto) paduoda puslapis, nes tik jis juos žino.
-// ============================================================================
+// Iš filtrų – žymių sąrašas (ActiveFilters); būsena žymės negauna, ji matoma skirtukuose.
 export function expenseFilterChips(
   filters: ExpenseFilters,
   update: (patch: Partial<ExpenseFilters>) => void,

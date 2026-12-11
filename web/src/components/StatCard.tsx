@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-// ============================================================================
-// StatCard.tsx – suvestinės kortelė: pavadinimas, didelis skaičius ir trumpas paaiškinimas.
-// Visa kortelė yra viena nuoroda (paspaudžiamas visas plotas), todėl iš suvestinės vienu paspaudimu
-// patenkama į puslapį, kuriame tie skaičiai išvardinti. Išvaizdą (dydį, rėmelį) valdo site.css (.stat-card).
-// ============================================================================
+// Suvestinės kortelė: visa kortelė – viena nuoroda į puslapį su tais skaičiais.
 
 // Savybės: to – kur veda paspaudus; label – kortelės pavadinimas (tekstas ar žymuo, todėl ReactNode);
 // value – didelis skaičius (jau suformatuotas tekstas); hint – neprivaloma smulkesnė eilutė (pvz., suma).

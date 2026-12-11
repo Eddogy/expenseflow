@@ -36,7 +36,7 @@ public sealed class VendorService(IAppDbContext db, ICurrentUser currentUser) : 
             query = query.Where(v => v.Name.Contains(text) || v.VatCode.Contains(text) || v.City.Contains(text));
         }
 
-        // Select sukuria DTO jau duomenų bazėje: ji atiduoda tik reikalingus stulpelius ir suskaičiuoja išlaidas (subuzklausa)
+        // DTO sukuriamas duomenų bazėje – tik reikalingi stulpeliai ir išlaidų skaičius
         return await query
             .OrderBy(v => v.Name).ThenBy(v => v.Id)
             .Select(v => new VendorDto(v.Id, v.Name, v.VatCode, v.CompanyCode, v.City, v.Category, v.IsActive,

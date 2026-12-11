@@ -28,8 +28,7 @@ public sealed class SimulatedBankGateway(TimeProvider time) : IBankGateway
             return Task.FromResult(BankTransferResult.Rejected("Bankas atmetė: suma turi būti didesnė už nulį."));
         }
 
-        // Tikras bankas tikrina IBAN kontrolinį skaičių pats, nepasikliaudamas siuntėju. Mūsų sistema jį tikrina ir įvedant
-        // darbuotoją, bet sename įraše (iki šios patikros) neteisingas IBAN dar gali būti – tada atmeta bankas
+        // Bankas IBAN tikrina pats – senuose įrašuose neteisingas IBAN dar gali būti
         if (!IbanValidator.IsValid(transfer.BeneficiaryIban))
         {
             return Task.FromResult(BankTransferResult.Rejected("Bankas atmetė: neteisinga gavėjo sąskaita (IBAN kontrolinis skaičius nesutampa)."));

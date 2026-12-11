@@ -1,21 +1,9 @@
 import type { ReactNode } from 'react';
 
-// ============================================================================
-// Icon.tsx – vienas komponentas visoms ikonoms:  <Icon name="plus" />
-//
-// SVG (Scalable Vector Graphics) – piešinys, aprašytas komandomis (linijomis ir kreivėmis), o ne
-// pikseliais, todėl vienodai ryškus bet kokio dydžio ekrane. Ikonas piešiame patys (be bibliotekos),
-// nes tai mažiau priklausomybių, o spalvą ir dydį valdo tik site.css:
-//   • spalva – „currentColor“: ikona imasi šalia esančio teksto spalvos;
-//   • dydis – CSS klasė .icon (1,15 × šrifto dydžio).
-// Visos ikonos dekoratyvios (aria-hidden): šalia visada yra tekstas, todėl ekrano skaityklei jų nereikia.
-// ============================================================================
+// Visos ikonos – savos SVG (be bibliotekos); spalva currentColor, dydis – .icon klasė site.css.
+// Ikonos dekoratyvios (aria-hidden): šalia visada yra tekstas.
 
-// „paths“ – žodynas: ikonos pavadinimas → jos SVG formos. Viewbox 24×24 – piešimo tinklelis,
-// kuriame komandos (M – eiti į tašką, L/H/V – linija, a/A – lanko dalis, Z – uždaryti figūrą)
-// nurodo koordinates. Jų mintinai mokėti nereikia – tai nukopijuoti paruošti piešiniai.
-// Tik tos ikonos, kurių reikia; naują pridedame čia viena eilute.
-// Nauja ikona = nauja eilutė šiame sąraše, to paties lygio kaip kitos (ne <> viduje!).
+// Ikonos pavadinimas → SVG kelias (24×24 tinklelis). Nauja ikona – nauja eilutė čia.
 const paths = {
   plus: <path d="M12 5v14M5 12h14" />,
   arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
@@ -150,7 +138,6 @@ const paths = {
   ),
 } satisfies Record<string, ReactNode>;
 
-// IconName = vienas iš aukščiau išvardytų pavadinimų; <Icon name="bandymas" /> TypeScript atmes dar prieš paleidžiant.
 export type IconName = keyof typeof paths;
 
 // name – kurią ikoną rodyti (privaloma); className – papildoma CSS klasė (neprivaloma, žymi „?“).

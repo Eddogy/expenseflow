@@ -2,11 +2,7 @@ import { useState, type InputHTMLAttributes, type Ref } from 'react';
 
 import { Icon } from './Icon.tsx';
 
-// ============================================================================
-// PasswordInput.tsx – slaptažodžio laukas su „rodyti / slėpti“ akute.
-// Telefone slaptažodį įvesti be matymo sunku (klaviatūra maža), todėl žmogus gali patikrinti, ką surinko.
-// Tai tas pats <input>: visos savybės (a11y, react-hook-form `register`) perduodamos jam tiesiai.
-// ============================================================================
+// Slaptažodžio laukas su „rodyti / slėpti“ – telefone lengviau patikrinti, ką surinkai.
 
 type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { ref?: Ref<HTMLInputElement> };
 

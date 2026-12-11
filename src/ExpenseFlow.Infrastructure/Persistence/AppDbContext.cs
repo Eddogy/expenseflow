@@ -16,7 +16,6 @@ namespace ExpenseFlow.Infrastructure.Persistence;
 public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider time)
     : IdentityDbContext<IdentityUser>(options), IAppDbContext
 {
-    // Set<T>() – paprasčiausias būdas gauti lentelę; „=>“ reiškia, kad jį kiekvieną kartą klausiame iš naujo
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<Vendor> Vendors => Set<Vendor>();
     public DbSet<Project> Projects => Set<Project>();

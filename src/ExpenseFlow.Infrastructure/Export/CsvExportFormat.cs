@@ -19,8 +19,7 @@ public sealed class CsvExportFormat : IExportFormat
     public byte[] Write(MonthlyReportDto report)
     {
         var csv = new StringBuilder();
-        // Pirma eilutė „sep=;“ – Excel pagal ją žino stulpelių skirtuką nepriklausomai nuo kompiuterio regiono nustatymų
-        // (angliškame Excel skirtukas būtų kablelis, ir sumos „12,40“ suskiltų į du langelius). Pati eilutė Excel'e nerodoma.
+        // „sep=;“ – Excel naudoja kabliataškį nepriklausomai nuo regiono, todėl „12,40“ nesuskyla
         csv.Append("sep=;\r\n");
         AppendLine(csv,
             "Nr.", "Data", "Darbuotojas", "Skyrius", "Pardavėjas", "Pardavėjo PVM kodas", "Projektas",

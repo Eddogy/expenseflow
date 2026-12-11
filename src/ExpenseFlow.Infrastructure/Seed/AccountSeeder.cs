@@ -16,8 +16,7 @@ public sealed class AccountSeeder(AppDbContext db, UserManager<IdentityUser> use
 {
     public async Task SeedAsync(string? password, CancellationToken ct = default)
     {
-        // Tik pirmą kartą (kol sistemoje nėra jokios paskyros). Kitaip kiekvieną paleidimą paskyra su vieša demonstracine slaptažodžiu
-        // atsirastų ir naujai administratoriaus sukurtai kortelei, o tikras žmogus savo slaptažodžiu užsiregistruoti nebegalėtų.
+        // Tik kol nėra nė vienos paskyros – kitaip naujoms kortelėms atsirastų paskyra su demonstraciniu slaptažodžiu
         if (await users.Users.AnyAsync(ct))
         {
             return;
