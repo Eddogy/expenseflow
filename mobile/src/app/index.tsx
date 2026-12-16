@@ -3,8 +3,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useMemo } from 'react';
-import { Pressable, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { Pressable, RefreshControl, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { api, unwrap } from '@/api/client';
@@ -19,6 +19,7 @@ import { StatusBadge, StatusIcon, statusLabels } from '@/components/StatusBadge'
 import { demoRole } from '@/demo/demoMode';
 import { formatMoney, vocative } from '@/lib/format';
 import { monthTitle } from '@/lib/labels';
+import { matchesSearch } from '@/lib/search';
 import { makeStyles, useTheme } from '@/theme';
 
 const PAGE_SIZE = 20;
@@ -70,7 +71,10 @@ function MyExpensesScreen() {
 
   const pages = query.data?.pages;
   const items = useMemo(() => pages?.flatMap((p) => p.items) ?? [], [pages]);
-  const sections = useMemo(() => groupByMonth(items), [items]);
+  // Paieška vyksta telefone, jau įkeltame sąraše: kiekvienas įvestas simbolis iškart filtruoja eilutes.
+  const [search, setSearch] = useState('');
+  const found = useMemo(() => items.filter((e) => matchesSearch(e, search)), [items, search]);
+  const sections = useMemo(() => groupByMonth(found), [found]);
   const noAccess = query.error instanceof ApiError && query.error.status === 403;
   const { refetch: refetchList, isStale: listStale, isFetching: listFetching, isError: listFailed } = query;
   const { refetch: refetchSummary } = dashboard;
@@ -113,6 +117,26 @@ function MyExpensesScreen() {
               </View>
             )}
             {!noAccess && dashboard.data && <Summary totals={dashboard.data} />}
+            {items.length > 0 && (
+              <View style={styles.search}>
+                <Ionicons name="search" size={20} color={colors.muted} />
+                <TextInput
+                  style={styles.searchInput}
+                  value={search}
+                  onChangeText={setSearch}
+                  placeholder="Ieškoti: pardavėjas, aprašymas, suma…"
+                  placeholderTextColor={colors.placeholder}
+                  autoCorrect={false}
+                  returnKeyType="search"
+                  accessibilityLabel="Ieškoti išlaidų"
+                />
+                {search !== '' && (
+                  <Pressable onPress={() => setSearch('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Išvalyti paiešką">
+                    <Ionicons name="close-circle" size={20} color={colors.muted} />
+                  </Pressable>
+                )}
+              </View>
+            )}
           </>
         }
         renderSectionHeader={({ section }) => <Text style={styles.sectionTitle}>{section.title}</Text>}
@@ -151,6 +175,9 @@ function MyExpensesScreen() {
               text={errorMessage(query.error)}
               onRetry={refresh}
             />
+          ) : items.length > 0 ? (
+            // Išlaidų yra, bet nė viena netinka paieškai.
+            <StateMessage icon="search-outline" title="Nieko nerasta" text={`Pagal „${search.trim()}“ išlaidų nėra. Pabandykite kitą žodį.`} />
           ) : (
             <StateMessage icon="receipt-outline" title="Išlaidų dar nėra" text="Nufotografuokite čekį ir pateikite pirmą išlaidą." />
           )
@@ -348,6 +375,20 @@ const useStyles = makeStyles((t) => ({
   columnNote: { fontSize: 12, lineHeight: 16, color: t.colors.muted },
   rejected: { gap: 2, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.colors.border },
 
+  // Paieškos laukas: ikona, tekstas ir „išvalyti“ vienoje eilutėje, rėmelis kaip kitų laukų.
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginHorizontal: 16,
+    marginTop: 12,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderRadius: 10,
+    borderColor: t.colors.inputBorder,
+    backgroundColor: t.colors.inputBg,
+  },
+  searchInput: { flex: 1, paddingVertical: 12, fontSize: 16, color: t.colors.textStrong },
   sectionTitle: { fontSize: 13, fontWeight: '600', color: t.colors.muted, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 8 },
   sectionGap: { height: 4 },
   row: {
