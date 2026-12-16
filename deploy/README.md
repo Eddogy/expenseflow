@@ -26,7 +26,7 @@ Visi konteineriai – vienoje Linux virtualioje mašinoje (Azure, Ubuntu 24.04 L
 
 ## 1. Ko reikės ir kiek kainuoja
 
-- **Azure for Students** (azure.microsoft.com/free/students): prisijungiama mokymo įstaigos el. paštu → 100 $ kreditas 12 mėn., banko kortelės nereikia. VM `Standard_B2s` (2 vCPU, 4 GB RAM) ≈ 30–40 $/mėn. (+ diskas ir IP – keli $) → kredito užtenka ~2–3 mėn., todėl VM verta kurti **likus 2–3 savaitėms** iki tada, kai sistema turi veikti. Išlaidos – Azure → *Cost Management*.
+- **Azure prenumerata.** VM `Standard_B2s` (2 vCPU, 4 GB RAM) ≈ 30–40 $/mėn. (+ diskas ir IP – keli $). Išlaidos – Azure → *Cost Management*.
 - **Domenas:** DuckDNS (duckdns.org, prisijungimas per GitHub) – nemokamas `<vardas>.duckdns.org`. Kiti būdai – 3 skyriuje.
 - **SSH raktas** savo kompiuteryje (PowerShell): `ssh-keygen -t ed25519` (Enter, Enter) → viešasis raktas – `$HOME\.ssh\id_ed25519.pub`. Privatusis raktas (`id_ed25519`) niekur nesiunčiamas.
 - Laiko pirmą kartą – ~1–2 val.
@@ -37,10 +37,10 @@ portal.azure.com → **Virtual machines** → **Create** → **Azure virtual mac
 
 | Laukas | Reikšmė |
 |---|---|
-| Subscription | Azure for Students |
+| Subscription | jūsų prenumerata |
 | Resource group | naujas `expenseflow-rg` (vėliau viskas ištrinama vienu kartu) |
 | Virtual machine name | `expenseflow-vm` |
-| Region | arčiausias leidžiamas: *Poland Central*, *Sweden Central*, *North Europe*… Studentų prenumerata leidžia ne visus – jei klaida `RequestDisallowedByAzure`, rinktis kitą |
+| Region | arčiausias leidžiamas: *Poland Central*, *Sweden Central*, *North Europe*… Kai kurios prenumeratos leidžia ne visus – jei klaida `RequestDisallowedByAzure`, rinktis kitą |
 | Image | **Ubuntu Server 24.04 LTS – x64 Gen2** (SQL Server konteineris veikia tik x64) |
 | Size | **Standard_B2s** arba **Standard_B2als_v2** (2 vCPU, 4 GiB) – SQL Server reikia ≥ 2 GB |
 | Authentication type | SSH public key; Username `azureuser`; *Use existing public key* → įklijuoti `id_ed25519.pub` turinį |
@@ -60,7 +60,7 @@ SSH galima apriboti savo IP: VM → **Networking** → taisyklė *SSH* → *Sour
 2. *current ip* → įrašyti VM viešą IP → **update ip**.
 3. Patikra (PowerShell): `Resolve-DnsName <vardas>.duckdns.org` → rodo VM IP.
 
-Kiti būdai: Azure viešas IP → *Configuration* → *DNS name label* → `<vardas>.<regionas>.cloudapp.azure.com` (be papildomos paskyros); arba nemokamas domenas metams iš GitHub Student Developer Pack (`.me`, `.tech`) – jo DNS nustatymuose A įrašas → VM IP.
+Kiti būdai: Azure viešas IP → *Configuration* → *DNS name label* → `<vardas>.<regionas>.cloudapp.azure.com` (be papildomos paskyros); arba nuosavas domenas – jo DNS nustatymuose A įrašas → VM IP.
 
 ## 4. Serverio paruošimas (vieną kartą)
 
@@ -165,7 +165,7 @@ Diegimas telefone (Android):
 4. Pirmam čekio atpažinimui reikia interneto: ML Kit modelį vieną kartą atsiunčia „Google Play paslaugos“; toliau atpažįstama telefone, nuotrauka niekur nesiunčiama. Telefone be Google Play paslaugų atpažinimo nebus – forma pildoma ranka.
 5. Prisijungti ta pačia paskyra kaip svetainėje.
 
-> Google paskelbė, kad ir už Play ribų platinamas programas reikės registruoti patvirtintam kūrėjui (pirmiausia keliose šalyse nuo 2026 m. rugsėjo, kitur – vėliau). Prieš platinant patikrinti, ar tai jau taikoma Lietuvoje; jei taip – programėlę rodyti savo telefone arba emuliatoriuje.
+> Google paskelbė, kad ir už Play ribų platinamas programas reikės registruoti patvirtintam kūrėjui (pirmiausia keliose šalyse nuo 2026 m. rugsėjo, kitur – vėliau). Prieš platinant patikrinti, ar tai jau taikoma Lietuvoje; jei taip – programėlę diegti per `adb` arba naudoti emuliatoriuje.
 
 ## 9. Atsarginės kopijos
 

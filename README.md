@@ -3,6 +3,27 @@
 Darbuotojų išlaidų apskaitos ir tvirtinimo sistema mažai įmonei (20–50 darbuotojų): svetainė, serveris (API) ir
 Android programėlė. Kursinis projektas, Kauno kolegija, Programų sistemos, 2026 m. **Būsena: baigta, versija 2.0.0.**
 
+## About
+
+ExpenseFlow is an expense tracking and approval system for a small company (20–50 people): employees submit expenses
+with receipts, managers approve or reject them, accountants pay and report. A study project at Kauno kolegija, 2026.
+
+- **One REST API, two clients:** ASP.NET Core Web API (.NET 10, EF Core, SQL Server), a React + TypeScript web app and
+  an Android app (React Native + Expo) with on-device receipt recognition (ML Kit).
+- **Tests:** xUnit with Testcontainers, Vitest, Jest, and Playwright (run locally).
+- **CI and Docker:** GitHub Actions builds, lints and tests every change; the system runs as three containers.
+- **Run it:** with Docker Desktop, run `paleisk.sh` (macOS/Linux) or `paleisk.ps1` (Windows), then open
+  http://localhost:8080. Exact commands are below; the UI and the rest of this README are in Lithuanian.
+
+## Ekranai
+
+| Svetainė: vadovo tvirtinimo eilė | Svetainė: apmokėjimai |
+|---|---|
+| ![Tvirtinimo eilė su įspėjimais](docs/screenshots/web-tvirtinimas.png) | ![Apmokėjimų sąrašas](docs/screenshots/web-apmokejimai.png) |
+| **Programėlė: nauja išlaida** | **Programėlė: išlaidos peržiūra** |
+| ![Naujos išlaidos forma telefone](docs/screenshots/android-nauja-islaida.png) | ![Išlaidos duomenys ir eiga telefone](docs/screenshots/android-perziura.png) |
+
+Ekranuose – išgalvoti demonstraciniai duomenys.
 
 ## Kam skirta
 
@@ -88,8 +109,12 @@ bazės neliečia. Tie patys testai automatiškai vykdomi GitHub Actions kiekvien
 
 ## Mobilioji programėlė (Android)
 
-Paruoštas APK – skiltyje **Releases** (v2.0.0). Jis jungiasi prie serverio internete, nurodyto surinkimo metu.
-Kaip surinkti APK su kitu serverio adresu – [`mobile/README.md`](mobile/README.md).
+Skiltyje **Releases** yra du APK:
+
+- [**v2.1.0-be-serverio**](https://github.com/Eddogy/expenseflow/releases/tag/v2.1.0-be-serverio) – veikia be serverio: duomenys saugomi telefone (AsyncStorage). Kodas – šakoje
+  [`mobilioji-be-serverio`](https://github.com/Eddogy/expenseflow/tree/mobilioji-be-serverio).
+- **v2.0.0** – dirba su serveriu, bet surinktas su demonstraciniu serveriu, kuris jau išjungtas. Norint naudoti su savo
+  serveriu, APK reikia surinkti iš naujo – [`mobile/README.md`](mobile/README.md).
 
 ## Aplankai
 
@@ -101,5 +126,5 @@ Kaip surinkti APK su kitu serverio adresu – [`mobile/README.md`](mobile/README
 | `tests/ExpenseFlow.Tests/` | xUnit testai (vienetų ir integraciniai) |
 | `web/` | Svetainė (React + TypeScript) |
 | `mobile/` | Android programėlė (React Native + Expo) |
-| `db/` | SQL schema, testiniai duomenys (`seed_data.json`), gynimo užklausos su JOIN |
+| `db/` | SQL schema, testiniai duomenys (`seed_data.json`), užklausų su JOIN pavyzdžiai |
 | `deploy/` | Paskelbimas internete: Caddy, `docker-compose.prod.yml`, atsarginės kopijos – [`deploy/README.md`](deploy/README.md) |
