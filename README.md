@@ -3,6 +3,16 @@
 Darbuotojų išlaidų apskaitos ir tvirtinimo sistema mažai įmonei (20–50 darbuotojų): svetainė, serveris (API) ir
 Android programėlė. Kursinis projektas, Kauno kolegija, Programų sistemos, 2026 m. **Būsena: baigta, versija 2.0.0.**
 
+## Programėlė be serverio (šioje šakoje, versija 2.1.0)
+
+Serveris internete išjungtas, todėl programėlė papildyta režimu **„Išbandyti be serverio“**: duomenys saugomi
+telefone (AsyncStorage), prisijungiama be slaptažodžio kaip **darbuotojas** (pateikia, taiso, trina, ieško išlaidų,
+nufotografuoja čekį) arba **vadovė** (patvirtina arba atmeta su komentaru).
+
+- **APK (Android):** [ExpenseFlow-2.1.0.apk](https://github.com/Eddogy/expenseflow/releases/download/v2.1.0-be-serverio/ExpenseFlow-2.1.0.apk)
+- Kodas: `mobile/src/demo/` (AsyncStorage saugykla ir pavyzdiniai duomenys), ekranai – `mobile/src/app/`
+- Plačiau – [`mobile/README.md`](mobile/README.md)
+
 
 ## Kam skirta
 
