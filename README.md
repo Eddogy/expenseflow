@@ -15,6 +15,14 @@ with receipts, managers approve or reject them, accountants pay and report. A st
 - **Run it:** with Docker Desktop, run `paleisk.sh` (macOS/Linux) or `paleisk.ps1` (Windows), then open
   http://localhost:8080. Exact commands are below; the UI and the rest of this README are in Lithuanian.
 
+## Highlights
+
+- **Business rules live in the domain:** an expense changes state only through its own methods.
+- **Secure by default:** endpoints require sign-in; cookie + CSRF token for the web, JWT for the app; rate-limited login.
+- **No silent overwrites:** approvals use optimistic concurrency (`RowVersion`).
+- **Safe uploads:** file type is checked by content, not by extension.
+- **Tested against a real database:** integration tests start SQL Server in a container.
+
 ## Ekranai
 
 | Svetainė: vadovo tvirtinimo eilė | Svetainė: apmokėjimai |
