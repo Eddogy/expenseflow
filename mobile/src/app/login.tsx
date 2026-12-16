@@ -4,16 +4,16 @@ import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { KeyboardAvoidingView, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorMessage } from '@/api/errors';
-import { apiBaseUrl } from '@/api/session';
 import { useAuth } from '@/auth/useAuth';
 import { Button } from '@/components/Button';
 import { FormCard, TextField } from '@/components/FormFields';
 import { Logo } from '@/components/Logo';
 import { Notice } from '@/components/Notice';
+import type { DemoRole } from '@/demo/demoMode';
 import { makeStyles, useTheme } from '@/theme';
 
 interface LoginValues {
@@ -24,7 +24,7 @@ interface LoginValues {
 export default function LoginScreen() {
   const { colors, common, scheme, toggle } = useTheme();
   const styles = useStyles();
-  const { signIn } = useAuth();
+  const { signIn, signInDemo } = useAuth();
   // Ekranas be antraštės, todėl atitraukiame nuo sistemos juostų.
   const insets = useSafeAreaInsets();
   const [error, setError] = useState<string | null>(null);
@@ -39,6 +39,16 @@ export default function LoginScreen() {
       setError(errorMessage(e));
     }
   });
+
+  /** Demo režimas: prisijungiama be serverio, duomenys laikomi telefone. */
+  async function startDemo(role: DemoRole) {
+    setError(null);
+    try {
+      await signInDemo(role);
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
 
   return (
     // „padding“ ir Android'e: nuo Android 15 langas su klaviatūra nebemažėja, todėl ji uždengtų laukus.
@@ -74,21 +84,25 @@ export default function LoginScreen() {
           </FormCard>
           <Button title="Prisijungti" onPress={submit} busy={formState.isSubmitting} />
 
-          {/* Registracija vyksta svetainėje: naujas paskyras tvirtina administratorius. */}
-          <Text style={styles.register}>
-            Neturite paskyros?{' '}
-            <Text style={styles.link} onPress={() => void Linking.openURL(`${apiBaseUrl}/register`)} accessibilityRole="link">
-              Registruotis
-            </Text>
-          </Text>
+
+          {/* Be serverio: duomenys saugomi telefone (AsyncStorage), todėl programėlę galima išbandyti ir be interneto. */}
+          <View style={styles.demo}>
+            <Text style={styles.demoTitle}>Išbandyti be serverio</Text>
+            <Text style={styles.demoText}>Duomenys saugomi tik šiame telefone. Darbuotojas teikia išlaidas, vadovė jas tvirtina arba atmeta.</Text>
+            <View style={styles.demoButtons}>
+              <View style={styles.demoButton}>
+                <Button title="Darbuotojas" variant="ghost" icon="person-outline" onPress={() => void startDemo('employee')} />
+              </View>
+              <View style={styles.demoButton}>
+                <Button title="Vadovė" variant="ghost" icon="checkmark-done-outline" onPress={() => void startDemo('manager')} />
+              </View>
+            </View>
+          </View>
         </View>
 
         {/* Versija iš app.json – matyti, kuris APK įdiegtas. */}
         <View style={styles.footer}>
           <Text style={styles.footerText}>ExpenseFlow v{Constants.expoConfig?.version ?? ''}</Text>
-          <Text style={[styles.footerText, styles.footerLink]} onPress={() => void Linking.openURL(`${apiBaseUrl}/privacy`)} accessibilityRole="link">
-            Privatumo pranešimas
-          </Text>
           <Pressable
             onPress={toggle}
             hitSlop={10}
@@ -107,9 +121,12 @@ const useStyles = makeStyles((t) => ({
   scroll: { flexGrow: 1, paddingHorizontal: 24, justifyContent: 'space-between' },
   form: { gap: 20 },
   title: { fontSize: 30, fontWeight: '700', letterSpacing: -0.5, color: t.colors.textStrong, marginTop: 16 },
-  register: { fontSize: 15, color: t.colors.muted, textAlign: 'center', marginTop: 4 },
-  link: { fontSize: 15, fontWeight: '600', color: t.colors.primaryText, textDecorationLine: 'underline' },
+  // Demo blokas atskirtas linija nuo įprasto prisijungimo.
+  demo: { gap: 10, paddingTop: 20, borderTopWidth: 1, borderTopColor: t.colors.border },
+  demoTitle: { fontSize: 17, fontWeight: '700', color: t.colors.textStrong },
+  demoText: { fontSize: 14, lineHeight: 20, color: t.colors.muted },
+  demoButtons: { flexDirection: 'row', gap: 12 },
+  demoButton: { flex: 1 },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 18, marginTop: 40 },
   footerText: { fontSize: 13, color: t.colors.muted },
-  footerLink: { textDecorationLine: 'underline' },
 }));

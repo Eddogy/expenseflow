@@ -3,6 +3,12 @@
 React Native + Expo (TypeScript). Tas pats API kaip svetainėje (`/api/v1`), prisijungimas per JWT.
 Kodas – `src/`, maršrutai – `src/app/` (Expo Router), tema – `src/theme.tsx`.
 
+## Režimas be serverio
+
+Prisijungimo ekrane – „Išbandyti be serverio“: „Darbuotojas“ (teikia, taiso, trina išlaidas) arba „Vadovė“ (tvirtina, atmeta).
+Tada užklausos į serverį nesiunčiamos – į jas atsako `src/demo/demoServer.ts`, o išlaidos laikomos telefone (AsyncStorage,
+raktas `EXPENSES`, JSON masyvas). Pirmą kartą įrašomos pavyzdinės išlaidos (`src/demo/demoData.ts`).
+
 ## Kasdienis darbas
 
 ```powershell

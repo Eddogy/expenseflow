@@ -11,10 +11,12 @@ import { api, unwrap } from '@/api/client';
 import { ApiError, errorMessage, isNetworkError } from '@/api/errors';
 import type { ExpenseListItem, ExpenseStatus } from '@/api/types';
 import { useAuth } from '@/auth/useAuth';
+import { ApprovalsScreen } from '@/components/ApprovalsScreen';
 import { Logo } from '@/components/Logo';
 import { Notice } from '@/components/Notice';
 import { StateMessage } from '@/components/StateMessage';
 import { StatusBadge, StatusIcon, statusLabels } from '@/components/StatusBadge';
+import { demoRole } from '@/demo/demoMode';
 import { formatMoney, vocative } from '@/lib/format';
 import { monthTitle } from '@/lib/labels';
 import { makeStyles, useTheme } from '@/theme';
@@ -43,7 +45,12 @@ function groupByMonth(items: readonly ExpenseListItem[]): Section[] {
 
 type Totals = { myExpenses: readonly { status: ExpenseStatus; count: number; sum: number }[] };
 
-export default function MyExpensesScreen() {
+/** Pradžia pagal vaidmenį: vadovui – laukiančios tvirtinimo, darbuotojui – jo išlaidos. */
+export default function HomeScreen() {
+  return demoRole() === 'manager' ? <ApprovalsScreen /> : <MyExpensesScreen />;
+}
+
+function MyExpensesScreen() {
   const { colors, common } = useTheme();
   const styles = useStyles();
   const { signOut } = useAuth();
@@ -84,6 +91,7 @@ export default function MyExpensesScreen() {
     <View style={common.screen}>
       <StatusBar style="light" />
       <View style={[styles.statusBar, { height: insets.top }]} />
+      {/* SectionList – tas pats FlatList, tik su skyriais pagal mėnesį; piešia tik ekrane matomas eilutes. */}
       <SectionList
         sections={sections}
         keyExtractor={(e) => String(e.id)}

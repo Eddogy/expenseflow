@@ -1,5 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 
+import { setDemoRole } from '@/demo/demoMode';
+
 import { resolveApiBaseUrl } from './apiUrl';
 import type { TokenResponse } from './types';
 
@@ -57,6 +59,7 @@ export async function saveTokens(tokens: TokenResponse, startedAt: number = gene
 export async function clearTokens(): Promise<string | null> {
   generation += 1;
   accessToken = null;
+  setDemoRole(null);
   listeners.forEach((listener) => listener(false));
   const previous = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY).catch(() => null);
   await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);

@@ -1,5 +1,8 @@
 import { File } from 'expo-file-system';
 
+import { addDemoReceipt } from '@/demo/demoServer';
+import { demoRole } from '@/demo/demoMode';
+
 import { authorizedFetch } from './client';
 import { toApiError } from './errors';
 import type { components } from './schema';
@@ -21,6 +24,8 @@ export interface ReceiptPhoto {
 
 /** Čekio nuotraukos įkėlimas (multipart/form-data) prie jau sukurtos išlaidos. */
 export async function uploadReceipt(expenseId: number, photo: ReceiptPhoto): Promise<ReceiptDto> {
+  // Demo režime failas niekur nesiunčiamas – telefone įsimename tik įrašą apie čekį.
+  if (demoRole()) return addDemoReceipt(expenseId, photo);
   const form = new FormData();
   // Expo `fetch` failą priima kaip `File` iš expo-file-system: jis pats perskaito nuotrauką iš telefono atminties.
   // Senasis React Native būdas { uri, name, type } čia meta klaidą.

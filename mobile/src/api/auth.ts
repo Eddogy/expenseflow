@@ -1,5 +1,7 @@
 import createClient from 'openapi-fetch';
 
+import { demoRoleFromToken, demoToken, setDemoRole, type DemoRole } from '@/demo/demoMode';
+
 import { ApiError, NetworkError, toApiError } from './errors';
 import type { paths } from './schema';
 import { apiBaseUrl, clearTokens, getRefreshToken, saveTokens, sessionGeneration } from './session';
@@ -35,6 +37,12 @@ export async function signIn(email: string, password: string): Promise<void> {
   await saveTokens(data);
 }
 
+/** Demo prisijungimas be serverio: vietoj tikrų žetonų įsimename „demo:vaidmuo“, kad paleidus iš naujo sesija liktų. */
+export async function signInDemo(role: DemoRole): Promise<void> {
+  setDemoRole(role);
+  await saveTokens({ accessToken: demoToken(role), refreshToken: demoToken(role), expiresIn: 3600 });
+}
+
 /**
  * Nauja žetonų pora pagal atnaujinimo žetoną. Kelios užklausos vienu metu laukia to paties atnaujinimo:
  * antras atnaujinimas su jau panaudotu žetonu serveriui atrodytų kaip vagystė ir atšauktų visas sesijas.
@@ -53,6 +61,13 @@ async function refreshOnce(startedAt: number): Promise<RefreshResult> {
   // Neperskaitomas žetonas (pvz., pasikeitė Keystore raktas) – tas pats, kas jo nėra: reikia prisijungti iš naujo.
   const refreshToken = await getRefreshToken().catch(() => null);
   if (!refreshToken) return 'signedOut';
+
+  // Demo sesija atkuriama be serverio.
+  const demo = demoRoleFromToken(refreshToken);
+  if (demo) {
+    setDemoRole(demo);
+    return (await saveTokens({ accessToken: refreshToken, refreshToken, expiresIn: 3600 }, startedAt)) ? 'ok' : 'signedOut';
+  }
 
   const result = await authApi.POST('/api/v1/auth/refresh', { body: { refreshToken } }).catch(() => null);
   // Nėra ryšio (fetch klaida) – žetono netriname: kai internetas atsiras, bus bandoma vėl.
@@ -81,7 +96,8 @@ async function refreshOnce(startedAt: number): Promise<RefreshResult> {
 export async function signOut(): Promise<void> {
   refreshing = null;
   const refreshToken = await clearTokens();
-  if (refreshToken) revokeInBackground(refreshToken);
+  // Demo žetono serveris nežino, todėl jo neatšaukiame.
+  if (refreshToken && !demoRoleFromToken(refreshToken)) revokeInBackground(refreshToken);
 }
 
 function revokeInBackground(refreshToken: string): void {

@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { refreshSession, signIn, signOut, type RefreshResult } from '@/api/auth';
+import { refreshSession, signIn, signInDemo, signOut, type RefreshResult } from '@/api/auth';
 import { onSessionChange } from '@/api/session';
 
 import { AuthContext, type AuthState, type AuthStatus } from './useAuth';
@@ -43,6 +43,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus(await restoreStatus());
   }, []);
 
-  const value = useMemo<AuthState>(() => ({ status, signIn, signOut, retry }), [status, retry]);
+  const value = useMemo<AuthState>(() => ({ status, signIn, signInDemo, signOut, retry }), [status, retry]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

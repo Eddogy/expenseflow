@@ -1,5 +1,8 @@
 import createClient from 'openapi-fetch';
 
+import { handleDemoRequest } from '@/demo/demoServer';
+import { demoRole } from '@/demo/demoMode';
+
 import { refreshSession } from './auth';
 import { NetworkError, ServerUnavailableError, toApiError } from './errors';
 import type { paths } from './schema';
@@ -44,6 +47,8 @@ async function fetchWithBearer(request: Request): Promise<Response> {
 
 /** fetch atmeta pažadą tik tada, kai užklausa nepasiekė serverio – tai paverčiame aiškia ryšio klaida. */
 async function send(request: Request): Promise<Response> {
+  // Demo režimas: atsako telefone esantis demo serveris (AsyncStorage), tinklas nenaudojamas.
+  if (demoRole()) return handleDemoRequest(request);
   try {
     return await fetch(request);
   } catch {

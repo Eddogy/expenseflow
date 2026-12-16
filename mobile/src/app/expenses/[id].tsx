@@ -2,7 +2,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { api, ensureOk, unwrap } from '@/api/client';
@@ -13,15 +14,17 @@ import { useFeedback } from '@/components/Feedback';
 import { PageHeader } from '@/components/PageHeader';
 import { StateMessage } from '@/components/StateMessage';
 import { StatusIcon } from '@/components/StatusBadge';
+import { demoRole } from '@/demo/demoMode';
 import { formatDateTimeLt, formatMoney } from '@/lib/format';
 import { categoryLabels, documentLabels } from '@/lib/labels';
 import { makeStyles, useTheme } from '@/theme';
 
-const BACK = 'Mano išlaidos';
-
 export default function ExpenseScreen() {
+  // Atgal – į tą sąrašą, iš kurio atėjome: vadovas – į laukiančias tvirtinimo.
+  const BACK = demoRole() === 'manager' ? 'Laukia patvirtinimo' : 'Mano išlaidos';
   const { colors, common } = useTheme();
   const styles = useStyles();
+  // Išlaidos numeris ateina iš maršruto: /expenses/8 → id = „8“.
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -54,6 +57,40 @@ export default function ExpenseScreen() {
       void query.refetch();
     },
   });
+
+  // Vadovo sprendimas: komentaras (atmetant – privalomas) ir patvirtinimas arba atmetimas.
+  const [comment, setComment] = useState('');
+  const decide = useMutation({
+    mutationFn: (approve: boolean) => {
+      const path = { expenseId };
+      const rowVersion = query.data?.rowVersion ?? '';
+      return ensureOk(
+        approve
+          ? api.POST('/api/v1/approvals/{expenseId}/approve', { params: { path }, body: { comment: comment.trim() || null, rowVersion } })
+          : api.POST('/api/v1/approvals/{expenseId}/reject', { params: { path }, body: { comment: comment.trim(), rowVersion } }),
+      );
+    },
+    onSuccess: async (_, approve) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['expenses'], refetchType: 'all' }),
+        queryClient.invalidateQueries({ queryKey: ['approvals'], refetchType: 'all' }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard'], refetchType: 'all' }),
+      ]);
+      toast(approve ? `Išlaida #${expenseId} patvirtinta.` : `Išlaida #${expenseId} atmesta – grąžinta darbuotojui taisyti.`);
+      if (router.canGoBack()) router.back();
+      else router.replace('/');
+    },
+    onError: (error) => toast(errorMessage(error), 'danger'),
+  });
+
+  /** Atmesti be priežasties negalima – darbuotojas turi žinoti, ką taisyti. */
+  function reject() {
+    if (!comment.trim()) {
+      toast('Parašykite, kodėl atmetate – darbuotojas žinos, ką pataisyti.', 'danger');
+      return;
+    }
+    decide.mutate(false);
+  }
 
   /** „Ar tikrai?“ – trynimo atšaukti negalima, todėl paklausiame prieš siųsdami užklausą. */
   async function confirmDelete() {
@@ -89,7 +126,7 @@ export default function ExpenseScreen() {
   }
 
   const e = query.data;
-  const { canEdit, canDelete } = e.permissions;
+  const { canEdit, canDelete, canApprove } = e.permissions;
 
   return (
     <View style={common.screen}>
@@ -151,6 +188,30 @@ export default function ExpenseScreen() {
               </Text>
             </View>
           ))
+        )}
+
+        {canApprove && (
+          <>
+            <View style={styles.rule} />
+            <Text style={styles.section}>Sprendimas</Text>
+            <TextInput
+              style={styles.comment}
+              value={comment}
+              onChangeText={setComment}
+              placeholder="Komentaras (atmetant – privalomas)"
+              placeholderTextColor={colors.placeholder}
+              multiline
+              maxLength={500}
+            />
+            <View style={styles.decision}>
+              <View style={styles.decisionButton}>
+                <Button title="Atmesti" variant="danger" icon="close" onPress={reject} disabled={decide.isPending} />
+              </View>
+              <View style={styles.decisionButton}>
+                <Button title="Patvirtinti" icon="checkmark" onPress={() => decide.mutate(true)} busy={decide.isPending} />
+              </View>
+            </View>
+          </>
         )}
       </ScrollView>
     </View>
@@ -241,4 +302,19 @@ const useStyles = makeStyles((t) => ({
   stepBody: { flex: 1, gap: 2, paddingBottom: 18 },
   stepTitle: { fontSize: 16, fontWeight: '600', color: t.colors.textStrong },
   todoText: { color: t.colors.muted, fontWeight: '500' },
+  // Komentaro laukas: kelios eilutės, rėmelis kaip kitų formos laukų.
+  comment: {
+    minHeight: 84,
+    padding: 12,
+    borderWidth: 1,
+    borderRadius: 8,
+    borderColor: t.colors.inputBorder,
+    backgroundColor: t.colors.inputBg,
+    color: t.colors.textStrong,
+    fontSize: 16,
+    textAlignVertical: 'top',
+  },
+  // Du mygtukai greta, po lygiai pločio.
+  decision: { flexDirection: 'row', gap: 12 },
+  decisionButton: { flex: 1 },
 }));
