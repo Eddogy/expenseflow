@@ -41,6 +41,10 @@ public class Expense : AuditableEntity
     public string Description { get; private set; } = string.Empty;
     public string? Participants { get; private set; }
     public string ReceiptNumber { get; private set; } = string.Empty;
+
+    /// <summary>Is our company printed on a fuel receipt? Without it the receipt proves neither the cost nor the VAT.</summary>
+    public bool BuyerNamed { get; private set; }
+
     public ExpenseStatus Status { get; private set; } = ExpenseStatus.Submitted;
     public DateTime? PaidAt { get; private set; }
     public string? PaymentReference { get; private set; }
@@ -477,6 +481,7 @@ public class Expense : AuditableEntity
         Description = description;
         Participants = d.Category == ExpenseCategory.ClientEntertainment ? participants : null;
         ReceiptNumber = d.ReceiptNumber.Trim().ToUpperInvariant();
+        BuyerNamed = d.BuyerNamed && CashReceiptRules.CanReplaceInvoice(d.DocumentType, d.Category, d.Amount);
     }
 
     /// <summary>12.10 and 12.100 are fine (the same number), 12.105 is not.</summary>

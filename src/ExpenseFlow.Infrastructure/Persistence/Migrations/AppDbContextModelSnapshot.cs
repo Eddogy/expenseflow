@@ -259,6 +259,9 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<bool>("BuyerNamed")
+                        .HasColumnType("bit");
+
                     b.Property<int>("Category")
                         .HasColumnType("int");
 
@@ -630,15 +633,22 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("VatCheckedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("VatCode")
                         .IsRequired()
                         .HasMaxLength(14)
                         .HasColumnType("nvarchar(14)");
 
+                    b.Property<bool?>("VatRegistered")
+                        .HasColumnType("bit");
+
                     b.HasKey("Id");
 
                     b.HasIndex("VatCode")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[VatCode] <> N''");
 
                     b.ToTable("Vendors");
                 });

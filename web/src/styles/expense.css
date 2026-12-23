@@ -350,6 +350,51 @@
   background: repeating-linear-gradient(#0000 0 1.15rem, #8fcfae 1.15rem calc(1.15rem + 1px));
 }
 
+/* ---- Will the VAT come back: a sentence, and the company card when the seller has to write an invoice ---- */
+
+.buyer-named {
+  margin-bottom: 1.15rem;
+}
+
+.vat-answer {
+  margin: 0 0 1rem;
+}
+
+.vat-ask {
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--border-strong);
+  display: flex;
+  flex-wrap: wrap; /* on a narrow sheet the company card goes under the text */
+  gap: 1rem 2rem;
+}
+
+.vat-ask > :first-child {
+  flex: 1 1 17rem;
+}
+
+.vat-ask p {
+  margin: 0;
+}
+
+.vat-ask-title {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.company-card {
+  display: grid;
+  justify-items: start;
+}
+
+.company-card span {
+  display: block;
+}
+
+.company-card-name {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
 /* ---- The form is a sheet with two parts ---- */
 
 .form-part {

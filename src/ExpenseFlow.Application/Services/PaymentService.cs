@@ -40,6 +40,9 @@ public sealed class PaymentService(
                 e.ReceiptNumber,
                 e.Category,
                 e.DocumentType,
+                e.VatAmount,
+                e.BuyerNamed,
+                e.Vendor.VatRegistered,
                 e.Status,
                 LastRefusal = e.Transfers
                     .Where(t => t.Status == BankTransferStatus.Rejected)
@@ -84,7 +87,7 @@ public sealed class PaymentService(
 
         var subjects = rows
             .Select(r => new WarningSubject(r.Id, r.EmployeeId, r.VendorId, r.ProjectId, r.ExpenseDate,
-                r.Amount, r.ReceiptNumber, r.Category, r.DocumentType, r.Status))
+                r.Amount, r.ReceiptNumber, r.Category, r.DocumentType, r.Status, r.VatAmount, r.BuyerNamed, r.VatRegistered))
             .ToList();
         var warningMap = await warnings.ForReviewersAsync(subjects, ct);
 

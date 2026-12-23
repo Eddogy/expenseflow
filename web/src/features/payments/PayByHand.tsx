@@ -35,7 +35,7 @@ export function PayByHand({ expense }: { expense: Payable }) {
 
   if (!open) {
     return (
-      <button type="button" className="button button-quiet button-small pay-open" onClick={() => setOpen(true)}>
+      <button type="button" className="link-button pay-open" onClick={() => setOpen(true)}>
         {t('Paid another way? Enter the number')}
       </button>
     );

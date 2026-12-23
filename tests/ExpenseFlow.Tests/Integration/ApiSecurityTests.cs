@@ -66,6 +66,26 @@ public sealed class ApiSecurityTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task VendorByVatNumber_AnyEmployeeMayAdd_ButOnlyTheAccountantChecks()
+    {
+        const string company = "LT100091284714"; // in the demo data it is not a vendor yet
+        Assert.Equal(HttpStatusCode.Unauthorized, (await factory.CreateBrowserClient().GetAsync("/api/v1/vendor-registry/" + company)).StatusCode);
+
+        var employee = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
+        var added = await employee.PostAsJsonAsync("/api/v1/vendor-registry", new VendorByVatCodeRequest(company));
+        Assert.Equal(HttpStatusCode.OK, added.StatusCode);
+        Assert.Equal("Kepinių uostas, UAB", (await added.Content.ReadFromJsonAsync<VendorOption>(Json.Options))?.Name);
+
+        // A name cannot be slipped in: the answer comes from the register alone
+        var unknown = await employee.PostAsJsonAsync("/api/v1/vendor-registry", new { vatCode = "LT999999999", name = "My own company" });
+        Assert.Equal(HttpStatusCode.BadRequest, unknown.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await employee.PostAsync("/api/v1/vendors/3/vat-check", null)).StatusCode);
+
+        var accountant = await factory.LoginBrowserAsync("gabija.zukauskiene@logitera.lt");
+        Assert.Equal(HttpStatusCode.OK, (await accountant.PostAsync("/api/v1/vendors/3/vat-check", null)).StatusCode);
+    }
+
+    [Fact]
     public async Task PasswordHash_IsStoredInsteadOfPassword() // the password is not saved as plain text anywhere
     {
         using var scope = factory.Services.CreateScope();

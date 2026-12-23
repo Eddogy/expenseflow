@@ -9,6 +9,7 @@ public static class DependencyInjection
     {
         // Scoped, because the services use DbContext, which also lives for one request
         services.AddScoped<IVendorService, VendorService>();
+        services.AddScoped<IVendorRegistryService, VendorRegistryService>();
         services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IExpenseQueryService, ExpenseQueryService>();

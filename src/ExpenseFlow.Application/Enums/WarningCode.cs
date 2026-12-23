@@ -8,5 +8,6 @@ public enum WarningCode
     BudgetExceeded = 0,       // approved and paid expenses are over the budget of the project
     PossibleDuplicate = 1,    // a similar expense has already been submitted
     CashReceiptOverLimit = 2, // a till receipt is over the limit, for the manager and the accountant
-    InvoiceRecommended = 3,   // for the employee: "Ask for an invoice"
+    BuyerNotNamed = 3,        // a fuel receipt without our company on it is not accepted as a cost
+    VendorNotRegistered = 4,  // the register does not know the VAT number, so its VAT may not come back
 }

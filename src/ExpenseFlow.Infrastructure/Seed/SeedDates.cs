@@ -48,6 +48,7 @@ public static class SeedDates
             Employees = [.. data.Employees.Select(e =>
                 earliestByEmployee.TryGetValue(e.Id, out var earliest) && e.HireDate > earliest ? e with { HireDate = earliest } : e)],
             Vendors = data.Vendors,
+            Registry = data.Registry,
             Projects = [.. data.Projects.Select(p => p with { StartDate = p.StartDate.AddDays(days), EndDate = p.EndDate?.AddDays(days) })],
             Expenses = expenses,
             Receipts = [.. data.Receipts.Select(r => r with { UploadedAt = r.UploadedAt.AddDays(days) })],

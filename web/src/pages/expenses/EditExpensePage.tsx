@@ -87,6 +87,7 @@ function EditView({ expense, lookups }: { expense: ExpenseDetailsDto; lookups: E
           expenseId={expense.id}
           vendors={vendors}
           projects={projects}
+          company={lookups.company}
           today={today}
           hireDate={lookups.hireDate}
           originalDate={expense.expenseDate}

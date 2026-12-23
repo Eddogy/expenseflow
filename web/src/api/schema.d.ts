@@ -5136,6 +5136,193 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vendor-registry/{vatCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who has this VAT number: a vendor of our list, or a company of the public register. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    vatCode: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VendorLookupDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-registry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds the company to our vendors under the name the register gives. If it is there already, returns that one. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["VendorByVatCodeRequest"];
+                    "text/json": components["schemas"]["VendorByVatCodeRequest"];
+                    "application/*+json": components["schemas"]["VendorByVatCodeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VendorOption"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vendors": {
         parameters: {
             query?: never;
@@ -5581,6 +5768,117 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vendors/{id}/vat-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Asks the register of VAT payers about the vendor again and keeps the answer. 409 if the register does not answer. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VendorDto"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5745,6 +6043,12 @@ export interface components {
             currentPassword: string;
             newPassword: string;
         };
+        CompanyCard: {
+            name: string;
+            code: string;
+            vatCode: string;
+            address: string;
+        };
         DashboardDto: {
             displayName: string;
             myExpenses: components["schemas"]["StatusTotal"][];
@@ -5854,6 +6158,7 @@ export interface components {
             description: string;
             participants: null | string;
             receiptNumber: string;
+            buyerNamed: boolean;
             status: components["schemas"]["ExpenseStatus"];
             /** Format: date-time */
             createdAt: string;
@@ -5882,6 +6187,7 @@ export interface components {
             projects: components["schemas"]["ProjectOption"][];
             vatRates: number[];
             categories: components["schemas"]["CategoryOption"][];
+            company: components["schemas"]["CompanyCard"];
             /** Format: date */
             hireDate: string;
         };
@@ -5946,6 +6252,8 @@ export interface components {
             description: string;
             participants: null | string;
             receiptNumber: string;
+            /** @default false */
+            buyerNamed: boolean;
         };
         /** @enum {unknown} */
         ExpenseStatus: "Submitted" | "Approved" | "Rejected" | "Paid";
@@ -5958,6 +6266,14 @@ export interface components {
         LoginRequest: {
             email: string;
             password: string;
+        };
+        LostVatRow: {
+            vendorName: string;
+            reason: components["schemas"]["VatLoss"];
+            /** Format: int32 */
+            expenseCount: number;
+            /** Format: double */
+            amount: number;
         };
         ManagerDashboard: {
             /** Format: int32 */
@@ -6041,6 +6357,11 @@ export interface components {
             totalVat: number;
             /** Format: double */
             totalDeductibleVat: number;
+            lostVat: components["schemas"]["LostVatRow"][];
+            /** Format: double */
+            totalLostVat: number;
+            /** Format: double */
+            yearLostVat: number;
             /** Format: date-time */
             generatedAt: string;
         };
@@ -6066,6 +6387,8 @@ export interface components {
             vatAmount: number;
             /** Format: double */
             deductibleVat: number;
+            /** Format: double */
+            lostVat: number;
             status: components["schemas"]["ExpenseStatus"];
             paymentReference: null | string;
         };
@@ -6295,6 +6618,13 @@ export interface components {
                 [key: string]: string[];
             };
         };
+        /** @enum {unknown} */
+        VatLoss: "None" | "NoInvoice" | "BuyerNotNamed" | "ClientEntertainment" | "AnotherCountry";
+        /** @enum {unknown} */
+        VatRegistration: "Unknown" | "Registered" | "NotRegistered";
+        VendorByVatCodeRequest: {
+            vatCode: string;
+        };
         VendorDto: {
             /** Format: int32 */
             id: number;
@@ -6306,6 +6636,17 @@ export interface components {
             isActive: boolean;
             /** Format: int32 */
             expenseCount: number;
+            vatRegistered: null | boolean;
+            /** Format: date-time */
+            vatCheckedAt: null | string;
+        };
+        VendorLookupDto: {
+            vatCode: string;
+            registration: components["schemas"]["VatRegistration"];
+            name: null | string;
+            city: null | string;
+            existing: null | components["schemas"]["VendorOption"];
+            inactiveVendor: boolean;
         };
         VendorOption: {
             /** Format: int32 */
@@ -6323,7 +6664,7 @@ export interface components {
             isActive: boolean;
         };
         /** @enum {unknown} */
-        WarningCode: "BudgetExceeded" | "PossibleDuplicate" | "CashReceiptOverLimit" | "InvoiceRecommended";
+        WarningCode: "BudgetExceeded" | "PossibleDuplicate" | "CashReceiptOverLimit" | "BuyerNotNamed" | "VendorNotRegistered";
         WarningDto: {
             code: components["schemas"]["WarningCode"];
             message: string;

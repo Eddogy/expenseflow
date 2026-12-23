@@ -24,6 +24,7 @@ export function MonthSlip({ report, notOver }: { report: MonthlyReport; notOver:
       <Line label={t('Excl. VAT')} amount={report.totalAmount - report.totalVat} />
       <Line label={t('VAT')} amount={report.totalVat} />
       <Line label={t('Reclaimable VAT')} amount={report.totalDeductibleVat} />
+      {report.totalLostVat > 0 && <Line label={t('Lost VAT')} amount={report.totalLostVat} />}
       <hr />
       <p className="slip-line slip-total">
         <span>{t('Total')} EUR</span>

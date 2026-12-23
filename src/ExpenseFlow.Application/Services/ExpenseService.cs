@@ -227,9 +227,11 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
         }
 
         // An inactive vendor cannot be chosen for a new expense
-        if (!await db.Vendors.AnyAsync(v => v.Id == d.VendorId && v.IsActive, ct))
+        var vatCode = await db.Vendors.Where(v => v.Id == d.VendorId && v.IsActive).Select(v => v.VatCode).FirstOrDefaultAsync(ct)
+            ?? throw new BusinessRuleException("Choose an active vendor.", "vendorId");
+        if (vatCode.Length == 0 && d.VatRate != 0)
         {
-            throw new BusinessRuleException("Choose an active vendor.", "vendorId");
+            throw new BusinessRuleException("This vendor is not a VAT payer, so the VAT rate is 0%.", "vatRate");
         }
 
         var project = await db.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == d.ProjectId && p.IsActive, ct)
@@ -295,7 +297,7 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
             e.VendorId, e.Vendor.Name, e.Vendor.VatCode,
             e.ProjectId, e.Project.Code, e.Project.Name,
             e.ExpenseDate, e.Amount, e.VatRate, e.VatAmount, e.Category, e.DocumentType,
-            e.Description, e.Participants, e.ReceiptNumber, e.Status,
+            e.Description, e.Participants, e.ReceiptNumber, e.BuyerNamed, e.Status,
             e.CreatedAt, e.UpdatedAt, e.PaidAt, e.PaymentReference, e.PaidBy?.FullName,
             e.Receipts.Select(r => new ReceiptDto(
                 r.Id, r.FileName, r.ContentType, r.FileSize, r.UploadedAt,

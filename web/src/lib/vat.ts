@@ -1,4 +1,4 @@
-import type { DocumentType, ExpenseCategory } from '../api/types.ts';
+import type { DocumentType, ExpenseCategory, VatLoss } from '../api/types.ts';
 
 // VAT calculation and the limit of a till receipt; the server calculates the final amount (VatCalculator).
 
@@ -32,6 +32,31 @@ export function maxVat(gross: number): number {
 /** A till receipt proves an expense only up to this amount with VAT (€150 for fuel, €100 for the others). */
 export function cashReceiptLimit(category: ExpenseCategory): number {
   return category === 'Fuel' ? 150 : 100;
+}
+
+/** Can the receipt name the buyer and so replace an invoice? By law only a fuel receipt up to the limit can. */
+export function canNameBuyer(documentType: DocumentType, category: ExpenseCategory | '', amount: number | null): boolean {
+  return documentType === 'CashReceipt' && category === 'Fuel' && (amount === null || Math.round(amount * 100) <= cashReceiptLimit('Fuel') * 100);
+}
+
+interface VatQuestion {
+  vatAmount: number;
+  amount: number;
+  documentType: DocumentType;
+  category: ExpenseCategory;
+  buyerNamed: boolean;
+  vendorVatCode: string;
+}
+
+/** How much VAT the company gets back, how much it loses because of the document, and why. The same rules as VatCalculator.ReturnOf. */
+export function vatReturn({ vatAmount, amount, documentType, category, buyerNamed, vendorVatCode }: VatQuestion): { back: number; lost: number; reason: VatLoss } {
+  if (vatAmount <= 0) return { back: 0, lost: 0, reason: 'None' };
+  if (!vendorVatCode.startsWith('LT')) return { back: 0, lost: 0, reason: 'AnotherCountry' };
+  const half = category === 'ClientEntertainment';
+  const most = half ? Math.round((vatAmount * 100) / 2) / 100 : vatAmount;
+  const fuelReceipt = canNameBuyer(documentType, category, amount);
+  if (documentType === 'VatInvoice' || (fuelReceipt && buyerNamed)) return { back: most, lost: 0, reason: half ? 'ClientEntertainment' : 'None' };
+  return { back: 0, lost: most, reason: fuelReceipt ? 'BuyerNotNamed' : 'NoInvoice' };
 }
 
 /** Should an invoice be asked for: a till receipt and an amount over the limit (compared in cents)? */

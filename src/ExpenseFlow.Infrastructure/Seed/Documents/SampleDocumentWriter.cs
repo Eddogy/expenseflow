@@ -104,6 +104,6 @@ public sealed class SampleDocumentWriter(
             new SampleParty(vendor.Name, vendor.Brand, $"{vendor.Address}, {vendor.City}", vendor.CompanyCode, vendor.VatCode),
             new SampleParty(seed.Company.Name, seed.Company.Name, seed.Company.Address, seed.Company.CompanyCode, seed.Company.VatCode),
             vendor.Logo, source.ReceiptNumber, expense.ExpenseDate.ToDateTime(source.SoldAt ?? TimeOnly.MinValue),
-            source.Items, expense.VatRate, expense.DocumentType);
+            source.Items, expense.VatRate, expense.DocumentType, expense.BuyerNamed);
     }
 }

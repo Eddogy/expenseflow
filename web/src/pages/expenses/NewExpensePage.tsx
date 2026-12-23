@@ -71,6 +71,7 @@ function NewExpenseForm({ lookups }: { lookups: ExpenseFormLookups }) {
           defaultValues={emptyExpenseForm(today)}
           vendors={lookups.vendors}
           projects={lookups.projects}
+          company={lookups.company}
           today={today}
           hireDate={lookups.hireDate}
           originalDate={null}

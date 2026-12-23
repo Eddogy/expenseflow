@@ -8,6 +8,7 @@ import type { MonthlyReport } from '../../api/types.ts';
 import { ClickableRow } from '../../components/ClickableRow.tsx';
 import { StatusBadge } from '../../components/Badges.tsx';
 import { Empty, ErrorNotice, Loading } from '../../components/Feedback.tsx';
+import { LostVat } from '../../features/reports/LostVat.tsx';
 import { MonthSlip } from '../../features/reports/MonthSlip.tsx';
 import { useReportPeriod } from '../../features/reports/useReportPeriod.ts';
 import { YearMonths } from '../../features/reports/YearMonths.tsx';
@@ -54,6 +55,7 @@ export function MonthlyReportPage() {
             </aside>
             <div className="month-tables">
               <ByPerson report={report} />
+              <LostVat report={report} />
               <Rows report={report} />
             </div>
           </div>
@@ -203,7 +205,7 @@ function Rows({ report }: { report: MonthlyReport }) {
           </tbody>
         </table>
       </div>
-      <p className="field-hint">{t('VAT is reclaimable only from VAT invoices, and 50% of it for client entertainment.')}</p>
+      <p className="field-hint">{t('VAT comes back from a VAT invoice of a Lithuanian vendor or from a fuel receipt that names the company; for client entertainment, half of it.')}</p>
     </section>
   );
 }

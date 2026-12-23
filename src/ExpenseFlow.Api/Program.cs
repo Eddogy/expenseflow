@@ -17,6 +17,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.Globalization;
 using System.Text;
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
@@ -88,6 +89,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? throw new InvalidOperationException("The setting ConnectionStrings:DefaultConnection is missing.");
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddBank(builder.Configuration); // the test bank, or none: then the company pays with a file
+builder.Services.AddVatRegistry(builder.Configuration); // VAT numbers of vendors
 if (builder.Configuration.GetValue<bool>("Seed:Enabled") && builder.Configuration.GetValue("Seed:Documents", true))
 {
     builder.Services.AddSampleDocuments(); // receipt photos and invoices for the demo expenses
@@ -207,6 +209,10 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("refresh", ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1) }));
+    // The VAT register belongs to somebody else and would block a server that asks too often. Counted per person
+    o.AddPolicy("registry", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
 });
 
 // Behind a proxy the real IP comes from X-Forwarded-For.
@@ -294,8 +300,8 @@ app.UseHttpsRedirection();
 
 // First authentication, then authorization; routing goes before rate limiting
 app.UseRouting();
-app.UseRateLimiter();
 app.UseAuthentication();
+app.UseRateLimiter(); // after signing in: some limits are counted per person
 app.UseAuthorization();
 
 app.MapControllers();

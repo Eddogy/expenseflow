@@ -18,7 +18,7 @@ public class VendorServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Accountant);
-        var service = new VendorService(world.Db, world.User);
+        var service = world.VendorService();
 
         var created = await service.CreateAsync(Request(), CancellationToken.None);
 
@@ -32,7 +32,7 @@ public class VendorServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Accountant);
-        var service = new VendorService(world.Db, world.User);
+        var service = world.VendorService();
 
         var created = await service.CreateAsync(Request(name: "  Café  ", vat: " lt123456789 "), CancellationToken.None);
 
@@ -45,7 +45,7 @@ public class VendorServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Accountant);
-        var service = new VendorService(world.Db, world.User);
+        var service = world.VendorService();
 
         var ex = await Assert.ThrowsAsync<BusinessRuleException>(() =>
             service.CreateAsync(Request(vat: "LT12345"), CancellationToken.None));
@@ -58,7 +58,7 @@ public class VendorServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Accountant);
-        var service = new VendorService(world.Db, world.User);
+        var service = world.VendorService();
 
         var ex = await Assert.ThrowsAsync<BusinessRuleException>(() =>
             service.CreateAsync(Request(company: "ABC123456"), CancellationToken.None));
@@ -71,7 +71,7 @@ public class VendorServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Accountant);
-        var service = new VendorService(world.Db, world.User);
+        var service = world.VendorService();
 
         // A Latvian company: a code of 11 digits and a VAT code with LV, so Lithuanian rules do not apply
         var created = await service.CreateAsync(Request(vat: "LV40003245999", company: "40003245999", city: "Ryga"), CancellationToken.None);
@@ -84,7 +84,7 @@ public class VendorServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Accountant);
-        var service = new VendorService(world.Db, world.User);
+        var service = world.VendorService();
         await service.CreateAsync(Request(), CancellationToken.None);
 
         await Assert.ThrowsAsync<ConflictException>(() => service.CreateAsync(Request(name: "Another name"), CancellationToken.None));
@@ -95,7 +95,7 @@ public class VendorServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Accountant);
-        var service = new VendorService(world.Db, world.User);
+        var service = world.VendorService();
         var created = await service.CreateAsync(Request(), CancellationToken.None);
 
         // Its own VAT code is not a duplicate
@@ -109,7 +109,7 @@ public class VendorServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Accountant);
-        var service = new VendorService(world.Db, world.User);
+        var service = world.VendorService();
         await service.CreateAsync(Request(), CancellationToken.None);
         var second = await service.CreateAsync(Request(vat: "LT987654321", company: "987654321"), CancellationToken.None);
 
@@ -121,7 +121,7 @@ public class VendorServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Accountant);
-        var service = new VendorService(world.Db, world.User);
+        var service = world.VendorService();
 
         await Assert.ThrowsAsync<NotFoundException>(() => service.UpdateAsync(9999, Request(), CancellationToken.None));
     }
@@ -131,7 +131,7 @@ public class VendorServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Accountant);
-        var service = new VendorService(world.Db, world.User);
+        var service = world.VendorService();
         var created = await service.CreateAsync(Request(), CancellationToken.None);
 
         await service.DeleteAsync(created.Id, CancellationToken.None);
@@ -145,7 +145,7 @@ public class VendorServiceTests
         using var world = new TestWorld();
         world.AddExpense(); // the expense uses world.Vendor
         world.LoginAs(world.Accountant, AppRoles.Accountant);
-        var service = new VendorService(world.Db, world.User);
+        var service = world.VendorService();
 
         await Assert.ThrowsAsync<ConflictException>(() => service.DeleteAsync(world.Vendor.Id, CancellationToken.None));
     }
@@ -155,7 +155,7 @@ public class VendorServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Accountant);
-        var service = new VendorService(world.Db, world.User);
+        var service = world.VendorService();
         await service.CreateAsync(Request(name: "Alfa kavinė"), CancellationToken.None);
         await service.CreateAsync(Request(name: "Beta degalinė", vat: "LT987654321", company: "987654321", active: false), CancellationToken.None);
 

@@ -36,7 +36,11 @@ services:
       Storage__ReceiptsPath: "/app/data/receipts"
       DataProtection__KeysPath: "/app/data/keys"
       Company__Name: ${COMPANY_NAME:-Logitera, UAB}
+      Company__Code: ${COMPANY_CODE:-304159566}
+      Company__VatCode: ${COMPANY_VAT_CODE:-LT100058225816}
+      Company__Address: ${COMPANY_ADDRESS:-Sandėlių g. 52, Kaunas}
       Company__Iban: ${COMPANY_IBAN:-LT781000022202000300} # made up, as the company itself
+      VatRegistry__Url: ${VAT_REGISTRY_URL-https://ec.europa.eu/taxation_customs/vies/rest-api} # empty: no internet, vendors are typed in by hand
       Bank__BaseUrl: "http://bank:8080" # how the server finds the bank inside Docker
       Bank__ApiKey: ${BANK_KEY:?Nurodykite BANK_KEY faile .env}
       Bank__ReturnUrl: "http://localhost:8080/payments/orders" # where the bank sends the person back

@@ -62,6 +62,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         builder.UseSetting("Company:Name", "Logitera, UAB");
         builder.UseSetting("Company:Iban", "LT781000022202000300");
+        builder.UseSetting("VatRegistry:Url", ""); // tests never ask the real register
         builder.UseSetting("Bank:BaseUrl", "http://bank.test");
         builder.UseSetting("Bank:ApiKey", BankHost.ApiKey);
         builder.UseSetting("Bank:ReturnUrl", BankHost.ReturnUrl);

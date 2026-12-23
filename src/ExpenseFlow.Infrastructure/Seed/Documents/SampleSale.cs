@@ -4,6 +4,7 @@ using ExpenseFlow.Application.Enums;
 namespace ExpenseFlow.Infrastructure.Seed.Documents;
 
 /// <summary>One purchase as the seller's own system knows it: enough to print a till receipt or an invoice.</summary>
+/// <param name="BuyerNamed">The buyer showed a company card, so the till printed the company on the receipt.</param>
 public sealed record SampleSale(
     SampleParty Seller,
     SampleParty Buyer,
@@ -12,7 +13,8 @@ public sealed record SampleSale(
     DateTime SoldAt,
     IReadOnlyList<SampleLine> Lines,
     int VatRate,
-    DocumentType Type)
+    DocumentType Type,
+    bool BuyerNamed = false)
 {
     public decimal Total => Lines.Sum(line => line.Total);
     public decimal Vat => VatCalculator.FromGross(Total, VatRate);

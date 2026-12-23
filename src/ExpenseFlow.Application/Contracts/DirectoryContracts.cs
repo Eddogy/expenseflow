@@ -13,7 +13,9 @@ public sealed record VendorDto(
     string City,
     ExpenseCategory Category,
     bool IsActive,
-    int ExpenseCount);
+    int ExpenseCount,
+    bool? VatRegistered, // null: the register has not been asked
+    DateTime? VatCheckedAt);
 
 /// <summary>
 /// What the website sends when it creates or changes a vendor. The annotations ([Required] and others) check the form before
@@ -23,9 +25,8 @@ public sealed record VendorRequest(
     [Required(ErrorMessage = "Enter a name.")]
     [StringLength(100, MinimumLength = 2, ErrorMessage = "The name must be 2 to 100 characters long.")]
     [RegularExpression(RegexPatterns.SingleLineText, ErrorMessage = "The name contains characters that are not allowed.")] string Name,
-    [Required(ErrorMessage = "Enter the VAT number.")]
+    // Empty for a vendor who is not a VAT payer
     [RegularExpression(RegexPatterns.VatCodeAny, ErrorMessage = "VAT number: two country letters and digits, e.g. LT123456789.")] string VatCode,
-    [Required(ErrorMessage = "Enter the company code.")]
     [RegularExpression(RegexPatterns.CompanyCodeAny, ErrorMessage = "Company code: 2–20 digits, capital letters or \"-\".")] string CompanyCode,
     [Required(ErrorMessage = "Enter the city.")]
     [StringLength(50, MinimumLength = 2, ErrorMessage = "The city must be 2 to 50 characters long.")]
@@ -113,7 +114,19 @@ public sealed record ManagerOptionDto(int Id, string FullName, string Position, 
 // ---------- Lists for the expense form ----------
 // An employee gets only the fields needed for a choice, without budgets and clients.
 
+/// <summary>Category: the one this person chose for the vendor the last time, otherwise the usual one of the vendor.</summary>
 public sealed record VendorOption(int Id, string Name, string VatCode, ExpenseCategory Category);
+
+/// <summary>What is known about a VAT number. Existing: our list already has this vendor, so it only has to be chosen.</summary>
+public sealed record VendorLookupDto(
+    string VatCode, VatRegistration Registration, string? Name, string? City, VendorOption? Existing, bool InactiveVendor);
+
+public sealed record VendorByVatCodeRequest(
+    [Required(ErrorMessage = "Enter the VAT number.")]
+    [StringLength(20, ErrorMessage = "VAT number: two country letters and digits, e.g. LT123456789.")] string VatCode);
+
+/// <summary>What a seller needs to write an invoice to our company.</summary>
+public sealed record CompanyCard(string Name, string Code, string VatCode, string Address);
 
 public sealed record ProjectOption(int Id, string Code, string Name, DateOnly StartDate, DateOnly? EndDate);
 
@@ -126,4 +139,5 @@ public sealed record ExpenseFormLookups(
     IReadOnlyList<ProjectOption> Projects,
     IReadOnlyList<int> VatRates,
     IReadOnlyList<CategoryOption> Categories,
+    CompanyCard Company,
     DateOnly HireDate); // an expense cannot be earlier than the hire date

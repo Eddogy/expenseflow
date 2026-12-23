@@ -38,7 +38,8 @@ public sealed class VendorConfiguration : IEntityTypeConfiguration<Vendor>
     {
         b.Property(v => v.Name).HasMaxLength(100).IsRequired();
         b.Property(v => v.VatCode).HasMaxLength(14);
-        b.HasIndex(v => v.VatCode).IsUnique(); // The VAT code is unique: the database does not allow the same vendor twice
+        // The same vendor cannot be added twice. Those without a VAT number do not count: they would all be "the same"
+        b.HasIndex(v => v.VatCode).IsUnique().HasFilter("[VatCode] <> N''");
         b.Property(v => v.CompanyCode).HasMaxLength(20); // foreign codes are longer than Lithuanian ones (9 digits)
         b.Property(v => v.City).HasMaxLength(50);
     }

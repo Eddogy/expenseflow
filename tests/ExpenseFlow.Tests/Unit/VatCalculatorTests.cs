@@ -25,4 +25,26 @@ public class VatCalculatorTests
     [Fact]
     public void MaxVat_UsesTopRate() =>
         Assert.Equal(VatCalculator.FromGross(121.00m, VatCalculator.MaxRate), VatCalculator.MaxVat(121.00m));
+
+    // Who gets the VAT back. The rules come from the VAT law, so each line is one of its cases
+    [Theory]
+    [InlineData(DocumentType.VatInvoice, ExpenseCategory.Equipment, 121, false, "LT1", 21, 0, VatLoss.None)]
+    [InlineData(DocumentType.VatInvoice, ExpenseCategory.ClientEntertainment, 121, false, "LT1", 10.5, 0, VatLoss.ClientEntertainment)]
+    [InlineData(DocumentType.CashReceipt, ExpenseCategory.Equipment, 121, false, "LT1", 0, 21, VatLoss.NoInvoice)]
+    [InlineData(DocumentType.CashReceipt, ExpenseCategory.ClientEntertainment, 121, false, "LT1", 0, 10.5, VatLoss.NoInvoice)] // an invoice would have brought back only half
+    [InlineData(DocumentType.Invoice, ExpenseCategory.Equipment, 121, false, "LT1", 0, 21, VatLoss.NoInvoice)]
+    [InlineData(DocumentType.CashReceipt, ExpenseCategory.Fuel, 121, true, "LT1", 21, 0, VatLoss.None)] // a fuel receipt with the buyer counts as an invoice
+    [InlineData(DocumentType.CashReceipt, ExpenseCategory.Fuel, 121, false, "LT1", 0, 21, VatLoss.BuyerNotNamed)]
+    [InlineData(DocumentType.CashReceipt, ExpenseCategory.Fuel, 150.01, true, "LT1", 0, 21, VatLoss.NoInvoice)] // over the limit nothing helps but an invoice
+    [InlineData(DocumentType.VatInvoice, ExpenseCategory.Transport, 121, false, "EE1", 0, 0, VatLoss.AnotherCountry)]
+    [InlineData(DocumentType.CashReceipt, ExpenseCategory.Meals, 121, false, "", 0, 0, VatLoss.AnotherCountry)]
+    public void ReturnOf_FollowsTheLaw(
+        DocumentType document, ExpenseCategory category, double amount, bool buyerNamed, string vatCode, double back, double lost, VatLoss reason) =>
+        Assert.Equal(new VatReturn((decimal)back, (decimal)lost, reason),
+            VatCalculator.ReturnOf(21m, (decimal)amount, document, category, buyerNamed, vatCode));
+
+    [Fact]
+    public void ReturnOf_NoVat_LosesNothing() =>
+        Assert.Equal(new VatReturn(0m, 0m, VatLoss.None),
+            VatCalculator.ReturnOf(0m, 60m, DocumentType.CashReceipt, ExpenseCategory.Transport, false, "LT1"));
 }

@@ -109,6 +109,11 @@ public sealed class TestWorld : IDisposable
     public MyDataService MyDataService() => new(Db, User, Time);
     public ReportService ReportService() => new(Db, User, Time, new ExpenseFlow.Infrastructure.Reports.PdfReportGenerator(), [new ExpenseFlow.Infrastructure.Export.CsvExportFormat(), new ExpenseFlow.Infrastructure.Export.XmlExportFormat()]);
 
+    public FakeVatRegistry Registry { get; } = new();
+    public VendorService VendorService() => new(Db, User, Registry, Time);
+    public VendorRegistryService VendorRegistryService() => new(Db, User, Registry, VendorService(), Audit, Time);
+    public LookupService LookupService() => new(Db, User, Microsoft.Extensions.Options.Options.Create(Company));
+
     public ExpenseService ExpenseService() => new(Db, User, Audit, Storage, Time);
     public ReceiptService ReceiptService() => new(Db, User, Storage, Audit, Time);
 
@@ -234,6 +239,19 @@ public sealed class MemoryReceiptStorage : IReceiptStorage
     {
         Files.Remove(storedName);
         return Task.CompletedTask;
+    }
+}
+
+/// <summary>A register of VAT payers that knows only what the test has told it, and counts the questions.</summary>
+public sealed class FakeVatRegistry : IVatRegistry
+{
+    public Dictionary<string, VatRegistryAnswer> Answers { get; } = [];
+    public int Asked { get; private set; }
+
+    public Task<VatRegistryAnswer> FindAsync(string vatCode, CancellationToken ct = default)
+    {
+        Asked++;
+        return Task.FromResult(Answers.GetValueOrDefault(vatCode, VatRegistryAnswer.Unknown));
     }
 }
 

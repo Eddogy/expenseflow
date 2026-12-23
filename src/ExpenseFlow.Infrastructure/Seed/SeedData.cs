@@ -26,6 +26,9 @@ public sealed class SeedData
     public List<SeedApproval> Approvals { get; init; } = [];
     public List<SeedMessage> Messages { get; init; } = [];
 
+    /// <summary>Companies that are not vendors yet, for trying out how a new one is added by its VAT number.</summary>
+    public List<SeedRegistryEntry> Registry { get; init; } = [];
+
     // The file is embedded in the assembly, so it does not have to be found on disk
     public static async Task<SeedData> LoadAsync(CancellationToken ct = default)
     {
@@ -58,7 +61,9 @@ public sealed record SeedExpense(
     int Id, int EmployeeId, int VendorId, int ProjectId, DateOnly ExpenseDate, decimal Amount,
     ExpenseCategory Category, DocumentType DocumentType, string Description, string ReceiptNumber, ExpenseStatus Status,
     DateTime CreatedAt, IReadOnlyList<SampleLine> Items, TimeOnly? SoldAt = null, int? VatRate = null, string? Participants = null,
-    DateTime? UpdatedAt = null, DateTime? PaidAt = null, string? PaymentReference = null);
+    DateTime? UpdatedAt = null, DateTime? PaidAt = null, string? PaymentReference = null, bool BuyerNamed = false);
+
+public sealed record SeedRegistryEntry(string Name, string Address, string City, string VatCode);
 
 public sealed record SeedReceipt(int Id, int ExpenseId, DateTime UploadedAt, RecognitionStatus RecognitionStatus);
 

@@ -98,7 +98,7 @@ function DecisionView({ expense, inQueue, onDecided }: Omit<DecisionProps, 'id'>
         )}
 
         {canDecide ? (
-          <>
+          <div className="decision-foot">
             <div className="field">
               <label htmlFor="comment" className="field-label">
                 {t('Comment')}
@@ -131,7 +131,7 @@ function DecisionView({ expense, inQueue, onDecided }: Omit<DecisionProps, 'id'>
                 {t('Approve')}
               </button>
             </div>
-          </>
+          </div>
         ) : (
           // The exact reason: their own expense, already decided, or not from their team
           <Notice kind="warning">

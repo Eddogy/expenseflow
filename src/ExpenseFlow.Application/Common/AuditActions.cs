@@ -15,6 +15,7 @@ public static class AuditActions
     public const string QuestionAsked = "Question asked";
     public const string QuestionAnswered = "Question answered";
     public const string ExpensePaid = "Expense paid";
+    public const string VendorAdded = "Vendor added by VAT number";
     public const string RolesChanged = "Roles changed";
     public const string AccountLinked = "Account linked to an employee";
     public const string IbanChanged = "IBAN changed";
