@@ -18,7 +18,7 @@ public class ProjectServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Buhalteris);
-        var service = new ProjectService(world.Db, world.User);
+        var service = new ProjectService(world.Db, world.User, world.Directory);
 
         var created = await service.CreateAsync(Request(world), CancellationToken.None);
 
@@ -32,7 +32,7 @@ public class ProjectServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Buhalteris);
-        var service = new ProjectService(world.Db, world.User);
+        var service = new ProjectService(world.Db, world.User, world.Directory);
         await service.CreateAsync(Request(world), CancellationToken.None);
 
         var ex = await Assert.ThrowsAsync<BusinessRuleException>(() => service.CreateAsync(Request(world, name: "Kitas"), CancellationToken.None));
@@ -45,7 +45,7 @@ public class ProjectServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Buhalteris);
-        var service = new ProjectService(world.Db, world.User);
+        var service = new ProjectService(world.Db, world.User, world.Directory);
 
         var ex = await Assert.ThrowsAsync<BusinessRuleException>(() =>
             service.CreateAsync(Request(world, start: new DateOnly(2026, 6, 1), end: new DateOnly(2026, 5, 1)), CancellationToken.None));
@@ -58,7 +58,7 @@ public class ProjectServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Buhalteris);
-        var service = new ProjectService(world.Db, world.User);
+        var service = new ProjectService(world.Db, world.User, world.Directory);
 
         var ex = await Assert.ThrowsAsync<BusinessRuleException>(() =>
             service.CreateAsync(Request(world, managerId: 99999), CancellationToken.None));
@@ -71,7 +71,7 @@ public class ProjectServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Buhalteris);
-        var service = new ProjectService(world.Db, world.User);
+        var service = new ProjectService(world.Db, world.User, world.Directory);
         var created = await service.CreateAsync(Request(world), CancellationToken.None);
 
         // Savo paties kodas nelaikomas dublikatu
@@ -89,7 +89,7 @@ public class ProjectServiceTests
         world.LoginAs(world.Manager, AppRoles.Vadovas);
         await world.ApprovalService().ApproveAsync(approved.Id, new ApproveRequest("Tinka", []), CancellationToken.None);
         world.LoginAs(world.Accountant, AppRoles.Buhalteris);
-        var service = new ProjectService(world.Db, world.User);
+        var service = new ProjectService(world.Db, world.User, world.Directory);
 
         var project = await service.GetAsync(world.Project.Id, CancellationToken.None);
 
@@ -100,12 +100,40 @@ public class ProjectServiceTests
     }
 
     [Fact]
+    public async Task NewManager_CanBePutInChargeBeforeHavingAnyoneUnderThem()
+    {
+        using var world = new TestWorld();
+        world.GiveRole(world.Colleague, AppRoles.Vadovas); // just appointed: no subordinates, no projects
+        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        var service = new ProjectService(world.Db, world.User, world.Directory);
+
+        var options = await service.ListManagerOptionsAsync(CancellationToken.None);
+        var created = await service.CreateAsync(Request(world, managerId: world.Colleague.Id), CancellationToken.None);
+
+        Assert.Contains(options, o => o.Id == world.Colleague.Id);
+        Assert.Equal(world.Colleague.FullName, created.ManagerName);
+    }
+
+    [Fact]
+    public async Task Create_ManagerWithoutManagerRole_Throws()
+    {
+        using var world = new TestWorld();
+        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        var service = new ProjectService(world.Db, world.User, world.Directory);
+
+        var ex = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            service.CreateAsync(Request(world, managerId: world.Worker.Id), CancellationToken.None));
+
+        Assert.Equal("managerId", ex.Field);
+    }
+
+    [Fact]
     public async Task Delete_ProjectWithExpenses_IsConflict()
     {
         using var world = new TestWorld();
         world.AddExpense();
         world.LoginAs(world.Accountant, AppRoles.Buhalteris);
-        var service = new ProjectService(world.Db, world.User);
+        var service = new ProjectService(world.Db, world.User, world.Directory);
 
         await Assert.ThrowsAsync<ConflictException>(() => service.DeleteAsync(world.Project.Id, CancellationToken.None));
     }
@@ -115,7 +143,7 @@ public class ProjectServiceTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Accountant, AppRoles.Buhalteris);
-        var service = new ProjectService(world.Db, world.User);
+        var service = new ProjectService(world.Db, world.User, world.Directory);
         var created = await service.CreateAsync(Request(world), CancellationToken.None);
 
         await service.DeleteAsync(created.Id, CancellationToken.None);

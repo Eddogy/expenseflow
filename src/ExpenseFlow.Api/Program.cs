@@ -220,6 +220,7 @@ builder.Services.AddScoped<IdentityGateway>();
 builder.Services.AddScoped<IAccountSessions>(p => p.GetRequiredService<IdentityGateway>());
 builder.Services.AddScoped<IUserDirectory>(p => p.GetRequiredService<IdentityGateway>());
 builder.Services.AddScoped<AdminUserService>();
+builder.Services.AddScoped<PasswordService>();
 
 // /api/v1/health tikrina ir duomenų bazę
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");

@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using ExpenseFlow.Api.Auth;
 using ExpenseFlow.Application.Common;
 using ExpenseFlow.Api.Common;
+using ExpenseFlow.Api.Services;
 using ExpenseFlow.Application.Contracts;
 using ExpenseFlow.Application.Interfaces;
 using Microsoft.AspNetCore.Antiforgery;
@@ -19,6 +20,7 @@ public sealed class AuthController(
     SignInManager<IdentityUser> signIn,
     SignInGuard guard,
     TokenService tokens,
+    PasswordService passwords,
     ICurrentUser currentUser,
     IAntiforgery antiforgery,
     UserManager<IdentityUser> users,
@@ -157,6 +159,36 @@ public sealed class AuthController(
     public async Task<IActionResult> Revoke(RefreshRequest request, CancellationToken ct)
     {
         await tokens.RevokeAsync(request.RefreshToken, ct);
+        return NoContent();
+    }
+
+    /// <summary>Changes your own password. Other devices are signed out, this browser stays signed in.</summary>
+    [HttpPost("change-password")]
+    [Authorize]
+    [EnableRateLimiting("login")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ChangePassword(ChangePasswordRequest request, CancellationToken ct)
+    {
+        var user = await passwords.ChangeAsync(request, ct);
+        if (User.Identity?.AuthenticationType == IdentityConstants.ApplicationScheme)
+        {
+            await signIn.SignInAsync(user, isPersistent: false); // the old cookie carries the old security stamp
+        }
+
+        return NoContent();
+    }
+
+    /// <summary>Sets a new password with the one-time link received from an administrator.</summary>
+    [HttpPost("reset-password")]
+    [SkipAntiforgery] // the person is not signed in; the token in the link is the proof
+    [EnableRateLimiting("login")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest request, CancellationToken ct)
+    {
+        await passwords.ResetAsync(request, ct);
         return NoContent();
     }
 

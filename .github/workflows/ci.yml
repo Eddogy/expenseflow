@@ -1,5 +1,5 @@
 # Patikros kiekvienam PR ir main šakai: serveris, svetainė, programėlė, Docker.
-# Naršyklės (Playwright) ir našumo testai čia nepaleidžiami – jie lėti, paleidžiami ranka.
+# Našumo testai čia nepaleidžiami – bendro naudojimo serveryje jų laikai nieko nereiškia.
 name: CI
 
 on:
@@ -49,9 +49,50 @@ jobs:
       # npm ci – tiksliai pagal package-lock.json (tiekimo grandinė, OWASP A03)
       - run: npm ci
       - run: npm run lint
+      # The TypeScript types must match the API description in git; a server test checks that description itself
+      - run: npm run api:check
       - run: npm run build
       - run: npm test
       - run: npm audit --audit-level=high
+
+  browser:
+    name: Naršyklės testai (visa eiga, prieinamumas)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: dotnet dev-certs https # the tests talk to the API over HTTPS
+      - run: dotnet build ../src/ExpenseFlow.Api
+      - run: npx playwright install --with-deps msedge
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v7
+        if: failure() # screenshots and traces of what went wrong
+        with:
+          name: playwright
+          path: web/test-results
+          retention-days: 7
+
+  secrets:
+    name: Slaptažodžių ir raktų paieška
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the whole history: a deleted key is still a leaked key
+      - run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --no-banner --redact
 
   mobile:
     name: Programėlė (tipai, lint, testai)

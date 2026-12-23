@@ -1116,9 +1116,9 @@ a:hover {
   top: 13em;
   right: 1.1em;
   padding: 0.35em 0.9em 0.3em;
-  border: 3px solid #2e7d46;
+  border: 3px solid #23683a;
   border-radius: 8px;
-  color: #2e7d46;
+  color: #23683a;
   font-family: inherit;
   font-size: 1.15em;
   font-weight: 700;
@@ -1916,6 +1916,16 @@ select.input option {
 }
 
 /* Įspėjimas – gintarinis žiedas ir trumpas tekstas vienoje eilutėje */
+/* A transfer the bank has not answered yet (payments table) */
+.transfer-open {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
 .warning-item {
   display: inline-flex;
   align-items: center;
@@ -2910,11 +2920,16 @@ table.data th.indent {
   --role-c: var(--warning);
 }
 
-/* Vaidmenų pasirinkimas; siaurame ekrane laužoma */
-.role-checks {
+/* Manager checkbox next to the extra right; wraps on a narrow screen */
+.rights-fields {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.4rem 1rem;
+}
+
+.rights-fields .input {
+  width: auto;
 }
 
 .checkbox {
@@ -4465,7 +4480,7 @@ input[type='radio']:disabled {
 
 /* Varpelio skaičius – švelni koralinė: meniu jau rodo tuos pačius skaičius */
 .bell-count {
-  background: #d9665a;
+  background: #c2493e; /* white digits on it: 4.9:1 */
   box-shadow: 0 0 0 2px var(--nav-bg); /* tamsus žiedas atskiria skaičių nuo varpelio */
 }
 

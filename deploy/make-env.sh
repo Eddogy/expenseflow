@@ -4,7 +4,7 @@
 # Jei .env jau yra – nieko nekeičia (naujas SA slaptažodis nebeatrakintų esamos DB).
 set -euo pipefail
 
-DOMAIN="${1:?Nurodykite domeną, pvz.: bash deploy/make-env.sh expenseflow.example.com}"
+DOMAIN="${1:?Nurodykite domeną, pvz.: bash deploy/make-env.sh expenses.example.com}"
 cd "$(dirname "$0")/.."
 
 if [ -f .env ]; then
@@ -27,4 +27,4 @@ COMPOSE_FILE=docker-compose.yml:deploy/docker-compose.prod.yml
 EOF
 
 echo ".env sukurtas (teisės 600)."
-echo "Testinių paskyrų slaptažodis (išsaugokite – jo reikės prisijungiant): $DEMO"
+echo "Testinių paskyrų slaptažodis (užsirašykite, antrą kartą nerodomas): $DEMO"

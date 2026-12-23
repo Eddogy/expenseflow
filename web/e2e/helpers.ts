@@ -45,3 +45,16 @@ export async function shotOf(target: Locator, name: string): Promise<void> {
 export function todayLt(): string {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vilnius' }).format(new Date());
 }
+
+/**
+ * The smallest photo the server accepts: it checks the real structure of the file, not its name.
+ * Give each expense its own content, because the same file twice counts as a duplicate receipt.
+ */
+export function tinyJpeg(content: string): Buffer {
+  return Buffer.concat([
+    Buffer.from([0xff, 0xd8]), // start
+    Buffer.from([0xff, 0xe0, 0x00, 0x07]), Buffer.from('JFIF\0', 'latin1'),
+    Buffer.from([0xff, 0xda, 0x00, 0x08, 1, 1, 0, 0, 63, 0]), Buffer.from(content, 'latin1'), // picture data
+    Buffer.from([0xff, 0xd9]), // end
+  ]);
+}

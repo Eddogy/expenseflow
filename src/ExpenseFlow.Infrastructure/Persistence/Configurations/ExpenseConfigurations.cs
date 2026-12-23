@@ -16,7 +16,9 @@ public sealed class ExpenseConfiguration : IEntityTypeConfiguration<Expense>
         b.Property(e => e.ReceiptNumber).HasMaxLength(30).IsRequired();
         b.Property(e => e.PaymentReference).HasMaxLength(50);
         b.Property(e => e.RowVersion).IsRowVersion(); // optimistinis lygiagretumas: SQL Server pats atnaujina versiją
-        b.Ignore(e => e.LastApproverId); // apskaičiuojama savybė, lentelėje jos nėra
+        // Worked out in code, not stored
+        b.Ignore(e => e.LastApproverId);
+        b.Ignore(e => e.OpenTransfer);
 
         // Restrict: darbuotojo, pardavėjo ar projekto, kuris turi išlaidų, ištrinti negalima – tik deaktyvuoti.
         b.HasOne(e => e.Employee).WithMany().HasForeignKey(e => e.EmployeeId).OnDelete(DeleteBehavior.Restrict);
@@ -27,6 +29,9 @@ public sealed class ExpenseConfiguration : IEntityTypeConfiguration<Expense>
         // Cascade: su išlaida trinami jos dokumentai ir tvirtinimai; sąrašai privatūs – EF pildo per lauką
         b.HasMany(e => e.Receipts).WithOne(r => r.Expense).HasForeignKey(r => r.ExpenseId).OnDelete(DeleteBehavior.Cascade);
         b.HasMany(e => e.Approvals).WithOne(a => a.Expense).HasForeignKey(a => a.ExpenseId).OnDelete(DeleteBehavior.Cascade);
+        // Restrict: a transfer is a money record, so an expense that has one cannot be deleted
+        b.HasMany(e => e.Transfers).WithOne(t => t.Expense).HasForeignKey(t => t.ExpenseId).OnDelete(DeleteBehavior.Restrict);
+        b.Navigation(e => e.Transfers).UsePropertyAccessMode(PropertyAccessMode.Field);
         b.Navigation(e => e.Receipts).UsePropertyAccessMode(PropertyAccessMode.Field);
         b.Navigation(e => e.Approvals).UsePropertyAccessMode(PropertyAccessMode.Field);
 
@@ -57,6 +62,23 @@ public sealed class ApprovalConfiguration : IEntityTypeConfiguration<Approval>
     {
         b.Property(a => a.Comment).HasMaxLength(300);
         b.HasOne(a => a.Approver).WithMany().HasForeignKey(a => a.ApproverId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class BankTransferConfiguration : IEntityTypeConfiguration<BankTransfer>
+{
+    public void Configure(EntityTypeBuilder<BankTransfer> b)
+    {
+        b.Property(t => t.EndToEndId).HasMaxLength(35).IsUnicode(false).IsRequired(); // 35 is the SEPA limit
+        b.HasIndex(t => t.EndToEndId).IsUnique();
+        b.Property(t => t.BeneficiaryName).HasMaxLength(101).IsRequired();
+        b.Property(t => t.BeneficiaryIban).HasMaxLength(34).IsUnicode(false).IsRequired();
+        b.Property(t => t.Reference).HasMaxLength(50);
+        b.Property(t => t.RejectReason).HasMaxLength(200);
+        b.HasOne(t => t.RequestedBy).WithMany().HasForeignKey(t => t.RequestedById).OnDelete(DeleteBehavior.Restrict);
+
+        // The database's own guarantee: at most one transfer per expense that is waiting or accepted (2 = Rejected)
+        b.HasIndex(t => t.ExpenseId).IsUnique().HasFilter("[Status] <> 2");
     }
 }
 

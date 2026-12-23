@@ -334,6 +334,108 @@ public class PaymentTests
         Assert.Single(world.Bank.Sent); // bankas negavo dviejų pavedimų už tą pačią išlaidą
     }
 
+    // ---- Money must never move twice ----
+
+    [Fact]
+    public async Task PayBatch_TransferIsSavedBeforeTheOrderLeaves()
+    {
+        using var world = new TestWorld();
+        var expense = Approved(world);
+        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        BankTransferStatus? seenDuringSend = null;
+        world.Bank.DuringSend = () =>
+        {
+            using var other = world.FreshDb(); // what another request would see at that moment
+            seenDuringSend = other.BankTransfers.Single(t => t.ExpenseId == expense.Id).Status;
+        };
+
+        await world.PaymentService().PayBatchAsync(Batch(expense), CancellationToken.None);
+
+        Assert.Equal(BankTransferStatus.Sent, seenDuringSend);
+    }
+
+    [Fact]
+    public async Task PayBatch_AnswerLost_RetryRepeatsTheSameTransfer()
+    {
+        using var world = new TestWorld();
+        var expense = Approved(world);
+        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        world.Bank.LoseAnswer = true;
+
+        var first = await world.PaymentService().PayBatchAsync(Batch(expense), CancellationToken.None);
+
+        Assert.Contains("Bankas neatsakė", Assert.Single(first.Lines).Error);
+        using (var fresh = world.FreshDb())
+        {
+            var waiting = await fresh.Expenses.SingleAsync();
+            Assert.Equal(ExpenseStatus.Patvirtinta, waiting.Status);
+            Assert.NotNull(waiting.TransferSentAt);
+        }
+
+        world.Bank.LoseAnswer = false;
+        var second = await world.PaymentService().PayBatchAsync(Batch(expense), CancellationToken.None);
+
+        Assert.Equal("TEST-1", Assert.Single(second.Lines).PaymentReference);
+        Assert.Single(world.Bank.Sent); // two attempts, one payment
+        using var after = world.FreshDb();
+        Assert.Equal(ExpenseStatus.Apmoketa, (await after.Expenses.SingleAsync()).Status);
+        Assert.Null((await after.Expenses.SingleAsync()).TransferSentAt);
+        Assert.Equal(BankTransferStatus.Accepted, (await after.BankTransfers.SingleAsync()).Status);
+    }
+
+    [Fact]
+    public async Task MarkPaid_ByHand_WhileTheBankHasNotAnswered_Throws()
+    {
+        using var world = new TestWorld();
+        var expense = Approved(world);
+        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        world.Bank.LoseAnswer = true;
+        await world.PaymentService().PayBatchAsync(Batch(expense), CancellationToken.None);
+
+        var error = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            world.PaymentService().MarkPaidAsync(expense.Id, Ref, CancellationToken.None));
+
+        Assert.Contains("jau išsiųstas į banką", error.Message);
+    }
+
+    [Fact]
+    public async Task PayBatch_AfterRejection_NewAttemptGetsNewNumber()
+    {
+        using var world = new TestWorld();
+        world.Worker.Iban = "LT000000000000000000";
+        world.Db.SaveChanges();
+        var expense = Approved(world);
+        world.Bank.RejectIbans.Add("LT000000000000000000");
+        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        await world.PaymentService().PayBatchAsync(Batch(expense), CancellationToken.None);
+
+        world.Bank.RejectIbans.Clear(); // the account was fixed
+        var result = await world.PaymentService().PayBatchAsync(Batch(expense), CancellationToken.None);
+
+        Assert.Equal(1, result.PaidCount);
+        using var fresh = world.FreshDb();
+        var transfers = await fresh.BankTransfers.OrderBy(t => t.Id).ToListAsync();
+        Assert.Equal([BankTransferStatus.Rejected, BankTransferStatus.Accepted], transfers.Select(t => t.Status));
+        Assert.NotEqual(transfers[0].EndToEndId, transfers[1].EndToEndId);
+    }
+
+    [Fact]
+    public async Task PayBatch_AnotherAccountantFinishes_FirstOneStaysThePayer()
+    {
+        using var world = new TestWorld();
+        var expense = Approved(world);
+        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        world.Bank.LoseAnswer = true;
+        await world.PaymentService().PayBatchAsync(Batch(expense), CancellationToken.None);
+
+        world.Bank.LoseAnswer = false;
+        world.LoginAs(world.Colleague, AppRoles.Buhalteris);
+        await world.PaymentService().PayBatchAsync(Batch(expense), CancellationToken.None);
+
+        using var fresh = world.FreshDb();
+        Assert.Equal(world.Accountant.Id, (await fresh.Expenses.SingleAsync()).PaidById);
+    }
+
     [Fact]
     public async Task PayBatch_Empty_Throws()
     {

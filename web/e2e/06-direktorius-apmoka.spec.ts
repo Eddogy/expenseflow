@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { people, signedInPage, todayLt } from './helpers.ts';
+import { people, signedInPage, tinyJpeg, todayLt } from './helpers.ts';
 
 // R11 (keturių akių taisyklė): buhalterės išlaidą tvirtina ir apmoka direktorius.
 // Pati buhalterė savo išlaidos apmokėti negali, o paprastas vadovas apmokėjimų puslapio nemato.
 const TOMAS = 'tomas.kazlauskas@logitera.lt';
-const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x07, 0xff, 0xd9]); // kitoks turinys nei 02 teste: tas pats failas dviem išlaidoms atmetamas (R5a)
+const jpeg = tinyJpeg('director pays');
 
 test('buhalterės išlaidą apmoka direktorius, o ne ji pati', async ({ browser }) => {
   // 1. Buhalterė pateikia išlaidą su dokumentu
@@ -19,11 +19,11 @@ test('buhalterės išlaidą apmoka direktorius, o ne ji pati', async ({ browser 
   await accountant.getByLabel('Kategorija').selectOption({ label: 'Degalai' });
   await accountant.getByLabel('Suma su PVM, €').fill('33,30');
   await accountant.getByLabel('Dokumento Nr.').fill('E2E-DIR-0001');
-  await accountant.getByLabel('Aprašymas').fill('Buhalterės degalai (naršyklės testas)');
+  await accountant.getByRole('textbox', { name: /^Aprašymas/ }).fill('Buhalterės degalai (naršyklės testas)');
   await accountant.getByRole('button', { name: 'Pateikti' }).click();
   await expect(accountant).toHaveURL(/\/expenses\/\d+$/);
   const id = /\/expenses\/(\d+)$/.exec(accountant.url())?.[1] ?? '';
-  await accountant.getByLabel(/^Failas/).setInputFiles({ name: 'cekis.jpg', mimeType: 'image/jpeg', buffer: jpeg });
+  await accountant.locator('input[type="file"]').setInputFiles({ name: 'cekis.jpg', mimeType: 'image/jpeg', buffer: jpeg });
   await expect(accountant.getByRole('link', { name: 'cekis.jpg' })).toBeVisible();
 
   // 2. Direktorius (buhalterės vadovas) patvirtina
@@ -35,12 +35,12 @@ test('buhalterės išlaidą apmoka direktorius, o ne ji pati', async ({ browser 
   // 3. Buhalterė savo išlaidos apmokėti negali
   await accountant.goto('/payments');
   await expect(accountant.locator('tr', { hasText: `#${id}` }).getByText('Jūsų išlaida')).toBeVisible();
-  await expect(accountant.getByRole('button', { name: `Įrašyti mokėjimo Nr. ranka išlaidai #${id}`, exact: true })).toHaveCount(0);
+  await expect(accountant.getByRole('button', { name: `Įrašyti Nr. išlaidai #${id}`, exact: true })).toHaveCount(0);
 
   // 4. Direktorius apmoka pats: jam taisyklė „tvirtinęs neapmoka“ netaikoma
   await director.goto('/');
   await director.getByRole('link', { name: /Apmokėjimai/ }).first().click();
-  await director.getByRole('button', { name: `Įrašyti mokėjimo Nr. ranka išlaidai #${id}`, exact: true }).click();
+  await director.getByRole('button', { name: `Įrašyti Nr. išlaidai #${id}`, exact: true }).click();
   await director.getByLabel(`Mokėjimo Nr. išlaidai #${id}`).fill('PAV-E2E-DIR-1');
   await director.locator('form', { has: director.getByLabel(`Mokėjimo Nr. išlaidai #${id}`) }).getByRole('button', { name: 'Pažymėti apmokėta' }).click();
   await expect(director.getByLabel(`Mokėjimo Nr. išlaidai #${id}`)).toHaveCount(0);

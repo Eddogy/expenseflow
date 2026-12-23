@@ -13,7 +13,7 @@ COPY . .
 RUN dotnet publish src/ExpenseFlow.Api/ExpenseFlow.Api.csproj -c Release -o /app/publish --no-restore
 
 # Paleidimo atvaizdui – tiksli patikrinta versija, ne „latest“ (SDK į jį nepatenka, todėl jam pakanka 10.0).
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.13
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16
 WORKDIR /app
 COPY --from=build /app/publish .
 # Čekiai ir duomenų apsaugos raktai – tomuose (docker-compose.yml); aplankai priklauso ne root naudotojui.

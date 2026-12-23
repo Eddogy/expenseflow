@@ -15,15 +15,16 @@ import { HomePage } from './pages/HomePage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { LoginPage } from './pages/auth/LoginPage.tsx';
 import { RegisterPage } from './pages/auth/RegisterPage.tsx';
+import { ResetPasswordPage } from './pages/auth/ResetPasswordPage.tsx';
 import { RequireRole } from './components/RequireRole.tsx';
 import type { Role } from './api/types.ts';
 
 // Retai atidaromi puslapiai kraunami tik prireikus, kad pradinis failas būtų mažesnis.
-const FormDemoPage = lazy(() => import('./pages/dev/FormDemoPage.tsx').then((m) => ({ default: m.FormDemoPage })));
 const NewExpensePage = lazy(() => import('./pages/expenses/NewExpensePage.tsx').then((m) => ({ default: m.NewExpensePage })));
 const EditExpensePage = lazy(() => import('./pages/expenses/EditExpensePage.tsx').then((m) => ({ default: m.EditExpensePage })));
 const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage.tsx').then((m) => ({ default: m.AdminUsersPage })));
 const AuditLogPage = lazy(() => import('./pages/admin/AuditLogPage.tsx').then((m) => ({ default: m.AuditLogPage })));
+const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage.tsx').then((m) => ({ default: m.ChangePasswordPage })));
 const MyDataPage = lazy(() => import('./pages/MyDataPage.tsx').then((m) => ({ default: m.MyDataPage })));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage.tsx').then((m) => ({ default: m.PrivacyPage })));
 const ApprovalDecisionPage = lazy(() => import('./pages/approvals/ApprovalDecisionPage.tsx').then((m) => ({ default: m.ApprovalDecisionPage })));
@@ -50,11 +51,6 @@ const FINANCE_VIEW: readonly Role[] = ['Buhalteris', 'Administratorius']; // P11
 const AUDIT: readonly Role[] = ['Buhalteris', 'Administratorius']; // P21 – abu atsakingi už sistemos priežiūrą
 const ADMIN: readonly Role[] = ['Administratorius']; // P16, P17
 
-// Sąmoningai lūžtantis komponentas klaidų puslapiui patikrinti (/dev/klaida).
-function DevErrorTrigger(): never {
-  throw new Error('Bandomoji klaida (tik kūrimo režimas)');
-}
-
 const router = createBrowserRouter([
   // Prisijungimas ir registracija – be meniu, nes naudotojas dar neprisijungęs.
   {
@@ -63,6 +59,7 @@ const router = createBrowserRouter([
     children: [
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
+      { path: '/reset-password', element: <ResetPasswordPage /> }, // one-time link from an administrator
       // P20 – paskyra dar be vaidmens, todėl be meniu (R20)
       { path: '/pending', element: <PendingPage /> },
     ],
@@ -115,15 +112,9 @@ const router = createBrowserRouter([
       { path: 'admin/audit', element: <RequireRole roles={AUDIT}><AuditLogPage /></RequireRole> }, // P21 – audito žurnalas (administratorius ir buhalteris)
 
       // Visiems
+      { path: 'password', element: <ChangePasswordPage /> },
       { path: 'my-data', element: <MyDataPage /> }, // P18 – mano duomenys ir atsisiuntimas JSON (BDAR)
 
-      // Bandomieji maršrutai – tik kūrimo režime; produkcinėje versijoje jie išmetami.
-      ...(import.meta.env.DEV
-        ? [
-            { path: 'dev/klaida', Component: DevErrorTrigger },
-            { path: 'dev/forma', element: <FormDemoPage /> },
-          ]
-        : []),
       // Bet koks nežinomas adresas
       { path: '*', element: <NotFoundPage /> },
     ],

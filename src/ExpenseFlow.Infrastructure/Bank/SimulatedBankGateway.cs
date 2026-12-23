@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Globalization;
 using System.Security.Cryptography;
 using ExpenseFlow.Application.Common;
 using ExpenseFlow.Application.Interfaces;
@@ -5,38 +7,43 @@ using ExpenseFlow.Application.Interfaces;
 namespace ExpenseFlow.Infrastructure.Bank;
 
 /// <summary>
-/// Imituotas (bandomasis) bankas. Tikrų pinigų nesiunčia, bet elgiasi kaip bankas: patikrina gavėjo sąskaitą ir sumą,
-/// ir priimtam pavedimui suteikia mokėjimo numerį. Kodėl imitacija: tikram bankui reikia sutarties ir licencijos, o
-/// sistema su banku kalba per IBankGateway sąsają, todėl tikrą banką vėliau galima prijungti kita klase.
+/// A pretend bank: no money moves, but it behaves like one. It checks the account and the amount, gives accepted
+/// transfers a number, and answers a repeated order with the first answer. A real bank needs a contract and a licence.
 /// </summary>
 public sealed class SimulatedBankGateway(TimeProvider time) : IBankGateway
 {
-    // Raidės ir skaitmenys numeriui; be panašių į kitus (O, 0, I, 1), kad perskaitant iš ekrano nesupainiotum
+    // No look-alikes (O and 0, I and 1), so the number can be read out loud
     private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-    public Task<BankTransferResult> SendTransferAsync(BankTransfer transfer, CancellationToken ct = default)
+    // The bank's memory of orders it has already answered
+    private readonly ConcurrentDictionary<string, TransferAnswer> _answers = new();
+
+    public Task<TransferAnswer> SendAsync(TransferOrder order, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
+        return Task.FromResult(_answers.GetOrAdd(order.EndToEndId, _ => Decide(order)));
+    }
 
-        if (string.IsNullOrWhiteSpace(transfer.BeneficiaryName))
+    private TransferAnswer Decide(TransferOrder order)
+    {
+        if (string.IsNullOrWhiteSpace(order.BeneficiaryName))
         {
-            return Task.FromResult(BankTransferResult.Rejected("Bankas atmetė: nenurodytas gavėjas."));
+            return TransferAnswer.Rejected("Bankas atmetė: nenurodytas gavėjas.");
         }
 
-        if (transfer.Amount <= 0)
+        if (order.Amount <= 0)
         {
-            return Task.FromResult(BankTransferResult.Rejected("Bankas atmetė: suma turi būti didesnė už nulį."));
+            return TransferAnswer.Rejected("Bankas atmetė: suma turi būti didesnė už nulį.");
         }
 
-        // Bankas IBAN tikrina pats – senuose įrašuose neteisingas IBAN dar gali būti
-        if (!IbanValidator.IsValid(transfer.BeneficiaryIban))
+        // A bank checks the IBAN itself; old records may still hold a wrong one
+        if (!IbanValidator.IsValid(order.BeneficiaryIban))
         {
-            return Task.FromResult(BankTransferResult.Rejected("Bankas atmetė: neteisinga gavėjo sąskaita (IBAN kontrolinis skaičius nesutampa)."));
+            return TransferAnswer.Rejected("Bankas atmetė: neteisinga gavėjo sąskaita (IBAN kontrolinis skaičius nesutampa).");
         }
 
-        // Numeris: BNK-data-6 atsitiktiniai ženklai (pvz., BNK-20261204-K7P2QX). Tinka mokėjimo Nr. šablonui (regex)
-        var date = LtTime.Today(time).ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
-        var suffix = RandomNumberGenerator.GetString(Alphabet, 6); // kriptografinis atsitiktinumas – numerio neatspėsi
-        return Task.FromResult(BankTransferResult.Ok($"BNK-{date}-{suffix}"));
+        // For example BNK-20261204-K7P2QX; cryptographic randomness, so numbers cannot be guessed
+        var date = LtTime.Today(time).ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+        return TransferAnswer.Ok($"BNK-{date}-{RandomNumberGenerator.GetString(Alphabet, 6)}");
     }
 }

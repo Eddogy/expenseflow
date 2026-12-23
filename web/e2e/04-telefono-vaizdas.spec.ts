@@ -5,7 +5,7 @@ test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
 
 test('telefone pradžia ir „Mano išlaidos“ telpa į ekraną be šoninio slinkimo', async ({ page }) => {
   await login(page, people.employee);
-  await expect(page.getByRole('heading', { name: 'Pradžia' })).toBeVisible(); // telefone naudotojo meniu paslėptas
+  await expect(page.getByRole('heading', { name: /^Labas/ })).toBeVisible(); // telefone naudotojo meniu paslėptas
   await shot(page, '30_telefonas_pradzia');
 
   await page.goto('/expenses');
@@ -23,7 +23,7 @@ test('telefone pradžia ir „Mano išlaidos“ telpa į ekraną be šoninio sli
 test('telefone varpelio langelis atsidaro ir užsidaro palietus šalia', async ({ page }) => {
   // Langelis valdomas savo kodu, nes iOS 16 ir senesnėse HTML popover nėra.
   await login(page, people.employee);
-  await expect(page.getByRole('heading', { name: 'Pradžia' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Labas/ })).toBeVisible();
   const panel = page.locator('.topbar .bell-panel');
   await expect(panel).toBeHidden();
 
@@ -37,10 +37,10 @@ test('telefone varpelio langelis atsidaro ir užsidaro palietus šalia', async (
 test('telefone apmokėjimo forma telpa į ekraną be slinkimo į šoną', async ({ page }) => {
   // Telefone lentelė rodoma kortelėmis, todėl laukas ir mygtukas turi tilpti į ekraną.
   await login(page, people.accountant);
-  await expect(page.getByRole('heading', { name: 'Pradžia' })).toBeVisible(); // palaukiame, kol prisijungimas pasibaigs
+  await expect(page.getByRole('heading', { name: /^Labas/ })).toBeVisible(); // palaukiame, kol prisijungimas pasibaigs
   await page.goto('/payments');
   await expect(page.getByRole('heading', { name: 'Apmokėjimai' })).toBeVisible();
-  await page.getByRole('button', { name: /^Įrašyti mokėjimo Nr\. ranka/ }).first().click();
+  await page.getByRole('button', { name: /^Įrašyti Nr\./ }).first().click();
   const button = page.getByRole('button', { name: 'Pažymėti apmokėta' }).first();
   await expect(button).toBeVisible();
   const box = await button.boundingBox();

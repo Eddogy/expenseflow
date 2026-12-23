@@ -5,7 +5,7 @@
     {"Id": 2, "FirstName": "Eglė", "LastName": "Petrauskienė", "Email": "egle.petrauskiene@logitera.lt", "Phone": "+37037000102", "Position": "Pardavimų vadovė", "Department": "Pardavimai", "Iban": "LT087536455681518844", "HireDate": "2022-03-21", "IsActive": true, "ManagerId": 1},
     {"Id": 3, "FirstName": "Mantas", "LastName": "Jankauskas", "Email": "mantas.jankauskas@logitera.lt", "Phone": "+37037000103", "Position": "Logistikos vadovas", "Department": "Logistika", "Iban": "LT595761698716897684", "HireDate": "2021-10-18", "IsActive": true, "ManagerId": 1},
     {"Id": 4, "FirstName": "Rūta", "LastName": "Stankevičiūtė", "Email": "ruta.stankeviciute@logitera.lt", "Phone": "+37037000104", "Position": "IT vadovė", "Department": "IT", "Iban": "LT689320819672731778", "HireDate": "2019-09-13", "IsActive": true, "ManagerId": 1},
-    {"Id": 5, "FirstName": "Gabija", "LastName": "Žukauskienė", "Email": "gabija.zukauskiene@logitera.lt", "Phone": "+37037000105", "Position": "Vyriausioji buhalterė", "Department": "Finansai", "Iban": "LT587663440029787534", "HireDate": "2022-08-17", "IsActive": true, "ManagerId": 2},
+    {"Id": 5, "FirstName": "Gabija", "LastName": "Žukauskienė", "Email": "gabija.zukauskiene@logitera.lt", "Phone": "+37037000105", "Position": "Vyriausioji buhalterė", "Department": "Finansai", "Iban": "LT587663440029787534", "HireDate": "2022-08-17", "IsActive": true, "ManagerId": 1},
     {"Id": 6, "FirstName": "Lukas", "LastName": "Butkus", "Email": "lukas.butkus@logitera.lt", "Phone": "+37037000106", "Position": "IT administratorius", "Department": "IT", "Iban": "LT550457178472671475", "HireDate": "2016-04-25", "IsActive": true, "ManagerId": 4},
     {"Id": 7, "FirstName": "Paulius", "LastName": "Jankauskas", "Email": "paulius.jankauskas@logitera.lt", "Phone": "+37037000107", "Position": "Klientų vadybininkas", "Department": "Pardavimai", "Iban": "LT367981933190845205", "HireDate": "2025-10-20", "IsActive": true, "ManagerId": 2},
     {"Id": 8, "FirstName": "Greta", "LastName": "Rimkutė", "Email": "greta.rimkute@logitera.lt", "Phone": "+37037000108", "Position": "Projektų vadybininkė", "Department": "Pardavimai", "Iban": "LT757929841622948662", "HireDate": "2023-04-13", "IsActive": true, "ManagerId": 2},
@@ -284,7 +284,7 @@
     {"Id": 44, "ExpenseId": 69, "ApproverId": 2, "Decision": 1, "Comment": "Nuotraukoje nesimato sumos. Nufotografuokite dar kartą.", "DecidedAt": "2026-11-16T09:49:00"},
     {"Id": 45, "ExpenseId": 72, "ApproverId": 3, "Decision": 0, "Comment": null, "DecidedAt": "2026-08-12T08:11:00"},
     {"Id": 46, "ExpenseId": 73, "ApproverId": 1, "Decision": 0, "Comment": "Gerai.", "DecidedAt": "2026-10-22T11:33:00"},
-    {"Id": 47, "ExpenseId": 75, "ApproverId": 2, "Decision": 0, "Comment": null, "DecidedAt": "2026-11-10T06:20:00"},
-    {"Id": 48, "ExpenseId": 76, "ApproverId": 2, "Decision": 1, "Comment": "Kokie tai mokymai? Pridėkite kvietimą arba programą.", "DecidedAt": "2026-11-11T06:19:00"}
+    {"Id": 47, "ExpenseId": 75, "ApproverId": 1, "Decision": 0, "Comment": null, "DecidedAt": "2026-11-10T06:20:00"},
+    {"Id": 48, "ExpenseId": 76, "ApproverId": 1, "Decision": 1, "Comment": "Kokie tai mokymai? Pridėkite kvietimą arba programą.", "DecidedAt": "2026-11-11T06:19:00"}
   ]
 }

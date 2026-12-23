@@ -5,7 +5,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { menuCounts } from '../features/attention/attention.ts';
 import { dashboardQuery } from '../api/queries.ts';
-import { useCanSubmit, useRole } from '../auth/useAuth.ts';
+import { useCanSubmit, useRoles } from '../auth/useAuth.ts';
 import type { Role } from '../api/types.ts';
 import { AttentionBell } from './AttentionBell.tsx';
 import { Icon, type IconName } from './Icon.tsx';
@@ -73,13 +73,13 @@ const year = new Date().getFullYear();
 const MOBILE_MENU_QUERY = '(max-width: 1180px)';
 
 export function Layout() {
-  const role = useRole();
+  const roles = useRoles();
   // Administratorius išlaidų neteikia
   const canSubmit = useCanSubmit();
   const counts = menuCounts(useQuery(dashboardQuery()).data?.counts);
   // Vadovui „Apmokėjimai“ – tik kai yra ką apmokėti (direktorius apmoka buhalterės išlaidą, R11)
   const visibleMenu = menu
-    .map((group) => ({ ...group, items: group.items.filter((item) => item.roles.includes(role) && !(item.to === '/payments' && role === 'Vadovas' && (counts['/payments'] ?? 0) === 0)) }))
+    .map((group) => ({ ...group, items: group.items.filter((item) => item.roles.some((r) => roles.includes(r)) && !(item.to === '/payments' && !roles.includes('Buhalteris') && (counts['/payments'] ?? 0) === 0)) }))
     .filter((group) => group.items.length > 0); // grupės be punktų nerodomos
 
   const [navOpen, setNavOpen] = useState(false);
@@ -247,7 +247,7 @@ export function Layout() {
 
         <AttentionBell className="bell-desktop" />
 
-        <UserMenu role={role} onNavigate={close} />
+        <UserMenu roles={roles} onNavigate={close} />
       </header>
 
       {/* Tamsus fonas: paspaudus meniu užsidaro; iš Tab eilės pašalintas (yra ✕ ir Esc) */}

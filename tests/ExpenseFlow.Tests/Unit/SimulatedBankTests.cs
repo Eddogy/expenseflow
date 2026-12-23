@@ -11,8 +11,8 @@ public class SimulatedBankTests
 {
     private static readonly FakeTimeProvider Time = new(new DateTimeOffset(2026, 12, 4, 10, 0, 0, TimeSpan.Zero));
 
-    private static BankTransfer Transfer(string iban = "LT121000011101001000", decimal amount = 42.60m) =>
-        new("Paulius Jankauskas", iban, amount, "Išlaidų kompensacija, išlaida Nr. 6", "EF-6");
+    private static TransferOrder Order(string iban = "LT121000011101001000", decimal amount = 42.60m, string id = "EF-6-A") =>
+        new("Paulius Jankauskas", iban, amount, "Išlaidų kompensacija, išlaida Nr. 6", id);
 
     [Theory]
     [InlineData("LT121000011101001000", true)]   // pavyzdinis Lietuvos IBAN (teisingas kontrolinis skaičius)
@@ -27,7 +27,7 @@ public class SimulatedBankTests
     [Fact]
     public async Task ValidTransfer_IsAcceptedWithReferenceThatMatchesPaymentPattern()
     {
-        var result = await new SimulatedBankGateway(Time).SendTransferAsync(Transfer());
+        var result = await new SimulatedBankGateway(Time).SendAsync(Order());
 
         Assert.True(result.Accepted);
         Assert.StartsWith("BNK-20261204-", result.Reference);
@@ -40,16 +40,27 @@ public class SimulatedBankTests
     {
         var bank = new SimulatedBankGateway(Time);
 
-        var first = await bank.SendTransferAsync(Transfer());
-        var second = await bank.SendTransferAsync(Transfer());
+        var first = await bank.SendAsync(Order(id: "EF-6-A"));
+        var second = await bank.SendAsync(Order(id: "EF-6-B"));
 
         Assert.NotEqual(first.Reference, second.Reference);
     }
 
     [Fact]
+    public async Task SameOrderTwice_GetsTheFirstAnswer() // otherwise a retry would pay twice
+    {
+        var bank = new SimulatedBankGateway(Time);
+
+        var first = await bank.SendAsync(Order());
+        var again = await bank.SendAsync(Order());
+
+        Assert.Equal(first.Reference, again.Reference);
+    }
+
+    [Fact]
     public async Task BadIban_IsRejectedWithLithuanianReason()
     {
-        var result = await new SimulatedBankGateway(Time).SendTransferAsync(Transfer(iban: "LT121000011101001001"));
+        var result = await new SimulatedBankGateway(Time).SendAsync(Order(iban: "LT121000011101001001"));
 
         Assert.False(result.Accepted);
         Assert.Null(result.Reference);
@@ -59,7 +70,7 @@ public class SimulatedBankTests
     [Fact]
     public async Task ZeroAmount_IsRejected()
     {
-        var result = await new SimulatedBankGateway(Time).SendTransferAsync(Transfer(amount: 0m));
+        var result = await new SimulatedBankGateway(Time).SendAsync(Order(amount: 0m));
 
         Assert.False(result.Accepted);
     }

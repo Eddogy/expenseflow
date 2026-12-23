@@ -47,6 +47,10 @@ public sealed class ReceiptService(
         var type = FileSignature.Detect(bytes)
             ?? throw new BusinessRuleException("Leidžiami tik JPG, PNG ir PDF failai.", "file");
 
+        // Where and when the photo was taken is nobody's business; the hash below is of what we really keep
+        bytes = PhotoMetadata.Remove(bytes, type.ContentType)
+            ?? throw new BusinessRuleException("Nuotrauka sugadinta arba įkelta ne iki galo. Pabandykite dar kartą.", "file");
+
         // R5a: tas pats failas (SHA-256) bet kurioje išlaidoje – draudžiama.
         // Kito darbuotojo išlaidos numeris neatskleidžiamas.
         var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();

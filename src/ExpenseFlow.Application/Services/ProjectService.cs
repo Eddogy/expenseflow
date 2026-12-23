@@ -11,13 +11,11 @@ public interface IProjectService
 }
 
 /// <summary>
-/// Projektų CRUD su biudžeto panaudojimu. Taisyklės:
-/// • biudžeto panaudojimas = patvirtintų ir apmokėtų išlaidų suma (R6), skaičiuojama duomenų bazėje;
-/// • pabaigos data ne ankstesnė už pradžios; projekto kodas unikalus; atsakingas vadovas – aktyvus darbuotojas;
-/// • projekto su išlaidomis ištrinti negalima – tik deaktyvuoti (409).
-/// Prieigos teisės pagal vaidmenį bus pridėtos saugumo etape.
+/// Projects and how much of their budget is used.
+/// Used budget is the sum of approved and paid expenses (R6), added up by the database.
+/// Only an accountant changes projects. A project that has expenses can be deactivated, not deleted (409).
 /// </summary>
-public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser) : IProjectService
+public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser, IUserDirectory directory) : IProjectService
 {
     public async Task<IReadOnlyList<ProjectDto>> ListAsync(bool? active, string? search, CancellationToken ct)
     {
@@ -38,14 +36,15 @@ public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser) :
     }
 
     /// <summary>
-    /// Kas gali būti projekto atsakingu vadovu: darbuotojai, kurie turi pavaldinių, ir esami projektų vadovai.
-    /// Atskiras trumpas sąrašas, nes pilno darbuotojų sąrašo (su IBAN) buhalteris matyti negali (NF22).
+    /// Who can be put in charge of a project: people with the manager role, and those already in charge of one.
+    /// A short separate list, because an accountant may not see the full employee list with IBANs (NF22).
     /// </summary>
     public async Task<IReadOnlyList<ManagerOptionDto>> ListManagerOptionsAsync(CancellationToken ct)
     {
         await currentUser.EnsureRoleAsync(ct, AppRoles.Buhalteris);
+        var managers = await directory.ListUserIdsInRoleAsync(AppRoles.Vadovas, ct);
         return await db.Employees.AsNoTracking()
-            .Where(e => db.Employees.Any(x => x.ManagerId == e.Id) || db.Projects.Any(p => p.ManagerId == e.Id))
+            .Where(e => (e.IdentityUserId != null && managers.Contains(e.IdentityUserId)) || db.Projects.Any(p => p.ManagerId == e.Id))
             .OrderBy(e => e.LastName).ThenBy(e => e.FirstName)
             .Select(e => new ManagerOptionDto(e.Id, e.FirstName + " " + e.LastName, e.Position, e.IsActive))
             .ToListAsync(ct);
@@ -122,12 +121,20 @@ public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser) :
             throw new BusinessRuleException("Projektas su tokiu kodu jau yra.", "code");
         }
 
-        // Aktyvus vadovas reikalingas tik renkantis NAUJĄ: išėjus vadovui senam projektui vis tiek turi būti galima
-        // pakeisti biudžetą ar jį deaktyvuoti
-        var managerChanged = existing is null || existing.ManagerId != r.ManagerId;
-        if (managerChanged && !await db.Employees.AnyAsync(e => e.Id == r.ManagerId && e.IsActive, ct))
+        // Only a NEW choice is checked: after a manager leaves, the budget of an old project must still be editable
+        if (existing?.ManagerId == r.ManagerId)
         {
-            throw new BusinessRuleException("Pasirinkite aktyvų darbuotoją.", "managerId");
+            return;
+        }
+
+        var account = await db.Employees
+            .Where(e => e.Id == r.ManagerId && e.IsActive)
+            .Select(e => new { e.IdentityUserId })
+            .FirstOrDefaultAsync(ct)
+            ?? throw new BusinessRuleException("Pasirinkite aktyvų darbuotoją.", "managerId");
+        if (account.IdentityUserId is null || !await directory.IsInRoleAsync(account.IdentityUserId, AppRoles.Vadovas, ct))
+        {
+            throw new BusinessRuleException("Pasirinktas darbuotojas neturi vadovo teisės.", "managerId");
         }
     }
 

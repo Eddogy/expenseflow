@@ -30,7 +30,8 @@ public sealed class IdentityWorld : IDisposable
                 o.Lockout.MaxFailedAccessAttempts = 5;
                 o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
             })
-            .AddEntityFrameworkStores<AppDbContext>();
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddDefaultTokenProviders();
         services.AddSingleton<TimeProvider>(world.Time);
         services.AddScoped<ExpenseFlow.Application.Interfaces.IAppDbContext>(_ => world.Db);
         _provider = services.BuildServiceProvider();
@@ -44,6 +45,8 @@ public sealed class IdentityWorld : IDisposable
     public UserManager<IdentityUser> Users => _provider.GetRequiredService<UserManager<IdentityUser>>();
 
     public SignInGuard Guard() => new(Users, _provider.GetRequiredService<SignInManager<IdentityUser>>(), World.Db, NullLogger<SignInGuard>.Instance);
+
+    public PasswordService Passwords() => new(Users, _provider.GetRequiredService<SignInManager<IdentityUser>>(), World.Sessions, World.User, World.Audit, World.Db);
 
     public AdminUserService Admin() => new(Users, World.Db, World.User, World.Audit, World.Time);
 

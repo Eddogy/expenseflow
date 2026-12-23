@@ -25,7 +25,8 @@ function docker(...args: string[]): string {
 function killTree(child: ChildProcess): void {
   if (child.pid === undefined) return;
   try {
-    execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+    if (process.platform === 'win32') execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+    else process.kill(-child.pid, 'SIGKILL'); // minus: the whole group that "detached" created
   } catch {
     // procesas jau baigėsi
   }
@@ -94,6 +95,7 @@ export default async function globalSetup(): Promise<() => void> {
   log('Paleidžiamas API (migracijos ir testiniai duomenys įkeliami patys)…');
   const api = spawn('dotnet', ['run', '--project', '../src/ExpenseFlow.Api', '--no-launch-profile'], {
     cwd: process.cwd(),
+    detached: process.platform !== 'win32',
     stdio: 'ignore',
     env: {
       ...process.env,

@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Security.Cryptography;
+
 namespace ExpenseFlow.Application.Services;
 
 public interface IPaymentService
@@ -7,9 +10,7 @@ public interface IPaymentService
     Task<BatchPaymentResult> PayBatchAsync(BatchPaymentRequest request, CancellationToken ct);
 }
 
-/// <summary>
-/// Apmokėjimas: buhalteris apmoka patvirtintas išlaidas, o buhalterės išlaidą – direktorius (R11).
-/// </summary>
+/// <summary>Paying approved expenses. The accountant pays everyone, the director pays the accountant (R11).</summary>
 public sealed class PaymentService(
     IAppDbContext db,
     ICurrentUser currentUser,
@@ -19,18 +20,19 @@ public sealed class PaymentService(
     ExpenseWarningCalculator warnings,
     IBankGateway bank) : IPaymentService
 {
-    // Ne daugiau kaip 50 vienu kartu – taisyklė tikrinama ir servise, ne tik API
+    // Checked here too, not only in the API: another caller may skip the request validation
     private const int MaxBatch = 50;
-    /// <summary>Kas yra apmokėtojas: buhalteris ir (arba) direktorius (vadovas, neturintis savo vadovo).</summary>
+
+    /// <summary>Who is paying: an accountant and/or the director (a manager without a manager of their own).</summary>
     private sealed record Payer(CurrentEmployee Employee, bool IsAccountant, bool IsDirector)
     {
-        /// <summary>Direktoriui netaikoma „tvirtinęs neapmoka“ – kitaip buhalterės išlaidos niekas neapmokėtų.</summary>
+        /// <summary>The director may pay what they approved, otherwise nobody could pay the accountant's expense.</summary>
         public bool PaysAccountant => IsDirector && !IsAccountant;
     }
 
     private async Task<Payer> RequirePayerAsync(CancellationToken ct)
     {
-        // Paprastas vadovas (ne direktorius) – 403
+        // An ordinary manager gets 403
         var me = await currentUser.EnsureRoleAsync(ct, AppRoles.Buhalteris, AppRoles.Vadovas);
         var isAccountant = currentUser.IsInRole(AppRoles.Buhalteris);
         var isDirector = currentUser.IsInRole(AppRoles.Vadovas) &&
@@ -44,7 +46,7 @@ public sealed class PaymentService(
         return new Payer(me, isAccountant, isDirector);
     }
 
-    /// <summary>Buhalteris apmoka bet kurią išlaidą, direktorius – tik buhalterių.</summary>
+    /// <summary>The accountant may pay anyone's expense, the director only an accountant's.</summary>
     private async Task<bool> MayPayAsync(Payer payer, string? authorUserId, CancellationToken ct) =>
         payer.IsAccountant ||
         (payer.IsDirector && authorUserId is not null &&
@@ -75,8 +77,8 @@ public sealed class PaymentService(
                 e.Category,
                 e.DocumentType,
                 e.Status,
+                e.TransferSentAt,
                 e.RowVersion,
-                // Paskutinis patvirtinimas: kas ir kada
                 LastApproval = e.Approvals
                     .Where(a => a.Decision == ApprovalDecision.Patvirtinta)
                     .OrderByDescending(a => a.DecidedAt)
@@ -90,7 +92,7 @@ public sealed class PaymentService(
             })
             .ToListAsync(ct);
 
-        // Direktoriui – tik buhalterių išlaidos
+        // The director sees only accountants' expenses
         var rows = allRows;
         if (!payer.IsAccountant)
         {
@@ -124,16 +126,17 @@ public sealed class PaymentService(
                 r.ExpenseDate,
                 r.EmployeeId,
                 r.EmployeeName,
-                // Direktorius pilno IBAN nemato (NF22)
+                // The director does not see the full IBAN (NF22)
                 payer.IsAccountant ? r.Iban : IbanMask.Mask(r.Iban),
                 r.VendorName,
                 r.ProjectCode,
                 r.Amount,
                 r.LastApproval?.ApproverName,
                 r.LastApproval?.DecidedAt,
-                // Keturios akys: autorius neapmoka niekada, tvirtinęs vadovas – tik išimtis direktoriui (R11)
+                // Four eyes: never the author, and the approver only when it is the director (R11)
                 CanPay: me.Id != r.EmployeeId && (payer.PaysAccountant || me.Id != r.LastApproval?.ApproverId),
                 warningMap.TryGetValue(r.Id, out var list) ? list : [],
+                r.TransferSentAt,
                 r.RowVersion))
             .ToList();
     }
@@ -143,7 +146,7 @@ public sealed class PaymentService(
         var payer = await RequirePayerAsync(ct);
         var me = payer.Employee;
 
-        // Approvals reikalingi taisyklei „tvirtinęs neapmoka“
+        // Approvals are needed for the rule "whoever approved does not pay"
         var expense = await db.Expenses
             .Include(e => e.Approvals)
             .Include(e => e.Employee)
@@ -163,15 +166,15 @@ public sealed class PaymentService(
     }
 
     /// <summary>
-    /// Apmokėjimas per banką: kiekviena išlaida apdorojama atskirai, todėl viena atmesta netrukdo kitoms.
-    /// Tvarka: patikrinamos visos taisyklės, siunčiama į banką, tada įrašoma „Apmokėta“.
+    /// Pays through the bank. Each expense is handled on its own, so one refusal does not stop the others.
+    /// Order matters: check the rules, SAVE the transfer, send it, save the answer. If anything breaks after the save,
+    /// the expense stays "in progress" and paying it again repeats the same transfer instead of making a second one.
     /// </summary>
     public async Task<BatchPaymentResult> PayBatchAsync(BatchPaymentRequest request, CancellationToken ct)
     {
         var payer = await RequirePayerAsync(ct);
-        var me = payer.Employee;
 
-        // Dubliai sąraše – apmokama vieną kartą
+        // The same expense listed twice is paid once
         var items = (request.Items ?? []).DistinctBy(i => i.ExpenseId).ToList();
         if (items.Count == 0)
         {
@@ -187,53 +190,18 @@ public sealed class PaymentService(
         var paidAmount = 0m;
         foreach (var item in items)
         {
-            // Kiekviena išlaida – atskirai, kad ankstesnės klaida nepatektų į šios įrašymą
+            // A failed expense must not leak its unsaved changes into the next one
             db.ChangeTracker.Clear();
-            string? sentReference = null;
             try
             {
-                var expense = await db.Expenses
-                    .Include(e => e.Approvals)
-                    .Include(e => e.Employee)
-                    .FirstOrDefaultAsync(e => e.Id == item.ExpenseId, ct)
-                    ?? throw new NotFoundException("Išlaida nerasta.");
-                db.UseClientRowVersion(expense, item.RowVersion); // R17: jei ką tik pakeitė kitas – įrašant bus konfliktas
-
-                if (!await MayPayAsync(payer, expense.Employee.IdentityUserId, ct))
-                {
-                    throw new ForbiddenException("Šios išlaidos apmokėti negalite.");
-                }
-
-                expense.EnsureCanBePaidBy(me.Id, payer.PaysAccountant); // R7, R11 – PRIEŠ siunčiant pinigus
-
-                var result = await bank.SendTransferAsync(new BankTransfer(
-                    $"{expense.Employee.FirstName} {expense.Employee.LastName}",
-                    expense.Employee.Iban,
-                    expense.Amount,
-                    $"Išlaidų kompensacija, išlaida Nr. {expense.Id}",
-                    $"EF-{expense.Id}"), ct);
-                if (!result.Accepted)
-                {
-                    lines.Add(new BatchPaymentLine(expense.Id, false, null, result.RejectReason));
-                    continue;
-                }
-
-                sentReference = result.Reference!;
-                expense.MarkPaid(me.Id, sentReference, LtTime.UtcNow(time), payer.PaysAccountant);
-                audit.Add(AuditActions.ExpensePaid, nameof(Expense), expense.Id.ToString(),
-                    $"Patvirtinta → Apmokėta per banką, mokėjimo Nr. {sentReference}");
-                await db.SaveWithConcurrencyCheckAsync(ct);
-
-                lines.Add(new BatchPaymentLine(expense.Id, true, sentReference, null));
-                paidAmount += expense.Amount;
+                var expense = await ReserveAsync(item, payer, ct);
+                var line = await SendAsync(expense, expense.OpenTransfer!);
+                lines.Add(line);
+                paidAmount += line.Paid ? expense.Amount : 0m;
             }
             catch (Exception ex) when (ex is BusinessRuleException or ForbiddenException or NotFoundException or ConflictException)
             {
-                // Bankas pavedimą priėmė, bet išlaidą ką tik pakeitė kitas – grąžiname banko numerį rankiniam įrašymui
-                var error = sentReference is null
-                    ? ex.Message
-                    : $"{ex.Message} Pavedimas banke jau išsiųstas (Nr. {sentReference}) – įrašykite šį numerį ranka.";
-                lines.Add(new BatchPaymentLine(item.ExpenseId, false, sentReference, error));
+                lines.Add(new BatchPaymentLine(item.ExpenseId, false, null, ex.Message));
             }
         }
 
@@ -241,4 +209,84 @@ public sealed class PaymentService(
         var paidCount = lines.Count(l => l.Paid);
         return new BatchPaymentResult(paidCount, lines.Count - paidCount, paidAmount, lines);
     }
+
+    /// <summary>Checks every rule and saves the transfer, so a second accountant is stopped before any money moves.</summary>
+    private async Task<Expense> ReserveAsync(BatchPaymentItem item, Payer payer, CancellationToken ct)
+    {
+        var expense = await db.Expenses
+            .Include(e => e.Approvals)
+            .Include(e => e.Employee)
+            .Include(e => e.Transfers)
+            .FirstOrDefaultAsync(e => e.Id == item.ExpenseId, ct)
+            ?? throw new NotFoundException("Išlaida nerasta.");
+
+        if (!await MayPayAsync(payer, expense.Employee.IdentityUserId, ct))
+        {
+            throw new ForbiddenException("Šios išlaidos apmokėti negalite.");
+        }
+
+        // An earlier attempt got no answer: ask about that same transfer, never start another
+        if (expense.OpenTransfer is not null)
+        {
+            expense.EnsureCanBePaidBy(payer.Employee.Id, payer.PaysAccountant);
+            return expense;
+        }
+
+        db.UseClientRowVersion(expense, item.RowVersion);
+        expense.StartTransfer(NewEndToEndId(expense.Id), payer.Employee.Id, LtTime.UtcNow(time), payer.PaysAccountant);
+        try
+        {
+            await db.SaveWithConcurrencyCheckAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // Same moment, another accountant: the unique index let only their transfer in
+            if (await db.BankTransfers.AnyAsync(t => t.ExpenseId == expense.Id && t.Status != BankTransferStatus.Rejected, ct))
+            {
+                throw new ConflictException(Concurrency.Message);
+            }
+
+            throw;
+        }
+
+        return expense;
+    }
+
+    /// <summary>
+    /// Sends the saved transfer and records the answer. No CancellationToken on purpose: once the order is out,
+    /// a closed browser tab must not stop us from writing down what the bank said.
+    /// </summary>
+    private async Task<BatchPaymentLine> SendAsync(Expense expense, BankTransfer transfer)
+    {
+        TransferAnswer answer;
+        try
+        {
+            answer = await bank.SendAsync(new TransferOrder(
+                transfer.BeneficiaryName, transfer.BeneficiaryIban, transfer.Amount,
+                $"Išlaidų kompensacija, išlaida Nr. {expense.Id}", transfer.EndToEndId), CancellationToken.None);
+        }
+        catch (BankUnavailableException)
+        {
+            return new BatchPaymentLine(expense.Id, false, null,
+                "Bankas neatsakė. Bandykite vėliau: bus patikslintas tas pats pavedimas, antrą kartą nesumokėsite.");
+        }
+
+        if (!answer.Accepted)
+        {
+            var reason = answer.RejectReason ?? "Bankas atmetė pavedimą.";
+            expense.RejectTransfer(reason, LtTime.UtcNow(time));
+            await db.SaveWithConcurrencyCheckAsync(CancellationToken.None);
+            return new BatchPaymentLine(expense.Id, false, null, reason);
+        }
+
+        expense.ConfirmTransfer(answer.Reference!, LtTime.UtcNow(time));
+        audit.Add(AuditActions.ExpensePaid, nameof(Expense), expense.Id.ToString(CultureInfo.InvariantCulture),
+            $"Patvirtinta → Apmokėta per banką, mokėjimo Nr. {answer.Reference}");
+        await db.SaveWithConcurrencyCheckAsync(CancellationToken.None);
+        return new BatchPaymentLine(expense.Id, true, answer.Reference, null);
+    }
+
+    /// <summary>For example EF-14-7KQ2M9XB. The random part keeps numbers apart when the database is created anew.</summary>
+    private static string NewEndToEndId(int expenseId) =>
+        $"EF-{expenseId}-{RandomNumberGenerator.GetString("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 8)}";
 }

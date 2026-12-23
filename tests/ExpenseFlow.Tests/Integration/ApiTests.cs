@@ -6,6 +6,10 @@ using System.Text.Json.Serialization;
 using ExpenseFlow.Application.Common;
 using ExpenseFlow.Application.Contracts;
 using ExpenseFlow.Application.Enums;
+using ExpenseFlow.Infrastructure.Persistence;
+using ExpenseFlow.Tests.Support;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ExpenseFlow.Tests.Integration;
 
@@ -126,6 +130,41 @@ public sealed class AuthApiTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task ResetLink_LetsThePersonBackIn_AndChangingKeepsThisBrowserSignedIn()
+    {
+        const string email = "dovydas.urbonas@logitera.lt"; // used only by this test
+        const string viaLink = "Per-Nuoroda1!";
+        var ct = TestContext.Current.CancellationToken;
+        var admin = await factory.LoginBrowserAsync("lukas.butkus@logitera.lt");
+        var accounts = await admin.GetFromJsonAsync<List<AdminUserDto>>("/api/v1/admin/users", Json.Options, ct);
+        var id = accounts!.Single(a => a.Email == email).Id;
+
+        var created = await admin.PostAsync($"/api/v1/admin/users/{id}/password-reset", null, ct);
+        var link = await created.Content.ReadFromJsonAsync<PasswordResetLink>(Json.Options, ct);
+        var reset = await factory.CreateBrowserClient().PostAsJsonAsync("/api/v1/auth/reset-password",
+            new ResetPasswordRequest(link!.UserId, link.Token, viaLink), ct);
+        Assert.Equal(HttpStatusCode.NoContent, reset.StatusCode);
+        Assert.True(created.Headers.CacheControl?.NoStore);
+
+        var browser = await factory.LoginBrowserAsync(email, viaLink);
+        var changed = await browser.PostAsJsonAsync("/api/v1/auth/change-password",
+            new ChangePasswordRequest(viaLink, ApiFactory.DemoPassword), ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync("/api/v1/auth/me", ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task PasswordReset_AsManager_Returns403()
+    {
+        var manager = await factory.LoginBrowserAsync("egle.petrauskiene@logitera.lt");
+
+        var response = await manager.PostAsync("/api/v1/admin/users/any/password-reset", null, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
     public async Task OwnExpenses_AsAdmin_Allowed() // administratorius irgi darbuotojas: teikia savo išlaidas
     {
         var client = await factory.LoginBrowserAsync("lukas.butkus@logitera.lt");
@@ -144,7 +183,7 @@ public sealed class AuthApiTests(ApiFactory factory)
 public sealed class ExpenseApiTests(ApiFactory factory)
 {
     // Tikras JPEG pradžios parašas: serveris failo tipą tikrina pagal turinį, ne pagal plėtinį (R9)
-    private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3, 4, 5, 6, 7, 8];
+    private static readonly byte[] Jpeg = TestPhoto.Jpeg();
 
     [Fact]
     public async Task OtherEmployeesExpense_Returns404() // R10: svetimų įrašų egzistavimas neatskleidžiamas
@@ -304,6 +343,29 @@ public sealed class BankPaymentApiTests(ApiFactory factory)
         Assert.Equal(paid.PaymentReference, details.PaymentReference);
         var untouched = await accountant.GetFromJsonAsync<ExpenseDetailsDto>($"/api/v1/expenses/{stale.Id}", Json.Options);
         Assert.Equal(ExpenseStatus.Patvirtinta, untouched!.Status); // pasenusi versija neapmokėta
+    }
+
+    [Fact]
+    public async Task PayBatch_TwoAccountantsAtTheSameTime_MoneyLeavesOnce()
+    {
+        var first = await factory.LoginBrowserAsync("gabija.zukauskiene@logitera.lt");
+        var second = await factory.LoginBrowserAsync("gabija.zukauskiene@logitera.lt");
+        var queue = await first.GetFromJsonAsync<List<PaymentItem>>("/api/v1/payments", Json.Options);
+        // Not the first or the last two: other tests use those
+        var item = queue!.Where(p => p.CanPay).SkipLast(2).Last();
+        var request = new BatchPaymentRequest([new BatchPaymentItem(item.Id, item.RowVersion)]);
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 6).Select(i =>
+            (i % 2 == 0 ? first : second).PostAsJsonAsync("/api/v1/payments/batch", request, Json.Options)));
+
+        Assert.All(responses, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var transfer = Assert.Single(await db.BankTransfers.Where(t => t.ExpenseId == item.Id).ToListAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(BankTransferStatus.Accepted, transfer.Status);
+        var expense = await db.Expenses.SingleAsync(e => e.Id == item.Id, TestContext.Current.CancellationToken);
+        Assert.Equal(transfer.Reference, expense.PaymentReference);
+        Assert.Equal(ExpenseStatus.Apmoketa, expense.Status);
     }
 
     [Fact]

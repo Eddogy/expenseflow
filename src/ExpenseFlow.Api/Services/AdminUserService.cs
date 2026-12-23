@@ -65,6 +65,12 @@ public sealed class AdminUserService(
             throw new BusinessRuleException("Nežinomas vaidmuo.", "roles");
         }
 
+        // Separation of duties: whoever hands out rights must not also pay out money
+        if (requested.Contains(AppRoles.Buhalteris) && requested.Contains(AppRoles.Administratorius))
+        {
+            throw new BusinessRuleException("Tas pats žmogus negali būti ir buhalteris, ir administratorius.", "roles");
+        }
+
         var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException("Paskyra nerasta.");
         var current = await users.GetRolesAsync(user);
         var employee = await db.Employees.AsNoTracking()

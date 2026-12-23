@@ -40,7 +40,7 @@ public sealed class OpenApiContractTests(ApiFactory factory)
         var doc = await LoadDescriptionAsync();
 
         // Prisijungimo veiksmai (svetainės login/logout/register ir programėlės token/refresh/revoke) – vieninteliai be 401
-        var anonymous = new[] { "/api/v1/auth/login", "/api/v1/auth/logout", "/api/v1/auth/register",
+        var anonymous = new[] { "/api/v1/auth/login", "/api/v1/auth/logout", "/api/v1/auth/register", "/api/v1/auth/reset-password",
             "/api/v1/auth/token", "/api/v1/auth/refresh", "/api/v1/auth/revoke", "/api/v1/health" };
         foreach (var (path, method, op) in Operations(doc).Where(o => !anonymous.Contains(o.Path)))
         {
@@ -60,7 +60,7 @@ public sealed class OpenApiContractTests(ApiFactory factory)
     {
         var doc = await LoadDescriptionAsync();
 
-        foreach (var path in new[] { "/api/v1/auth/login", "/api/v1/auth/token", "/api/v1/auth/refresh" })
+        foreach (var path in new[] { "/api/v1/auth/login", "/api/v1/auth/token", "/api/v1/auth/refresh", "/api/v1/auth/change-password", "/api/v1/auth/reset-password" })
         {
             var responses = doc.GetProperty("paths").GetProperty(path).GetProperty("post").GetProperty("responses");
             Assert.True(responses.TryGetProperty("429", out _), $"{path} neturi 429");

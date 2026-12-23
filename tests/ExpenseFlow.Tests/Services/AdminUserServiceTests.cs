@@ -101,6 +101,20 @@ public class AdminUserServiceTests
     }
 
     [Fact]
+    public async Task SetRoles_AccountantAndAdministratorTogether_IsRefused()
+    {
+        using var world = new TestWorld();
+        using var identity = new IdentityWorld(world);
+        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        var worker = await identity.AddAccountAsync(world.Worker, AppRoles.Darbuotojas);
+
+        await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            identity.Admin().SetRolesAsync(worker.Id, [AppRoles.Buhalteris, AppRoles.Administratorius], Ct));
+
+        Assert.Equal([AppRoles.Darbuotojas], await identity.Users.GetRolesAsync(worker));
+    }
+
+    [Fact]
     public async Task LinkEmployee_AlreadyLinkedToAnotherAccount_IsConflict()
     {
         using var world = new TestWorld();

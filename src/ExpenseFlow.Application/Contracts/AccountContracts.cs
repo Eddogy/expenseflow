@@ -30,6 +30,20 @@ public sealed record RegisterRequest(
     [Required(ErrorMessage = "Slaptažodis privalomas.")]
     [StringLength(100, MinimumLength = 8, ErrorMessage = "Slaptažodis – nuo 8 iki 100 simbolių.")] string Password);
 
+public sealed record ChangePasswordRequest(
+    [Required(ErrorMessage = "Įveskite dabartinį slaptažodį.")] string CurrentPassword,
+    [Required(ErrorMessage = "Įveskite naują slaptažodį.")]
+    [StringLength(100, MinimumLength = 8, ErrorMessage = "Slaptažodis – nuo 8 iki 100 simbolių.")] string NewPassword);
+
+/// <summary>What the administrator's website turns into a link. Shown once, never stored.</summary>
+public sealed record PasswordResetLink(string UserId, string Token);
+
+public sealed record ResetPasswordRequest(
+    [Required(ErrorMessage = "Nuoroda netinkama.")] string UserId,
+    [Required(ErrorMessage = "Nuoroda netinkama.")] string Token,
+    [Required(ErrorMessage = "Įveskite naują slaptažodį.")]
+    [StringLength(100, MinimumLength = 8, ErrorMessage = "Slaptažodis – nuo 8 iki 100 simbolių.")] string NewPassword);
+
 /// <summary>Paskyra administratoriaus sąraše (P17). IsLockedOut – užrakinta po per daug klaidingų slaptažodžių.</summary>
 public sealed record AdminUserDto(
     string Id,

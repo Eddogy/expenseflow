@@ -16,6 +16,7 @@ const item = (over: Partial<PaymentItem>): PaymentItem => ({
   approvedAt: '2026-11-21T10:00:00Z',
   canPay: true,
   warnings: [],
+  transferSentAt: null,
   rowVersion: 'AAAAAAAAB9E=',
   ...over,
 });

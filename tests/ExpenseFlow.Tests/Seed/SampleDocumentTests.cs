@@ -32,6 +32,8 @@ public class SampleDocumentTests
         Assert.Equal(contentType, file.ContentType);
         Assert.Equal(contentType, FileSignature.Detect(file.Content)?.ContentType);
         Assert.InRange(file.Content.Length, 10_000, FileSignature.MaxFileSize);
+        // Also a check of the cleaner on a real picture: nothing to remove, nothing lost
+        Assert.Equal(file.Content, PhotoMetadata.Remove(file.Content, contentType));
     }
 
     [Fact]

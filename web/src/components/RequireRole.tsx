@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { useRole } from '../auth/useAuth.ts';
+import { useRoles } from '../auth/useAuth.ts';
 import type { Role } from '../api/types.ts';
 import { PageHeader } from './PageHeader.tsx';
 
 // Puslapio sargas: kitam vaidmeniui rodoma „Prieiga draudžiama“. Tai tik patogumas – tikrą patikrą daro serveris (403).
 export function RequireRole({ roles, children }: { roles: readonly Role[]; children: ReactNode }) {
-  const role = useRole();
-  if (roles.includes(role)) return children;
+  const mine = useRoles();
+  if (mine.some((r) => roles.includes(r))) return children;
   return <AccessDenied />;
 }
 
