@@ -124,12 +124,14 @@
   white-space: nowrap;
 }
 
-/* A warning is told by its sign and words: in a long list a colour on every second row only disturbs */
+/* The same sand as the warnings in messages.css */
 .queue-note {
   display: flex;
+  justify-self: start;
   gap: 0.4rem;
-  color: var(--text);
+  margin-top: 0.15rem;
   font-weight: 500;
+  line-height: 1.3;
 }
 
 .queue-note .icon {
