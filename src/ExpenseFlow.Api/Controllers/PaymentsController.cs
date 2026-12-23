@@ -8,20 +8,20 @@ using Microsoft.AspNetCore.Mvc;
 namespace ExpenseFlow.Api.Controllers;
 
 /// <summary>
-/// Apmokėjimai (P12; UC7). Čia įleidžiami buhalteris ir vadovas: vadovas reikalingas tik todėl, kad direktorius (vadovas be
-/// savo vadovo) apmoka buhalterių išlaidas; ar žmogus tikrai direktorius, tikrina servisas (paprastam vadovui – 403).
+/// Payments. The accountant and managers may enter here. Managers only because the director (a manager without a manager)
+/// pays the accountants' expenses; the service checks that it really is the director (an ordinary manager gets a 403).
 /// </summary>
 [Route("api/v1/payments")]
-[Authorize(Roles = AppRoles.Buhalteris + "," + AppRoles.Vadovas)]
+[Authorize(Roles = AppRoles.Accountant + "," + AppRoles.Manager)]
 public sealed class PaymentsController(IPaymentService payments) : ApiControllerBase
 {
-    /// <summary>Patvirtintos išlaidos, laukiančios apmokėjimo (su IBAN: buhalteriui pilnu, direktoriui maskuotu).</summary>
+    /// <summary>Approved expenses waiting for payment (the accountant sees the full IBAN, the director a masked one).</summary>
     [HttpGet]
     public async Task<IReadOnlyList<PaymentItem>> GetApproved(CancellationToken ct) => await payments.GetApprovedAsync(ct);
 
     /// <summary>
-    /// Apmokėti kelias išlaidas per banką (R7, R11, R17): sistema pati siunčia pavedimus ir įrašo banko mokėjimo numerius.
-    /// Atsakymas visada 200 su kiekvienos išlaidos rezultatu – dalis gali būti apmokėta, dalis atmesta.
+    /// Pays several expenses through the bank: the system sends the transfers and writes in the payment numbers itself.
+    /// The answer is always 200 with a result for each expense, because some may be paid and some refused.
     /// </summary>
     [HttpPost("batch")]
     [ProducesResponseType<BatchPaymentResult>(StatusCodes.Status200OK)]
@@ -29,7 +29,7 @@ public sealed class PaymentsController(IPaymentService payments) : ApiController
     public async Task<BatchPaymentResult> PayBatch(BatchPaymentRequest request, CancellationToken ct) =>
         await payments.PayBatchAsync(request, ct);
 
-    /// <summary>Pažymėti apmokėta ranka, įrašant mokėjimo numerį (R7, R11, R17) – kai mokėta ne per sistemą.</summary>
+    /// <summary>Marks an expense as paid with a payment number typed by hand, for payments made outside the system.</summary>
     [HttpPost("{expenseId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]

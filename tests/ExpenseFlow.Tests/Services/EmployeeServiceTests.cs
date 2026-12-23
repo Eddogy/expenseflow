@@ -5,7 +5,7 @@ using ExpenseFlow.Tests.Support;
 
 namespace ExpenseFlow.Tests.Services;
 
-// Darbuotojų taisyklės: el. paštas, vadovų grandinė be ciklo, trynimas.
+// Rules for employees: email, a chain of managers without a circle, deleting.
 public class EmployeeServiceTests
 {
     private static EmployeeRequest Request(string email = "naujas@logitera.lt", int? managerId = null,
@@ -17,33 +17,33 @@ public class EmployeeServiceTests
     public async Task Create_Valid_SavesAndReturnsManagerName()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         var service = world.EmployeeService();
 
         var created = await service.CreateAsync(Request(managerId: world.Manager.Id), CancellationToken.None);
 
         Assert.Equal(world.Manager.FullName, created.ManagerName);
-        Assert.False(created.HasAccount); // paskyros dar nėra
+        Assert.False(created.HasAccount); // there is no account yet
     }
 
     [Fact]
-    public async Task Create_IbanWithWrongCheckDigits_IsFieldError() // perrašymo klaida pagaunama įvedant, ne banke
+    public async Task Create_IbanWithWrongCheckDigits_IsFieldError() // a typing mistake is caught when entering and not in the bank
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
-        var request = Request() with { Iban = "LT323456789012345679" }; // pakeistas paskutinis skaitmuo
+        world.LoginAs(world.Admin, AppRoles.Administrator);
+        var request = Request() with { Iban = "LT323456789012345679" }; // the last digit is changed
 
         var ex = await Assert.ThrowsAsync<BusinessRuleException>(() => world.EmployeeService().CreateAsync(request, CancellationToken.None));
 
         Assert.Equal("iban", ex.Field);
-        Assert.DoesNotContain(world.Db.Employees, e => e.Email == "naujas@logitera.lt"); // niekas neįrašyta
+        Assert.DoesNotContain(world.Db.Employees, e => e.Email == "naujas@logitera.lt"); // nothing was saved
     }
 
     [Fact]
     public async Task Create_LowercasesEmail()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         var service = world.EmployeeService();
 
         var created = await service.CreateAsync(Request(email: "  Naujas@Logitera.LT "), CancellationToken.None);
@@ -55,7 +55,7 @@ public class EmployeeServiceTests
     public async Task Create_SameEmail_Throws()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         var service = world.EmployeeService();
         await service.CreateAsync(Request(), CancellationToken.None);
 
@@ -68,11 +68,11 @@ public class EmployeeServiceTests
     public async Task Update_OwnEmailAgain_IsAllowed()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         var service = world.EmployeeService();
         var created = await service.CreateAsync(Request(), CancellationToken.None);
 
-        // Savo paties el. paštas nelaikomas dublikatu
+        // One's own email is not a duplicate
         var updated = await service.UpdateAsync(created.Id, Request(first: "Pakeistas"), CancellationToken.None);
 
         Assert.Equal("Pakeistas", updated.FirstName);
@@ -82,7 +82,7 @@ public class EmployeeServiceTests
     public async Task Update_OwnManager_Throws()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         var service = world.EmployeeService();
         var created = await service.CreateAsync(Request(), CancellationToken.None);
 
@@ -95,9 +95,9 @@ public class EmployeeServiceTests
     public async Task Update_ManagerWhoIsSubordinate_ThrowsCycle()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         var service = world.EmployeeService();
-        // Direktorius → Eglė → Paulius. Direktoriaus vadovu paskyrus Paulių, grandinė užsidarytų ratu
+        // Director → Eglė → Paulius. With Paulius as the director's manager the chain would close into a circle
         var request = Request(managerId: world.Worker.Id, email: world.Director.Email, first: "Tomas", last: "Kazlauskas");
 
         var ex = await Assert.ThrowsAsync<BusinessRuleException>(() => service.UpdateAsync(world.Director.Id, request, CancellationToken.None));
@@ -109,7 +109,7 @@ public class EmployeeServiceTests
     public async Task Create_InactiveManager_Throws()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         var service = world.EmployeeService();
         var inactive = await service.CreateAsync(Request(email: "buves@logitera.lt", active: false), CancellationToken.None);
 
@@ -122,7 +122,7 @@ public class EmployeeServiceTests
     public async Task Create_UnknownManager_Throws()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         var service = world.EmployeeService();
 
         await Assert.ThrowsAsync<BusinessRuleException>(() => service.CreateAsync(Request(managerId: 99999), CancellationToken.None));
@@ -132,9 +132,9 @@ public class EmployeeServiceTests
     public async Task Update_DeactivatingManagerWithActiveSubordinates_Throws()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         var service = world.EmployeeService();
-        // Eglė (world.Manager) turi aktyvių pavaldinių: ją deaktyvuoti negalima
+        // Eglė (world.Manager) has active people in her team, so she cannot be made inactive
         var request = Request(email: world.Manager.Email, active: false, first: "Eglė", last: "Petrauskienė", managerId: world.Director.Id);
 
         var ex = await Assert.ThrowsAsync<BusinessRuleException>(() => service.UpdateAsync(world.Manager.Id, request, CancellationToken.None));
@@ -146,7 +146,7 @@ public class EmployeeServiceTests
     public async Task Update_DeactivatingEmployeeWithoutSubordinatesOrProjects_IsAllowed()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         var service = world.EmployeeService();
         var created = await service.CreateAsync(Request(), CancellationToken.None);
 
@@ -159,8 +159,8 @@ public class EmployeeServiceTests
     public async Task Delete_EmployeeWithExpenses_IsConflict()
     {
         using var world = new TestWorld();
-        world.AddExpense(); // autorius – world.Worker
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.AddExpense(); // the author is world.Worker
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         var service = world.EmployeeService();
 
         await Assert.ThrowsAsync<ConflictException>(() => service.DeleteAsync(world.Worker.Id, CancellationToken.None));
@@ -170,7 +170,7 @@ public class EmployeeServiceTests
     public async Task Delete_ManagerWithSubordinates_IsConflict()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         var service = world.EmployeeService();
 
         await Assert.ThrowsAsync<ConflictException>(() => service.DeleteAsync(world.Manager.Id, CancellationToken.None));
@@ -180,7 +180,7 @@ public class EmployeeServiceTests
     public async Task Delete_EmployeeWithoutRelations_RemovesIt()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         var service = world.EmployeeService();
         var created = await service.CreateAsync(Request(), CancellationToken.None);
 
@@ -193,7 +193,7 @@ public class EmployeeServiceTests
     public async Task List_FiltersByActiveAndSearch()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         var service = world.EmployeeService();
         await service.CreateAsync(Request(email: "buves@logitera.lt", active: false, first: "Buvęs", last: "Darbuotojas"), CancellationToken.None);
 

@@ -2,28 +2,28 @@ import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
-// Poraštėje rodoma versija imama iš package.json.
+// The version in the footer comes from package.json.
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // Kad veiktų ir iOS 15 (Vite numatytasis tikslas – Safari 16).
+  // So that iOS 15 works too (the default target of Vite is Safari 16).
   build: { target: ['es2020', 'safari15'] },
   define: {
     __APP_VERSION__: JSON.stringify(version),
   },
-  // Užklausos persiunčiamos API serveriui: naršyklei tai tas pats adresas, todėl nereikia CORS ir veikia slapukas.
+  // Requests are passed on to the API server: for the browser it is the same address, so CORS is not needed and the cookie works.
   server: {
     proxy: {
-      // Kūrimo sertifikatas pasirašytas paties kompiuterio.
+      // The development certificate is signed by the computer itself.
       '/api': { target: 'https://localhost:7080', secure: false },
       '/openapi': { target: 'https://localhost:7080', secure: false },
       '/swagger': { target: 'https://localhost:7080', secure: false },
       '/scalar': { target: 'https://localhost:7080', secure: false },
     },
   },
-  // Numatytoji aplinka node; komponentų testai patys nurodo @vitest-environment jsdom.
+  // The default environment is node; component tests ask for @vitest-environment jsdom themselves.
   test: {
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}'],

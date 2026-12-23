@@ -1,10 +1,10 @@
 namespace ExpenseFlow.Application.Interfaces;
 
-/// <summary>Nutraukia naudotojo sesijas: deaktyvuotas darbuotojas turi būti iškart „išmestas“ iš sistemos.</summary>
+/// <summary>Ends the sessions of a user: an employee made inactive must leave the system at once.</summary>
 public interface IAccountSessions
 {
     Task InvalidateAsync(string userId, CancellationToken ct = default);
 
-    /// <summary>Ištrynus darbuotoją paskyra netenka visų vaidmenų, o jos sesijos nutraukiamos.</summary>
+    /// <summary>After an employee is deleted, the account loses all roles and its sessions end.</summary>
     Task RevokeAccessAsync(string userId, CancellationToken ct = default);
 }

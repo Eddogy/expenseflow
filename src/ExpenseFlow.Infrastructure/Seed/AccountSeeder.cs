@@ -7,16 +7,16 @@ using Microsoft.Extensions.Logging;
 namespace ExpenseFlow.Infrastructure.Seed;
 
 /// <summary>
-/// Testinės paskyros: kiekvienam darbuotojui, kuris dar neturi paskyros, sukuriama paskyra (el. paštas = darbuotojo
-/// el. paštas) ir priskiriami vaidmenys. Atskira nuo DbSeeder, kad paskyras būtų galima pridėti ir į jau užpildytą
-/// duomenų bazę (nieko netrinant). Antras paleidimas nieko nedubliuoja: paskyrą turintys darbuotojai praleidžiami.
-/// Neaktyvus darbuotojas paskyrą turi, bet prisijungti negali (R16).
+/// Demo accounts: every employee without an account gets one (the same email) with roles.
+/// It is separate from DbSeeder, so that accounts can be added to a database that already has data
+/// (nothing is deleted). A second start duplicates nothing: employees with an account are skipped.
+/// An inactive employee has an account but cannot sign in.
 /// </summary>
 public sealed class AccountSeeder(AppDbContext db, UserManager<IdentityUser> users, ILogger<AccountSeeder> logger)
 {
     public async Task SeedAsync(string? password, CancellationToken ct = default)
     {
-        // Tik kol nėra nė vienos paskyros – kitaip naujoms kortelėms atsirastų paskyra su demonstraciniu slaptažodžiu
+        // Only while there are no accounts at all, otherwise new employees would get an account with the demo password
         if (await users.Users.AnyAsync(ct))
         {
             return;
@@ -37,28 +37,28 @@ public sealed class AccountSeeder(AppDbContext db, UserManager<IdentityUser> use
             if (!created.Succeeded)
             {
                 throw new InvalidOperationException(
-                    $"Nepavyko sukurti paskyros {employee.Email}: {string.Join("; ", created.Errors.Select(e => e.Description))}");
+                    $"Could not create the account {employee.Email}: {string.Join("; ", created.Errors.Select(e => e.Description))}");
             }
 
             var roles = await users.AddToRolesAsync(user, RolesFor(employee.Id));
             if (!roles.Succeeded)
             {
-                throw new InvalidOperationException($"Nepavyko priskirti vaidmenų {employee.Email}.");
+                throw new InvalidOperationException($"Could not give roles to {employee.Email}.");
             }
 
-            employee.IdentityUserId = user.Id; // darbuotojas ↔ paskyra susiejami (R20)
+            employee.IdentityUserId = user.Id; // the employee and the account are linked
         }
 
         await db.SaveChangesAsync(ct);
-        logger.LogInformation("Sukurtos testinės paskyros: {Count}.", pending.Count);
+        logger.LogInformation("Demo accounts created: {Count}.", pending.Count);
     }
 
-    /// <summary>Slaptažodis tikrinamas tais pačiais Identity validatoriais kaip registruojantis – prieš sukuriant bet ką.</summary>
+    /// <summary>The password is checked by the same Identity validators as at registration, before anything is created.</summary>
     private async Task EnsurePasswordIsValidAsync(string? password)
     {
         if (string.IsNullOrWhiteSpace(password))
         {
-            throw new InvalidOperationException("Nenurodytas Seed:DemoPassword (dotnet user-secrets arba aplinkos kintamasis).");
+            throw new InvalidOperationException("Seed:DemoPassword is missing (dotnet user-secrets or an environment variable).");
         }
 
         var probe = new IdentityUser { UserName = "seed@logitera.lt", Email = "seed@logitera.lt" };
@@ -71,16 +71,16 @@ public sealed class AccountSeeder(AppDbContext db, UserManager<IdentityUser> use
 
         if (errors.Count > 0)
         {
-            throw new InvalidOperationException($"Seed:DemoPassword netenkina slaptažodžio taisyklių: {string.Join(" ", errors)}");
+            throw new InvalidOperationException($"Seed:DemoPassword does not meet the password rules: {string.Join(" ", errors)}");
         }
     }
 
-    /// <summary>Vaidmenys pagal darbuotojo numerį testiniuose duomenyse.</summary>
+    /// <summary>Roles by the number of the employee in the sample data.</summary>
     private static string[] RolesFor(int employeeId) => employeeId switch
     {
-        1 or 2 or 3 or 4 => [AppRoles.Vadovas, AppRoles.Darbuotojas], // direktorius ir skyrių vadovai
-        5 => [AppRoles.Buhalteris, AppRoles.Darbuotojas],            // vyriausioji buhalterė
-        6 or 23 => [AppRoles.Administratorius],                       // du administratoriai: vienas kitą pavaduoja (R20)
-        _ => [AppRoles.Darbuotojas],
+        1 or 2 or 3 or 4 => [AppRoles.Manager, AppRoles.Employee], // the director and the heads of departments
+        5 => [AppRoles.Accountant, AppRoles.Employee],            // the chief accountant
+        6 or 23 => [AppRoles.Administrator],                       // two administrators: they stand in for each other
+        _ => [AppRoles.Employee],
     };
 }

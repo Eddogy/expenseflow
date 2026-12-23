@@ -3,18 +3,18 @@ using System.Text.RegularExpressions;
 namespace ExpenseFlow.Application.Entities;
 
 /// <summary>
-/// Išlaida – būsenų mašina. Būseną ir laukus keičia tik šios klasės metodai, todėl taisyklių apeiti neįmanoma.
+/// An expense is a state machine. Only the methods of this class change its status and fields, so the rules cannot be bypassed.
 /// </summary>
 public class Expense : AuditableEntity
 {
     public const int MaxReceipts = 5;
 
-    // Sąrašai keičiami tik per metodus (Approve, AddReceipt…), kad nebūtų apeitos taisyklės
+    // The lists change only through methods (Approve, AddReceipt…), so that the rules are not bypassed
     private readonly List<Approval> _approvals = [];
     private readonly List<Receipt> _receipts = [];
     private readonly List<BankTransfer> _transfers = [];
 
-    // Išlaida kuriama tik per Create, kuris patikrina laukus
+    // An expense is created only by Create, which checks the fields
     private Expense()
     {
     }
@@ -26,7 +26,7 @@ public class Expense : AuditableEntity
     public int ProjectId { get; private set; }
     public Project Project { get; private set; } = null!;
 
-    /// <summary>Eilutės versija, kurią DB keičia su kiekvienu pakeitimu: pagal ją matome, kad išlaidą tuo metu pakeitė kitas.</summary>
+    /// <summary>The version of the row, changed by the database on every update: it shows that somebody else has changed the expense.</summary>
     public byte[] RowVersion { get; private set; } = [];
     public DateOnly ExpenseDate { get; private set; }
     public decimal Amount { get; private set; }
@@ -37,7 +37,7 @@ public class Expense : AuditableEntity
     public string Description { get; private set; } = string.Empty;
     public string? Participants { get; private set; }
     public string ReceiptNumber { get; private set; } = string.Empty;
-    public ExpenseStatus Status { get; private set; } = ExpenseStatus.Pateikta;
+    public ExpenseStatus Status { get; private set; } = ExpenseStatus.Submitted;
     public DateTime? PaidAt { get; private set; }
     public string? PaymentReference { get; private set; }
     public int? PaidById { get; private set; }
@@ -53,7 +53,7 @@ public class Expense : AuditableEntity
     public IReadOnlyCollection<Receipt> Receipts => _receipts;
     public IReadOnlyCollection<BankTransfer> Transfers => _transfers;
 
-    /// <summary>Nauja išlaida visada pradeda būsenoje „Pateikta“.</summary>
+    /// <summary>A new expense always starts as "Submitted".</summary>
     public static Expense Create(int employeeId, ExpenseDetails details)
     {
         var expense = new Expense { EmployeeId = employeeId };
@@ -61,96 +61,96 @@ public class Expense : AuditableEntity
         return expense;
     }
 
-    /// <summary>Ar darbuotojas gali taisyti ar trinti šią išlaidą: tik autorius ir tik kol ji „Pateikta“ ar „Atmesta“.</summary>
+    /// <summary>May the employee correct or delete this expense? Only the author, and only while it is "Submitted" or "Rejected".</summary>
     public bool CanBeModifiedBy(int employeeId) =>
-        EmployeeId == employeeId && Status is ExpenseStatus.Pateikta or ExpenseStatus.Atmesta;
+        EmployeeId == employeeId && Status is ExpenseStatus.Submitted or ExpenseStatus.Rejected;
 
     /// <summary>
-    /// Taiso tik autorius, kol išlaida „Pateikta“ arba „Atmesta“. Pataisyta atmesta išlaida vėl tampa „Pateikta“
-    /// ir keliauja vadovui iš naujo.
+    /// Only the author corrects it, while it is "Submitted" or "Rejected". A corrected rejected expense becomes "Submitted"
+    /// again and goes back to the manager.
     /// </summary>
     public void UpdateDetails(ExpenseDetails details, int editorEmployeeId)
     {
         EnsureCanBeModifiedBy(editorEmployeeId);
         Apply(details);
-        if (Status == ExpenseStatus.Atmesta)
+        if (Status == ExpenseStatus.Rejected)
         {
-            Status = ExpenseStatus.Pateikta;
+            Status = ExpenseStatus.Submitted;
         }
     }
 
     /// <summary>
-    /// Tvirtinti galima tik „Pateikta“, ne savo ir su bent vienu dokumentu. Servisas prieš tai turi užkrauti Receipts.
+    /// Only a "Submitted" expense can be approved, not one's own, and only with a document. The service must load Receipts first.
     /// </summary>
     public void Approve(int approverEmployeeId, string? comment, DateTime utcNow)
     {
-        EnsureStatus("Patvirtinti galima tik pateiktą išlaidą.", ExpenseStatus.Pateikta);
+        EnsureStatus("Only a submitted expense can be approved.", ExpenseStatus.Submitted);
         if (approverEmployeeId == EmployeeId)
         {
-            throw new BusinessRuleException("Savo išlaidos tvirtinti negalima.");
+            throw new BusinessRuleException("You cannot approve your own expense.");
         }
 
         if (_receipts.Count == 0)
         {
-            throw new BusinessRuleException("Išlaidos be čekio patvirtinti negalima.");
+            throw new BusinessRuleException("An expense without a document cannot be approved.");
         }
 
-        Status = ExpenseStatus.Patvirtinta;
+        Status = ExpenseStatus.Approved;
         _approvals.Add(new Approval
         {
             ApproverId = approverEmployeeId,
-            Decision = ApprovalDecision.Patvirtinta,
+            Decision = ApprovalDecision.Approved,
             Comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim(),
             DecidedAt = utcNow,
         });
     }
 
-    /// <summary>Vadovas atmeta: komentaras privalomas (5–300 simbolių), kad darbuotojas žinotų, ką taisyti.</summary>
+    /// <summary>The manager rejects it: a comment is required (5–300 characters), so that the employee knows what to correct.</summary>
     public void Reject(int approverEmployeeId, string comment, DateTime utcNow)
     {
-        EnsureStatus("Atmesti galima tik pateiktą išlaidą.", ExpenseStatus.Pateikta);
+        EnsureStatus("Only a submitted expense can be rejected.", ExpenseStatus.Submitted);
         if (approverEmployeeId == EmployeeId)
         {
-            throw new BusinessRuleException("Savo išlaidos atmesti negalima.");
+            throw new BusinessRuleException("You cannot reject your own expense.");
         }
 
         var text = comment?.Trim() ?? string.Empty;
         if (text.Length is < 5 or > 300)
         {
-            throw new BusinessRuleException("Atmetimo priežastis privaloma (5–300 simbolių).", "comment");
+            throw new BusinessRuleException("The reason must be 5 to 300 characters long.", "comment");
         }
 
-        Status = ExpenseStatus.Atmesta;
+        Status = ExpenseStatus.Rejected;
         _approvals.Add(new Approval
         {
             ApproverId = approverEmployeeId,
-            Decision = ApprovalDecision.Atmesta,
+            Decision = ApprovalDecision.Rejected,
             Comment = text,
             DecidedAt = utcNow,
         });
     }
 
     /// <summary>
-    /// Patikra prieš apmokant (nieko nekeičia): per banką ji daroma prieš pavedimą, kad pinigai neišeitų be reikalo.
-    /// directorPaysAccountant – buhalterės išlaidą tvirtina ir apmoka direktorius, nes kito apmokėtojo nėra;
-    /// keturios akys išlieka – autorė ir direktorius yra skirtingi žmonės.
+    /// The check before paying (changes nothing): it runs before the transfer, so that money does not leave for nothing.
+    /// directorPaysAccountant: the director approves and pays the accountant's expense, because there is nobody else to pay it;
+    /// there are still four eyes, because the author and the director are different people.
     /// </summary>
     public void EnsureCanBePaidBy(int payerEmployeeId, bool directorPaysAccountant = false)
     {
-        EnsureStatus("Apmokėti galima tik patvirtintą išlaidą.", ExpenseStatus.Patvirtinta);
+        EnsureStatus("Only an approved expense can be paid.", ExpenseStatus.Approved);
         if (payerEmployeeId == EmployeeId)
         {
-            throw new BusinessRuleException("Savo išlaidos apmokėti negalima.");
+            throw new BusinessRuleException("You cannot pay your own expense.");
         }
 
         if (LastApproverId == payerEmployeeId && !directorPaysAccountant)
         {
-            throw new BusinessRuleException("Tvirtinęs vadovas tos pačios išlaidos apmokėti negali.");
+            throw new BusinessRuleException("The manager who approved the expense cannot also pay it.");
         }
     }
 
     /// <summary>
-    /// Keturių akių principas: apmoka ne autorius ir ne tas, kas tvirtino (išimtis – žr. EnsureCanBePaidBy).
+    /// Four eyes: neither the author nor the person who approved it can pay (for the exception see EnsureCanBePaidBy).
     /// </summary>
     public void MarkPaid(int payerEmployeeId, string paymentReference, DateTime utcNow, bool directorPaysAccountant = false)
     {
@@ -160,7 +160,7 @@ public class Expense : AuditableEntity
         var reference = paymentReference?.Trim() ?? string.Empty;
         if (!Regex.IsMatch(reference, RegexPatterns.PaymentReference))
         {
-            throw new BusinessRuleException("Mokėjimo Nr.: 3–50 didžiųjų raidžių, skaitmenų, „-“ arba „/“.", "paymentReference");
+            throw new BusinessRuleException("Payment no.: 3–50 capital letters, digits, \"-\" or \"/\".", "paymentReference");
         }
 
         SetPaid(payerEmployeeId, reference, utcNow);
@@ -208,66 +208,66 @@ public class Expense : AuditableEntity
     {
         if (TransferSentAt is not null)
         {
-            throw new BusinessRuleException("Pavedimas už šią išlaidą jau išsiųstas į banką, laukiama atsakymo.");
+            throw new BusinessRuleException("The payment for this expense was already sent to the bank and is waiting for an answer.");
         }
     }
 
     private void SetPaid(int payerEmployeeId, string reference, DateTime utcNow)
     {
-        Status = ExpenseStatus.Apmoketa;
+        Status = ExpenseStatus.Paid;
         PaidAt = utcNow;
         PaymentReference = reference;
         PaidById = payerEmployeeId;
     }
 
     /// <summary>
-    /// Iki 5 failų, tik autorius ir tik kol išlaidą galima taisyti. Failas atmestai išlaidai – pataisymas,
-    /// todėl ji vėl tampa „Pateikta“.
+    /// Up to 5 files, only by the author and only while the expense can be corrected. A file added to a rejected expense is
+    /// a correction, so the expense becomes "Submitted" again.
     /// </summary>
     public void AddReceipt(Receipt receipt, int editorEmployeeId)
     {
         EnsureCanBeModifiedBy(editorEmployeeId);
         if (_receipts.Count >= MaxReceipts)
         {
-            throw new BusinessRuleException($"Vienai išlaidai galima pridėti ne daugiau kaip {MaxReceipts} failus.", "file");
+            throw new BusinessRuleException(new("An expense can have at most {0} files.", MaxReceipts), "file");
         }
 
         _receipts.Add(receipt);
-        if (Status == ExpenseStatus.Atmesta)
+        if (Status == ExpenseStatus.Rejected)
         {
-            Status = ExpenseStatus.Pateikta;
+            Status = ExpenseStatus.Submitted;
         }
     }
 
-    /// <summary>Grąžina pašalintą įrašą, nes patį failą diske ištrina servisas.</summary>
+    /// <summary>Returns the removed record, because the service deletes the file itself from the disk.</summary>
     public Receipt RemoveReceipt(int receiptId, int editorEmployeeId)
     {
         EnsureCanBeModifiedBy(editorEmployeeId);
         var receipt = _receipts.FirstOrDefault(r => r.Id == receiptId)
-            ?? throw new NotFoundException("Čekis nerastas.");
+            ?? throw new NotFoundException("Document not found.");
         _receipts.Remove(receipt);
         return receipt;
     }
 
-    /// <summary>Trinti galima tik savo „Pateikta“ arba „Atmesta“ išlaidą; patvirtintos ir apmokėtos saugomos (apskaita).</summary>
+    /// <summary>Only one's own "Submitted" or "Rejected" expense can be deleted; approved and paid ones are kept for accounting.</summary>
     public void EnsureCanBeDeletedBy(int employeeId) => EnsureCanBeModifiedBy(employeeId);
 
-    /// <summary>Paskutinio tvirtinusio vadovo Id – keturių akių taisyklei.</summary>
+    /// <summary>The Id of the manager who approved it last, for the four eyes rule.</summary>
     public int? LastApproverId => _approvals
-        .Where(a => a.Decision == ApprovalDecision.Patvirtinta)
+        .Where(a => a.Decision == ApprovalDecision.Approved)
         .OrderByDescending(a => a.DecidedAt)
         .Select(a => (int?)a.ApproverId)
         .FirstOrDefault();
 
-    /// <summary>Ne autorius – 403 (teisės), netinkama būsena – 400 (taisyklė).</summary>
+    /// <summary>Not the author is a 403 (rights), a wrong status is a 400 (rule).</summary>
     public void EnsureCanBeModifiedBy(int employeeId)
     {
         if (EmployeeId != employeeId)
         {
-            throw new ForbiddenException("Taisyti ir trinti išlaidą gali tik jos autorius.");
+            throw new ForbiddenException("Only the person who submitted the expense can change or delete it.");
         }
 
-        EnsureStatus("Patvirtintos ar apmokėtos išlaidos keisti ir trinti negalima.", ExpenseStatus.Pateikta, ExpenseStatus.Atmesta);
+        EnsureStatus("An approved or paid expense cannot be changed or deleted.", ExpenseStatus.Submitted, ExpenseStatus.Rejected);
     }
 
     private void EnsureStatus(string message, params ExpenseStatus[] allowed)
@@ -282,56 +282,56 @@ public class Expense : AuditableEntity
     {
         if (d.Amount is < 0.01m or > 100000m)
         {
-            throw new BusinessRuleException("Suma turi būti nuo 0,01 iki 100 000 €.", "amount");
+            throw new BusinessRuleException("The amount must be between €0.01 and €100,000.", "amount");
         }
 
-        // Klaida, o ne tylus apvalinimas: naudotojas turi matyti, kas įrašyta
+        // An error and not silent rounding: the user must see what is saved
         if (HasMoreThanTwoDecimals(d.Amount))
         {
-            throw new BusinessRuleException("Suma – ne daugiau kaip 2 skaitmenys po kablelio.", "amount");
+            throw new BusinessRuleException("The amount can have up to 2 decimals.", "amount");
         }
 
         if (d.VatAmount is { } givenVat && HasMoreThanTwoDecimals(givenVat))
         {
-            throw new BusinessRuleException("PVM suma – ne daugiau kaip 2 skaitmenys po kablelio.", "vatAmount");
+            throw new BusinessRuleException("The VAT amount can have up to 2 decimals.", "vatAmount");
         }
 
         if (d.VatRate is < 0 or > VatCalculator.MaxRate)
         {
-            throw new BusinessRuleException("Neleistinas PVM tarifas.", "vatRate");
+            throw new BusinessRuleException("This VAT rate is not allowed.", "vatRate");
         }
 
-        // Ilgis tikrinamas po Trim, kad tarpai neprailgintų teksto
+        // The length is checked after Trim, so that spaces do not make the text longer
         var description = (d.Description ?? string.Empty).Trim();
         if (description.Length is < 5 or > 300)
         {
-            throw new BusinessRuleException("Aprašymas – nuo 5 iki 300 simbolių.", "description");
+            throw new BusinessRuleException("The description must be 5 to 300 characters long.", "description");
         }
 
-        // Nenurodytas PVM skaičiuojamas pagal tarifą; kai tarifas 0 %, PVM visada 0
+        // VAT that was not given is calculated from the rate; with a 0% rate VAT is always 0
         var vat = d.VatRate == 0 ? 0m : d.VatAmount ?? VatCalculator.FromGross(d.Amount, d.VatRate);
         if (d.VatRate == 0 && d.VatAmount is > 0m)
         {
-            throw new BusinessRuleException("Kai PVM tarifas 0 %, PVM suma turi būti 0.", "vatAmount");
+            throw new BusinessRuleException("With a 0% rate, VAT must be 0.", "vatAmount");
         }
 
         if (vat < 0m || vat > VatCalculator.MaxVat(d.Amount))
         {
-            throw new BusinessRuleException($"PVM suma turi būti nuo 0 iki {Formats.Money(VatCalculator.MaxVat(d.Amount))}.", "vatAmount");
+            throw new BusinessRuleException(new("VAT must be between €0 and {0}.", VatCalculator.MaxVat(d.Amount)), "vatAmount");
         }
 
         var participants = string.IsNullOrWhiteSpace(d.Participants) ? null : d.Participants.Trim();
-        if (d.Category == ExpenseCategory.Reprezentacija && participants is null)
+        if (d.Category == ExpenseCategory.ClientEntertainment && participants is null)
         {
-            throw new BusinessRuleException("Reprezentacijai privaloma nurodyti dalyvius ir tikslą.", "participants");
+            throw new BusinessRuleException("For client entertainment, enter the participants and the purpose.", "participants");
         }
 
         if (participants is { Length: > 300 })
         {
-            throw new BusinessRuleException("Dalyviai ir tikslas – iki 300 simbolių.", "participants");
+            throw new BusinessRuleException("Participants and purpose can be up to 300 characters long.", "participants");
         }
 
-        // Laukai keičiami tik po visų patikrų, kad išlaida neliktų pusiau pakeista
+        // The fields change only after all the checks, so that an expense is never half changed
         VendorId = d.VendorId;
         ProjectId = d.ProjectId;
         ExpenseDate = d.ExpenseDate;
@@ -341,10 +341,10 @@ public class Expense : AuditableEntity
         Category = d.Category;
         DocumentType = d.DocumentType;
         Description = description;
-        Participants = d.Category == ExpenseCategory.Reprezentacija ? participants : null;
+        Participants = d.Category == ExpenseCategory.ClientEntertainment ? participants : null;
         ReceiptNumber = d.ReceiptNumber.Trim().ToUpperInvariant();
     }
 
-    /// <summary>12,10 ir 12,100 – tinka (tas pats skaičius), 12,105 – ne.</summary>
+    /// <summary>12.10 and 12.100 are fine (the same number), 12.105 is not.</summary>
     private static bool HasMoreThanTwoDecimals(decimal value) => decimal.Round(value, 2) != value;
 }

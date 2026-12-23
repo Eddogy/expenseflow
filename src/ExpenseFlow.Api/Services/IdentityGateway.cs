@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ExpenseFlow.Api.Services;
 
-/// <summary>Application sąsajos, kurioms reikia Identity; čia, nes Application apie Identity nežino.</summary>
+/// <summary>Interfaces of Application that need Identity; they are here, because Application knows nothing about Identity.</summary>
 public sealed class IdentityGateway(UserManager<IdentityUser> users, AppDbContext db, TimeProvider time)
     : IAccountSessions, IUserDirectory
 {
-    /// <summary>Nutraukia sesijas: naujas SecurityStamp (slapukai nebegalioja per ~1 min.), atnaujinimo žetonai atšaukiami.</summary>
+    /// <summary>Ends the sessions: a new SecurityStamp (cookies stop working within about 1 minute), refresh tokens are revoked.</summary>
     public async Task InvalidateAsync(string userId, CancellationToken ct = default)
     {
         var user = await users.FindByIdAsync(userId);
@@ -28,7 +28,7 @@ public sealed class IdentityGateway(UserManager<IdentityUser> users, AppDbContex
         await db.SaveChangesAsync(ct);
     }
 
-    /// <summary>Darbuotojas ištrintas: paskyra netenka visų vaidmenų ir sesijų (R20).</summary>
+    /// <summary>The employee was deleted: the account loses all roles and sessions.</summary>
     public async Task RevokeAccessAsync(string userId, CancellationToken ct = default)
     {
         var user = await users.FindByIdAsync(userId);
@@ -46,7 +46,7 @@ public sealed class IdentityGateway(UserManager<IdentityUser> users, AppDbContex
 
     public Task<int> CountAccountsAsync(CancellationToken ct = default) => users.Users.CountAsync(ct);
 
-    /// <summary>Laukia administratoriaus (R20, P17): nesusieta su darbuotoju arba neturi nė vieno vaidmens.</summary>
+    /// <summary>Waiting for the administrator: not linked with an employee, or without any role.</summary>
     public Task<int> CountPendingAccountsAsync(CancellationToken ct = default) =>
         users.Users.CountAsync(u =>
             !db.Employees.Any(e => e.IdentityUserId == u.Id) ||

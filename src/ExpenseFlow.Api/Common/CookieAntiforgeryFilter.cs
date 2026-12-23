@@ -1,14 +1,15 @@
+using ExpenseFlow.Application.Common;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace ExpenseFlow.Api.Common;
 
-/// <summary>Veiksmas be antiforgery patikros (pvz., prisijungimas – sesijos dar nėra).</summary>
+/// <summary>An action without the antiforgery check (e.g. signing in, when there is no session yet).</summary>
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class)]
 public sealed class SkipAntiforgeryAttribute : Attribute;
 
-/// <summary>CSRF apsauga: keičiančioms užklausoms su slapuku reikia antraštės X-XSRF-TOKEN.</summary>
+/// <summary>CSRF protection: requests that change something with the cookie need the header X-XSRF-TOKEN.</summary>
 public sealed class CookieAntiforgeryFilter(IAntiforgery antiforgery) : IAsyncAuthorizationFilter
 {
     public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
@@ -20,7 +21,7 @@ public sealed class CookieAntiforgeryFilter(IAntiforgery antiforgery) : IAsyncAu
             return;
         }
 
-        // Bearer užklausos praleidžiamos: JWT naršyklė pati neprideda, o su šia antrašte slapukas nevertinamas
+        // Bearer requests pass: a browser never adds a JWT by itself, and with this header the cookie is ignored
         if (request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.Ordinal))
         {
             return;
@@ -36,7 +37,8 @@ public sealed class CookieAntiforgeryFilter(IAntiforgery antiforgery) : IAsyncAu
             context.Result = new ObjectResult(new ProblemDetails
             {
                 Status = StatusCodes.Status400BadRequest,
-                Title = "Saugumo žetonas negalioja – atnaujinkite puslapį.",
+                Title = Texts.Get("The data is not valid"),
+                Detail = Texts.Get("The security token has expired. Refresh the page."),
             })
             {
                 StatusCode = StatusCodes.Status400BadRequest,

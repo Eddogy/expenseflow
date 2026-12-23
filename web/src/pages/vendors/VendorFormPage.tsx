@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm, useWatch, type SubmitHandler } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client.ts';
 import { ApiError, applyFieldErrors, errorMessage } from '../../api/errors.ts';
 import { vendorQuery, vendorsQuery } from '../../api/queries.ts';
@@ -9,20 +10,17 @@ import type { Vendor, VendorRequest } from '../../api/types.ts';
 import { ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { Field } from '../../components/Field.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
-import { categoryLabels } from '../../lib/labels.ts';
+import { categoryLabel, categoryValues } from '../../lib/labels.ts';
 import { scrollToFirstError } from '../../lib/scrollToError.ts';
 import { parseId } from '../../lib/params.ts';
 import { COMPANY_CODE, EU_VAT_CODE, FOREIGN_COMPANY_CODE, isLithuanianVat, VAT_CODE } from '../../lib/patterns.ts';
-import type { ExpenseCategory } from '../../api/types.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
 
-// P13: naujas pardavėjas ir pardavėjo taisymas – ta pati forma. Šalis pagal PVM kodą: „LT“ – lietuviškos
-// taisyklės (LT + 9 arba 12 skaitmenų, įmonės kodas 9 skaitmenys), kitos ES šalys – bendras ES formatas.
-
-const categoryOptions = Object.entries(categoryLabels) as [ExpenseCategory, string][];
+// A new vendor and correcting one share this form. The VAT code tells the country: "LT" means Lithuanian
+// rules (LT + 9 or 12 digits, a company code of 9 digits), other EU countries use the common EU format.
 
 export function VendorFormPage() {
-  // Neteisingas id – „nerasta“, ne tuščia naujo pardavėjo forma
+  // A wrong id is "not found" and not an empty form for a new vendor
   const { id: idParam } = useParams();
   const isEdit = idParam !== undefined;
   const id = isEdit ? parseId(idParam) : null;
@@ -33,18 +31,19 @@ export function VendorFormPage() {
     return query.error instanceof ApiError && query.error.status === 404 ? <NotFoundPage /> : <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />;
   }
   const vendor = isEdit ? query.data : undefined;
-  // key – kitam pardavėjui forma sukuriama iš naujo
+  // key: another vendor gets a new form
   return <VendorForm key={vendor?.id ?? 'new'} vendor={vendor} />;
 }
 
 const fieldNames = ['name', 'vatCode', 'companyCode', 'city', 'category'] as const;
 
 function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  // Klaidos, nepriskiriamos laukui (pvz., „toks PVM kodas jau yra“) – virš formos
+  // Errors that belong to no field (e.g. "this VAT code already exists") are shown above the form
   const [formErrors, setFormErrors] = useState<string[]>([]);
-  // Klaidos rodomos paspaudus mygtuką, vėliau – iš karto pataisius lauką
+  // Errors appear after clicking the button, and later as soon as the field is corrected
   const {
     register,
     handleSubmit,
@@ -54,11 +53,11 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
   } = useForm<VendorRequest>({
     defaultValues: vendor
       ? { name: vendor.name, vatCode: vendor.vatCode, companyCode: vendor.companyCode, city: vendor.city, category: vendor.category, isActive: vendor.isActive }
-      : { name: '', vatCode: '', companyCode: '', city: '', category: 'Kita', isActive: true },
+      : { name: '', vatCode: '', companyCode: '', city: '', category: 'Other', isActive: true },
     mode: 'onSubmit', reValidateMode: 'onChange',
   });
 
-  // Nuo PVM kodo šalies priklauso įmonės kodo taisyklė; kol neįvestas – laikome lietuvišku
+  // The rule for the company code depends on the country of the VAT code; until it is typed in, we take it for Lithuanian
   const vatInput = useWatch({ control, name: 'vatCode' });
   const lithuanian = vatInput.trim() === '' || isLithuanianVat(vatInput);
   const backTo = vendor ? `/vendors/${vendor.id}` : '/vendors';
@@ -70,17 +69,17 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
         : unwrap(api.POST('/api/v1/vendors', { body })),
     onSuccess: async (saved) => {
       await Promise.all([queryClient.invalidateQueries({ queryKey: vendorsQuery().queryKey }), queryClient.invalidateQueries({ queryKey: ['vendor'] })]);
-      void navigate(`/vendors/${saved.id}`, { state: { flash: vendor ? 'Pakeitimai išsaugoti.' : 'Pardavėjas sukurtas.' } });
+      void navigate(`/vendors/${saved.id}`, { state: { flash: vendor ? t('Changes saved.') : t('Vendor created.') } });
     },
     onError: (error) => {
       setFormErrors(error instanceof ApiError ? applyFieldErrors(error, setError, fieldNames) : []);
       if (!(error instanceof ApiError) || Object.keys(error.fieldErrors).length === 0) setFormErrors([errorMessage(error)]);
-      scrollToFirstError(); // nuslenkame prie klaidos, kad naudotojas ją pamatytų
+      scrollToFirstError(); // scroll to the error, so that the user sees it
     },
   });
 
   const submit: SubmitHandler<VendorRequest> = (values) => {
-    // Be tarpų kraštuose, kodai didžiosiomis (lt100… → LT100…)
+    // No spaces at the ends, codes in capitals (lt100… → LT100…)
     setFormErrors([]);
     save.mutate({
       ...values,
@@ -94,37 +93,37 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
   return (
     <>
       <Link to={backTo} className="back-link">
-        <span aria-hidden="true">←</span> {vendor ? vendor.name : 'Visi pardavėjai'}
+        <span aria-hidden="true">←</span> {vendor ? vendor.name : t('All vendors')}
       </Link>
-      <PageHeader title={vendor ? 'Pardavėjo taisymas' : 'Naujas pardavėjas'} subtitle="Laukai, pažymėti *, privalomi." />
+      <PageHeader title={vendor ? t('Edit vendor') : t('New vendor')} subtitle={t('Fields marked * are required.')} />
 
       <section className="form-page narrow">
-        {/* noValidate – klaidos lietuviškai prie lauko (NF8) */}
+        {/* noValidate: our own errors next to the field */}
         <form noValidate onSubmit={handleSubmit(submit)}>
           {formErrors.length > 0 && (
-            <Notice kind="danger" title="Nepavyko išsaugoti">
+            <Notice kind="danger" title={t('Could not save')}>
               {formErrors.join(' ')}
             </Notice>
           )}
-          <Field label="Pavadinimas" htmlFor="name" required error={errors.name?.message}>
+          <Field label={t('Name')} htmlFor="name" required error={errors.name?.message}>
             {(a11y) => (
               <input
                 {...a11y}
                 className="input"
                 autoComplete="organization"
                 {...register('name', {
-                  validate: (v) => (v.trim().length >= 2 && v.trim().length <= 100) || 'Pavadinimas – nuo 2 iki 100 ženklų.',
+                  validate: (v) => (v.trim().length >= 2 && v.trim().length <= 100) || t('The name must be 2 to 100 characters long.'),
                 })}
               />
             )}
           </Field>
 
           <Field
-            label="PVM mokėtojo kodas"
+            label={t('VAT number')}
             htmlFor="vatCode"
             required
             error={errors.vatCode?.message}
-            hint="Lietuvos įmonei – LT ir 9 arba 12 skaitmenų (LT100001234); užsienio – šalies raidės ir kodas (EE102345619)"
+            hint={t('Lithuanian company: LT and 9 or 12 digits (LT100001234). Foreign: country letters and the code (EE102345619)')}
           >
             {(a11y) => (
               <input
@@ -135,10 +134,10 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
                 {...register('vatCode', {
                   validate: (v) => {
                     const code = v.trim().toUpperCase();
-                    if (code === '') return 'Įveskite PVM mokėtojo kodą.';
-                    if (isLithuanianVat(code) && !VAT_CODE.test(code)) return 'PVM kodas: LT ir 9 arba 12 skaitmenų.';
-                    if (!isLithuanianVat(code) && !EU_VAT_CODE.test(code)) return 'PVM kodas: dvi šalies raidės ir 2–12 raidžių ar skaitmenų.';
-                    // Dublikatą tikrina serveris (409)
+                    if (code === '') return t('Enter the VAT number.');
+                    if (isLithuanianVat(code) && !VAT_CODE.test(code)) return t('VAT number: LT and 9 or 12 digits.');
+                    if (!isLithuanianVat(code) && !EU_VAT_CODE.test(code)) return t('VAT number: two country letters and 2–12 letters or digits.');
+                    // The server checks for a duplicate (409)
                     return true;
                   },
                 })}
@@ -147,11 +146,11 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
           </Field>
 
           <Field
-            label="Įmonės kodas"
+            label={t('Company code')}
             htmlFor="companyCode"
             required
             error={errors.companyCode?.message}
-            hint={lithuanian ? '9 skaitmenys' : 'Užsienio įmonės registro kodas (raidės, skaitmenys, „-“)'}
+            hint={lithuanian ? t('9 digits') : t('Register code of the foreign company (letters, digits, "-")')}
           >
             {(a11y) => (
               <input
@@ -162,54 +161,54 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
                 {...register('companyCode', {
                   validate: (v, all) => {
                     const code = v.trim().toUpperCase();
-                    if (code === '') return 'Įveskite įmonės kodą.';
-                    if (all.vatCode.trim() === '' || isLithuanianVat(all.vatCode)) return COMPANY_CODE.test(code) || 'Įmonės kodas – 9 skaitmenys.';
-                    return FOREIGN_COMPANY_CODE.test(code) || 'Įmonės kodas – 2–20 raidžių, skaitmenų ar „-“.';
+                    if (code === '') return t('Enter the company code.');
+                    if (all.vatCode.trim() === '' || isLithuanianVat(all.vatCode)) return COMPANY_CODE.test(code) || t('The company code has 9 digits.');
+                    return FOREIGN_COMPANY_CODE.test(code) || t('The company code has 2–20 letters, digits or "-".');
                   },
-                  // Pakeitus PVM kodą įmonės kodas tikrinamas iš naujo
+                  // A new VAT code means checking the company code again
                   deps: ['vatCode'],
                 })}
               />
             )}
           </Field>
 
-          <Field label="Miestas" htmlFor="city" required error={errors.city?.message}>
+          <Field label={t('City')} htmlFor="city" required error={errors.city?.message}>
             {(a11y) => (
               <input
                 {...a11y}
                 className="input"
                 autoComplete="address-level2"
                 {...register('city', {
-                  validate: (v) => (v.trim().length >= 2 && v.trim().length <= 50) || 'Miestas – nuo 2 iki 50 ženklų.',
+                  validate: (v) => (v.trim().length >= 2 && v.trim().length <= 50) || t('The city must be 2 to 50 characters long.'),
                 })}
               />
             )}
           </Field>
 
-          <Field label="Kategorija" htmlFor="category" required hint="Siūloma išlaidos kategorija, kai pasirenkamas šis pardavėjas">
+          <Field label={t('Category')} htmlFor="category" required hint={t('Category suggested when this vendor is chosen')}>
             {(a11y) => (
               <select {...a11y} className="input" {...register('category')}>
-                {categoryOptions.map(([value, label]) => (
+                {categoryValues.map((value) => (
                   <option key={value} value={value}>
-                    {label}
+                    {categoryLabel(value)}
                   </option>
                 ))}
               </select>
             )}
           </Field>
 
-          {/* R16: neaktyvus pardavėjas lieka senose išlaidose, bet naujose nebesiūlomas */}
+          {/* An inactive vendor stays in old expenses but is not offered in new ones */}
           <label className="checkbox">
-            <input type="checkbox" {...register('isActive')} /> Aktyvus (siūlomas naujose išlaidose)
+            <input type="checkbox" {...register('isActive')} /> {t('Active (offered for new expenses)')}
           </label>
 
           <div className="form-actions">
-            {/* „Atšaukti“ – konkretus adresas, ne „atgal“ (NF7) */}
+            {/* "Cancel" leads to a fixed address, not "back" */}
             <Link to={backTo} className="btn btn-quiet">
-              Atšaukti
+              {t('Cancel')}
             </Link>
             <button type="submit" className="btn btn-primary" disabled={save.isPending}>
-              {save.isPending ? 'Saugoma…' : 'Išsaugoti'}
+              {save.isPending ? t('Saving…') : t('Save')}
             </button>
           </div>
         </form>

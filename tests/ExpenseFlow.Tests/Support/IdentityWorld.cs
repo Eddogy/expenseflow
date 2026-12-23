@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ExpenseFlow.Tests.Support;
 
-/// <summary>Tikras ASP.NET Core Identity su TestWorld DB; paskyros Id sutampa su FakeCurrentUser.UserId.</summary>
+/// <summary>The real ASP.NET Core Identity with the database of TestWorld; account Ids match FakeCurrentUser.UserId.</summary>
 public sealed class IdentityWorld : IDisposable
 {
     public const string Password = "Testas123!";
@@ -21,7 +21,7 @@ public sealed class IdentityWorld : IDisposable
         World = world;
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddSingleton(world.Db); // ta pati DB kaip servisų testuose
+        services.AddSingleton(world.Db); // the same database as in the service tests
         services.AddHttpContextAccessor();
         services.AddIdentity<IdentityUser, IdentityRole>(o =>
             {
@@ -35,9 +35,9 @@ public sealed class IdentityWorld : IDisposable
         services.AddSingleton<TimeProvider>(world.Time);
         services.AddScoped<ExpenseFlow.Application.Interfaces.IAppDbContext>(_ => world.Db);
         _provider = services.BuildServiceProvider();
-        // Vaidmenys sukuriami kaip paleidžiant programą, kitaip UserManager negalėtų jų priskirti
+        // The roles are created as at the start of the program, otherwise UserManager could not give them
         ExpenseFlow.Infrastructure.DatabaseInitializer.EnsureRolesAsync(_provider.GetRequiredService<RoleManager<IdentityRole>>()).GetAwaiter().GetResult();
-        // SignInManager reikia HttpContext (slapukų schemai); DefaultHttpContext pakanka slaptažodžio patikrai
+        // SignInManager needs an HttpContext (for the cookie scheme); DefaultHttpContext is enough to check a password
         _provider.GetRequiredService<IHttpContextAccessor>().HttpContext = new DefaultHttpContext { RequestServices = _provider };
     }
 
@@ -50,10 +50,10 @@ public sealed class IdentityWorld : IDisposable
 
     public AdminUserService Admin() => new(Users, World.Db, World.User, World.Audit, World.Time);
 
-    /// <summary>Sukuria paskyrą darbuotojui (el. paštas = darbuotojo) su nurodytais vaidmenimis ir susieja su juo.</summary>
+    /// <summary>Creates an account for an employee (the same email) with the given roles and links them.</summary>
     public async Task<IdentityUser> AddAccountAsync(Employee employee, params string[] roles)
     {
-        // Testų darbuotojų el. paštuose gali būti lietuviškų raidžių, kurių Identity naudotojo varde neleidžia
+        // The emails of test employees may have Lithuanian letters, which Identity does not allow in a user name
         var email = employee.Email.All(char.IsAscii) ? employee.Email : $"darbuotojas{employee.Id}@logitera.lt";
         var user = new IdentityUser { Id = $"user-{employee.Id}", UserName = email, Email = email };
         var created = await Users.CreateAsync(user, Password);

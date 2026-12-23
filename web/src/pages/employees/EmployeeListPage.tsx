@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { employeesQuery } from '../../api/queries.ts';
 import type { Employee } from '../../api/types.ts';
 import { ClickableRow } from '../../components/ClickableRow.tsx';
@@ -12,23 +13,24 @@ import { Pagination } from '../../components/Pagination.tsx';
 import { CatalogFilters } from '../../features/catalog/CatalogFilters.tsx';
 import { DEFAULT_PAGE_SIZE, useCatalogList } from '../../lib/useCatalogList.ts';
 
-// P16: darbuotojai su vadovu (R2). Turintis išlaidų netrinamas, tik deaktyvuojamas (R16); IBAN – tik peržiūroje.
+// Employees with their managers. A person with expenses cannot be deleted, only made inactive; the IBAN is only on the employee's page.
 
 const matches = (e: Employee, text: string) =>
   [`${e.firstName} ${e.lastName}`, e.email, e.department, e.position].some((field) => fold(field).includes(text));
 
 export function EmployeeListPage() {
+  const { t } = useTranslation();
   const query = useQuery(employeesQuery());
   const list = useCatalogList(query.data ?? [], matches);
 
   return (
     <>
       <PageHeader
-        title="Darbuotojai"
-        subtitle={list.total === list.all ? `Iš viso ${list.all}` : `Iš viso ${list.all}, rodoma ${list.total}`} /* „rodoma“ – tik filtruojant */
+        title={t('Employees')}
+        subtitle={list.total === list.all ? t('{{all}} in total', { all: list.all }) : t('{{all}} in total, {{total}} shown', { all: list.all, total: list.total })} /* "shown" only when filtering */
         actions={
           <Link to="/employees/new" className="btn btn-primary">
-            <Icon name="plus" /> Naujas darbuotojas
+            <Icon name="plus" /> {t('New employee')}
           </Link>
         }
       />
@@ -37,7 +39,7 @@ export function EmployeeListPage() {
       <CatalogFilters
         search={list.search}
         show={list.show}
-        placeholder="Vardas, el. paštas, skyrius arba pareigos"
+        placeholder={t('Name, email, department or position')}
         onSearch={list.setSearch}
         onShow={list.setShow}
       />
@@ -46,20 +48,20 @@ export function EmployeeListPage() {
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
 
       {query.isSuccess && (list.total === 0 ? (
-        <Empty>Pagal pasirinktus filtrus darbuotojų nerasta. Pakeiskite paiešką arba „Rodyti“.</Empty>
+        <Empty>{t('No employees match. Change the search or "Show".')}</Empty>
       ) : (
         <>
-          <div className="table-wrap" role="region" aria-label="Darbuotojų lentelė">
+          <div className="table-wrap" role="region" aria-label={t('Employee table')}>
             <table className="data">
               <thead>
                 <tr>
-                  <th scope="col">Vardas, pavardė</th>
-                  <th scope="col">El. paštas</th>
-                  <th scope="col">Telefonas</th>
-                  <th scope="col">Pareigos</th>
-                  <th scope="col">Skyrius</th>
-                  <th scope="col">Vadovas</th>
-                  <th scope="col">Būsena</th>
+                  <th scope="col">{t('Name and surname')}</th>
+                  <th scope="col">{t('Email')}</th>
+                  <th scope="col">{t('Phone')}</th>
+                  <th scope="col">{t('Position')}</th>
+                  <th scope="col">{t('Department')}</th>
+                  <th scope="col">{t('Manager')}</th>
+                  <th scope="col">{t('Status')}</th>
                 </tr>
               </thead>
               <tbody>

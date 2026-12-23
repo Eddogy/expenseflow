@@ -1,6 +1,6 @@
 namespace ExpenseFlow.Application.Entities;
 
-/// <summary>Projektas su biudžetu ir laikotarpiu. Kiekviena išlaida priskiriama projektui.</summary>
+/// <summary>A project with a budget and a period. Every expense belongs to a project.</summary>
 public class Project : AuditableEntity
 {
     public string Code { get; set; } = string.Empty;
@@ -9,12 +9,12 @@ public class Project : AuditableEntity
 
     public decimal BudgetLimit { get; set; }
     public DateOnly StartDate { get; set; }
-    public DateOnly? EndDate { get; set; } // null – projektas neterminuotas
+    public DateOnly? EndDate { get; set; } // null: the project has no end date
     public bool IsActive { get; set; } = true;
 
     public int ManagerId { get; set; }
     public Employee Manager { get; set; } = null!;
 
-    /// <summary>Ar data patenka į projekto laikotarpį (pabaiga gali būti nenurodyta).</summary>
+    /// <summary>Is the date within the period of the project (there may be no end)?</summary>
     public bool Covers(DateOnly date) => date >= StartDate && (EndDate is null || date <= EndDate);
 }

@@ -1,9 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
-// Naršyklės testai su tikru API ir laikina duomenų baze (reikia Docker).
+// Browser tests with the real API and a temporary database (Docker is needed).
 export default defineConfig({
   testDir: './e2e',
-  // Testai keičia tą pačią duomenų bazę, todėl vykdomi iš eilės.
+  // The tests change the same database, so they run one after another.
   fullyParallel: false,
   workers: 1,
   retries: 0,
@@ -12,9 +12,9 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: 'http://localhost:5173',
-    // Naudojama įdiegta Edge, kad nereikėtų atsisiųsti atskiros naršyklės.
+    // The installed Edge is used, so there is no separate browser to download.
     channel: 'msedge',
-    locale: 'lt-LT',
+    locale: 'en-GB', // one test switches to Lithuanian itself
     timezoneId: 'Europe/Vilnius',
     viewport: { width: 1280, height: 800 },
     screenshot: 'only-on-failure',

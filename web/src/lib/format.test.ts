@@ -1,21 +1,21 @@
-import { describe, expect, it } from 'vitest';
-import { plural } from './format.ts';
+import { afterEach, describe, expect, it } from 'vitest';
+import { chooseLanguage } from '../i18n/index.ts';
+import { formatMoney, formatRoundMoney } from './format.ts';
 
-// Lietuviška daugiskaita: 1 išlaida, 2–9 išlaidos, 0 ir 10–20 išlaidų, 21 išlaida…
-describe('plural', () => {
-  const forms = ['išlaida', 'išlaidos', 'išlaidų'] as const;
-  it.each([
-    [1, '1 išlaida'],
-    [2, '2 išlaidos'],
-    [9, '9 išlaidos'],
-    [0, '0 išlaidų'],
-    [10, '10 išlaidų'],
-    [11, '11 išlaidų'],
-    [15, '15 išlaidų'],
-    [21, '21 išlaida'],
-    [22, '22 išlaidos'],
-    [112, '112 išlaidų'],
-  ])('%i → %s', (n, expected) => {
-    expect(plural(n, forms)).toBe(expected);
+// Intl puts no-break spaces between the number and the sign; ordinary spaces make the expectations readable
+const plain = (text: string) => text.replace(/\s/g, ' ');
+
+describe('amounts follow the language', () => {
+  afterEach(() => chooseLanguage('en'));
+
+  it('English', () => {
+    expect(formatMoney(1234.5)).toBe('€1,234.50');
+    expect(formatRoundMoney(1234.5)).toBe('€1,235');
+  });
+
+  it('Lithuanian', () => {
+    chooseLanguage('lt');
+    expect(plain(formatMoney(1234.5))).toBe('1 234,50 €');
+    expect(plain(formatRoundMoney(1234.5))).toBe('1 235 €');
   });
 });

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { api, ensureOk } from '../../api/client.ts';
 import { ApiError, errorMessage } from '../../api/errors.ts';
 import { approvalQueueQuery, expenseQuery } from '../../api/queries.ts';
@@ -15,7 +16,7 @@ import { formatMoney } from '../../lib/format.ts';
 import { useIdParam } from '../../lib/params.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
 
-// P9: vadovo sprendimas. Siunčiame matytą rowVersion – jei išlaidą pakeitė kitas, serveris grąžina 409 (R17).
+// The manager's decision. We send the rowVersion the manager saw: if somebody has changed the expense, the server answers 409.
 export function ApprovalDecisionPage() {
   const id = useIdParam();
   if (id === null) return <NotFoundPage />;
@@ -30,20 +31,21 @@ function LoadedDecision({ id }: { id: number }) {
     return 'status' in expense.error && expense.error.status === 404 ? <NotFoundPage /> : <ErrorNotice error={expense.error} onRetry={() => void expense.refetch()} />;
   }
   if (queue.isError) return <ErrorNotice error={queue.error} onRetry={() => void queue.refetch()} />;
-  // Įspėjimus apskaičiavo serveris eilės užklausoje; jei išlaidos eilėje nėra – spręsti negalima
+  // The server calculated the warnings with the queue; if the expense is not in the queue, it cannot be decided
   const inQueue = queue.data.find((q) => q.id === id);
   return <DecisionView expense={expense.data} warnings={inQueue?.warnings ?? []} canDecide={inQueue !== undefined && expense.data.permissions.canApprove} />;
 }
 
 function DecisionView({ expense, warnings, canDecide }: { expense: ExpenseDetailsDto; warnings: readonly { code: string; message: string }[]; canDecide: boolean }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const personId = usePersonId(); // savo išlaidos tvirtinti negalima (R11)
+  const personId = usePersonId(); // nobody can approve their own expense
   const [comment, setComment] = useState('');
   const [commentError, setCommentError] = useState<string | null>(null);
   const hasReceipt = expense.receipts.length > 0;
 
-  // Po konflikto (409) atsisiunčiame naujausius duomenis
+  // After a conflict (409) load the latest data
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: ['expense', expense.id] }),
@@ -59,21 +61,21 @@ function DecisionView({ expense, warnings, canDecide }: { expense: ExpenseDetail
           : api.POST('/api/v1/approvals/{expenseId}/reject', { params: { path: { expenseId: expense.id } }, body: { comment: comment.trim(), rowVersion: expense.rowVersion } }),
       ),
     onSuccess: async (_data, decision) => {
-      // Eilės neatnaujiname: išlaida joje sklandžiai išnyksta ({ leaving }), o eilė atsinaujina po animacijos
+      // The queue is not refreshed: the expense fades out of it ({ leaving }), and the queue refreshes after the animation
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['expense', expense.id] }),
         queryClient.invalidateQueries({ queryKey: ['expenses'] }),
       ]);
-      void navigate('/approvals', { state: { flash: decision === 'approve' ? `Išlaida #${expense.id} patvirtinta.` : `Išlaida #${expense.id} atmesta.`, leaving: expense.id } });
+      void navigate('/approvals', { state: { flash: decision === 'approve' ? t('Expense #{{id}} approved.', { id: expense.id }) : t('Expense #{{id}} rejected.', { id: expense.id }), leaving: expense.id } });
     },
   });
 
   function reject() {
-    // R4: atmetant komentaras privalomas (serveris tikrina dar kartą)
+    // A rejection needs a comment (the server checks it again)
     const length = comment.trim().length;
     if (length < 5 || length > 300) {
-      setCommentError('Atmetimo priežastis – nuo 5 iki 300 ženklų.');
-      // Laukas gali būti už ekrano – perkėlus žymeklį naršyklė pati jį atslenka
+      setCommentError(t('The reason must be 5 to 300 characters long.'));
+      // The field may be off the screen: the browser scrolls to it when it gets the cursor
       document.getElementById('comment')?.focus();
       return;
     }
@@ -86,16 +88,16 @@ function DecisionView({ expense, warnings, canDecide }: { expense: ExpenseDetail
   return (
     <>
       <Link to="/approvals" className="back-link">
-        <span aria-hidden="true">←</span> Tvirtinimo eilė
+        <span aria-hidden="true">←</span> {t('Approval queue')}
       </Link>
 
-      {/* Kas ir kiek – sprendimo juostoje apačioje, todėl paantraštės nereikia */}
-      <PageHeader title={`Sprendimas dėl išlaidos #${expense.id}`} />
+      {/* Who and how much is in the decision bar at the bottom, so no subtitle is needed */}
+      <PageHeader title={t('Decision on expense #{{id}}', { id: expense.id })} />
 
-      {/* Įspėjimai netrukdo tvirtinti – sprendžia žmogus */}
+      {/* Warnings do not block the approval: the person decides */}
       <WarningList warnings={warnings} />
 
-      {/* Tas pats vaizdas kaip darbuotojo puslapyje; komentaras – dar vienas skyrius po dokumentu */}
+      {/* The same view as on the employee's page; the comment is one more section after the document */}
       <ExpenseOverview
         expense={expense}
         isOwn={false}
@@ -103,16 +105,16 @@ function DecisionView({ expense, warnings, canDecide }: { expense: ExpenseDetail
       >
         {canDecide && (
           <section className="decision" aria-labelledby="decision-title">
-            <h2 id="decision-title">Jūsų sprendimas</h2>
+            <h2 id="decision-title">{t('Your decision')}</h2>
             {decide.isError && (
-              <Notice kind="danger" title="Sprendimas neišsaugotas">
+              <Notice kind="danger" title={t('The decision was not saved')}>
                 {errorMessage(decide.error)}
-                {/* 409: išlaidą ką tik pakeitė kitas – reikia naujausių duomenų */}
+                {/* 409: somebody has just changed the expense, so the latest data is needed */}
                 {conflict && (
                   <>
                     {' '}
                     <button type="button" className="btn btn-ghost" onClick={() => { decide.reset(); void refresh(); }}>
-                      Atnaujinti
+                      {t('Refresh')}
                     </button>
                   </>
                 )}
@@ -121,7 +123,7 @@ function DecisionView({ expense, warnings, canDecide }: { expense: ExpenseDetail
 
             <div className="field">
               <label htmlFor="comment" className="field-label">
-                Komentaras
+                {t('Comment')}
               </label>
               <textarea
                 id="comment"
@@ -138,10 +140,10 @@ function DecisionView({ expense, warnings, canDecide }: { expense: ExpenseDetail
                   {commentError}
                 </p>
               )}
-              {/* Paaiškinimas – tik kol nėra klaidos, nes ji sako tą patį */}
+              {/* The explanation is shown only while there is no error, because the error says the same */}
               {!commentError && (
                 <p id="comment-hint" className="field-hint">
-                  Atmetant komentaras privalomas (5–300 ženklų), kad darbuotojas žinotų, ką taisyti. Tvirtinant jo rašyti nebūtina.
+                  {t('Needed when rejecting (5–300 characters), so the employee knows what to correct. Optional when approving.')}
                 </p>
               )}
             </div>
@@ -151,35 +153,35 @@ function DecisionView({ expense, warnings, canDecide }: { expense: ExpenseDetail
 
       {canDecide ? (
         <>
-          {/* Juosta prilimpa apačioje, kad mygtukai būtų matomi neslinkus; be dokumento tvirtinti negalima (R3) */}
-          <div className="action-bar" role="group" aria-label="Sprendimas">
+          {/* The bar sticks to the bottom, so the buttons are visible without scrolling; without a document it cannot be approved */}
+          <div className="action-bar" role="group" aria-label={t('Decision')}>
             <p className="action-bar-summary">
               <b>#{expense.id}</b> {expense.employeeName} – {formatMoney(expense.amount)}
-              {!hasReceipt && <span className="text-danger">Be dokumento patvirtinti negalima</span>}
+              {!hasReceipt && <span className="text-danger">{t('It cannot be approved without a document')}</span>}
             </p>
-            {/* „Atšaukti“ – tylus mygtukas: tai ne sprendimas, o pasitraukimas */}
+            {/* "Cancel" is a quiet button: it is not a decision, it is stepping back */}
             <Link to="/approvals" className="btn btn-quiet">
-              Atšaukti
+              {t('Cancel')}
             </Link>
-            {/* Tie patys ženklai kaip būsenose */}
+            {/* The same marks as in the statuses */}
             <button type="button" className="btn btn-danger" disabled={decide.isPending} onClick={reject}>
               <Icon name="close" />
-              Atmesti
+              {t('Reject')}
             </button>
             <button type="button" className="btn btn-primary" disabled={!hasReceipt || decide.isPending} onClick={() => decide.mutate('approve')}>
               <Icon name="approve" />
-              Patvirtinti
+              {t('Approve')}
             </button>
           </div>
         </>
       ) : (
-        // Tiksli priežastis: savo išlaida (R11), jau nuspręsta arba ne jo pavaldinys
+        // The exact reason: their own expense, already decided, or not from their team
         <Notice kind="warning">
           {expense.employeeId === personId
-            ? 'Savo išlaidos tvirtinti negalite – ją tvirtina jūsų vadovas.'
-            : expense.status !== 'Pateikta'
-              ? 'Dėl šios išlaidos jau nuspręsta.'
-              : 'Šią išlaidą tvirtina kito darbuotojo vadovas.'}
+            ? t('You cannot approve your own expense. Your manager does that.')
+            : expense.status !== 'Submitted'
+              ? t('This expense has already been decided.')
+              : t("Another employee's manager approves this expense.")}
         </Notice>
       )}
     </>

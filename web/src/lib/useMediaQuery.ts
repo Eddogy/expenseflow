@@ -1,8 +1,8 @@
 import { useCallback, useSyncExternalStore } from 'react';
 
-// Ar galioja CSS @media sąlyga; komponentas persipiešia, kai ji pasikeičia.
+// Does a CSS @media condition hold? The component is drawn again when that changes.
 export function useMediaQuery(query: string): boolean {
-  // Stabili funkcija, kad React nepersiregistruotų kiekvieną piešimą
+  // A stable function, so that React does not subscribe again on every render
   const subscribe = useCallback(
     (notify: () => void) => {
       const list = matchMedia(query);

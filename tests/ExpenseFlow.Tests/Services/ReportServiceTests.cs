@@ -6,7 +6,7 @@ using ExpenseFlow.Tests.Support;
 
 namespace ExpenseFlow.Tests.Services;
 
-// Skyriaus suvestinė vadovui ir mėnesio ataskaita buhalteriui; visos išlaidos – 2026 m. rugsėjį.
+// The team report for a manager and the monthly report for the accountant; all expenses are in September 2026.
 public class ReportServiceTests
 {
     private static Expense Approved(TestWorld w, Employee? author = null, ExpenseDetails? details = null)
@@ -21,23 +21,23 @@ public class ReportServiceTests
     public async Task DepartmentSummary_CountsByStatus_AndSeparatesApprovedFromPaid()
     {
         using var w = new TestWorld();
-        w.AddExpense(details: w.Details(amount: 10m, receipt: "CK-1")); // Pateikta
-        Approved(w, details: w.Details(amount: 20m, receipt: "CK-2")); // Patvirtinta
+        w.AddExpense(details: w.Details(amount: 10m, receipt: "CK-1")); // submitted
+        Approved(w, details: w.Details(amount: 20m, receipt: "CK-2")); // approved
         var paid = Approved(w, details: w.Details(amount: 30m, receipt: "CK-3"));
-        paid.MarkPaid(w.Accountant.Id, "PAV-1", TestWorld.Now.UtcDateTime); // Apmokėta
+        paid.MarkPaid(w.Accountant.Id, "PAV-1", TestWorld.Now.UtcDateTime); // Paid
         var rejected = w.AddExpense(details: w.Details(amount: 40m, receipt: "CK-4"));
-        rejected.Reject(w.Manager.Id, "Netinka", TestWorld.Now.UtcDateTime); // Atmesta
-        w.AddExpense(w.Accountant, w.Details(amount: 50m, receipt: "CK-5")); // ne Eglės pavaldinio – nematoma (R2)
+        rejected.Reject(w.Manager.Id, "Netinka", TestWorld.Now.UtcDateTime); // rejected
+        w.AddExpense(w.Accountant, w.Details(amount: 50m, receipt: "CK-5")); // not from Eglė's team: not visible
         w.Db.SaveChanges();
 
-        w.LoginAs(w.Manager, AppRoles.Vadovas);
+        w.LoginAs(w.Manager, AppRoles.Manager);
         var summary = await w.ReportService().GetDepartmentSummaryAsync(2026, CancellationToken.None);
 
         var row = Assert.Single(summary.Rows);
         Assert.Equal(w.Worker.Id, row.EmployeeId);
         Assert.Equal(9, row.Month);
         Assert.Equal((1, 1, 1, 1), (row.SubmittedCount, row.ApprovedCount, row.PaidCount, row.RejectedCount));
-        Assert.Equal(60m, summary.TotalAmount); // be atmestos
+        Assert.Equal(60m, summary.TotalAmount); // without the rejected one
         Assert.Equal(20m, summary.ApprovedAmount);
         Assert.Equal(30m, summary.PaidAmount);
     }
@@ -46,7 +46,7 @@ public class ReportServiceTests
     public async Task DepartmentSummary_Employee_Forbidden()
     {
         using var w = new TestWorld();
-        w.LoginAs(w.Worker, AppRoles.Darbuotojas);
+        w.LoginAs(w.Worker, AppRoles.Employee);
         await Assert.ThrowsAsync<ForbiddenException>(() => w.ReportService().GetDepartmentSummaryAsync(2026, CancellationToken.None));
     }
 
@@ -60,39 +60,39 @@ public class ReportServiceTests
         Approved(w, details: w.Details(amount: 10m, receipt: "CK-1"));
         Approved(w, details: w.Details(amount: 20m, receipt: "CK-2"));
         Approved(w, w.Colleague, w.Details(amount: 30m, receipt: "CK-3"));
-        w.AddExpense(w.Colleague, w.Details(amount: 40m, receipt: "CK-4")); // Pateikta – į ataskaitą nepatenka
+        w.AddExpense(w.Colleague, w.Details(amount: 40m, receipt: "CK-4")); // Submitted: does not get into the report
 
-        w.LoginAs(w.Accountant, AppRoles.Buhalteris);
+        w.LoginAs(w.Accountant, AppRoles.Accountant);
         var report = await w.ReportService().GetMonthlyAsync(2026, 9, CancellationToken.None);
 
         Assert.Equal(["Logistika", "Pardavimai"], report.Departments.Select(d => d.Department));
         var worker = Assert.Single(report.Departments[1].Employees);
         Assert.Equal((2, 30m), (worker.ExpenseCount, worker.Amount));
         Assert.Equal(60m, report.TotalAmount);
-        Assert.Equal(report.TotalAmount, report.Departments.Sum(d => d.Amount)); // suvestinė sutampa su lentele
+        Assert.Equal(report.TotalAmount, report.Departments.Sum(d => d.Amount)); // the summary matches the table
     }
 
     [Fact]
     public async Task Monthly_DeductibleVat_OnlyForVatInvoices()
     {
         using var w = new TestWorld();
-        Approved(w, details: w.Details(amount: 121m, receipt: "CK-1")); // kasos kvitas → 0
-        var invoice = w.Details(amount: 121m, receipt: "SF-1") with { DocumentType = DocumentType.PvmSaskaitaFaktura };
+        Approved(w, details: w.Details(amount: 121m, receipt: "CK-1")); // a till receipt → 0
+        var invoice = w.Details(amount: 121m, receipt: "SF-1") with { DocumentType = DocumentType.VatInvoice };
         Approved(w, details: invoice);
 
-        w.LoginAs(w.Accountant, AppRoles.Buhalteris);
+        w.LoginAs(w.Accountant, AppRoles.Accountant);
         var report = await w.ReportService().GetMonthlyAsync(2026, 9, CancellationToken.None);
 
         Assert.Equal(2, report.Rows.Count);
-        Assert.Equal(0m, report.Rows.Single(r => r.DocumentType == DocumentType.KasosKvitas).DeductibleVat);
-        Assert.Equal(21m, report.Rows.Single(r => r.DocumentType == DocumentType.PvmSaskaitaFaktura).DeductibleVat);
+        Assert.Equal(0m, report.Rows.Single(r => r.DocumentType == DocumentType.CashReceipt).DeductibleVat);
+        Assert.Equal(21m, report.Rows.Single(r => r.DocumentType == DocumentType.VatInvoice).DeductibleVat);
     }
 
     [Fact]
-    public async Task Monthly_Manager_Forbidden() // mėnesio ataskaita – tik buhalteriui
+    public async Task Monthly_Manager_Forbidden() // the monthly report is only for the accountant
     {
         using var w = new TestWorld();
-        w.LoginAs(w.Manager, AppRoles.Vadovas);
+        w.LoginAs(w.Manager, AppRoles.Manager);
         await Assert.ThrowsAsync<ForbiddenException>(() => w.ReportService().GetMonthlyAsync(2026, 9, CancellationToken.None));
     }
 
@@ -100,7 +100,7 @@ public class ReportServiceTests
     public async Task Monthly_InvalidMonth_Throws()
     {
         using var w = new TestWorld();
-        w.LoginAs(w.Accountant, AppRoles.Buhalteris);
+        w.LoginAs(w.Accountant, AppRoles.Accountant);
         await Assert.ThrowsAsync<BusinessRuleException>(() => w.ReportService().GetMonthlyAsync(2026, 13, CancellationToken.None));
     }
 
@@ -109,7 +109,7 @@ public class ReportServiceTests
     {
         using var w = new TestWorld();
         Approved(w);
-        w.LoginAs(w.Accountant, AppRoles.Buhalteris);
+        w.LoginAs(w.Accountant, AppRoles.Accountant);
 
         var file = await w.ReportService().GetMonthlyPdfAsync(2026, 9, CancellationToken.None);
 
@@ -123,7 +123,7 @@ public class ReportServiceTests
     public async Task Export_UnknownFormat_IsNotFound()
     {
         using var w = new TestWorld();
-        w.LoginAs(w.Accountant, AppRoles.Buhalteris);
+        w.LoginAs(w.Accountant, AppRoles.Accountant);
         await Assert.ThrowsAsync<NotFoundException>(() => w.ReportService().ExportMonthlyAsync(2026, 9, "json", CancellationToken.None));
     }
 }

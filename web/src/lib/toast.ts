@@ -1,4 +1,4 @@
-// Trumpi pranešimai apačioje; atskirai nuo komponento, kad veiktų Fast Refresh.
+// Short messages at the bottom; apart from the component, so that Fast Refresh works.
 
 export type ToastKind = 'success' | 'danger';
 
@@ -11,13 +11,13 @@ export interface ToastMessage {
 let listener: ((toast: ToastMessage) => void) | null = null;
 let counter = 0;
 
-/** Parodo pranešimą apačioje, pvz., po veiksmo, kai puslapis nesikeičia. */
+/** Shows a message at the bottom, e.g. after an action that does not change the page. */
 export function showToast(text: string, kind: ToastKind = 'success') {
   counter += 1;
   listener?.({ id: counter, text, kind });
 }
 
-/** ToastHost užsiregistruoja kaip gavėjas; grąžina atsijungimo funkciją. */
+/** ToastHost registers itself as the receiver; returns a function that disconnects it. */
 export function listenToasts(show: (toast: ToastMessage) => void): () => void {
   listener = show;
   return () => {

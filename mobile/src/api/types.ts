@@ -1,6 +1,6 @@
 import type { components } from './schema';
 
-// Tipai iš sugeneruoto OpenAPI aprašo (schema.d.ts).
+// Types from the generated OpenAPI description (schema.d.ts).
 type Schemas = components['schemas'];
 
 export type ExpenseStatus = Schemas['ExpenseStatus'];

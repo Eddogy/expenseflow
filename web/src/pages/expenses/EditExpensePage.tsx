@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client.ts';
 import { expenseFormLookupsQuery, expenseQuery } from '../../api/queries.ts';
 import type { ExpenseDetailsDto, ExpenseFormLookups } from '../../api/types.ts';
@@ -12,8 +13,8 @@ import { todayLt } from '../../lib/dates.ts';
 import { useIdParam } from '../../lib/params.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
 
-// P7: taisyti gali tik autorius, kol išlaida „Pateikta“ arba „Atmesta“ (R1). Siunčiama ir matyta versija –
-// jei išlaidą tuo metu pakeitė kitas, serveris atsako 409 (R17).
+// Only the author can correct an expense while it is "Submitted" or "Rejected". The version they saw is sent too:
+// if somebody has changed the expense in the meantime, the server answers 409.
 export function EditExpensePage() {
   const id = useIdParam();
   if (id === null) return <NotFoundPage />;
@@ -25,7 +26,7 @@ function LoadedEdit({ id }: { id: number }) {
   const lookups = useQuery(expenseFormLookupsQuery());
   if (expense.isPending || lookups.isPending) return <Loading />;
   if (expense.isError) {
-    // 404 – nėra tokios arba svetima išlaida
+    // 404 – there is no such expense, or it is somebody else's
     return 'status' in expense.error && expense.error.status === 404 ? <NotFoundPage /> : <ErrorNotice error={expense.error} onRetry={() => void expense.refetch()} />;
   }
   if (lookups.isError) return <ErrorNotice error={lookups.error} onRetry={() => void lookups.refetch()} />;
@@ -33,6 +34,7 @@ function LoadedEdit({ id }: { id: number }) {
 }
 
 function EditView({ expense, lookups }: { expense: ExpenseDetailsDto; lookups: ExpenseFormLookups }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [today] = useState(todayLt);
@@ -43,23 +45,23 @@ function EditView({ expense, lookups }: { expense: ExpenseDetailsDto; lookups: E
       unwrap(api.PUT('/api/v1/expenses/{id}', { params: { path: { id: expense.id } }, body: { expense: request, rowVersion: expense.rowVersion } })),
     onSuccess: async () => {
       await Promise.all([queryClient.invalidateQueries({ queryKey: ['expense', expense.id] }), queryClient.invalidateQueries({ queryKey: ['expenses'] })]);
-      void navigate(back, { state: { flash: 'Pakeitimai išsaugoti.' } });
+      void navigate(back, { state: { flash: t('Changes saved.') } });
     },
   });
 
-  // Teisę nusprendžia serveris: patvirtintos ar apmokėtos išlaidos taisyti negalima
+  // The server decides who may edit: an approved or paid expense cannot be changed
   if (!expense.permissions.canEdit) {
     return (
       <>
-        <PageHeader title={`Išlaida #${expense.id}`} />
+        <PageHeader title={t('Expense #{{id}}', { id: expense.id })} />
         <Empty>
-          Šios išlaidos taisyti negalima. <Link to={back}>Grįžti į išlaidą</Link>
+          {t('This expense cannot be edited.')} <Link to={back}>{t('Back to the expense')}</Link>
         </Empty>
       </>
     );
   }
 
-  // Neaktyvus pardavėjas ar projektas, jau esantis šioje išlaidoje, paliekamas sąraše (R16)
+  // A vendor or project that is no longer active stays in the list if this expense already uses it
   const vendors = lookups.vendors.some((v) => v.id === expense.vendorId)
     ? lookups.vendors
     : [...lookups.vendors, { id: expense.vendorId, name: expense.vendorName, vatCode: expense.vendorVatCode, category: expense.category }];
@@ -70,9 +72,9 @@ function EditView({ expense, lookups }: { expense: ExpenseDetailsDto; lookups: E
   return (
     <>
       <Link to={back} className="back-link">
-        <span aria-hidden="true">←</span> Išlaida #{expense.id}
+        <span aria-hidden="true">←</span> {t('Expense #{{id}}', { id: expense.id })}
       </Link>
-      <PageHeader title={`Išlaidos #${expense.id} taisymas`} subtitle="Laukai, pažymėti *, privalomi." />
+      <PageHeader title={t('Edit expense #{{id}}', { id: expense.id })} subtitle={t('Fields marked * are required.')} />
       <ExpenseForm
         defaultValues={expenseFormFromDetails(expense)}
         expenseId={expense.id}
@@ -81,12 +83,12 @@ function EditView({ expense, lookups }: { expense: ExpenseDetailsDto; lookups: E
         today={today}
         hireDate={lookups.hireDate}
         originalDate={expense.expenseDate}
-        submitLabel={expense.status === 'Atmesta' ? 'Išsaugoti ir pateikti iš naujo' : 'Išsaugoti'}
+        submitLabel={expense.status === 'Rejected' ? t('Save and submit again') : t('Save')}
         cancelTo={back}
         onSubmit={(request) => save.mutateAsync(request)}
         note={
-          expense.status === 'Atmesta' && (
-            <p className="field-hint">Išsaugojus išlaida vėl bus „Pateikta“ ir grįš vadovui; ankstesnis atmetimas liks istorijoje.</p>
+          expense.status === 'Rejected' && (
+            <p className="field-hint">{t('After saving, the expense is submitted to your manager again. The earlier rejection stays in the history.')}</p>
           )
         }
       />

@@ -1,10 +1,10 @@
-// Netikras serveris testams: `route('POST /api/v1/auth/refresh', ...)` nurodo, ką atsakyti.
+// A fake server for tests: `route('POST /api/v1/auth/refresh', ...)` says what to answer.
 
 export interface RecordedCall {
-  /** „POST /api/v1/auth/refresh“ */
+  /** "POST /api/v1/auth/refresh" */
   key: string;
   authorization: string | null;
-  /** JSON kūnas (jei buvo), kitaip undefined. */
+  /** The JSON body (if there was one), otherwise undefined. */
   body: unknown;
 }
 
@@ -21,7 +21,7 @@ export const fetchMock = jest.fn(async (input: RequestInfo | URL, init?: Request
   try {
     body = text ? JSON.parse(text) : undefined;
   } catch {
-    body = undefined; // pvz., multipart/form-data
+    body = undefined; // e.g. multipart/form-data
   }
   recorded.push({ key, authorization: request.headers.get('Authorization'), body });
 
@@ -29,7 +29,7 @@ export const fetchMock = jest.fn(async (input: RequestInfo | URL, init?: Request
   if (!handler) throw new Error(`Bandyme nenurodytas atsakymas į ${key}.`);
   return handler(request, body);
 });
-// Testuose šį modulį importuoti pirmą: openapi-fetch pasiima globalų fetch, kai kuriamas klientas.
+// Tests must import this module first: openapi-fetch takes the global fetch at the moment the client is created.
 globalThis.fetch = fetchMock as typeof fetch;
 
 export function route(key: string, handler: Handler): void {
@@ -40,7 +40,7 @@ export function callsTo(key: string): RecordedCall[] {
   return recorded.filter((call) => call.key === key);
 }
 
-/** Išvalo maršrutus ir įrašus. Pirma palaukia, kol baigsis ankstesnio bandymo fono užklausos (pvz., žetono atšaukimas). */
+/** Clears the routes and the records. First waits for the background requests of the previous test (e.g. revoking a token). */
 export async function resetFetchMock(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
   routes.clear();

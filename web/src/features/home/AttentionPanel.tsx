@@ -1,34 +1,37 @@
 import { Link, useLocation } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { t } from '../../i18n/index.ts';
 import type { AttentionItem } from '../../api/types.ts';
 import { cameFrom } from '../../lib/backTarget.ts';
 import { formatMoney } from '../../lib/format.ts';
 
-// „Reikia jūsų dėmesio“: įrašai, laukiantys šio žmogaus veiksmo; sąrašą sudaro serveris.
+// "Needs your attention": items waiting for this person's action; the server makes the list.
 
-const LIMIT = 5; // pradžia turi likti trumpa – pilni sąrašai savuose puslapiuose
+const LIMIT = 5; // home must stay short, the full lists are on their own pages
 
-// Veiksmas pagal įrašo rūšį (p – apmokėti, f – pataisyti), ne pagal adresą
+// The action depends on the kind of the item (p – pay, f – correct), not on the address
 function actionFor(item: AttentionItem): string {
-  if (item.key.startsWith('p')) return 'Apmokėti';
-  if (item.key.startsWith('f')) return 'Taisyti';
+  if (item.key.startsWith('p')) return t('Pay');
+  if (item.key.startsWith('f')) return t('Edit');
   const to = item.to;
-  if (to.startsWith('/approvals')) return 'Spręsti';
-  if (to.startsWith('/payments')) return 'Apmokėti';
-  if (to.startsWith('/admin')) return 'Aktyvuoti';
-  return 'Taisyti';
+  if (to.startsWith('/approvals')) return t('Decide');
+  if (to.startsWith('/payments')) return t('Pay');
+  if (to.startsWith('/admin')) return t('Activate');
+  return t('Edit');
 }
 
 export function AttentionPanel({ items }: { items: readonly AttentionItem[] }) {
-  const location = useLocation(); // atidarytas įrašas žinos, kur grąžinti „← Atgal“
+  const { t } = useTranslation();
+  const location = useLocation(); // the opened item will know where "← Back" leads
   return (
     <section className="home-card" aria-labelledby="home-attention">
       <div className="home-card-head">
-        <h2 id="home-attention">Reikia jūsų dėmesio</h2>
+        <h2 id="home-attention">{t('Needs your attention')}</h2>
         {items.length > 0 && <span className="home-card-count">{items.length}</span>}
       </div>
       {items.length === 0 ? (
-        // Tuščia vieta atrodytų kaip klaida – sakome aiškiai, kad viskas gerai
-        <p className="home-empty">Šiuo metu nieko nereikia – viskas sutvarkyta.</p>
+        // An empty space would look like an error, so we say clearly that all is well
+        <p className="home-empty">{t('Nothing right now – all done.')}</p>
       ) : (
         <ul className="attention-list">
           {items.slice(0, LIMIT).map((item) => (
@@ -47,7 +50,7 @@ export function AttentionPanel({ items }: { items: readonly AttentionItem[] }) {
           ))}
         </ul>
       )}
-      {items.length > LIMIT && <p className="home-card-foot">Rodoma {LIMIT} seniausių iš {items.length}.</p>}
+      {items.length > LIMIT && <p className="home-card-foot">{t('Showing the {{limit}} oldest of {{count}}.', { limit: LIMIT, count: items.length })}</p>}
     </section>
   );
 }

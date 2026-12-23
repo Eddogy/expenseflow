@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { api, ensureOk, unwrap } from '../../api/client.ts';
 import { ApiError, errorMessage } from '../../api/errors.ts';
 import { projectQuery } from '../../api/queries.ts';
@@ -14,33 +15,34 @@ import { formatDate, formatMoney } from '../../lib/format.ts';
 import { useIdParam } from '../../lib/params.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
 
-// Projekto peržiūra: duomenys, biudžetas ir išlaidos. Projektas su išlaidomis netrinamas, tik deaktyvuojamas (R16).
+// One project: its data, budget and expenses. A project with expenses cannot be deleted, only made inactive.
 export function ProjectDetailsPage() {
+  const { t } = useTranslation();
   const id = useIdParam();
-  // Projektus tvarko tik buhalteris; administratorius juos tik peržiūri (P14), todėl mygtukų nemato
-  const canEdit = useRole() === 'Buhalteris';
+  // Only the accountant manages projects; the administrator just looks and sees no buttons
+  const canEdit = useRole() === 'Accountant';
   const projectId = id ?? 0;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  // enabled: neteisingam adresui (/projects/abc) užklausos nesiunčiame
+  // enabled: for a wrong address (/projects/abc) no request is sent
   const query = useQuery({ ...projectQuery(projectId), enabled: id !== null });
 
-  // Po pakeitimo „invaliduojame“ talpyklą: sąrašas ir šis puslapis atsisiunčia naujus duomenis
+  // After a change the cache is invalidated: the list and this page load new data
   const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ['projects'] }), queryClient.invalidateQueries({ queryKey: ['project'] })]);
 
   const remove = useMutation({
     mutationFn: () => ensureOk(api.DELETE('/api/v1/projects/{id}', { params: { path: { id: projectId } } })),
     onSuccess: async () => {
       await refresh();
-      void navigate('/projects', { state: { flash: 'Projektas ištrintas.' } });
+      void navigate('/projects', { state: { flash: t('Project deleted.') } });
     },
   });
 
   const deactivate = useMutation({
-    // PUT keičia visus laukus, todėl siunčiame esamus duomenis su isActive = false
+    // PUT changes all fields, so the current data is sent with isActive = false
     mutationFn: () => {
       const p = query.data;
-      if (!p) throw new Error('Projektas neįkeltas.');
+      if (!p) throw new Error(t('The project is not loaded.'));
       return unwrap(
         api.PUT('/api/v1/projects/{id}', {
           params: { path: { id: projectId } },
@@ -50,7 +52,7 @@ export function ProjectDetailsPage() {
     },
     onSuccess: async () => {
       await refresh();
-      void navigate(`/projects/${projectId}`, { state: { flash: 'Projektas deaktyvuotas.' } });
+      void navigate(`/projects/${projectId}`, { state: { flash: t('Project deactivated.') } });
     },
   });
 
@@ -65,7 +67,7 @@ export function ProjectDetailsPage() {
   return (
     <>
       <Link to="/projects" className="back-link">
-        <span aria-hidden="true">←</span> Visi projektai
+        <span aria-hidden="true">←</span> {t('All projects')}
       </Link>
 
       <PageHeader
@@ -79,15 +81,15 @@ export function ProjectDetailsPage() {
           canEdit && (
           <>
             <Link to={`/projects/${project.id}/edit`} className="btn btn-ghost">
-              Taisyti
+              {t('Edit')}
             </Link>
             {project.expenseCount === 0 ? (
-              <ConfirmButton label="Ištrinti" question={`Ištrinti projektą ${project.code}? Šio veiksmo atšaukti negalima.`} disabled={remove.isPending} onConfirm={() => remove.mutate()} />
+              <ConfirmButton label={t('Delete')} question={t('Delete project {{code}}? This cannot be undone.', { code: project.code })} disabled={remove.isPending} onConfirm={() => remove.mutate()} />
             ) : (
               project.isActive && (
                 <ConfirmButton
-                  label="Deaktyvuoti"
-                  question={`Deaktyvuoti projektą ${project.code}? Jis turi išlaidų, todėl jo ištrinti negalima. Naujose išlaidose projektas nebebus siūlomas.`}
+                  label={t('Deactivate')}
+                  question={t('Deactivate project {{code}}? It has expenses, so it cannot be deleted. It will no longer be offered for new expenses.', { code: project.code })}
                   disabled={deactivate.isPending}
                   onConfirm={() => deactivate.mutate()}
                 />
@@ -98,7 +100,7 @@ export function ProjectDetailsPage() {
         }
       />
       {actionError && (
-        <Notice kind="danger" title="Veiksmas nepavyko">
+        <Notice kind="danger" title={t('The action failed')}>
           {errorMessage(actionError)}
         </Notice>
       )}
@@ -106,36 +108,36 @@ export function ProjectDetailsPage() {
       <section className="facts">
         <dl className="facts-list">
           <div>
-            <dt>Klientas</dt>
+            <dt>{t('Client')}</dt>
             <dd>{project.clientName}</dd>
           </div>
           <div>
-            <dt>Atsakingas vadovas</dt>
+            <dt>{t('Project manager')}</dt>
             <dd>{project.managerName ?? '–'}</dd>
           </div>
           <div>
-            <dt>Laikotarpis</dt>
+            <dt>{t('Period')}</dt>
             <dd>
-              {formatDate(project.startDate)} – {project.endDate ? formatDate(project.endDate) : 'neterminuotas'}
+              {formatDate(project.startDate)} – {project.endDate ? formatDate(project.endDate) : t('no end date')}
             </dd>
           </div>
           <div>
-            <dt>Biudžetas</dt>
+            <dt>{t('Budget')}</dt>
             <dd>{formatMoney(project.budgetLimit)}</dd>
           </div>
           <div>
-            <dt>Panaudota</dt>
+            <dt>{t('Used')}</dt>
             <dd>
               <BudgetMeter used={project.budgetUsed} limit={project.budgetLimit} />
             </dd>
           </div>
         </dl>
       </section>
-      <p className="field-hint">Panaudota – patvirtintos ir apmokėtos išlaidos. Pateiktos ir atmestos į biudžetą neįskaičiuojamos.</p>
+      <p className="field-hint">{t('Used means approved and paid expenses. Submitted and rejected ones are not counted.')}</p>
 
-      {/* Kiek išlaidų – prie antraštės (anksčiau buvo ir duomenyse, ir lentelėje) */}
+      {/* The number of expenses is next to the title (it used to be in the data and in the table too) */}
       <h2 className="section-title">
-        Išlaidos <span className="section-count">{project.expenseCount}</span>
+        {t('Expenses')} <span className="section-count">{project.expenseCount}</span>
       </h2>
       <LinkedExpenses by="projectId" id={project.id} context="project" />
     </>

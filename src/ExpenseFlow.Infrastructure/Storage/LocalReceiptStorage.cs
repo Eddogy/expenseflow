@@ -5,8 +5,8 @@ using Microsoft.Extensions.Options;
 namespace ExpenseFlow.Infrastructure.Storage;
 
 /// <summary>
-/// Čekių failai serverio diske, už wwwroot ribų. Kelias imamas iš nustatymo Storage:ReceiptsPath.
-/// Failo vardą visada sugalvoja serveris, todėl naudotojo įvestis į kelią nepatenka.
+/// Document files on the disk of the server, outside wwwroot. The path comes from the setting Storage:ReceiptsPath.
+/// The server always makes the file name, so user input never gets into the path.
 /// </summary>
 public sealed class LocalReceiptStorage(IOptions<StorageOptions> options) : IReceiptStorage
 {
@@ -17,7 +17,7 @@ public sealed class LocalReceiptStorage(IOptions<StorageOptions> options) : IRec
         Directory.CreateDirectory(_root);
         var path = PathFor(storedName);
 
-        // CreateNew: jei failas tokiu vardu jau yra – klaida, svetimas failas neliečiamas
+        // CreateNew: if a file with this name exists, it is an error, and the other file is not touched
         var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
         try
         {
@@ -28,7 +28,7 @@ public sealed class LocalReceiptStorage(IOptions<StorageOptions> options) : IRec
         }
         catch
         {
-            // Nutrūkus įrašymui neturi likti pusinio failo be duomenų bazės įrašo
+            // If writing breaks off, half a file must not stay without a database record
             File.Delete(path);
             throw;
         }
@@ -54,13 +54,13 @@ public sealed class LocalReceiptStorage(IOptions<StorageOptions> options) : IRec
         return Task.CompletedTask;
     }
 
-    /// <summary>Kelias sudaromas tik iš nustatymo ir serverio vardo; „../“ ir pan. atmetami (apsauga nuo kelio apėjimo, path traversal).</summary>
+    /// <summary>The path is made only from the setting and the server's own name; "../" and the like are refused (path traversal).</summary>
     private string PathFor(string storedName)
     {
         var name = Path.GetFileName(storedName);
         if (name.Length == 0 || name != storedName)
         {
-            throw new ArgumentException("Neleistinas failo vardas.", nameof(storedName));
+            throw new ArgumentException("This file name is not allowed.", nameof(storedName));
         }
 
         return Path.Combine(_root, name);

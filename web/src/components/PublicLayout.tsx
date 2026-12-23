@@ -1,12 +1,15 @@
 import { Outlet, useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { Logo } from './Logo.tsx';
+import { LanguageSwitch } from './LanguageSwitch.tsx';
 import { ThemeToggle } from './ThemeToggle.tsx';
 
-// Rėmas viešiems puslapiams (privatumo pranešimas, P19) – be meniu, tik logotipas ir „Grįžti“.
+// The frame for public pages (the privacy notice): no menu, only the logo and "Back".
 export function PublicLayout() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
-  // Grįžtame atgal; jei istorijos nėra – į pradžią (Guard nukreips į /login)
+  // Go back; without a history, go home (Guard will send to /login)
   const goBack = () => {
     if (window.history.length > 1) void navigate(-1);
     else void navigate('/');
@@ -17,14 +20,15 @@ export function PublicLayout() {
       <header className="public-bar">
         <Logo />
         <div className="public-bar-actions">
+          <LanguageSwitch />
           <ThemeToggle compact />
-          {/* Tylus mygtukas: grįžimas – ne pagrindinis veiksmas, ryški mėtinė čia tik blaškytų */}
+          {/* A quiet button: going back is not the main action, and bright mint would only distract here */}
           <button type="button" className="btn btn-quiet public-back" onClick={goBack}>
-            ← Grįžti atgal
+            {t('← Go back')}
           </button>
         </div>
       </header>
-      <main id="turinys" className="app-main">
+      <main id="content" className="app-main">
         <Outlet />
       </main>
     </div>

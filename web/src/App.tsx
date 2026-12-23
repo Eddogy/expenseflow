@@ -1,4 +1,4 @@
-// Maršrutai: kuris adresas rodo kurį puslapį.
+// Routes: which address shows which page.
 import { lazy } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
@@ -19,7 +19,7 @@ import { ResetPasswordPage } from './pages/auth/ResetPasswordPage.tsx';
 import { RequireRole } from './components/RequireRole.tsx';
 import type { Role } from './api/types.ts';
 
-// Retai atidaromi puslapiai kraunami tik prireikus, kad pradinis failas būtų mažesnis.
+// Pages that are opened rarely are loaded only when needed, so that the first file is smaller.
 const NewExpensePage = lazy(() => import('./pages/expenses/NewExpensePage.tsx').then((m) => ({ default: m.NewExpensePage })));
 const EditExpensePage = lazy(() => import('./pages/expenses/EditExpensePage.tsx').then((m) => ({ default: m.EditExpensePage })));
 const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage.tsx').then((m) => ({ default: m.AdminUsersPage })));
@@ -42,17 +42,17 @@ const EmployeeDetailsPage = lazy(() => import('./pages/employees/EmployeeDetails
 const EmployeeListPage = lazy(() => import('./pages/employees/EmployeeListPage.tsx').then((m) => ({ default: m.EmployeeListPage })));
 const AllExpensesPage = lazy(() => import('./pages/expenses/AllExpensesPage.tsx').then((m) => ({ default: m.AllExpensesPage })));
 
-// Kas kurį puslapį gali atidaryti – tie patys vaidmenys kaip meniu (Layout.tsx). Tikrąją patikrą daro serveris.
-const SUBMITTERS: readonly Role[] = ['Darbuotojas', 'Vadovas', 'Buhalteris', 'Administratorius']; // P4, P5, P7 – savo išlaidas teikia visi (administratorius irgi darbuotojas)
-const MANAGER: readonly Role[] = ['Vadovas']; // P8, P9, P10
-const ACCOUNTANT: readonly Role[] = ['Buhalteris']; // P15 ir katalogų formos
-const PAYERS: readonly Role[] = ['Buhalteris', 'Vadovas']; // P12 – apmoka buhalteris, o buhalterio išlaidą – direktorius (R11); paprastą vadovą serveris atmeta (403)
-const FINANCE_VIEW: readonly Role[] = ['Buhalteris', 'Administratorius']; // P11, P13, P14 – administratorius tik peržiūri, keičia buhalteris
-const AUDIT: readonly Role[] = ['Buhalteris', 'Administratorius']; // P21 – abu atsakingi už sistemos priežiūrą
-const ADMIN: readonly Role[] = ['Administratorius']; // P16, P17
+// Who may open which page: the same roles as in the menu (Layout.tsx). The real check is on the server.
+const SUBMITTERS: readonly Role[] = ['Employee', 'Manager', 'Accountant', 'Administrator']; // everyone submits their own expenses
+const MANAGER: readonly Role[] = ['Manager']; // P8, P9, P10
+const ACCOUNTANT: readonly Role[] = ['Accountant']; // the monthly report and the forms of vendors and projects
+const PAYERS: readonly Role[] = ['Accountant', 'Manager']; // the accountant pays, and the director pays the accountant's own expense; the server refuses an ordinary manager (403)
+const FINANCE_VIEW: readonly Role[] = ['Accountant', 'Administrator']; // the administrator can only look, the accountant can change
+const AUDIT: readonly Role[] = ['Accountant', 'Administrator']; // both are responsible for looking after the system
+const ADMIN: readonly Role[] = ['Administrator']; // P16, P17
 
 const router = createBrowserRouter([
-  // Prisijungimas ir registracija – be meniu, nes naudotojas dar neprisijungęs.
+  // Sign-in and registration have no menu, because the user is not signed in yet.
   {
     element: <AuthLayout />,
     errorElement: <ErrorPage />,
@@ -60,12 +60,12 @@ const router = createBrowserRouter([
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
       { path: '/reset-password', element: <ResetPasswordPage /> }, // one-time link from an administrator
-      // P20 – paskyra dar be vaidmens, todėl be meniu (R20)
+      // the account has no role yet, so there is no menu
       { path: '/pending', element: <PendingPage /> },
     ],
   },
 
-  // P19 – privatumo pranešimas viešas: jį turi matyti ir neprisijungęs, todėl be Guard.
+  // The privacy notice is public: people must be able to read it before signing in, so there is no Guard.
   {
     element: <PublicLayout />,
     errorElement: <ErrorPage />,
@@ -73,49 +73,49 @@ const router = createBrowserRouter([
   },
 
   {
-    // Kiti puslapiai – su meniu; neprisijungusį Guard nukreipia į /login.
+    // All other pages have the menu; Guard sends a visitor who is not signed in to /login.
     element: <Guard><Layout /></Guard>,
     errorElement: <ErrorPage />,
     children: [
-      { index: true, element: <HomePage /> }, // P3 – Pradžia (suvestinė)
+      { index: true, element: <HomePage /> }, // Home (summary)
 
-      // Darbuotojas
-      { path: 'expenses', element: <RequireRole roles={SUBMITTERS}><MyExpensesPage /></RequireRole> }, // P4 – Mano išlaidos
+      // Employee
+      { path: 'expenses', element: <RequireRole roles={SUBMITTERS}><MyExpensesPage /></RequireRole> }, // My expenses
       { path: 'expenses/new', element: <RequireRole roles={SUBMITTERS}><NewExpensePage /></RequireRole> },
-      { path: 'expenses/:id', element: <ExpenseDetailsPage /> }, // P6 – išlaidos peržiūra
+      { path: 'expenses/:id', element: <ExpenseDetailsPage /> }, // details of one expense
       { path: 'expenses/:id/edit', element: <RequireRole roles={SUBMITTERS}><EditExpensePage /></RequireRole> },
 
-      // Vadovas
-      { path: 'approvals', element: <RequireRole roles={MANAGER}><ApprovalQueuePage /></RequireRole> }, // P8 – vadovo tvirtinimo eilė
-      { path: 'approvals/:id', element: <RequireRole roles={MANAGER}><ApprovalDecisionPage /></RequireRole> }, // P9 – sprendimas dėl vienos išlaidos
-      { path: 'reports/department', element: <RequireRole roles={MANAGER}><DepartmentReportPage /></RequireRole> }, // P10 – pavaldinių išlaidos pagal būsenas ir mėnesius
+      // Manager
+      { path: 'approvals', element: <RequireRole roles={MANAGER}><ApprovalQueuePage /></RequireRole> }, // the manager's approval queue
+      { path: 'approvals/:id', element: <RequireRole roles={MANAGER}><ApprovalDecisionPage /></RequireRole> }, // the decision on one expense
+      { path: 'reports/department', element: <RequireRole roles={MANAGER}><DepartmentReportPage /></RequireRole> }, // expenses of the manager's team by status and month
 
-      // Buhalteris
-      { path: 'all-expenses', element: <RequireRole roles={FINANCE_VIEW}><AllExpensesPage /></RequireRole> }, // P11 – visos išlaidos (JOIN per 4 lenteles)
-      { path: 'payments', element: <RequireRole roles={PAYERS}><PaymentsPage /></RequireRole> }, // P12 – patvirtintos išlaidos → pažymėti apmokėta
-      { path: 'reports/monthly', element: <RequireRole roles={ACCOUNTANT}><MonthlyReportPage /></RequireRole> }, // P15 – mėnesio ataskaita
-      { path: 'vendors', element: <RequireRole roles={FINANCE_VIEW}><VendorListPage /></RequireRole> }, // P13 – pardavėjai
+      // Accountant
+      { path: 'all-expenses', element: <RequireRole roles={FINANCE_VIEW}><AllExpensesPage /></RequireRole> }, // all expenses (four tables together)
+      { path: 'payments', element: <RequireRole roles={PAYERS}><PaymentsPage /></RequireRole> }, // approved expenses → payment
+      { path: 'reports/monthly', element: <RequireRole roles={ACCOUNTANT}><MonthlyReportPage /></RequireRole> }, // monthly report
+      { path: 'vendors', element: <RequireRole roles={FINANCE_VIEW}><VendorListPage /></RequireRole> }, // vendors
       { path: 'vendors/new', element: <RequireRole roles={ACCOUNTANT}><VendorFormPage /></RequireRole> },
       { path: 'vendors/:id', element: <RequireRole roles={FINANCE_VIEW}><VendorDetailsPage /></RequireRole> },
       { path: 'vendors/:id/edit', element: <RequireRole roles={ACCOUNTANT}><VendorFormPage /></RequireRole> },
-      { path: 'projects', element: <RequireRole roles={FINANCE_VIEW}><ProjectListPage /></RequireRole> }, // P14 – projektai su biudžeto juosta
+      { path: 'projects', element: <RequireRole roles={FINANCE_VIEW}><ProjectListPage /></RequireRole> }, // projects with a budget bar
       { path: 'projects/new', element: <RequireRole roles={ACCOUNTANT}><ProjectFormPage /></RequireRole> },
       { path: 'projects/:id', element: <RequireRole roles={FINANCE_VIEW}><ProjectDetailsPage /></RequireRole> },
       { path: 'projects/:id/edit', element: <RequireRole roles={ACCOUNTANT}><ProjectFormPage /></RequireRole> },
 
-      // Administratorius
-      { path: 'employees', element: <RequireRole roles={ADMIN}><EmployeeListPage /></RequireRole> }, // P16 – darbuotojai
+      // Administrator
+      { path: 'employees', element: <RequireRole roles={ADMIN}><EmployeeListPage /></RequireRole> }, // employees
       { path: 'employees/new', element: <RequireRole roles={ADMIN}><EmployeeFormPage /></RequireRole> },
       { path: 'employees/:id', element: <RequireRole roles={ADMIN}><EmployeeDetailsPage /></RequireRole> },
       { path: 'employees/:id/edit', element: <RequireRole roles={ADMIN}><EmployeeFormPage /></RequireRole> },
-      { path: 'admin/users', element: <RequireRole roles={ADMIN}><AdminUsersPage /></RequireRole> }, // P17 – paskyros ir vaidmenys
-      { path: 'admin/audit', element: <RequireRole roles={AUDIT}><AuditLogPage /></RequireRole> }, // P21 – audito žurnalas (administratorius ir buhalteris)
+      { path: 'admin/users', element: <RequireRole roles={ADMIN}><AdminUsersPage /></RequireRole> }, // accounts and roles
+      { path: 'admin/audit', element: <RequireRole roles={AUDIT}><AuditLogPage /></RequireRole> }, // audit log (administrator and accountant)
 
-      // Visiems
+      // Everyone
       { path: 'password', element: <ChangePasswordPage /> },
-      { path: 'my-data', element: <MyDataPage /> }, // P18 – mano duomenys ir atsisiuntimas JSON (BDAR)
+      { path: 'my-data', element: <MyDataPage /> }, // my data and its download as JSON (GDPR)
 
-      // Bet koks nežinomas adresas
+      // Any unknown address
       { path: '*', element: <NotFoundPage /> },
     ],
   },

@@ -9,11 +9,11 @@ import { AuthContext, type AuthState, type AuthStatus } from './useAuth';
 const statusAfterRefresh: Record<RefreshResult, AuthStatus> = {
   ok: 'signedIn',
   signedOut: 'signedOut',
-  // Žetonas yra, bet serveris nepasiekiamas – neišmetame į prisijungimą, siūlome bandyti dar kartą.
+  // There is a token, but the server cannot be reached: we offer to try again instead of asking to sign in.
   unavailable: 'offline',
 };
 
-/** Sesijos atkūrimas; netikėta klaida neturi palikti „Įkeliama…“ be galo. */
+/** Restoring the session. An unexpected error must not leave "Loading…" forever. */
 async function restoreStatus(): Promise<AuthStatus> {
   try {
     return statusAfterRefresh[await refreshSession()];
@@ -22,7 +22,7 @@ async function restoreStatus(): Promise<AuthStatus> {
   }
 }
 
-/** Sesija: paleidus programėlę bandoma atnaujinti žetonus iš saugyklos; žetono nėra – prisijungimo ekranas. */
+/** Session: at start the app tries to refresh the stored tokens; without a token it shows the sign-in screen. */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<AuthStatus>('loading');
@@ -30,14 +30,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const unsubscribe = onSessionChange((signedIn) => {
       setStatus(signedIn ? 'signedIn' : 'signedOut');
-      // Atsijungus – kito naudotojo duomenų talpykloje nelieka.
+      // After signing out, no data of the previous user stays in the cache.
       if (!signedIn) queryClient.clear();
     });
     void restoreStatus().then(setStatus);
     return unsubscribe;
   }, [queryClient]);
 
-  /** „Bandyti dar kartą“ (būsena `offline`): rodomas įkėlimas, tada bandoma atkurti sesiją iš naujo. */
+  /** "Try again" (state `offline`): shows loading, then tries to restore the session once more. */
   const retry = useCallback(async () => {
     setStatus('loading');
     setStatus(await restoreStatus());

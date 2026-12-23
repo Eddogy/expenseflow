@@ -66,8 +66,8 @@ internal static class InvoicePdf
 
     private static string TitleOf(DocumentType type) => type switch
     {
-        DocumentType.PvmSaskaitaFaktura => "PVM SĄSKAITA FAKTŪRA",
-        DocumentType.SaskaitaFaktura => "SĄSKAITA FAKTŪRA",
+        DocumentType.VatInvoice => "PVM SĄSKAITA FAKTŪRA",
+        DocumentType.Invoice => "SĄSKAITA FAKTŪRA",
         _ => "ELEKTRONINIS BILIETAS",
     };
 

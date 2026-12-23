@@ -1,6 +1,6 @@
 namespace ExpenseFlow.Application.Services;
 
-/// <summary>Išlaidų paslauga.</summary>
+/// <summary>The expense service.</summary>
 public interface IExpenseService
 {
     Task<ExpensePage> ListMineAsync(ExpenseFilter filter, CancellationToken ct);
@@ -11,22 +11,22 @@ public interface IExpenseService
 }
 
 /// <summary>
-/// Užkrauna duomenis, tikrina teises ir kviečia Expense metodus – pačios taisyklės gyvena esybėje.
+/// Loads the data, checks the rights and calls the methods of Expense; the rules themselves live in the entity.
 /// </summary>
 public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, IAuditLog audit, IReceiptStorage storage, TimeProvider time) : IExpenseService
 {
-    /// <summary>Išlaida negali būti senesnė nei 90 dienų (tikrinama registruojant).</summary>
+    /// <summary>An expense cannot be older than 90 days (checked when it is submitted).</summary>
     public const int MaxAgeDays = 90;
 
-    /// <summary>Didžiausias „Mano išlaidų“ puslapis.</summary>
+    /// <summary>The largest page of "My expenses".</summary>
     public const int MaxListPageSize = 1000;
 
     public async Task<ExpensePage> ListMineAsync(ExpenseFilter filter, CancellationToken ct)
     {
-        // Reikia vaidmens ir aktyvaus darbuotojo, kitaip 403
+        // Needs a role and an active employee, otherwise a 403
         var me = await currentUser.EnsureRoleAsync(ct, AppRoles.All);
 
-        // Tik skaitome – be pakeitimų sekimo
+        // Only reading, so changes are not tracked
         var query = db.Expenses.AsNoTracking().Where(e => e.EmployeeId == me.Id);
 
         if (filter.Status is { } status)
@@ -49,15 +49,15 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
             query = query.Where(e => e.ExpenseDate <= to);
         }
 
-        // Svetainė filtruoja pati, todėl leidžiama iki 1000 eilučių
+        // The website filters by itself, so up to 1000 rows are allowed
         var page = Math.Clamp(filter.Page, 1, Paging.MaxPage);
         var size = Math.Clamp(filter.PageSize, 1, MaxListPageSize);
 
         var total = await query.CountAsync(ct);
         var items = await query
-            .OrderByDescending(e => e.ExpenseDate).ThenByDescending(e => e.Id) // naujausios viršuje
-            .Skip((page - 1) * size).Take(size)                                  // tik šio puslapio eilutės
-            .Select(e => new ExpenseListItem(                                    // tik reikalingi laukai
+            .OrderByDescending(e => e.ExpenseDate).ThenByDescending(e => e.Id) // the newest first
+            .Skip((page - 1) * size).Take(size)                                  // only the rows of this page
+            .Select(e => new ExpenseListItem(                                    // only the fields that are needed
                 e.Id, e.ExpenseDate, e.VendorId, e.Vendor.Name, e.ProjectId, e.Project.Code, e.Project.Name, e.Category,
                 e.Amount, e.VatAmount, e.Status, e.Receipts.Count(), e.Description, e.ReceiptNumber))
             .ToListAsync(ct);
@@ -67,10 +67,10 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
 
     public async Task<ExpenseDetailsDto> GetAsync(int id, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.All); // vaidmuo būtinas ir peržiūrai
+        await currentUser.EnsureRoleAsync(ct, AppRoles.All); // a role is needed even for looking
         var viewer = await currentUser.GetViewerAsync(ct);
 
-        // Include – susijusių lentelių JOIN; VisibleTo – matomumo taisyklė
+        // Include joins the related tables; VisibleTo is the rule of who sees what
         var expense = await db.Expenses.AsNoTracking()
             .Include(e => e.Employee).ThenInclude(e => e.Manager)
             .Include(e => e.Vendor)
@@ -80,25 +80,25 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
             .Include(e => e.Approvals).ThenInclude(a => a.Approver)
             .VisibleTo(viewer)
             .FirstOrDefaultAsync(e => e.Id == id, ct)
-            ?? throw new NotFoundException("Išlaida nerasta."); // svetima išlaida irgi „nerasta“
+            ?? throw new NotFoundException("Expense not found."); // somebody else's expense is "not found" too
 
         return ToDetails(expense, viewer);
     }
 
     public async Task<ExpenseDetailsDto> CreateAsync(ExpenseRequest request, CancellationToken ct)
     {
-        // Reikia vaidmens ir aktyvaus darbuotojo, kitaip 403
+        // Needs a role and an active employee, otherwise a 403
         var me = await currentUser.EnsureRoleAsync(ct, AppRoles.All);
 
-        // Įdarbinimo datos reikia taisyklei „išlaida ne anksčiau nei įdarbinimas“
+        // The hire date is needed for the rule "no expense before the hire date"
         var hireDate = await db.Employees.Where(x => x.Id == me.Id).Select(x => x.HireDate).FirstAsync(ct);
 
         var details = request.ToDetails();
-        await ValidateDetailsAsync(details, hireDate, checkMaxAge: true, ct); // taisyklės, kurioms reikia duomenų bazės
-        _ = Expense.Create(me.Id, details); // esybės taisyklės (suma, PVM, reprezentacija) – klaidos dar prieš transakciją
+        await ValidateDetailsAsync(details, hireDate, checkMaxAge: true, ct); // rules that need the database
+        _ = Expense.Create(me.Id, details); // the rules of the entity (amount, VAT, client entertainment) fail before the transaction starts
 
-        // Išlaida ir audito įrašas – vienoje SERIALIZABLE transakcijoje: vienu metu atsiųsti dublikatai
-        // nebeprasmunka (R5b). Po laikinos klaidos visas blokas kartojamas nuo pradžių.
+        // The expense and the audit entry are saved in one SERIALIZABLE transaction, so duplicates sent at the same
+        // time do not get through. After a temporary error the whole block runs again from the start.
         var strategy = db.Database.CreateExecutionStrategy();
         var attempt = 0;
         var expenseId = await strategy.ExecuteAsync(async () =>
@@ -113,9 +113,9 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
             var expense = Expense.Create(me.Id, details);
             db.Expenses.Add(expense);
 
-            // Id atsiranda tik po pirmo SaveChanges – jo reikia audito įrašui
+            // The Id exists only after the first SaveChanges, and the audit entry needs it
             await db.SaveChangesAsync(ct);
-            audit.Add(AuditActions.ExpenseCreated, nameof(Expense), expense.Id.ToString(), Formats.Money(expense.Amount));
+            audit.Add(AuditActions.ExpenseCreated, nameof(Expense), expense.Id.ToString(), new("{0}", expense.Amount));
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
             return expense.Id;
@@ -126,33 +126,33 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
 
     public async Task<ExpenseDetailsDto> UpdateAsync(int id, UpdateExpenseRequest request, CancellationToken ct)
     {
-        // Reikia vaidmens ir aktyvaus darbuotojo, kitaip 403
+        // Needs a role and an active employee, otherwise a 403
         var me = await currentUser.EnsureRoleAsync(ct, AppRoles.All);
         var viewer = await currentUser.GetViewerAsync(ct);
 
-        // Su pakeitimų sekimu; svetima išlaida – „nerasta“
+        // With change tracking; somebody else's expense is "not found"
         var expense = await db.Expenses
             .Include(e => e.Employee)
             .Include(e => e.Receipts)
             .Include(e => e.Approvals)
             .VisibleTo(viewer)
             .FirstOrDefaultAsync(e => e.Id == id, ct)
-            ?? throw new NotFoundException("Išlaida nerasta.");
+            ?? throw new NotFoundException("Expense not found.");
 
-        // Pirma teisės ir būsena (403 / 400), tik tada laukai
+        // First the rights and the status (403 / 400), only then the fields
         expense.EnsureCanBeModifiedBy(me.Id);
-        db.UseClientRowVersion(expense, request.RowVersion); // R17: lyginsime su versija, kurią žmogus matė
+        db.UseClientRowVersion(expense, request.RowVersion); // compare with the version the person saw
 
         var details = request.Expense.ToDetails();
 
-        // 90 dienų riba tik keičiant datą – kitaip seniai atmestos išlaidos nebūtų galima pataisyti
+        // The 90-day limit only when the date changes, otherwise an expense rejected long ago could not be corrected
         await ValidateDetailsAsync(details, expense.Employee.HireDate, checkMaxAge: details.ExpenseDate != expense.ExpenseDate, ct);
-        await EnsureNotDuplicateAsync(details, expense.Id, me.Id, ct); // pati išlaida dublikatu nelaikoma
+        await EnsureNotDuplicateAsync(details, expense.Id, me.Id, ct); // the expense is not a duplicate of itself
 
-        var before = expense.Status;
-        expense.UpdateDetails(details, me.Id); // atmesta išlaida po pataisymo vėl tampa „Pateikta“
+        var before = ExpenseSnapshot.Of(expense);
+        expense.UpdateDetails(details, me.Id); // a corrected rejected expense becomes "Submitted" again
         audit.Add(AuditActions.ExpenseUpdated, nameof(Expense), expense.Id.ToString(),
-            before != expense.Status ? $"{Labels.Of(before)} → {Labels.Of(expense.Status)}" : "Pakeisti išlaidos duomenys");
+            await before.ChangesToAsync(ExpenseSnapshot.Of(expense), db, ct));
         await db.SaveWithConcurrencyCheckAsync(ct);
 
         return await GetAsync(id, ct);
@@ -160,76 +160,76 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
 
     public async Task DeleteAsync(int id, CancellationToken ct)
     {
-        // Reikia vaidmens ir aktyvaus darbuotojo, kitaip 403
+        // Needs a role and an active employee, otherwise a 403
         var me = await currentUser.EnsureRoleAsync(ct, AppRoles.All);
         var viewer = await currentUser.GetViewerAsync(ct);
 
-        // Dokumentai ir tvirtinimai šalinami kartu (kaskada)
+        // Documents and approvals are deleted with it (cascade)
         var expense = await db.Expenses
             .Include(e => e.Receipts)
             .Include(e => e.Approvals)
             .VisibleTo(viewer)
             .FirstOrDefaultAsync(e => e.Id == id, ct)
-            ?? throw new NotFoundException("Išlaida nerasta.");
+            ?? throw new NotFoundException("Expense not found.");
 
-        expense.EnsureCanBeDeletedBy(me.Id); // patvirtintos ir apmokėtos išlaidos saugomos (apskaita)
+        expense.EnsureCanBeDeletedBy(me.Id); // approved and paid expenses are kept (accounting)
 
         var files = expense.Receipts.Select(r => r.StoredName).ToList();
         db.Expenses.Remove(expense);
         audit.Add(AuditActions.ExpenseDeleted, nameof(Expense), id.ToString(),
-            $"{Labels.Of(expense.Status)}, {Formats.Money(expense.Amount)}, čekių: {files.Count}");
+            new("{0}, {1}, documents: {2}", expense.Status, expense.Amount, files.Count));
         await db.SaveWithConcurrencyCheckAsync(ct);
 
-        // Failus triname tik po sėkmingo įrašymo į DB
+        // The files are deleted only after the database has been saved
         foreach (var storedName in files)
         {
             await storage.DeleteAsync(storedName, ct);
         }
     }
 
-    /// <summary>Galutinė patikra serveryje: PVM tarifas, aktyvus pardavėjas ir projektas, data. checkMaxAge = false – taisant nepakeistą datą.</summary>
+    /// <summary>The final check on the server: VAT rate, active vendor and project, date. checkMaxAge = false when correcting without a new date.</summary>
     private async Task ValidateDetailsAsync(ExpenseDetails d, DateOnly hireDate, bool checkMaxAge, CancellationToken ct)
     {
         if (!VatCalculator.AllowedRates.Contains(d.VatRate))
         {
-            throw new BusinessRuleException($"Leidžiami PVM tarifai: {string.Join(", ", VatCalculator.AllowedRates)} %.", "vatRate");
+            throw new BusinessRuleException(new("Allowed VAT rates: {0}%.", string.Join(", ", VatCalculator.AllowedRates)), "vatRate");
         }
 
-        // Neaktyvaus pardavėjo naujose išlaidose rinktis negalima
+        // An inactive vendor cannot be chosen for a new expense
         if (!await db.Vendors.AnyAsync(v => v.Id == d.VendorId && v.IsActive, ct))
         {
-            throw new BusinessRuleException("Pasirinkite aktyvų pardavėją.", "vendorId");
+            throw new BusinessRuleException("Choose an active vendor.", "vendorId");
         }
 
         var project = await db.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == d.ProjectId && p.IsActive, ct)
-            ?? throw new BusinessRuleException("Pasirinkite aktyvų projektą.", "projectId");
+            ?? throw new BusinessRuleException("Choose an active project.", "projectId");
 
-        // „Šiandien“ – Lietuvos laiku
+        // "Today" is Lithuanian
         var today = LtTime.Today(time);
         if (d.ExpenseDate > today)
         {
-            throw new BusinessRuleException("Data negali būti ateityje.", "expenseDate");
+            throw new BusinessRuleException("The date cannot be in the future.", "expenseDate");
         }
 
         if (checkMaxAge && d.ExpenseDate < today.AddDays(-MaxAgeDays))
         {
-            throw new BusinessRuleException($"Išlaida negali būti senesnė nei {MaxAgeDays} dienų.", "expenseDate");
+            throw new BusinessRuleException(new("The expense cannot be more than {0} days old.", MaxAgeDays), "expenseDate");
         }
 
         if (d.ExpenseDate < hireDate)
         {
-            throw new BusinessRuleException("Data negali būti ankstesnė už įdarbinimo datą.", "expenseDate");
+            throw new BusinessRuleException("The date cannot be before the hire date.", "expenseDate");
         }
 
         if (!project.Covers(d.ExpenseDate))
         {
             var end = project.EndDate?.ToString("yyyy-MM-dd") ?? "…";
-            throw new BusinessRuleException($"Data turi patekti į projekto laikotarpį ({project.StartDate:yyyy-MM-dd} – {end}).", "expenseDate");
+            throw new BusinessRuleException(new("The date must be within the project period ({0} – {1}).", project.StartDate, end), "expenseDate");
         }
     }
 
     /// <summary>
-    /// Dublikatas: to paties darbuotojo, pardavėjo ir datos išlaida, kai sutampa suma arba dokumento Nr. (409).
+    /// A duplicate: an expense of the same employee, vendor and date with the same amount or document no. (409).
     /// </summary>
     private async Task EnsureNotDuplicateAsync(ExpenseDetails d, int? expenseId, int employeeId, CancellationToken ct)
     {
@@ -238,12 +238,12 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
         var duplicateId = await db.Expenses
             .Where(e => e.EmployeeId == employeeId && e.VendorId == d.VendorId && e.ExpenseDate == d.ExpenseDate &&
                         (e.Amount == amount || e.ReceiptNumber == receiptNumber) &&
-                        (expenseId == null || e.Id != expenseId)) // taisant, pati išlaida neskaičiuojama
+                        (expenseId == null || e.Id != expenseId)) // when correcting, the expense itself does not count
             .Select(e => (int?)e.Id)
             .FirstOrDefaultAsync(ct);
         if (duplicateId is not null)
         {
-            throw new ConflictException($"Tokia išlaida jau užregistruota (Nr. {duplicateId}).");
+            throw new ConflictException(new("The same expense is already registered (no. {0}).", duplicateId));
         }
     }
 
@@ -252,9 +252,9 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
         var me = viewer.EmployeeId;
         var canEdit = me is int editor && e.CanBeModifiedBy(editor);
 
-        // Tvirtina vadovas, kurio sričiai priklauso išlaida; apmoka buhalteris – ne autorius ir ne tvirtinęs (keturios akys)
-        var canApprove = e.Status == ExpenseStatus.Pateikta && ExpenseAccess.IsInApproverScope(e, viewer);
-        var canPay = e.Status == ExpenseStatus.Patvirtinta && viewer.IsAccountant &&
+        // The manager who is responsible for the expense approves it; the accountant pays, but not as the author or the approver (four eyes)
+        var canApprove = e.Status == ExpenseStatus.Submitted && ExpenseAccess.IsInApproverScope(e, viewer);
+        var canPay = e.Status == ExpenseStatus.Approved && viewer.IsAccountant &&
                      me != e.EmployeeId && me != e.LastApproverId;
 
         return new ExpenseDetailsDto(

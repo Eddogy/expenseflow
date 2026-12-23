@@ -1,27 +1,29 @@
-import { formatMoney } from '../../lib/format.ts';
+import { useTranslation } from 'react-i18next';
+import { formatMoney, formatPercent } from '../../lib/format.ts';
 
-// Biudžeto panaudojimas (R6): <meter> piešia naršyklė, todėl nereikia inline stiliaus.
-// Spalva pagal ribas: iki 50 % žalia, iki 80 % gintaro, daugiau – raudona (optimum=0).
+// The used part of the budget: the browser draws <meter>, so no inline style is needed.
+// The colour follows the limits: green up to 50%, amber up to 80%, red above (optimum=0).
 export function BudgetMeter({ used, limit }: { used: number; limit: number }) {
-  // Biudžeto nėra (0) – procentų skaičiuoti nėra iš ko, rodome tik sumą
+  const { t } = useTranslation();
+  // No budget (0): there is nothing to count a percentage from, so only the amount is shown
   if (limit <= 0) return <span className="muted">{formatMoney(used)}</span>;
   const percent = Math.round((used / limit) * 100);
   return (
     <span className="budget">
       <meter
-        aria-label="Biudžeto panaudojimas"
+        aria-label={t('Budget used')}
         min={0}
         max={limit}
         low={limit * 0.5}
         high={limit * 0.8}
         optimum={0}
-        // Math.min – viršijus biudžetą juosta tiesiog pilna (reikšmė negali būti didesnė už max)
+        // Math.min: over the budget the bar is simply full (the value cannot be greater than max)
         value={Math.min(used, limit)}
       >
-        {percent} %
+        {formatPercent(percent)}
       </meter>
       <span className={used > limit ? 'text-danger' : 'muted'}>
-        {formatMoney(used)} ({percent} %)
+        {formatMoney(used)} ({formatPercent(percent)})
       </span>
     </span>
   );

@@ -15,7 +15,7 @@ public sealed class SampleDocuments
     /// <param name="photoSeed">Different seeds give different photos of the same receipt.</param>
     public SampleFile Create(SampleSale sale, int photoSeed)
     {
-        if (sale.Type != DocumentType.KasosKvitas)
+        if (sale.Type != DocumentType.CashReceipt)
         {
             return new SampleFile(InvoicePdf.Create(sale), "application/pdf", ".pdf");
         }

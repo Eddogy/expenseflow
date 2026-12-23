@@ -8,10 +8,10 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace ExpenseFlow.Tests.Seed;
 
-// Testiniai duomenys: ar jų pakanka, ar datos perstumiamos ir ar antras paleidimas nieko nedubliuoja.
+// Sample data: is there enough of it, are the dates moved, and does a second start duplicate nothing.
 public class DbSeederTests
 {
-    // Sustabdytas laikas, kad testai nepriklausytų nuo tikros datos
+    // The time is stopped, so that the tests do not depend on the real date
     private static readonly FakeTimeProvider Time = new(new DateTimeOffset(2026, 11, 24, 9, 0, 0, TimeSpan.Zero));
 
     private static AppDbContext NewDb() =>
@@ -54,7 +54,7 @@ public class DbSeederTests
 
         await NewSeeder(db).SeedAsync();
 
-        // Darbuotojas Nr. 1 – direktorius, neturi vadovo
+        // Employee no. 1 is the director and has no manager
         var director = await db.Employees.SingleAsync(e => e.Id == 1);
         Assert.Null(director.ManagerId);
     }
@@ -79,7 +79,7 @@ public class DbSeederTests
 
         await NewSeeder(db).SeedAsync();
 
-        // Jei reikia, seederis paankstina įdarbinimo datą (R8)
+        // If needed, the seeder moves the hire date earlier
         var expenses = await db.Expenses.Include(e => e.Employee).ToListAsync();
         Assert.All(expenses, e => Assert.True(e.ExpenseDate >= e.Employee.HireDate));
     }
@@ -91,10 +91,10 @@ public class DbSeederTests
 
         await NewSeeder(db).SeedAsync();
 
-        // Duomenyse yra visos keturios būsenos, o apmokėtos išlaidos turi mokėjimo numerį
+        // The data has all four statuses, and paid expenses have a payment number
         var statuses = await db.Expenses.Select(e => e.Status).Distinct().ToListAsync();
         Assert.Equal(4, statuses.Count);
-        var paid = await db.Expenses.Where(e => e.Status == ExpenseStatus.Apmoketa).ToListAsync();
+        var paid = await db.Expenses.Where(e => e.Status == ExpenseStatus.Paid).ToListAsync();
         Assert.All(paid, e => Assert.False(string.IsNullOrEmpty(e.PaymentReference)));
     }
 }

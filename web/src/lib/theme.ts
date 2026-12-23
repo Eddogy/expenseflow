@@ -1,9 +1,9 @@
-// Šviesi / tamsi tema: atributas data-theme ant <html>, spalvos – site.css.
+// Light / dark theme: the data-theme attribute on <html>, the colours are in site.css.
 
 export type Theme = 'light' | 'dark';
 
-// Įsimenamas tik naudotojo pasirinkimas; kol jo nėra, sekama sistema.
-// Tą patį raktą skaito public/theme-init.js, kad tema būtų nustatyta prieš pirmą piešimą.
+// Only the user's own choice is remembered; until there is one, the theme follows the system.
+// public/theme-init.js reads the same key, so that the theme is set before the first paint.
 const storageKey = 'expenseflow-theme-choice';
 const systemDark = '(prefers-color-scheme: dark)';
 
@@ -17,9 +17,9 @@ function systemTheme(): Theme {
   return matchMedia(systemDark).matches ? 'dark' : 'light';
 }
 
-/** Naudotojo pasirinkimas arba null, jei dar nesirinko. */
+/** The user's choice, or null if there is none yet. */
 function storedChoice(): Theme | null {
-  // Privačiame lange localStorage gali mesti klaidą
+  // In a private window localStorage can throw
   try {
     const value = localStorage.getItem(storageKey);
     return value === 'dark' || value === 'light' ? value : null;
@@ -28,35 +28,35 @@ function storedChoice(): Theme | null {
   }
 }
 
-/** Naudotojo pasirinkimas, kitaip – sistemos tema. */
+/** The user's choice, otherwise the system theme. */
 export function initialTheme(): Theme {
   return storedChoice() ?? systemTheme();
 }
 
-/** Kol naudotojas nesirinko, tema keičiasi kartu su sistema. */
+/** Until the user chooses, the theme changes together with the system. */
 export function followSystemTheme(): void {
   matchMedia(systemDark).addEventListener('change', () => {
     if (storedChoice() === null) applyTheme(systemTheme());
   });
 }
 
-/** Pritaiko temą neįsimindamas. */
+/** Applies the theme without remembering it. */
 export function applyTheme(theme: Theme): void {
   document.documentElement.dataset.theme = theme;
   listeners.forEach((notify) => notify());
 }
 
-/** Pritaiko ir įsimena naudotojo pasirinkimą. */
+/** Applies and remembers the user's choice. */
 export function chooseTheme(theme: Theme): void {
   applyTheme(theme);
   try {
     localStorage.setItem(storageKey, theme);
   } catch {
-    // Neįsiminta, bet šiam apsilankymui tema pritaikyta
+    // Not remembered, but the theme works for this visit
   }
 }
 
-/** Prenumerata useSyncExternalStore. */
+/** The subscription for useSyncExternalStore. */
 export function subscribeTheme(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);

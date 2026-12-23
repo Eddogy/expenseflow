@@ -2,15 +2,15 @@ import { render, screen } from '@testing-library/react-native';
 
 import { StatusBadge } from './StatusBadge';
 
-// Būsena rodoma žodžiu lietuviškai, ne tik spalva ar forma.
+// The status is shown as a word, not only by colour or shape.
 
 describe('StatusBadge', () => {
   it.each([
-    ['Pateikta', 'Pateikta'],
-    ['Patvirtinta', 'Patvirtinta'],
-    ['Atmesta', 'Atmesta'],
-    ['Apmoketa', 'Apmokėta'],
-  ] as const)('%s → „%s“', async (status, label) => {
+    ['Submitted', 'Submitted'],
+    ['Approved', 'Approved'],
+    ['Rejected', 'Rejected'],
+    ['Paid', 'Paid'],
+  ] as const)('%s → "%s"', async (status, label) => {
     await render(<StatusBadge status={status} />);
     expect(screen.getByText(label)).toBeOnTheScreen();
   });

@@ -10,8 +10,8 @@ public interface IEmployeeService
 }
 
 /// <summary>
-/// Darbuotojų CRUD (tik administratorius). El. paštas unikalus, vadovų grandinėje negali būti ciklo, o darbuotojo
-/// su susijusiais įrašais ištrinti negalima – tik deaktyvuoti (409).
+/// Employees (administrator only). The email is unique, the chain of managers must not be a circle, and an employee
+/// with related records cannot be deleted, only made inactive (409).
 /// </summary>
 public sealed class EmployeeService(
     IAppDbContext db, ICurrentUser currentUser, IAccountSessions sessions, IUserDirectory directory, IAuditLog audit)
@@ -19,7 +19,7 @@ public sealed class EmployeeService(
 {
     public async Task<IReadOnlyList<EmployeeDto>> ListAsync(bool? active, string? search, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Administratorius);
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Administrator);
         var query = db.Employees.AsNoTracking();
         if (active is { } isActive)
         {
@@ -37,14 +37,14 @@ public sealed class EmployeeService(
 
     public async Task<EmployeeDto> GetAsync(int id, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Administratorius);
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Administrator);
         return await SelectDto(db.Employees.AsNoTracking().Where(e => e.Id == id)).FirstOrDefaultAsync(ct)
-            ?? throw new NotFoundException("Darbuotojas nerastas.");
+            ?? throw new NotFoundException("Employee not found.");
     }
 
     public async Task<EmployeeDto> CreateAsync(EmployeeRequest request, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Administratorius);
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Administrator);
         await ValidateAsync(request, existing: null, ct);
         var employee = new Employee();
         Apply(employee, request);
@@ -55,19 +55,19 @@ public sealed class EmployeeService(
 
     public async Task<EmployeeDto> UpdateAsync(int id, EmployeeRequest request, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Administratorius);
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Administrator);
         var employee = await db.Employees.FirstOrDefaultAsync(e => e.Id == id, ct)
-            ?? throw new NotFoundException("Darbuotojas nerastas.");
+            ?? throw new NotFoundException("Employee not found.");
         await ValidateAsync(request, employee, ct);
 
-        // Administratorius negali deaktyvuoti savęs: sistema liktų be galinčio ją valdyti (R20)
+        // Administrators cannot make themselves inactive: nobody could manage the system
         var me = await currentUser.GetEmployeeAsync(ct);
         if (employee.IsActive && !request.IsActive && me?.Id == id)
         {
-            throw new BusinessRuleException("Savęs deaktyvuoti negalima.", "isActive");
+            throw new BusinessRuleException("You cannot deactivate yourself.", "isActive");
         }
 
-        // Su aktyviais pavaldiniais ar projektais deaktyvuoti negalima – jie liktų be vadovo
+        // With active people in the team or active projects it is not allowed: they would have no manager
         if (employee.IsActive && !request.IsActive)
         {
             var hasActiveSubordinates = await db.Employees.AnyAsync(e => e.ManagerId == id && e.IsActive, ct);
@@ -75,7 +75,7 @@ public sealed class EmployeeService(
             if (hasActiveSubordinates || hasActiveProjects)
             {
                 throw new BusinessRuleException(
-                    "Darbuotojo deaktyvuoti negalima, kol jis turi aktyvių pavaldinių ar projektų: pirmiausia paskirkite kitą vadovą.", "isActive");
+                    "This person still has active team members or projects. First assign another manager.", "isActive");
             }
         }
 
@@ -83,15 +83,15 @@ public sealed class EmployeeService(
         var ibanChanged = !string.Equals(employee.Iban, request.Iban.Trim(), StringComparison.OrdinalIgnoreCase);
         Apply(employee, request);
 
-        // IBAN keitimas jautrus (galima nukreipti apmokėjimą), todėl auditojamas; pats IBAN nerašomas
+        // A changed IBAN is sensitive (a payment could go elsewhere), so it is audited; the IBAN itself is not written
         if (ibanChanged)
         {
-            audit.Add(AuditActions.IbanChanged, "Employee", id.ToString(), "Darbuotojo IBAN pakeistas");
+            audit.Add(AuditActions.IbanChanged, "Employee", id.ToString());
         }
 
         await db.SaveChangesAsync(ct);
 
-        // Nutraukiamos sesijos, kad deaktyvuotas darbuotojas nedirbtų su galiojančiu slapuku (R16)
+        // The sessions end, so that an inactive employee does not keep working with a valid cookie
         if (wasActive && !request.IsActive && employee.IdentityUserId is { } userId)
         {
             await sessions.InvalidateAsync(userId, ct);
@@ -102,9 +102,9 @@ public sealed class EmployeeService(
 
     public async Task DeleteAsync(int id, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Administratorius);
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Administrator);
         var employee = await db.Employees.FirstOrDefaultAsync(e => e.Id == id, ct)
-            ?? throw new NotFoundException("Darbuotojas nerastas.");
+            ?? throw new NotFoundException("Employee not found.");
 
         var hasRelations =
             await db.Expenses.AnyAsync(e => e.EmployeeId == id || e.PaidById == id, ct) ||
@@ -114,13 +114,13 @@ public sealed class EmployeeService(
             await db.Employees.AnyAsync(e => e.ManagerId == id, ct);
         if (hasRelations)
         {
-            throw new ConflictException("Darbuotojas turi susijusių įrašų – jo ištrinti negalima, galima tik deaktyvuoti.");
+            throw new ConflictException("The employee has related records, so they can only be deactivated, not deleted.");
         }
 
         db.Employees.Remove(employee);
         await db.SaveChangesAsync(ct);
 
-        // Paskyra be darbuotojo netenka vaidmenų ir sesijų (R20)
+        // An account without an employee loses its roles and sessions
         if (employee.IdentityUserId is { } removedUserId)
         {
             await sessions.RevokeAccessAsync(removedUserId, ct);
@@ -139,16 +139,16 @@ public sealed class EmployeeService(
     {
         var id = existing?.Id;
 
-        // Formatą jau patikrino regex; čia – kontrolinis skaičius
+        // The regex has already checked the format; here are the check digits
         if (!IbanValidator.IsValid(r.Iban))
         {
-            throw new BusinessRuleException("IBAN neteisingas: nesutampa kontroliniai skaitmenys. Patikrinkite, ar gerai perrašėte.", "iban");
+            throw new BusinessRuleException("This IBAN is not valid: the check digits do not match. Check that it was copied correctly.", "iban");
         }
 
         var email = r.Email.Trim().ToLowerInvariant();
         if (await db.Employees.AnyAsync(e => e.Email == email && (id == null || e.Id != id), ct))
         {
-            throw new BusinessRuleException("Darbuotojas su tokiu el. paštu jau yra.", "email");
+            throw new BusinessRuleException("An employee with this email already exists.", "email");
         }
 
         if (r.ManagerId is not { } managerId)
@@ -158,41 +158,41 @@ public sealed class EmployeeService(
 
         if (managerId == id)
         {
-            throw new BusinessRuleException("Darbuotojas negali būti pats sau vadovas.", "managerId");
+            throw new BusinessRuleException("An employee cannot be their own manager.", "managerId");
         }
 
         var manager = await db.Employees.AsNoTracking()
             .Where(e => e.Id == managerId)
             .Select(e => new { e.IsActive, e.IdentityUserId })
             .FirstOrDefaultAsync(ct)
-            ?? throw new BusinessRuleException("Vadovas nerastas.", "managerId");
+            ?? throw new BusinessRuleException("Manager not found.", "managerId");
 
-        // Ciklas (A vadovas B, o B – A) sugadintų tvirtinimo eilę, todėl tikrinama visa grandinė aukštyn
+        // A circle (A manages B and B manages A) would break the approval queue, so the whole chain upwards is checked
         if (id is { } employeeId && await IsInManagerChainAsync(managerId, employeeId, ct))
         {
-            throw new BusinessRuleException("Pasirinktas vadovas yra šio darbuotojo pavaldinys.", "managerId");
+            throw new BusinessRuleException("The chosen manager is in this employee's own team.", "managerId");
         }
 
-        // Tikrinama tik renkantis naują vadovą, kad kitus duomenis būtų galima taisyti netrukdomai
+        // Checked only when choosing a new manager, so that other data can be corrected freely
         var managerChanged = existing is null || existing.ManagerId != managerId;
-        // Be vaidmens „Vadovas“ pavaldinių išlaidų niekas negalėtų tvirtinti
+        // Without the "Manager" role nobody could approve the expenses of the team
         if (managerChanged && manager.IdentityUserId is null)
         {
-            throw new BusinessRuleException("Pasirinktas darbuotojas dar neturi paskyros. Vadovo teisė suteikiama puslapyje „Paskyros ir vaidmenys“.", "managerId");
+            throw new BusinessRuleException("The chosen employee has no account yet. The manager right is given on the \"Accounts and roles\" page.", "managerId");
         }
 
-        if (managerChanged && !await directory.IsInRoleAsync(manager.IdentityUserId!, AppRoles.Vadovas, ct))
+        if (managerChanged && !await directory.IsInRoleAsync(manager.IdentityUserId!, AppRoles.Manager, ct))
         {
-            throw new BusinessRuleException("Pasirinktas darbuotojas neturi vadovo teisės. Ji suteikiama puslapyje „Paskyros ir vaidmenys“.", "managerId");
+            throw new BusinessRuleException("The chosen employee does not have the manager right. It is given on the \"Accounts and roles\" page.", "managerId");
         }
 
         if (managerChanged && !manager.IsActive)
         {
-            throw new BusinessRuleException("Pasirinkite aktyvų vadovą.", "managerId");
+            throw new BusinessRuleException("Choose an active manager.", "managerId");
         }
     }
 
-    /// <summary>Ar darbuotojas yra vadovų grandinėje nuo startId aukštyn. seen – apsauga, jei DB ciklas jau yra.</summary>
+    /// <summary>Is the employee in the chain of managers above startId? seen protects from a circle that is already in the database.</summary>
     private async Task<bool> IsInManagerChainAsync(int startId, int employeeId, CancellationToken ct)
     {
         var seen = new HashSet<int>();

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { api, ensureOk, unwrap } from '../../api/client.ts';
 import { vendorQuery } from '../../api/queries.ts';
 import { errorMessage } from '../../api/errors.ts';
@@ -9,36 +10,37 @@ import { ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { LinkedExpenses } from '../../features/catalog/LinkedExpenses.tsx';
 import { useRole } from '../../auth/useAuth.ts';
-import { categoryLabels } from '../../lib/labels.ts';
+import { categoryLabel } from '../../lib/labels.ts';
 import { useIdParam } from '../../lib/params.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
 
-// Pardavėjo peržiūra. Naudojamas išlaidose pardavėjas netrinamas, tik deaktyvuojamas (serveris – 409).
+// One vendor. A vendor used in expenses cannot be deleted, only made inactive (the server answers 409).
 export function VendorDetailsPage() {
+  const { t } = useTranslation();
   const id = useIdParam();
   const vendorId = id ?? 0;
-  // Pardavėjus keičia tik buhalteris; administratorius tik peržiūri
-  const canEdit = useRole() === 'Buhalteris';
+  // Only the accountant changes vendors, the administrator just looks
+  const canEdit = useRole() === 'Accountant';
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const query = useQuery({ ...vendorQuery(vendorId), enabled: id !== null });
 
-  // Po pakeitimo sąrašas ir šis puslapis atsisiunčia naujus duomenis
+  // After a change the list and this page load new data
   const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ['vendors'] }), queryClient.invalidateQueries({ queryKey: ['vendor'] })]);
 
   const remove = useMutation({
     mutationFn: () => ensureOk(api.DELETE('/api/v1/vendors/{id}', { params: { path: { id: vendorId } } })),
     onSuccess: async () => {
       await refresh();
-      void navigate('/vendors', { state: { flash: 'Pardavėjas ištrintas.' } });
+      void navigate('/vendors', { state: { flash: t('Vendor deleted.') } });
     },
   });
 
   const deactivate = useMutation({
-    // PUT keičia visus laukus – siunčiame esamus su isActive = false
+    // PUT changes all fields, so the current data is sent with isActive = false
     mutationFn: () => {
       const v = query.data;
-      if (!v) throw new Error('Pardavėjas neįkeltas.');
+      if (!v) throw new Error(t('The vendor is not loaded.'));
       return unwrap(
         api.PUT('/api/v1/vendors/{id}', {
           params: { path: { id: vendorId } },
@@ -48,7 +50,7 @@ export function VendorDetailsPage() {
     },
     onSuccess: async () => {
       await refresh();
-      void navigate(`/vendors/${vendorId}`, { state: { flash: 'Pardavėjas deaktyvuotas.' } });
+      void navigate(`/vendors/${vendorId}`, { state: { flash: t('Vendor deactivated.') } });
     },
   });
 
@@ -63,7 +65,7 @@ export function VendorDetailsPage() {
   return (
     <>
       <Link to="/vendors" className="back-link">
-        <span aria-hidden="true">←</span> Visi pardavėjai
+        <span aria-hidden="true">←</span> {t('All vendors')}
       </Link>
 
       <PageHeader
@@ -73,20 +75,20 @@ export function VendorDetailsPage() {
           canEdit && (
             <>
               <Link to={`/vendors/${vendor.id}/edit`} className="btn btn-ghost">
-                Taisyti
+                {t('Edit')}
               </Link>
               {vendor.expenseCount === 0 ? (
                 <ConfirmButton
-                  label="Ištrinti"
-                  question={`Ištrinti pardavėją „${vendor.name}“? Šio veiksmo atšaukti negalima.`}
+                  label={t('Delete')}
+                  question={t('Delete vendor "{{name}}"? This cannot be undone.', { name: vendor.name })}
                   disabled={remove.isPending}
                   onConfirm={() => remove.mutate()}
                 />
               ) : (
                 vendor.isActive && (
                   <ConfirmButton
-                    label="Deaktyvuoti"
-                    question={`Deaktyvuoti pardavėją „${vendor.name}“? Jis turi išlaidų, todėl jo ištrinti negalima. Naujose išlaidose jis nebebus siūlomas.`}
+                    label={t('Deactivate')}
+                    question={t('Deactivate vendor "{{name}}"? It has expenses, so it cannot be deleted. It will no longer be offered for new expenses.', { name: vendor.name })}
                     disabled={deactivate.isPending}
                     onConfirm={() => deactivate.mutate()}
                   />
@@ -97,7 +99,7 @@ export function VendorDetailsPage() {
         }
       />
       {actionError && (
-        <Notice kind="danger" title="Veiksmas nepavyko">
+        <Notice kind="danger" title={t('The action failed')}>
           {errorMessage(actionError)}
         </Notice>
       )}
@@ -105,26 +107,26 @@ export function VendorDetailsPage() {
       <section className="facts">
         <dl className="facts-list">
           <div>
-            <dt>PVM mokėtojo kodas</dt>
+            <dt>{t('VAT number')}</dt>
             <dd className="mono">{vendor.vatCode}</dd>
           </div>
           <div>
-            <dt>Įmonės kodas</dt>
+            <dt>{t('Company code')}</dt>
             <dd className="mono">{vendor.companyCode}</dd>
           </div>
           <div>
-            <dt>Miestas</dt>
+            <dt>{t('City')}</dt>
             <dd>{vendor.city}</dd>
           </div>
           <div>
-            <dt>Kategorija</dt>
-            <dd>{categoryLabels[vendor.category]}</dd>
+            <dt>{t('Category')}</dt>
+            <dd>{categoryLabel(vendor.category)}</dd>
           </div>
         </dl>
       </section>
 
       <h2 className="section-title">
-        Išlaidos <span className="section-count">{vendor.expenseCount}</span>
+        {t('Expenses')} <span className="section-count">{vendor.expenseCount}</span>
       </h2>
       <LinkedExpenses by="vendorId" id={vendor.id} context="vendor" />
     </>

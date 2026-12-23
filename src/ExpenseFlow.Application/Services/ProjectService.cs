@@ -19,7 +19,7 @@ public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser, I
 {
     public async Task<IReadOnlyList<ProjectDto>> ListAsync(bool? active, string? search, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Buhalteris, AppRoles.Administratorius); // administratorius – tik peržiūra
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant, AppRoles.Administrator); // the administrator only looks
         var query = db.Projects.AsNoTracking();
         if (active is { } isActive)
         {
@@ -41,8 +41,8 @@ public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser, I
     /// </summary>
     public async Task<IReadOnlyList<ManagerOptionDto>> ListManagerOptionsAsync(CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Buhalteris);
-        var managers = await directory.ListUserIdsInRoleAsync(AppRoles.Vadovas, ct);
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant);
+        var managers = await directory.ListUserIdsInRoleAsync(AppRoles.Manager, ct);
         return await db.Employees.AsNoTracking()
             .Where(e => (e.IdentityUserId != null && managers.Contains(e.IdentityUserId)) || db.Projects.Any(p => p.ManagerId == e.Id))
             .OrderBy(e => e.LastName).ThenBy(e => e.FirstName)
@@ -52,13 +52,13 @@ public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser, I
 
     public async Task<ProjectDto> GetAsync(int id, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Buhalteris, AppRoles.Administratorius);
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant, AppRoles.Administrator);
         return await FindAsync(id, ct);
     }
 
     public async Task<ProjectDto> CreateAsync(ProjectRequest request, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Buhalteris); // keisti gali tik buhalteris
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant); // only the accountant can change it
         await ValidateAsync(request, existing: null, ct);
         var project = new Project();
         Apply(project, request);
@@ -69,9 +69,9 @@ public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser, I
 
     public async Task<ProjectDto> UpdateAsync(int id, ProjectRequest request, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Buhalteris); // keisti gali tik buhalteris
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant); // only the accountant can change it
         var project = await db.Projects.FirstOrDefaultAsync(p => p.Id == id, ct)
-            ?? throw new NotFoundException("Projektas nerastas.");
+            ?? throw new NotFoundException("Project not found.");
         await ValidateAsync(request, project, ct);
         Apply(project, request);
         await db.SaveChangesAsync(ct);
@@ -80,12 +80,12 @@ public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser, I
 
     public async Task DeleteAsync(int id, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Buhalteris);
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant);
         var project = await db.Projects.FirstOrDefaultAsync(p => p.Id == id, ct)
-            ?? throw new NotFoundException("Projektas nerastas.");
+            ?? throw new NotFoundException("Project not found.");
         if (await db.Expenses.AnyAsync(e => e.ProjectId == id, ct))
         {
-            throw new ConflictException("Projektas turi išlaidų – jo ištrinti negalima, galima tik deaktyvuoti.");
+            throw new ConflictException("The project has expenses, so it can only be deactivated, not deleted.");
         }
 
         db.Projects.Remove(project);
@@ -94,14 +94,14 @@ public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser, I
 
     private async Task<ProjectDto> FindAsync(int id, CancellationToken ct) =>
         await SelectDto(db.Projects.AsNoTracking().Where(p => p.Id == id)).FirstOrDefaultAsync(ct)
-        ?? throw new NotFoundException("Projektas nerastas.");
+        ?? throw new NotFoundException("Project not found.");
 
-    // Biudžeto panaudojimas ir išlaidų skaičius skaičiuojami duomenų bazėje (subužklausos), o ne kode
+    // The database calculates the used budget and the number of expenses (subqueries), not the code
     private IQueryable<ProjectDto> SelectDto(IQueryable<Project> query) =>
         query.Select(p => new ProjectDto(
             p.Id, p.Code, p.Name, p.ClientName, p.BudgetLimit,
             db.Expenses
-                .Where(e => e.ProjectId == p.Id && (e.Status == ExpenseStatus.Patvirtinta || e.Status == ExpenseStatus.Apmoketa))
+                .Where(e => e.ProjectId == p.Id && (e.Status == ExpenseStatus.Approved || e.Status == ExpenseStatus.Paid))
                 .Sum(e => (decimal?)e.Amount) ?? 0m,
             p.StartDate, p.EndDate, p.IsActive, p.ManagerId,
             p.Manager.FirstName + " " + p.Manager.LastName,
@@ -111,14 +111,14 @@ public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser, I
     {
         if (r.EndDate is { } end && end < r.StartDate)
         {
-            throw new BusinessRuleException("Pabaigos data negali būti ankstesnė už pradžios.", "endDate");
+            throw new BusinessRuleException("The end cannot be before the start.", "endDate");
         }
 
         var code = r.Code.Trim().ToUpperInvariant();
         var id = existing?.Id;
         if (await db.Projects.AnyAsync(p => p.Code == code && (id == null || p.Id != id), ct))
         {
-            throw new BusinessRuleException("Projektas su tokiu kodu jau yra.", "code");
+            throw new BusinessRuleException("A project with this code already exists.", "code");
         }
 
         // Only a NEW choice is checked: after a manager leaves, the budget of an old project must still be editable
@@ -131,10 +131,10 @@ public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser, I
             .Where(e => e.Id == r.ManagerId && e.IsActive)
             .Select(e => new { e.IdentityUserId })
             .FirstOrDefaultAsync(ct)
-            ?? throw new BusinessRuleException("Pasirinkite aktyvų darbuotoją.", "managerId");
-        if (account.IdentityUserId is null || !await directory.IsInRoleAsync(account.IdentityUserId, AppRoles.Vadovas, ct))
+            ?? throw new BusinessRuleException("Choose an active employee.", "managerId");
+        if (account.IdentityUserId is null || !await directory.IsInRoleAsync(account.IdentityUserId, AppRoles.Manager, ct))
         {
-            throw new BusinessRuleException("Pasirinktas darbuotojas neturi vadovo teisės.", "managerId");
+            throw new BusinessRuleException("The chosen employee does not have the manager right.", "managerId");
         }
     }
 

@@ -3,7 +3,7 @@ using ExpenseFlow.Tests.Support;
 
 namespace ExpenseFlow.Tests.Services;
 
-// Prisijungimo patikra (A07, NF17, R16): vienodas pranešimas, užrakinimas, deaktyvuotas darbuotojas.
+// Signing in: the same message for every failure, lockout, an inactive employee.
 public class SignInGuardTests
 {
     [Fact]
@@ -11,7 +11,7 @@ public class SignInGuardTests
     {
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
-        await identity.AddAccountAsync(world.Worker, AppRoles.Darbuotojas);
+        await identity.AddAccountAsync(world.Worker, AppRoles.Employee);
         var guard = identity.Guard();
 
         var unknown = await Assert.ThrowsAsync<AuthenticationFailedException>(() => guard.CheckPasswordAsync("nera@logitera.lt", "Bandymas123!"));
@@ -25,7 +25,7 @@ public class SignInGuardTests
     {
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
-        await identity.AddAccountAsync(world.Worker, AppRoles.Darbuotojas);
+        await identity.AddAccountAsync(world.Worker, AppRoles.Employee);
         var guard = identity.Guard();
 
         for (var i = 0; i < 5; i++)
@@ -33,7 +33,7 @@ public class SignInGuardTests
             await Assert.ThrowsAsync<AuthenticationFailedException>(() => guard.CheckPasswordAsync(world.Worker.Email, "Bandymas123!"));
         }
 
-        // Užrakinta paskyra net su teisingu slaptažodžiu gauna tą patį pranešimą kaip nežinomas el. paštas
+        // A locked account gets the same message as an unknown email, even with the right password
         var locked = await Assert.ThrowsAsync<AuthenticationFailedException>(() => guard.CheckPasswordAsync(world.Worker.Email, IdentityWorld.Password));
         var unknown = await Assert.ThrowsAsync<AuthenticationFailedException>(() => guard.CheckPasswordAsync("nera@logitera.lt", "Bandymas123!"));
         Assert.Equal(unknown.Message, locked.Message);
@@ -44,7 +44,7 @@ public class SignInGuardTests
     {
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
-        var account = await identity.AddAccountAsync(world.Worker, AppRoles.Darbuotojas);
+        var account = await identity.AddAccountAsync(world.Worker, AppRoles.Employee);
 
         var user = await identity.Guard().CheckPasswordAsync(world.Worker.Email, IdentityWorld.Password);
 
@@ -56,7 +56,7 @@ public class SignInGuardTests
     {
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
-        await identity.AddAccountAsync(world.Worker, AppRoles.Darbuotojas);
+        await identity.AddAccountAsync(world.Worker, AppRoles.Employee);
         world.Worker.IsActive = false;
         await world.Db.SaveChangesAsync();
 

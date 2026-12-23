@@ -123,19 +123,15 @@ internal sealed class ReceiptPrinter
         Text($"{"PVM",-12}{"Be PVM",12}{"PVM",12}{"Su PVM",12}");
         Text($"{$"{vatGroup}={sale.VatRate},00%",-12}{Money(sale.Net),12}{Money(sale.Vat),12}{Money(sale.Total),12}");
         Rule();
-        rows.Add(new Row(RowKind.Big, "Mokėti EUR", Money(sale.Total)));
-        Text("Mokėta (banko kortelė)", Money(sale.Total));
+        Text("Kvito suma", Money(sale.Total));
+        rows.Add(new Row(RowKind.Big, "Mokėtina suma", Money(sale.Total)));
+        Text("Mokėta negrynaisiais", Money(sale.Total));
         Rule();
         Centered("MOKĖJIMAS KORTELE");
         Text("Terminalo ID", $"P{random.Next(1_000_000, 9_999_999)}");
         Text("Kortelė", $"**** **** **** {random.Next(1000, 9999)}");
         Text("Autorizacijos kodas", $"{random.Next(100_000, 999_999)}");
         Rule();
-        Centered("KVITO PATIKRINIMUI VMI");
-        Text("Kasos aparato Nr.", $"CR-{random.Next(1_000_000, 9_999_999):00000000}");
-        Text("Kvito parašas", string.Join('-', Enumerable.Range(0, 4).Select(_ => $"{random.Next(0x1000, 0xFFFF):X4}")));
-        rows.Add(new Row(RowKind.QrCode));
-        rows.Add(new Row(RowKind.Gap));
         Centered(sale.Logo switch
         {
             SampleLogo.Wide => "Gero kelio!",
@@ -143,7 +139,19 @@ internal sealed class ReceiptPrinter
             SampleLogo.Box => "Ačiū, kad pirkote",
             _ => "Geros kelionės!",
         });
+        rows.Add(new Row(RowKind.Gap));
+
+        // The check block comes last: with it a buyer can check the receipt on the website of the tax inspectorate
+        Text($"CR-{random.Next(10_000, 99_999):000000000}", sale.SoldAt.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
+        Centered("--------- Informacija kvito patikrinimui -------");
+        Text($"Dokumento numeris: {sale.Number}");
+        Text($"Saugos modulio numeris: SM-{random.Next(10_000, 99_999):000000000}");
+        Text($"Kvito parašas: {Code()}");
+        Text($"Kvito kodas: {Code()}");
+        rows.Add(new Row(RowKind.QrCode));
         return rows;
+
+        string Code() => string.Join('-', Enumerable.Range(0, 4).Select(_ => $"{random.Next(0x1000, 0xFFFF):X4}"));
     }
 
     private static int HeightOf(Row row) => row.Kind switch

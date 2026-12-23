@@ -4,35 +4,35 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Pagination } from './Pagination.tsx';
 
-// Puslapiavimas (NF9): serveris grąžina tik vieną puslapį, o šis komponentas leidžia judėti tarp puslapių.
+// Paging: the server returns one page only, and this component lets the user move between pages.
 describe('Pagination', () => {
-  it('nieko nerodo, kai įrašų nėra', () => {
+  it('shows nothing when there are no records', () => {
     const { container } = render(<Pagination page={1} pageSize={50} total={0} onPage={() => {}} />);
 
     expect(container.textContent).toBe('');
   });
 
-  it('rodo, kuriuos įrašus matai: „Rodoma 51–72 iš 72“', () => {
+  it('says which records you see: "51–72 of 72"', () => {
     render(<Pagination page={2} pageSize={50} total={72} onPage={() => {}} />);
 
-    expect(screen.getByText('Rodoma 51–72 iš 72')).toBeTruthy();
+    expect(screen.getByText('51–72 of 72')).toBeTruthy();
   });
 
-  it('pirmame puslapyje nėra „Ankstesnis“, o paskutiniame – „Kitas“', () => {
+  it('has no "Previous" on the first page and no "Next" on the last one', () => {
     const { rerender } = render(<Pagination page={1} pageSize={50} total={72} onPage={() => {}} />);
-    expect(screen.queryByLabelText('Ankstesnis puslapis')).toBeNull();
-    expect(screen.getByLabelText('Kitas puslapis')).toBeTruthy();
+    expect(screen.queryByLabelText('Previous page')).toBeNull();
+    expect(screen.getByLabelText('Next page')).toBeTruthy();
 
     rerender(<Pagination page={2} pageSize={50} total={72} onPage={() => {}} />);
-    expect(screen.getByLabelText('Ankstesnis puslapis')).toBeTruthy();
-    expect(screen.queryByLabelText('Kitas puslapis')).toBeNull();
+    expect(screen.getByLabelText('Previous page')).toBeTruthy();
+    expect(screen.queryByLabelText('Next page')).toBeNull();
   });
 
-  it('paspaudus „Kitas“ praneša apie 2 puslapį', async () => {
+  it('reports page 2 after a click on "Next"', async () => {
     const onPage = vi.fn<(page: number) => void>();
     render(<Pagination page={1} pageSize={50} total={72} onPage={onPage} />);
 
-    await userEvent.click(screen.getByLabelText('Kitas puslapis'));
+    await userEvent.click(screen.getByLabelText('Next page'));
 
     expect(onPage).toHaveBeenCalledWith(2);
   });

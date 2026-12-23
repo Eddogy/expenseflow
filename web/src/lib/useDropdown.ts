@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Išskleidžiamas langelis be HTML „popover“: iOS 16 jo nepalaiko ir langelio nebūtų galima uždaryti.
+// A drop-down panel without HTML "popover": iOS 16 does not support it, and the panel could not be closed.
 export function useDropdown() {
   const [open, setOpen] = useState(false);
-  // Mygtukas ir langelis: paspaudimas jų viduje langelio neuždaro
+  // The button and the panel: a click inside them does not close the panel
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

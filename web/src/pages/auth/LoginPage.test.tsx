@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../api/errors.ts';
 import { renderPage } from '../../test/renderPage.tsx';
 
-// API klientas pakeičiamas netikru, kad testas tikrintų tik formą, o ne serverį.
+// The API client is replaced by a fake one, so that the test checks only the form and not the server.
 vi.mock('../../api/client.ts', () => ({ api: { POST: vi.fn<() => void>(), GET: vi.fn<() => void>() }, ensureOk: vi.fn<() => Promise<void>>() }));
 
 const { ensureOk } = await import('../../api/client.ts');
@@ -16,36 +16,36 @@ describe('LoginPage', () => {
     vi.mocked(ensureOk).mockReset();
   });
 
-  it('tuščia forma: klaidos prie abiejų laukų ir užklausa serveriui nesiunčiama', async () => {
+  it('empty form: errors at both fields and nothing is sent', async () => {
     renderPage(<LoginPage />);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Prisijungti' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    expect(await screen.findByText('Įveskite el. paštą.')).toBeTruthy();
-    expect(screen.getByText('Įveskite slaptažodį.')).toBeTruthy();
+    expect(await screen.findByText('Enter your email.')).toBeTruthy();
+    expect(screen.getByText('Enter a password.')).toBeTruthy();
     expect(ensureOk).not.toHaveBeenCalled();
   });
 
-  it('neteisingas el. pašto formatas gauna aiškią klaidą', async () => {
+  it('a malformed email gets a clear error', async () => {
     renderPage(<LoginPage />);
 
-    await userEvent.type(screen.getByLabelText('El. paštas'), 'ne-el-pastas');
-    await userEvent.type(screen.getByLabelText('Slaptažodis'), 'bet-koks');
-    await userEvent.click(screen.getByRole('button', { name: 'Prisijungti' }));
+    await userEvent.type(screen.getByLabelText('Email'), 'ne-el-pastas');
+    await userEvent.type(screen.getByLabelText('Password'), 'bet-koks');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    expect(await screen.findByText('Neteisingas el. pašto adresas.')).toBeTruthy();
+    expect(await screen.findByText('This email address is not valid.')).toBeTruthy();
     expect(ensureOk).not.toHaveBeenCalled();
   });
 
-  it('serveris atmeta slaptažodį: rodomas serverio pranešimas virš formos', async () => {
-    vi.mocked(ensureOk).mockRejectedValue(new ApiError(401, 'Neteisingas el. paštas arba slaptažodis.'));
+  it('the server refuses the password: its message is shown above the form', async () => {
+    vi.mocked(ensureOk).mockRejectedValue(new ApiError(401, 'Wrong email or password.'));
     renderPage(<LoginPage />);
 
-    await userEvent.type(screen.getByLabelText('El. paštas'), 'paulius.jankauskas@logitera.lt');
-    await userEvent.type(screen.getByLabelText('Slaptažodis'), 'Neteisingas1!');
-    await userEvent.click(screen.getByRole('button', { name: 'Prisijungti' }));
+    await userEvent.type(screen.getByLabelText('Email'), 'paulius.jankauskas@logitera.lt');
+    await userEvent.type(screen.getByLabelText('Password'), 'WrongPassword1!');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    await waitFor(() => expect(screen.getByText('Nepavyko prisijungti')).toBeTruthy());
-    expect(screen.getByText('Neteisingas el. paštas arba slaptažodis.')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('Could not sign in')).toBeTruthy());
+    expect(screen.getByText('Wrong email or password.')).toBeTruthy();
   });
 });

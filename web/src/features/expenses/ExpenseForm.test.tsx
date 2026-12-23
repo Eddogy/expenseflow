@@ -6,44 +6,44 @@ import { renderPage } from '../../test/renderPage.tsx';
 import { ExpenseForm } from './ExpenseForm.tsx';
 import type { ExpenseFormValues } from './expenseFormValues.ts';
 
-// Datos klaida turi būti matoma: fokusas pereina į datos lauką, o ne lieka ant mygtuko apačioje.
+// A date error must be visible: focus moves to the date field and does not stay on the button at the bottom.
 const empty: ExpenseFormValues = {
-  expenseDate: '2026-08-01', // daugiau nei 90 dienų iki „šiandien“
+  expenseDate: '2026-08-01', // more than 90 days before "today"
   vendorId: '1',
   projectId: '1',
-  category: 'Degalai',
+  category: 'Fuel',
   amount: '12,10',
-  documentType: 'KasosKvitas',
+  documentType: 'CashReceipt',
   vatRate: '21',
   vatAmount: '',
   receiptNumber: 'CK-2026-0001',
-  description: 'Degalai kelionei',
+  description: 'Fuel for a business trip',
   participants: '',
 };
 
 describe('ExpenseForm', () => {
-  it('per sena data (91+ diena): rodo klaidą ir perkelia fokusą į datos lauką, nieko nesiunčia', async () => {
+  it('a date 91 or more days ago: shows the error, moves the focus to the date and sends nothing', async () => {
     const onSubmit = vi.fn<() => void>();
-    // jsdom neturi matchMedia, o DateField pagal jį renkasi kalendoriaus išvaizdą
+    // jsdom has no matchMedia, and DateField uses it to choose the look of the calendar
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => undefined, removeEventListener: () => undefined }));
     renderPage(
       <ExpenseForm
         defaultValues={empty}
-        vendors={[{ id: 1, name: 'Oktana, UAB', category: 'Degalai' }]}
-        projects={[{ id: 1, code: 'PRJ-1', name: 'Projektas', startDate: '2026-01-01', endDate: null }]}
+        vendors={[{ id: 1, name: 'Oktana, UAB', category: 'Fuel' }]}
+        projects={[{ id: 1, code: 'PRJ-1', name: 'Project', startDate: '2026-01-01', endDate: null }]}
         today="2026-11-28"
         hireDate="2020-01-01"
         originalDate={null}
-        submitLabel="Pateikti"
+        submitLabel="Submit"
         cancelTo="/expenses"
         onSubmit={onSubmit}
       />,
     );
 
-    await userEvent.click(screen.getByRole('button', { name: 'Pateikti' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
 
-    expect(await screen.findByText('Data negali būti senesnė nei 90 dienų.')).toBeTruthy();
-    // scrollToFirstError fokusuoja po ~150 ms; waitFor palaukia
+    expect(await screen.findByText('The date cannot be more than 90 days ago.')).toBeTruthy();
+    // scrollToFirstError focuses after ~150 ms; waitFor waits for it
     await waitFor(() => expect(document.activeElement?.getAttribute('aria-invalid')).toBe('true'));
     expect(onSubmit).not.toHaveBeenCalled();
   });

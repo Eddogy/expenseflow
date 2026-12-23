@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { myExpensesQuery } from '../../api/queries.ts';
 import type { ExpenseListRow } from '../../api/types.ts';
 import { ActiveFilters } from '../../components/ActiveFilters.tsx';
@@ -17,19 +18,21 @@ import { EXPENSE_PAGE_SIZE, useExpenseListState } from '../../features/expenses/
 import { pageRange } from '../../lib/pagination.ts';
 import { parseId } from '../../lib/params.ts';
 
-// P4: „Mano išlaidos“. Serveris atiduoda tik savo išlaidas; paieška, filtrai ir puslapiai – naršyklėje,
-// filtrai laikomi adrese (pvz., /expenses?status=Atmesta).
+// "My expenses". The server gives only the user's own expenses; search, filters and pages work in the browser,
+// and the filters live in the address (e.g. /expenses?status=Rejected).
 
 export function MyExpensesPage() {
+  const { t } = useTranslation();
   const query = useQuery(myExpensesQuery());
-  if (query.isPending) return <><PageHeader title="Mano išlaidos" /><Loading /></>;
-  if (query.isError) return <><PageHeader title="Mano išlaidos" /><ErrorNotice error={query.error} onRetry={() => void query.refetch()} /></>;
+  if (query.isPending) return <><PageHeader title={t('My expenses')} /><Loading /></>;
+  if (query.isError) return <><PageHeader title={t('My expenses')} /><ErrorNotice error={query.error} onRetry={() => void query.refetch()} /></>;
   return <MyExpensesView myExpenses={query.data.items} />;
 }
 
 function MyExpensesView({ myExpenses }: { myExpenses: readonly ExpenseListRow[] }) {
+  const { t } = useTranslation();
   const { projectOptions, ids } = useMemo(() => {
-    // Projektų pasirinkimas – tik tie, kurie yra mano išlaidose
+    // The choice of projects has only those in my expenses
     const options = [...new Map(myExpenses.map((e) => [e.projectId, e.projectCode])).entries()]
       .map(([id, code]) => ({ id, code }))
       .sort((a, b) => a.code.localeCompare(b.code));
@@ -46,27 +49,27 @@ function MyExpensesView({ myExpenses }: { myExpenses: readonly ExpenseListRow[] 
   const pageItems = filtered.slice(first - 1, last);
 
   const counts = countByStatus(filterExpenses(myExpenses, { ...filters, status: '' }));
-  const total = counts.Pateikta + counts.Patvirtinta + counts.Atmesta + counts.Apmoketa;
+  const total = counts.Submitted + counts.Approved + counts.Rejected + counts.Paid;
   const activeFilters = countActiveFilters(filters);
   const chips = expenseFilterChips(filters, update, { project: (id) => projectOptions.find((p) => p.id === id)?.code ?? '' });
-  // „Nuo“ vėlesnė už „Iki“ – pasakome aiškiai, ne tik „nerasta“
+  // "From" is later than "To": say it clearly and not only "nothing found"
   const invalidRange = filters.from !== '' && filters.to !== '' && filters.from > filters.to;
 
   return (
     <>
-      {/* „Nauja išlaida“ čia nedubliuojama – ji jau meniu juostoje */}
-      <PageHeader title="Mano išlaidos" />
+      {/* "New expense" is not repeated here, it is already in the menu bar */}
+      <PageHeader title={t('My expenses')} />
 
       <StatusTabs value={filters.status} counts={counts} total={total} onChange={(status) => update({ status })} />
 
       <FilterPanel activeCount={activeFilters - (filters.status === '' ? 0 : 1)}>
-        {/* preventDefault – Enter neperkrauna puslapio */}
-        <form className="filters" aria-label="Išlaidų filtrai" onSubmit={(e) => e.preventDefault()}>
-          <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder="Nr., pardavėjas, aprašymas" />
+        {/* preventDefault: Enter does not reload the page */}
+        <form className="filters" aria-label={t('Expense filters')} onSubmit={(e) => e.preventDefault()}>
+          <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder={t('No., vendor, description')} />
           <label>
-            Projektas
+            {t('Project')}
             <select className="input" value={filters.projectId ?? ''} onChange={(e) => update({ projectId: parseId(e.target.value) })}>
-              <option value="">Visi</option>
+              <option value="">{t('All')}</option>
               {projectOptions.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.code}
@@ -74,16 +77,16 @@ function MyExpensesView({ myExpenses }: { myExpenses: readonly ExpenseListRow[] 
               ))}
             </select>
           </label>
-          <DateField label="Nuo" value={filters.from} max={filters.to} invalid={invalidRange} onChange={(value) => update({ from: value })} />
-          <DateField label="Iki" value={filters.to} min={filters.from} invalid={invalidRange} onChange={(value) => update({ to: value })} />
+          <DateField label={t('From')} value={filters.from} max={filters.to} invalid={invalidRange} onChange={(value) => update({ from: value })} />
+          <DateField label={t('To')} value={filters.to} min={filters.from} invalid={invalidRange} onChange={(value) => update({ to: value })} />
         </form>
       </FilterPanel>
 
       <ActiveFilters chips={chips} onClear={clear} />
 
-      {/* Tuščio sąrašo tekstas pagal priežastį: blogas laikotarpis, nėra išlaidų ar filtras nieko neranda */}
+      {/* The text of an empty list depends on the reason: a wrong period, no expenses, or a filter that finds nothing */}
       {invalidRange ? (
-        <Empty>Data „Nuo“ yra vėlesnė už datą „Iki“. Pakeiskite laikotarpį.</Empty>
+        <Empty>{t('"From" is later than "To". Change the period.')}</Empty>
       ) : (
         <ExpenseTable
           items={pageItems}
@@ -92,8 +95,8 @@ function MyExpensesView({ myExpenses }: { myExpenses: readonly ExpenseListRow[] 
           showStatus={filters.status === ''}
           empty={
             myExpenses.length === 0
-              ? 'Dar neturite pateiktų išlaidų. Norėdami pridėti pirmąją, spauskite „Nauja išlaida“.'
-              : 'Pagal pasirinktus filtrus išlaidų nerasta. Pakeiskite arba išvalykite filtrus.'
+              ? t('No expenses yet. Choose "New expense" to add the first one.')
+              : t('No expenses match these filters. Change or clear them.')
           }
         />
       )}

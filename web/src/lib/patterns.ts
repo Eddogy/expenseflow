@@ -1,16 +1,16 @@
-// Įvesties šablonai (regex), tokie pat kaip serveryje; galutinai tikrina serveris.
+// Input patterns (regex), the same as on the server; the server has the last word.
 
-// Skaitmenys rašomi [0-9], ne \d: .NET \d priima ir kitų raštų skaitmenis, naršyklė – ne.
+// Digits are written as [0-9] and not \d: \d in .NET also accepts digits of other scripts, in a browser it does not.
 
-/** Lietuviškas telefonas tarptautiniu formatu: +370 ir 8 skaitmenys. Pvz., +37061234567. */
+/** A Lithuanian phone in the international format: +370 and 8 digits, e.g. +37061234567. */
 export const PHONE = /^\+370[0-9]{8}$/;
 
-/** Lietuviškas IBAN be tarpų: „LT“ ir 18 skaitmenų. Pvz., LT121000011101001000. */
+/** A Lithuanian IBAN without spaces: "LT" and 18 digits, e.g. LT121000011101001000. */
 export const IBAN = /^LT[0-9]{18}$/;
 
 /**
- * IBAN kontroliniai skaitmenys (ISO 13616, mod 97), kaip serveryje.
- * Liekana skaičiuojama po vieną skaitmenį, nes 24 skaitmenų skaičius netelpa į number.
+ * IBAN check digits (ISO 13616, mod 97), as on the server.
+ * The remainder is calculated digit by digit, because a number of 24 digits does not fit into number.
  */
 export function hasValidIbanChecksum(iban: string): boolean {
   const text = iban.replaceAll(' ', '').toUpperCase();
@@ -21,40 +21,40 @@ export function hasValidIbanChecksum(iban: string): boolean {
   return remainder === 1;
 }
 
-/** PVM mokėtojo kodas: „LT“ ir 9 skaitmenys (juridinis asmuo) arba 12 (fizinis). */
+/** VAT code: "LT" and 9 digits (a company) or 12 (a person). */
 export const VAT_CODE = /^LT[0-9]{9}([0-9]{3})?$/;
 
-/** Įmonės kodas: lygiai 9 skaitmenys. */
+/** Company code: exactly 9 digits. */
 export const COMPANY_CODE = /^[0-9]{9}$/;
 
-/** Užsienio (ES) PVM kodas: šalies raidės ir 2–12 raidžių ar skaitmenų, pvz., EE102345619, IE9876543W. */
+/** A foreign (EU) VAT code: letters of the country and 2–12 letters or digits, e.g. EE102345619, IE9876543W. */
 export const EU_VAT_CODE = /^[A-Z]{2}[0-9A-Z]{2,12}$/;
 
-/** Užsienio įmonės (registro) kodas: šalys jį rašo skirtingai, todėl tik raidės, skaitmenys ir „-“, 2–20 ženklų. */
+/** A foreign company (register) code: countries write it differently, so only letters, digits and "-", 2–20 characters. */
 export const FOREIGN_COMPANY_CODE = /^[0-9A-Z-]{2,20}$/;
 
-/** Ar pardavėjas lietuviškas – pagal PVM kodo pradžią. */
+/** Is the vendor Lithuanian? The start of the VAT code tells. */
 export const isLithuanianVat = (vatCode: string): boolean => vatCode.trim().toUpperCase().startsWith('LT');
 
-/** Projekto kodas: PRJ-metai-numeris. Pvz., PRJ-2026-001. */
+/** Project code: PRJ-year-number, e.g. PRJ-2026-001. */
 export const PROJECT_CODE = /^PRJ-[0-9]{4}-[0-9]{3}$/;
 
-/** Čekio Nr.: didžiosios raidės, skaitmenys, „/“ ir „-“, 3–30 ženklų. Brūkšnelis klasės gale, kad nebūtų laikomas intervalu. */
+/** Receipt no.: capital letters, digits, "/" and "-", 3–30 characters. The dash is last in the class, so that it does not mean a range. */
 export const RECEIPT_NUMBER = /^[A-Z0-9/-]{3,30}$/;
 
-/** Banko mokėjimo Nr. – kaip čekio, tik iki 50 ženklų. */
+/** Bank payment no.: like the receipt's, but up to 50 characters. */
 export const PAYMENT_REFERENCE = /^[A-Z0-9/-]{3,50}$/;
 
-/** Suma su kableliu ARBA tašku ir ne daugiau kaip 2 skaitmenimis po jo: 12,40 arba 12.4. */
+/** An amount with a comma OR a point and at most 2 digits after it: 12,40 or 12.4. */
 export const AMOUNT = /^[0-9]{1,7}([.,][0-9]{1,2})?$/;
 
-/** Slaptažodis (NF16): bent 8 ženklai, mažoji ir didžioji raidė, skaitmuo ir specialusis simbolis; kaip serveryje. */
+/** Password: at least 8 characters, a small and a capital letter, a digit and a special character; as on the server. */
 export const PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}$/;
 
-/** El. paštas: kažkas, „@“, kažkas, taškas, kažkas (be tarpų). Paprastas patikrinimas – tikrą adresą patvirtina tik laiškas. */
+/** Email: something, "@", something, a dot, something (no spaces). A simple check: only a letter can confirm a real address. */
 export const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-/** R20: registruotis galima tik darbo el. paštu. Turi sutapti su serverio nustatymu. */
+/** Only a work email can register. Must match the server setting. */
 export const WORK_EMAIL_DOMAIN = 'logitera.lt';
-// Domeno taškas ekranuojamas, kitaip regex jis reikštų bet kokį ženklą.
+// The dot of the domain is escaped, otherwise in a regex it would mean any character.
 export const WORK_EMAIL = new RegExp(`^[^@\\s]+@${WORK_EMAIL_DOMAIN.replaceAll('.', '\\.')}$`, 'i');

@@ -1,12 +1,10 @@
-// Vadovų grandinėje negali susidaryti ratas (A → B → A), R2.
+// A chain of managers must not form a circle (A → B → A).
 export interface ManagerLink {
   id: number;
   managerId: number | null;
 }
 
-/**
- * Ar parinkus šį vadovą susidarytų ratas: einame aukštyn per vadovus ir ieškome paties darbuotojo.
- */
+/** Would this manager create a circle? We go up through the managers and look for the employee. */
 export function wouldCreateCycle(list: readonly ManagerLink[], employeeId: number, managerId: number | null): boolean {
   const seen = new Set<number>();
   let cursor = managerId;

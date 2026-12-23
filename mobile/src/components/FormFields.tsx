@@ -1,14 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState, type ReactNode } from 'react';
 import { useController, type FieldValues, type UseControllerProps } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { FlatList, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { makeStyles, useTheme } from '@/theme';
 
-// Formos laukai su React Hook Form (useController).
+// Form fields for React Hook Form (useController).
 
-/** Susijusių laukų grupė. */
+/** A group of related fields. */
 export function FormCard({ children }: { children: ReactNode }) {
   const styles = useStyles();
   return <View style={styles.card}>{children}</View>;
@@ -16,7 +17,7 @@ export function FormCard({ children }: { children: ReactNode }) {
 
 type TextFieldProps<T extends FieldValues> = UseControllerProps<T> & {
   label: string;
-  /** Pagalbinis tekstas po reikšme (pvz., formatas); klaidos atveju jį pakeičia klaida. */
+  /** Help under the value (e.g. the format); an error takes its place. */
   hint?: string;
   input?: Pick<
     TextInputProps,
@@ -24,8 +25,9 @@ type TextFieldProps<T extends FieldValues> = UseControllerProps<T> & {
   >;
 };
 
-/** Teksto laukas: pavadinimas virš reikšmės, klaida po ja. */
+/** A text field: label above the value, error below it. */
 export function TextField<T extends FieldValues>({ label, hint, input, ...controller }: TextFieldProps<T>) {
+  const { t } = useTranslation();
   const { colors, type, scheme } = useTheme();
   const styles = useStyles();
   const { field, fieldState } = useController(controller);
@@ -48,7 +50,7 @@ export function TextField<T extends FieldValues>({ label, hint, input, ...contro
           }}
           accessibilityLabel={label.replace(/\s*\*$/, '')}
           placeholderTextColor={colors.placeholder}
-          // Žymeklis ir pažymėjimas – temos spalvomis (numatytoji – Android mėlyna).
+          // The cursor and the selection use the theme colours (the default is Android blue).
           cursorColor={colors.accent}
           selectionHandleColor={colors.accent}
           selectionColor={Platform.OS === 'ios' ? colors.primary : colors.primaryLine}
@@ -61,9 +63,9 @@ export function TextField<T extends FieldValues>({ label, hint, input, ...contro
             onPress={() => setHidden((h) => !h)}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel={hidden ? 'Rodyti slaptažodį' : 'Slėpti slaptažodį'}
+            accessibilityLabel={hidden ? t('Show password') : t('Hide password')}
           >
-            {/* Akutė – kai slaptažodis paslėptas (paspaudus bus parodytas), perbraukta – kai matomas. */}
+            {/* An eye while the password is hidden (a tap will show it), a crossed-out eye while it is visible. */}
             <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={22} color={colors.muted} />
           </Pressable>
         )}
@@ -73,13 +75,13 @@ export function TextField<T extends FieldValues>({ label, hint, input, ...contro
   );
 }
 
-/** Klaida (jei yra) arba pagalbinis tekstas po lauku. */
+/** The error, if any, or the help text under the field. */
 function FieldFooter({ error, hint }: { error?: string; hint?: string }) {
   const { type } = useTheme();
   const styles = useStyles();
   if (error) {
     return (
-      // Gyvas regionas: TalkBack paskelbia klaidą, kai ji atsiranda.
+      // A live region: TalkBack reads the error out when it appears.
       <Text style={styles.error} accessibilityLiveRegion="polite">
         {error}
       </Text>
@@ -90,7 +92,7 @@ function FieldFooter({ error, hint }: { error?: string; hint?: string }) {
 
 type AmountFieldProps<T extends FieldValues> = UseControllerProps<T> & { label: string; hint?: string };
 
-/** Suma – didžiausias formos elementas, nes žmogus pirmiausia galvoja „kiek“. */
+/** The amount is the largest element of the form, because "how much" is what people think of first. */
 export function AmountField<T extends FieldValues>({ label, hint, ...controller }: AmountFieldProps<T>) {
   const { colors, type } = useTheme();
   const styles = useStyles();
@@ -128,18 +130,19 @@ export interface Option {
 type SelectFieldProps<T extends FieldValues> = UseControllerProps<T> & {
   label: string;
   options: readonly Option[];
-  /** Iškviečiama pasirinkus (pvz., numatytasis PVM tarifas pagal kategoriją). */
+  /** Called after a choice (e.g. the default VAT rate of the category). */
   onSelected?: (value: string) => void;
 };
 
-/** Pasirinkimas iš sąrašo (pardavėjas, projektas, kategorija): React Native neturi <select>, todėl – langas su sąrašu. */
+/** Choosing from a list (vendor, project, category). React Native has no <select>, so it is a window with a list. */
 export function SelectField<T extends FieldValues>({ label, options, onSelected, ...controller }: SelectFieldProps<T>) {
+  const { t } = useTranslation();
   const { colors, type } = useTheme();
   const styles = useStyles();
   const { field, fieldState } = useController(controller);
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.value === field.value);
-  // Be žvaigždutės garsiniam pavadinimui (TalkBack neturi skaityti „žvaigždutė“).
+  // The spoken label has no asterisk (TalkBack must not read "asterisk").
   const spoken = label.replace(/\s*\*$/, '');
   const error = fieldState.error?.message;
 
@@ -147,7 +150,7 @@ export function SelectField<T extends FieldValues>({ label, options, onSelected,
     <View>
       <Pressable
         accessibilityRole="button"
-        // Su pavadinimu be pasirinktos reikšmės TalkBack neperskaitytų, kas jau pasirinkta.
+        // With the label alone, TalkBack would not say what is already chosen.
         accessibilityLabel={`${spoken}: ${selected?.label ?? 'nepasirinkta'}`}
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
         onPress={() => setOpen(true)}
@@ -155,13 +158,13 @@ export function SelectField<T extends FieldValues>({ label, options, onSelected,
         <Text style={[type.label, error ? styles.labelError : undefined]}>{label}</Text>
         <View style={[styles.inputWrap, error ? styles.inputError : undefined]}>
           <Text style={[styles.selectText, !selected && styles.placeholder]} numberOfLines={1}>
-            {selected?.label ?? 'Pasirinkite'}
+            {selected?.label ?? t('Choose')}
           </Text>
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </View>
         <FieldFooter error={error} />
       </Pressable>
-      {/* Modal – atskiras langas per visą ekraną: savas SafeAreaProvider, kad atitraukimai būtų skaičiuojami jam. */}
+      {/* A Modal is a separate full-screen window: it needs its own SafeAreaProvider to get the right insets. */}
       <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)} statusBarTranslucent navigationBarTranslucent>
         <SafeAreaProvider>
           <OptionList
@@ -189,13 +192,14 @@ interface OptionListProps {
   onPick: (value: string) => void;
 }
 
-/** Be diakritikų ir didžiųjų raidžių: „sviezia“ randa „Šviežia lentyna“. */
+/** Without diacritics and capitals: "sviezia" finds "Šviežia lentyna". */
 const plain = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-// Ilgiems sąrašams (pardavėjai, projektai) rodoma paieška; trumpiems (PVM tarifas) jos nereikia.
+// Long lists (vendors, projects) have a search; short ones (VAT rate) do not need it.
 const SEARCH_FROM = 8;
 
 function OptionList({ label, options, selected, onClose, onPick }: OptionListProps) {
+  const { t } = useTranslation();
   const { colors, type } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -203,10 +207,10 @@ function OptionList({ label, options, selected, onClose, onPick }: OptionListPro
   const shown = search.trim() ? options.filter((o) => plain(o.label).includes(plain(search.trim()))) : options;
   return (
     <View style={styles.modal}>
-      {/* Antraštė – po būsenos juosta, o ne po ja; sąrašo pabaiga – virš navigacijos juostos. */}
+      {/* The title starts below the status bar, and the list ends above the navigation bar. */}
       <View style={[styles.modalHeader, { paddingTop: 14 + insets.top }]}>
         <Text style={type.title}>{label}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Uždaryti" onPress={onClose} hitSlop={10} style={styles.closeButton}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Close')} onPress={onClose} hitSlop={10} style={styles.closeButton}>
           <Ionicons name="close" size={22} color={colors.textStrong} />
         </Pressable>
       </View>
@@ -217,9 +221,9 @@ function OptionList({ label, options, selected, onClose, onPick }: OptionListPro
             style={styles.searchInput}
             value={search}
             onChangeText={setSearch}
-            placeholder="Ieškoti"
+            placeholder={t('Search')}
             placeholderTextColor={colors.placeholder}
-            accessibilityLabel="Ieškoti sąraše"
+            accessibilityLabel={t('Search the list')}
             cursorColor={colors.accent}
             autoCorrect={false}
           />
@@ -229,7 +233,7 @@ function OptionList({ label, options, selected, onClose, onPick }: OptionListPro
         data={shown}
         keyExtractor={(o) => o.value}
         keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={<Text style={styles.noResults}>Nieko nerasta.</Text>}
+        ListEmptyComponent={<Text style={styles.noResults}>{t('Nothing found.')}</Text>}
         contentContainerStyle={{ paddingBottom: insets.bottom + 12 }}
         renderItem={({ item }) => {
           const isSelected = item.value === selected;
@@ -254,7 +258,7 @@ const useStyles = makeStyles((t) => ({
   card: { gap: 16 },
   row: { gap: 6 },
   pressed: { opacity: 0.7 },
-  // Apatinė linija kontrastinga (≥ 3:1), aukštis ≥ 48 – patogu pirštu.
+  // The bottom line has enough contrast (≥ 3:1), and a height ≥ 48 is easy to hit with a finger.
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',

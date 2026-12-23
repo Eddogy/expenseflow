@@ -1,36 +1,65 @@
 import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../components/PageHeader.tsx';
 
-// P19: privatumo pranešimas – trumpas, nes BDAR reikalauja glaustos ir suprantamos informacijos.
+// The privacy notice: short, because GDPR asks for concise and clear information. It answers what GDPR article 13 requires:
+// who is responsible, what is kept, why, who sees it, for how long, what a person can do and where to complain.
 export function PrivacyPage() {
+  const { t } = useTranslation();
+
+  // Everything the website leaves in the browser. A server test checks that no cookie is missing from this list.
+  const cookies = [
+    { name: 'ExpenseFlow.SignIn', why: t('Remembers that you are signed in.'), until: t('Until you sign out or close the browser, at most 30 minutes without activity.') },
+    { name: 'ExpenseFlow.Antiforgery, XSRF-TOKEN', why: t('Protect you: another website cannot send a request in your name.'), until: t('Until you close the browser.') },
+    { name: 'expenseflow-language, expenseflow-theme-choice', why: t('Remember the language and the light or dark look you chose.'), until: t('Until you clear the data of the browser.') },
+    { name: 'ef-seen-…', why: t('Remembers that the opening animation has already been shown.'), until: t('Until you close the tab.') },
+  ];
+
   return (
     <>
-      <PageHeader title="Privatumo pranešimas" subtitle="Atnaujinta 2026-12-04" />
+      <PageHeader title={t('Privacy notice')} subtitle={t('Updated 2026-12-23')} />
 
       <article className="prose privacy-short">
-        <h2>Kokius duomenis tvarkome</h2>
+        <h2>{t('Who is responsible')}</h2>
+        <p>{t('Your employer: it decides what data is kept here and why. Send questions to your administrator.')}</p>
+
+        <h2>{t('What data we keep')}</h2>
         <p>
-          Vardą, pavardę, darbo el. paštą, telefoną, pareigas ir skyrių, banko sąskaitą (IBAN) kompensacijoms ir jūsų išlaidas su
-          dokumentais. Asmens kodo, gimimo datos ir namų adreso nerenkame.
+          {t('Your name, work email, phone, position and department, the bank account (IBAN) for reimbursements, and your expenses with their documents. The change log keeps who changed what and when. We do not collect personal ID numbers, dates of birth or home addresses.')}
         </p>
 
-        <h2>Kam jie reikalingi</h2>
+        <h2>{t('Why we need it')}</h2>
         <p>
-          Išlaidoms patvirtinti, apmokėti ir apskaityti – to reikia darbo santykiams, o įmonė privalo vesti buhalterinę apskaitą.
-          Sprendimus dėl išlaidų priima žmonės, sistema tik įspėja (pvz., apie galimą dublikatą).
+          {t('To approve, pay and record expenses. The legal grounds are your employment contract and the duty of the company to keep accounts. People make the decisions about expenses; the system only warns, for example about a possible duplicate.')}
         </p>
 
-        <h2>Kas juos mato</h2>
-        <p>Jūs, jūsų vadovas, buhalterija ir sistemos administratorius – kiekvienas tik tai, ko reikia jo darbui. Kitiems duomenų neperduodame.</p>
+        <h2>{t('Who sees it')}</h2>
+        <p>{t('You, your manager, accounting and the system administrator, each only what their work requires. To pay you back, your name and bank account are given to the bank. Nobody else gets the data.')}</p>
 
-        <h2>Kiek laiko saugome</h2>
-        <p>Apmokėtas išlaidas su dokumentais – 10 metų, kaip reikalauja apskaitos teisės aktai. Nepatvirtintą išlaidą galite ištrinti patys.</p>
+        <h2>{t('How long we keep it')}</h2>
+        <p>{t('Paid expenses with their documents for 10 years, as accounting law requires. You can delete an expense yourself until it is approved.')}</p>
 
-        <h2>Jūsų teisės</h2>
+        <h2>{t('Your rights')}</h2>
         <p>
-          Viską, ką apie jus saugome, matysite ir atsisiųsite puslapyje <Link to="/my-data">„Mano duomenys“</Link>. Pastebėję
-          netikslumų, kreipkitės į administratorių. Naudojame tik būtinus prisijungimo slapukus.
+          {t('You can see and download everything we keep about you on the page')} <Link to="/my-data">{t('"My data"')}</Link>
+          {t('. You can also ask your administrator to correct or delete wrong data, or object to how it is used.')}
         </p>
+        <p>
+          {t('If you think your data is not handled properly, you can complain to the')}{' '}
+          <a href="https://vdai.lrv.lt" target="_blank" rel="noreferrer">{t('State Data Protection Inspectorate')}</a>.
+        </p>
+
+        <h2>{t('Cookies and what stays in your browser')}</h2>
+        <p>{t('Only what is needed to sign in and to remember your own choices. There is no advertising and no visitor tracking, so there is nothing to ask your consent for.')}</p>
+        <ul className="cookie-list">
+          {cookies.map((c) => (
+            <li key={c.name}>
+              <code>{c.name}</code>
+              <span>{c.why}</span>
+              <small>{c.until}</small>
+            </li>
+          ))}
+        </ul>
       </article>
     </>
   );

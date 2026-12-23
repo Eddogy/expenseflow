@@ -1,5 +1,5 @@
 <Project>
-  <!-- Bendri nustatymai visiems C# projektams -->
+  <!-- Settings shared by all C# projects -->
   <PropertyGroup>
     <!-- .NET 10 LTS -->
     <TargetFramework>net10.0</TargetFramework>
@@ -7,9 +7,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest</AnalysisLevel>
-    <!-- .editorconfig taisyklės tikrinamos ir kompiliuojant -->
+    <!-- The rules of .editorconfig are checked at build time too -->
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <!-- Įspėja apie paketus (ir netiesioginius) su žinomomis saugumo spragomis -->
+    <!-- Warns about packages (also indirect ones) with known security problems -->
     <NuGetAuditMode>all</NuGetAuditMode>
   </PropertyGroup>
 </Project>

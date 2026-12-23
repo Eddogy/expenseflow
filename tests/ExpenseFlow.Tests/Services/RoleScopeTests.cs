@@ -4,7 +4,7 @@ using ExpenseFlow.Tests.Support;
 
 namespace ExpenseFlow.Tests.Services;
 
-// Prieigos matrica: servisas pats tikrina vaidmenį, net jei valdiklio atributas būtų pamirštas.
+// The access matrix: the service checks the role itself, even if the attribute of a controller were forgotten.
 public class RoleScopeTests
 {
     private static readonly CancellationToken Ct = CancellationToken.None;
@@ -19,8 +19,8 @@ public class RoleScopeTests
     }
 
     [Theory]
-    [InlineData(AppRoles.Darbuotojas)]
-    [InlineData(AppRoles.Vadovas)]
+    [InlineData(AppRoles.Employee)]
+    [InlineData(AppRoles.Manager)]
     public async Task Vendors_WorkerAndManager_CannotList(string role)
     {
         using var world = new TestWorld();
@@ -33,7 +33,7 @@ public class RoleScopeTests
     public async Task Vendors_Administrator_CanListButNotDelete()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         var service = new VendorService(world.Db, world.User);
 
         Assert.NotEmpty(await service.ListAsync(null, null, Ct));
@@ -44,7 +44,7 @@ public class RoleScopeTests
     public async Task Projects_Administrator_CannotCreate()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
 
         var request = new ExpenseFlow.Application.Contracts.ProjectRequest(
             "PRJ-2026-777", "Naujas", "Klientas", 500m, new DateOnly(2026, 1, 1), null, true, world.Manager.Id);
@@ -56,10 +56,10 @@ public class RoleScopeTests
     {
         using var world = new TestWorld();
 
-        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        world.LoginAs(world.Accountant, AppRoles.Accountant);
         await Assert.ThrowsAsync<ForbiddenException>(() => world.EmployeeService().ListAsync(null, null, Ct));
 
-        world.LoginAs(world.Manager, AppRoles.Vadovas);
+        world.LoginAs(world.Manager, AppRoles.Manager);
         await Assert.ThrowsAsync<ForbiddenException>(() => world.EmployeeService().GetAsync(world.Worker.Id, Ct));
     }
 
@@ -67,7 +67,7 @@ public class RoleScopeTests
     public async Task Employees_Administrator_CanList()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
 
         Assert.NotEmpty(await world.EmployeeService().ListAsync(null, null, Ct));
     }
@@ -78,23 +78,23 @@ public class RoleScopeTests
         using var world = new TestWorld();
         var filter = new ExpenseFlow.Application.Contracts.AllExpensesFilter(null, null, null, null, null, null);
 
-        world.LoginAs(world.Worker, AppRoles.Darbuotojas);
+        world.LoginAs(world.Worker, AppRoles.Employee);
         await Assert.ThrowsAsync<ForbiddenException>(() => new ExpenseQueryService(world.Db, world.User).ListAllAsync(filter, Ct));
 
-        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        world.LoginAs(world.Accountant, AppRoles.Accountant);
         await new ExpenseQueryService(world.Db, world.User).ListAllAsync(filter, Ct);
 
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         await new ExpenseQueryService(world.Db, world.User).ListAllAsync(filter, Ct);
     }
 
     [Fact]
     public async Task Vendors_DeactivatedEmployee_LosesRole()
     {
-        // Deaktyvuotas buhalteris su dar galiojančiu slapuku nieko negali (R16, R20)
+        // An inactive accountant with a cookie that is still valid can do nothing
         using var world = new TestWorld();
         world.Accountant.IsActive = false;
-        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        world.LoginAs(world.Accountant, AppRoles.Accountant);
 
         await Assert.ThrowsAsync<ForbiddenException>(() => new VendorService(world.Db, world.User).ListAsync(null, null, Ct));
     }

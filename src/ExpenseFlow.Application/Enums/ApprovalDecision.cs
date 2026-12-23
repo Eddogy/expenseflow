@@ -1,8 +1,8 @@
 namespace ExpenseFlow.Application.Enums;
 
-/// <summary>Vadovo sprendimas dėl išlaidos.</summary>
+/// <summary>A manager's decision on an expense.</summary>
 public enum ApprovalDecision
 {
-    Patvirtinta = 0,
-    Atmesta = 1,
+    Approved = 0,
+    Rejected = 1,
 }

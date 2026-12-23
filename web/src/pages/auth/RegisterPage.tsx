@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { api, ensureOk } from '../../api/client.ts';
 import { ApiError, applyFieldErrors, errorMessage } from '../../api/errors.ts';
 import { Notice } from '../../components/Feedback.tsx';
@@ -9,7 +10,7 @@ import { Field } from '../../components/Field.tsx';
 import { PasswordInput } from '../../components/PasswordInput.tsx';
 import { PASSWORD, WORK_EMAIL, WORK_EMAIL_DOMAIN } from '../../lib/patterns.ts';
 
-// P2: registracija tik darbo el. paštu (R20); paskyrą vėliau aktyvuoja administratorius.
+// Registration only with a work email; the administrator activates the account later.
 
 interface RegisterValues {
   email: string;
@@ -18,6 +19,7 @@ interface RegisterValues {
 }
 
 export function RegisterPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const {
     register,
@@ -28,15 +30,15 @@ export function RegisterPage() {
     formState: { errors },
   } = useForm<RegisterValues>({ defaultValues: { email: '', password: '', confirmPassword: '' }, mode: 'onSubmit', reValidateMode: 'onChange' });
 
-  // Serveris tikrina tas pačias taisykles, nes naršyklės patikrą galima apeiti; jo klaidos rodomos prie laukų
+  // The server checks the same rules, because browser checks can be bypassed; its errors are shown next to the fields
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const registerAccount = useMutation({
     mutationFn: (values: RegisterValues) => ensureOk(api.POST('/api/v1/auth/register', { body: { email: values.email, password: values.password } })),
     onSuccess: () => {
-      // Atsakymas vienodas ir naujai, ir esamai paskyrai – neatskleidžiame, kurie el. paštai užregistruoti
+      // The answer is the same for a new and an existing account, so it does not reveal which emails are registered
       void navigate('/login', {
         replace: true,
-        state: { flash: 'Registracija priimta. Paskyrą aktyvuos administratorius – tada galėsite prisijungti.' },
+        state: { flash: t('Your registration is received. You can sign in once an administrator activates the account.') },
       });
     },
     onError: (error) => {
@@ -52,45 +54,45 @@ export function RegisterPage() {
 
   return (
     <>
-      <h1>Registracija</h1>
-      <p className="auth-intro">Registruotis galima tik darbo el. paštu (@{WORK_EMAIL_DOMAIN}). Paskyrą aktyvuos administratorius.</p>
+      <h1>{t('New account')}</h1>
+      <p className="auth-intro">{t('Use your work email (@{{workEmailDomain}}). An administrator activates the account.', { workEmailDomain: WORK_EMAIL_DOMAIN })}</p>
       {formErrors.length > 0 && (
-        <Notice kind="danger" title="Registracija nepavyko">
+        <Notice kind="danger" title={t('Could not create the account')}>
           {formErrors.join(' ')}
         </Notice>
       )}
       <form noValidate onSubmit={handleSubmit(submit)}>
-        <Field label="Darbo el. paštas" htmlFor="email" required hideMark error={errors.email?.message}>
+        <Field label={t('Work email')} htmlFor="email" required hideMark error={errors.email?.message}>
           {(a11y) => (
             <input
               {...a11y}
               type="email"
               className="input"
               autoComplete="username"
-              placeholder={`vardas.pavarde@${WORK_EMAIL_DOMAIN}`}
+              placeholder={`${t('name.surname')}@${WORK_EMAIL_DOMAIN}`}
               {...register('email', {
-                required: 'Įveskite el. paštą.',
-                pattern: { value: WORK_EMAIL, message: `Registruotis galima tik darbo el. paštu (@${WORK_EMAIL_DOMAIN}).` },
+                required: t('Enter your email.'),
+                pattern: { value: WORK_EMAIL, message: t('Only a work email (@{{workEmailDomain}}) can be used.', { workEmailDomain: WORK_EMAIL_DOMAIN }) },
               })}
             />
           )}
         </Field>
         <Field
-          label="Slaptažodis"
+          label={t('Password')}
           htmlFor="password"
           required
           hideMark
           error={errors.password?.message}
-          hint="Bent 8 ženklai: mažoji ir didžioji raidė, skaitmuo ir specialusis ženklas (pvz., !)."
+          hint={t('At least 8 characters: lower and upper case letters, a digit and a special character (such as !).')}
         >
           {(a11y) => (
             <PasswordInput
               {...a11y}
               autoComplete="new-password"
               {...register('password', {
-                required: 'Įveskite slaptažodį.',
-                pattern: { value: PASSWORD, message: 'Slaptažodis: bent 8 ženklai, mažoji ir didžioji raidė, skaitmuo ir specialusis ženklas.' },
-                // Kitaip „nesutampa“ liktų ir slaptažodžiams sutapus
+                required: t('Enter a password.'),
+                pattern: { value: PASSWORD, message: t('Password: at least 8 characters with lower and upper case letters, a digit and a special character.') },
+                // Otherwise "do not match" would stay even after the passwords match
                 onChange: () => {
                   if (getValues('confirmPassword') !== '') void trigger('confirmPassword');
                 },
@@ -98,24 +100,24 @@ export function RegisterPage() {
             />
           )}
         </Field>
-        <Field label="Pakartokite slaptažodį" htmlFor="confirmPassword" required hideMark error={errors.confirmPassword?.message}>
+        <Field label={t('Repeat the password')} htmlFor="confirmPassword" required hideMark error={errors.confirmPassword?.message}>
           {(a11y) => (
             <PasswordInput
               {...a11y}
               autoComplete="new-password"
               {...register('confirmPassword', {
-                required: 'Pakartokite slaptažodį.',
-                validate: (value, values) => value === values.password || 'Slaptažodžiai nesutampa.',
+                required: t('Repeat the password.'),
+                validate: (value, values) => value === values.password || t('The passwords do not match.'),
               })}
             />
           )}
         </Field>
         <button type="submit" className="btn btn-primary btn-block" disabled={registerAccount.isPending}>
-          Registruotis
+          {t('Create an account')}
         </button>
       </form>
       <p className="auth-links">
-        Jau turite paskyrą? <Link to="/login">Prisijungti</Link>
+        {t('Already have an account?')} <Link to="/login">{t('Sign in')}</Link>
       </p>
     </>
   );

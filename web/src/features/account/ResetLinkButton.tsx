@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client.ts';
 import { errorMessage } from '../../api/errors.ts';
 import { ConfirmButton } from '../../components/ConfirmButton.tsx';
@@ -8,6 +9,7 @@ import { buildResetUrl } from './resetLink.ts';
 
 /** Administrator: creates a one-time password link and shows it once, ready to copy. */
 export function ResetLinkButton({ userId, person }: { userId: string; person: string }) {
+  const { t } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const [url, setUrl] = useState('');
 
@@ -17,42 +19,42 @@ export function ResetLinkButton({ userId, person }: { userId: string; person: st
       setUrl(buildResetUrl(window.location.origin, link));
       dialog.current?.showModal();
     },
-    onError: (error) => showToast(`Nuorodos sukurti nepavyko: ${errorMessage(error)}`, 'danger'),
+    onError: (error) => showToast(t('Could not create the link: {{error}}', { error: errorMessage(error) }), 'danger'),
   });
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
-      showToast('Nuoroda nukopijuota.');
+      showToast(t('Link copied.'));
     } catch {
-      showToast('Nukopijuoti nepavyko – pažymėkite nuorodą ir nukopijuokite patys.', 'danger');
+      showToast(t('Could not copy. Select the link and copy it yourself.'), 'danger');
     }
   };
 
   return (
     <>
       <ConfirmButton
-        label="Naujas slaptažodis"
+        label={t('New password')}
         className="btn btn-sm btn-quiet"
         confirmClassName="btn btn-primary"
-        confirmLabel="Sukurti nuorodą"
+        confirmLabel={t('Create the link')}
         disabled={create.isPending}
-        question={`Sukurti slaptažodžio nuorodą? Paskyra „${person}“ bus atjungta visuose įrenginiuose. Naujo slaptažodžio jūs nematysite.`}
+        question={t('Create a password link? The account "{{person}}" is signed out on all devices. You will not see the new password.', { person })}
         onConfirm={() => create.mutate()}
       />
-      <dialog ref={dialog} className="confirm-dialog" aria-label="Vienkartinė nuoroda" onClose={() => setUrl('')}>
+      <dialog ref={dialog} className="confirm-dialog" aria-label={t('One-time link')} onClose={() => setUrl('')}>
         <form method="dialog">
           <div className="confirm-body">
-            <p className="confirm-title">Vienkartinė nuoroda</p>
-            <p className="confirm-text">{person} pagal ją susikurs naują slaptažodį. Galioja 24 valandas ir vieną kartą. Uždarius langą jos nebematysite.</p>
-            <input className="input mono" readOnly value={url} aria-label="Nuoroda" onFocus={(e) => e.target.select()} />
+            <p className="confirm-title">{t('One-time link')}</p>
+            <p className="confirm-text">{t('{{person}} sets a new password with it. It works once, within 24 hours. After you close this window it is not shown again.', { person })}</p>
+            <input className="input mono" readOnly value={url} aria-label={t('Link')} onFocus={(e) => e.target.select()} />
           </div>
           <div className="confirm-actions">
             <button type="submit" className="btn btn-ghost">
-              Uždaryti
+              {t('Close')}
             </button>
             <button type="button" className="btn btn-primary" onClick={() => void copy()}>
-              Kopijuoti
+              {t('Copy')}
             </button>
           </div>
         </form>

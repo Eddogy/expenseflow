@@ -1,9 +1,9 @@
 namespace ExpenseFlow.Application.Interfaces;
 
-/// <summary>Eksporto formatas buhalterinei programai (strategija): CSV, XML. Naujas formatas – nauja klasė.</summary>
+/// <summary>An export format for accounting software (strategy): CSV, XML. A new format is a new class.</summary>
 public interface IExportFormat
 {
-    /// <summary>Formato pavadinimas adrese: „csv“, „xml“.</summary>
+    /// <summary>The name of the format in the address: "csv", "xml".</summary>
     string Name { get; }
     string ContentType { get; }
     string FileExtension { get; }

@@ -2,9 +2,9 @@ import { queryOptions } from '@tanstack/react-query';
 import { backgroundHeaders } from '../lib/activity.ts';
 import { api, unwrap } from './client.ts';
 
-// Visos GET užklausos ir jų talpyklos raktai (TanStack Query).
+// All GET requests and their cache keys (TanStack Query).
 
-/** Visi pardavėjai; paieška ir filtras – naršyklėje. */
+/** All vendors; search and filter work in the browser. */
 export const vendorsQuery = () => queryOptions({ queryKey: ['vendors'], queryFn: () => unwrap(api.GET('/api/v1/vendors')) });
 
 export const vendorQuery = (id: number) =>
@@ -14,8 +14,8 @@ export const vendorQuery = (id: number) =>
   });
 
 /**
- * „Visos išlaidos“ (JOIN per keturias lenteles). Serveris moka filtruoti ir puslapiuoti,
- * bet nedidelis sąrašas paimamas visas ir filtruojamas naršyklėje.
+ * "All expenses" (four tables joined). The server can filter and page,
+ * but the list is not large, so it is loaded whole and filtered in the browser.
  */
 export const allExpensesQuery = () =>
   queryOptions({
@@ -23,7 +23,7 @@ export const allExpensesQuery = () =>
     queryFn: () => unwrap(api.GET('/api/v1/expenses/all', { params: { query: { PageSize: 1000 } } })),
   });
 
-/** Visi projektai su biudžeto panaudojimu (R6). */
+/** All projects with the used part of the budget. */
 export const projectsQuery = () => queryOptions({ queryKey: ['projects'], queryFn: () => unwrap(api.GET('/api/v1/projects')) });
 
 export const projectQuery = (id: number) =>
@@ -32,49 +32,49 @@ export const projectQuery = (id: number) =>
     queryFn: () => unwrap(api.GET('/api/v1/projects/{id}', { params: { path: { id } } })),
   });
 
-/** Visi darbuotojai (su vadovo vardu ir išlaidų skaičiumi). */
+/** All employees (with the manager's name and the number of expenses). */
 export const employeesQuery = () => queryOptions({ queryKey: ['employees'], queryFn: () => unwrap(api.GET('/api/v1/employees')) });
 
-/** Paskyros su vaidmenimis ir susietu darbuotoju (P17, tik administratorius). */
+/** Accounts with their roles and linked employee (administrator only). */
 export const adminUsersQuery = () => queryOptions({ queryKey: ['admin-users'], queryFn: () => unwrap(api.GET('/api/v1/admin/users')) });
 
-/** Vadovai, kuriuos galima paskirti projekto atsakingu (buhalterio forma; pilno darbuotojų sąrašo jis nemato). */
+/** Managers who can be responsible for a project (for the accountant's form; the full list of employees is not shown to accountants). */
 export const projectManagersQuery = () => queryOptions({ queryKey: ['project-managers'], queryFn: () => unwrap(api.GET('/api/v1/projects/managers')) });
 
-/** „Mano išlaidos“: tik prisijungusio žmogaus; filtruojama naršyklėje. */
+/** "My expenses": only those of the signed-in person; filtered in the browser. */
 export const myExpensesQuery = () =>
   queryOptions({
     queryKey: ['expenses', 'mine'],
     queryFn: () => unwrap(api.GET('/api/v1/expenses', { params: { query: { pageSize: 1000 } } })),
   });
 
-/** Vienos išlaidos peržiūra su serverio apskaičiuotomis teisėmis (permissions). */
+/** One expense with the permissions calculated by the server. */
 export const expenseQuery = (id: number) =>
   queryOptions({
     queryKey: ['expense', id],
     queryFn: () => unwrap(api.GET('/api/v1/expenses/{id}', { params: { path: { id } } })),
   });
 
-/** Naujos išlaidos formos sąrašai: aktyvūs pardavėjai ir projektai be biudžetų (R16). */
+/** Lists for the new expense form: active vendors and projects, without budgets. */
 export const expenseFormLookupsQuery = () =>
   queryOptions({ queryKey: ['lookups', 'expense-form'], queryFn: () => unwrap(api.GET('/api/v1/lookups/expense-form')) });
 
-/** Vadovo tvirtinimo eilė su įspėjimais (R5c, R6, R14), kuriuos apskaičiuoja serveris. */
+/** The manager's approval queue with warnings (duplicate, budget, document) calculated by the server. */
 export const approvalQueueQuery = () =>
   queryOptions({ queryKey: ['approvals'], queryFn: () => unwrap(api.GET('/api/v1/approvals')) });
 
-/** Patvirtintos išlaidos, laukiančios apmokėjimo (buhalteriui ir direktoriui). IBAN: buhalteriui pilnas, direktoriui maskuotas. */
+/** Approved expenses waiting for payment (for the accountant and the director). The accountant sees the full IBAN, the director a masked one. */
 export const paymentsQuery = () =>
   queryOptions({ queryKey: ['payments'], queryFn: () => unwrap(api.GET('/api/v1/payments')) });
 
-/** Skyriaus suvestinė (P10): vadovo pavaldinių išlaidos pagal darbuotoją ir mėnesį; sumuoja serveris (GROUP BY). */
+/** The team report: expenses of the manager's team by employee and month; the server adds them up (GROUP BY). */
 export const departmentReportQuery = (year: number) =>
   queryOptions({
     queryKey: ['reports', 'department', year],
     queryFn: () => unwrap(api.GET('/api/v1/reports/department', { params: { query: { year } } })),
   });
 
-/** Mėnesio ataskaita (P15, tik buhalteris): patvirtintos ir apmokėtos išlaidos, suvestinė pagal skyrius, atskaitomas PVM. */
+/** The monthly report (accountant only): approved and paid expenses, a summary by department and reclaimable VAT. */
 export const monthlyReportQuery = (year: number, month: number) =>
   queryOptions({
     queryKey: ['reports', 'monthly', year, month],
@@ -82,8 +82,8 @@ export const monthlyReportQuery = (year: number, month: number) =>
   });
 
 /**
- * Pradžia, varpelis ir meniu skaičiai – vienas atsakymas, todėl skaičiai visur sutampa.
- * Atnaujinama kas minutę; be naudotojo veiklos užklausa foninė ir sesijos nepratęsia.
+ * Home, the bell and the menu numbers come from one answer, so the numbers match everywhere.
+ * Refreshed every minute; when the user is idle, the request is marked as background and does not extend the session.
  */
 export const dashboardQuery = () =>
   queryOptions({
@@ -92,10 +92,10 @@ export const dashboardQuery = () =>
     refetchInterval: 60_000,
   });
 
-/** „Mano duomenys“: tik prisijungusio žmogaus paskyra, kortelė ir išlaidos. */
+/** "My data": the account, employee card and expenses of the signed-in person only. */
 export const myDataQuery = () => queryOptions({ queryKey: ['my-data'], queryFn: () => unwrap(api.GET('/api/v1/me/data')) });
 
-/** Audito žurnalas (tik skaitymas): filtrus ir puslapį pritaiko serveris. */
+/** The audit log (read only): the server applies the filters and the page. */
 export interface AuditParams {
   from?: string;
   to?: string;
@@ -110,11 +110,11 @@ export const auditQuery = (p: AuditParams) =>
     queryFn: () => unwrap(api.GET('/api/v1/audit', { params: { query: p } })),
   });
 
-/** Naudotojai, palikę audito įrašų (filtro „Naudotojas“ sąrašui). */
+/** Users who have entries in the audit log (for the "User" filter). */
 export const auditUsersQuery = () =>
   queryOptions({ queryKey: ['audit-users'], queryFn: () => unwrap(api.GET('/api/v1/audit/users')) });
 
-/** Naujausios išlaidos, susietos su pardavėju arba projektu (jų peržiūros puslapiuose; tik buhalteris ir administratorius). */
+/** The latest expenses of a vendor or a project (on their pages; accountant and administrator only). */
 export const linkedExpensesQuery = (by: 'vendorId' | 'projectId', id: number) =>
   queryOptions({
     queryKey: ['expenses', 'linked', by, id],

@@ -7,21 +7,21 @@ using Testcontainers.MsSql;
 
 namespace ExpenseFlow.Tests.Integration;
 
-/// <summary>Testų aplinka su tikru SQL Server konteineriu: InMemory neturi RowVersion ir unikalių indeksų.</summary>
-/// <remarks>Reikia Docker. Tik šie testai: dotnet test --project tests/ExpenseFlow.Tests --filter-trait "Category=Integration"</remarks>
+/// <summary>A test environment with a real SQL Server container: InMemory has no RowVersion and no unique indexes.</summary>
+/// <remarks>Needs Docker. Only these tests: dotnet test --project tests/ExpenseFlow.Tests --filter-trait "Category=Integration"</remarks>
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    /// <summary>Testinių paskyrų slaptažodis – naudojamas tik laikiname testų konteineryje.</summary>
+    /// <summary>The password of the demo accounts, used only in the temporary test container.</summary>
     public const string DemoPassword = "Expense123!";
     private static readonly string JwtKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48));
 
-    // Konteineris gauna atsitiktinį prievadą, todėl nesikerta su kūrimo DB
+    // The container gets a random port, so it does not clash with the development database
     private readonly MsSqlContainer _db = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2025-latest").Build();
 
-    // Laikinas čekių aplankas, ištrinamas po testų
+    // A temporary folder for documents, deleted after the tests
     private readonly string _receipts = Path.Combine(Path.GetTempPath(), "expenseflow-tests", Guid.NewGuid().ToString("N"));
 
-    /// <summary>Konteineris startuoja vieną kartą visiems testams.</summary>
+    /// <summary>The container starts once for all tests.</summary>
     public async ValueTask InitializeAsync() => await _db.StartAsync();
 
     public override async ValueTask DisposeAsync()
@@ -36,9 +36,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Testing"); // ne „Development“, kad nebūtų paimti LocalDB nustatymai
+        builder.UseEnvironment("Testing"); // not "Development", so that the LocalDB settings are not used
 
-        // Testcontainers ryšys veda į sisteminę „master“ DB, todėl lentelės kuriamos atskiroje DB
+        // The Testcontainers connection leads to the system database "master", so the tables are created in another one
         var connection = new SqlConnectionStringBuilder(_db.GetConnectionString()) { InitialCatalog = "ExpenseFlowTests" };
         builder.UseSetting("ConnectionStrings:DefaultConnection", connection.ConnectionString);
         builder.UseSetting("Database:MigrateOnStartup", "true");
@@ -46,13 +46,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Seed:DemoPassword", DemoPassword);
         builder.UseSetting("Seed:Documents", "false"); // drawing is covered by its own tests
         builder.UseSetting("Storage:ReceiptsPath", _receipts);
-        // Atsitiktinis JWT raktas kiekvienam paleidimui, niekur nesaugomas
+        // A random JWT key for each run, not saved anywhere
         builder.UseSetting("Jwt:Key", JwtKey);
-        // Visos užklausos ateina iš to paties IP: su riba 10 per minutę dalis testų gautų 429
+        // All requests come from the same IP: with a limit of 10 per minute some tests would get a 429
         builder.UseSetting("RateLimiting:LoginPermitLimit", "1000");
     }
 
-    /// <summary>Klientas su slapukais, kaip naršyklė. HTTPS – nes slapukai pažymėti Secure.</summary>
+    /// <summary>A client with cookies, like a browser. HTTPS, because the cookies are marked Secure.</summary>
     public HttpClient CreateBrowserClient() =>
         CreateClient(new WebApplicationFactoryClientOptions
         {
@@ -61,14 +61,14 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             AllowAutoRedirect = false,
         });
 
-    /// <summary>Prisijungia slapuku ir prideda antiforgery žetoną prie visų užklausų, kaip svetainė.</summary>
+    /// <summary>Signs in with the cookie and adds the antiforgery token to every request, like the website.</summary>
     public async Task<HttpClient> LoginBrowserAsync(string email, string password = DemoPassword)
     {
         var client = CreateBrowserClient();
         var login = await client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest(email, password));
         login.EnsureSuccessStatusCode();
 
-        // /auth/me išduoda XSRF-TOKEN slapuką, kaip svetainei po prisijungimo
+        // /auth/me issues the XSRF-TOKEN cookie, as it does for the website after signing in
         var me = await client.GetAsync("/api/v1/auth/me");
         me.EnsureSuccessStatusCode();
         var xsrf = me.Headers.GetValues("Set-Cookie")
@@ -79,7 +79,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     }
 }
 
-/// <summary>Visi integraciniai testai dalijasi viena programa ir vienu konteineriu, nes paleidimas trunka kelias sekundes.</summary>
+/// <summary>All integration tests share one program and one container, because starting takes several seconds.</summary>
 [CollectionDefinition(Name)]
 public sealed class ApiCollection : ICollectionFixture<ApiFactory>
 {

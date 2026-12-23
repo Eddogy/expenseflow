@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ClickableRow } from '../../components/ClickableRow.tsx';
 import { Link, useLocation } from 'react-router';
 import { SortableTh } from '../../components/SortableTh.tsx';
@@ -5,12 +6,12 @@ import { StatusBadge } from '../../components/Badges.tsx';
 import { Empty } from '../../components/Feedback.tsx';
 import { cameFrom } from '../../lib/backTarget.ts';
 import { formatDate, formatMoney } from '../../lib/format.ts';
-import { categoryLabels } from '../../lib/labels.ts';
+import { categoryLabel } from '../../lib/labels.ts';
 import type { ExpenseCategory, ExpenseStatus } from '../../api/types.ts';
 import { nextSort, sortDirection, type ExpenseSort } from './filterExpenses.ts';
 
-// Išlaidų lentelė „Mano išlaidoms“ ir „Mano duomenims“: gauna paruoštą sąrašą ir jį nupiešia.
-/** Laukai, kuriuos lentelė nupiešia (todėl ji tinka ir pilnoms, ir trumpoms sąrašo eilutėms). */
+// The table of expenses for "My expenses" and "My data": takes a ready list and draws it.
+/** The fields the table draws (so it fits both full and short list rows). */
 export interface ExpenseTableRow {
   id: number;
   expenseDate: string;
@@ -28,64 +29,65 @@ interface ExpenseTableProps {
   empty: string;
   sort?: ExpenseSort;
   onSort?: (sort: ExpenseSort) => void;
-  showStatus?: boolean; // false – kai būsena jau pasirinkta skirtuke (visose eilutėse būtų tas pats žodis)
+  showStatus?: boolean; // false – when the status is already chosen in a tab (every row would have the same word)
 }
 
 export function ExpenseTable({ items, empty, sort, onSort, showStatus = true }: ExpenseTableProps) {
-  // Dabartinis adresas su filtrais – kad iš išlaidos būtų kur grįžti
+  const { t } = useTranslation();
+  // The current address with its filters, so that the expense page knows where to return
   const location = useLocation();
 
   if (items.length === 0) return <Empty>{empty}</Empty>;
 
   return (
-    // Telefone lentelė virsta kortelėmis (data-label), mažiau svarbūs stulpeliai slepiami
-    <div className="table-wrap" role="region" aria-label="Išlaidų lentelė">
+    // On a phone the table turns into cards (data-label), and less important columns are hidden
+    <div className="table-wrap" role="region" aria-label={t('Expense table')}>
       <table className="data table-cards">
         <thead>
           <tr>
-            <th scope="col">Nr.</th>
+            <th scope="col">{t('No.')}</th>
             {sort && onSort ? (
-              <SortableTh label="Data" direction={sortDirection(sort, 'date')} onSort={() => onSort(nextSort(sort, 'date'))} />
+              <SortableTh label={t('Date')} direction={sortDirection(sort, 'date')} onSort={() => onSort(nextSort(sort, 'date'))} />
             ) : (
-              <th scope="col">Data</th>
+              <th scope="col">{t('Date')}</th>
             )}
-            <th scope="col">Pardavėjas</th>
-            <th scope="col" className="hide-sm">Projektas</th>
-            <th scope="col" className="hide-sm">Kategorija</th>
+            <th scope="col">{t('Vendor')}</th>
+            <th scope="col" className="hide-sm">{t('Project')}</th>
+            <th scope="col" className="hide-sm">{t('Category')}</th>
             {sort && onSort ? (
-              <SortableTh label="Suma" className="num" direction={sortDirection(sort, 'amount')} onSort={() => onSort(nextSort(sort, 'amount'))} />
+              <SortableTh label={t('Amount')} className="num" direction={sortDirection(sort, 'amount')} onSort={() => onSort(nextSort(sort, 'amount'))} />
             ) : (
               <th scope="col" className="num">
-                Suma
+                {t('Amount')}
               </th>
             )}
             <th scope="col" className="num hide-sm">
-              PVM
+              {t('VAT')}
             </th>
-            {showStatus && <th scope="col">Būsena</th>}
+            {showStatus && <th scope="col">{t('Status')}</th>}
           </tr>
         </thead>
         <tbody>
           {items.map((e) => (
             <ClickableRow key={e.id} to={`/expenses/${e.id}`} state={cameFrom(location)}>
-              <td data-label="Nr.">
-                {/* Skaitytuvui – „Išlaida #71“, ne vien „#71“ */}
-                <Link to={`/expenses/${e.id}`} state={cameFrom(location)} className="id-link" aria-label={`Išlaida #${e.id}`}>
+              <td data-label={t('No.')}>
+                {/* A screen reader hears "Expense #71", not only "#71" */}
+                <Link to={`/expenses/${e.id}`} state={cameFrom(location)} className="id-link" aria-label={t('Expense #{{id}}', { id: e.id })}>
                   #{e.id}
                 </Link>
               </td>
-              <td className="nowrap" data-label="Data">{formatDate(e.expenseDate)}</td>
-              <td data-label="Pardavėjas">
+              <td className="nowrap" data-label={t('Date')}>{formatDate(e.expenseDate)}</td>
+              <td data-label={t('Vendor')}>
                 {e.vendorName}
-                {/* Rodoma tik kai dokumento trūksta */}
-                {e.receiptCount === 0 && <span className="cell-sub text-danger">be dokumento</span>}
+                {/* Shown only when the document is missing */}
+                {e.receiptCount === 0 && <span className="cell-sub text-danger">{t('no document')}</span>}
               </td>
               <td className="nowrap hide-sm">{e.projectCode}</td>
-              <td className="hide-sm">{categoryLabels[e.category]}</td>
-              <td className="num" data-label="Suma">{formatMoney(e.amount)}</td>
+              <td className="hide-sm">{categoryLabel(e.category)}</td>
+              <td className="num" data-label={t('Amount')}>{formatMoney(e.amount)}</td>
               <td className="num hide-sm">{formatMoney(e.vatAmount)}</td>
               {showStatus && (
-                <td data-label="Būsena">
+                <td data-label={t('Status')}>
                   <StatusBadge status={e.status} />
                 </td>
               )}

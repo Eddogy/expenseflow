@@ -1,4 +1,4 @@
-// Šakninis maketas: prisijungusiam rodomi programos ekranai, neprisijungusiam – prisijungimas.
+// The root layout: screens of the app for a signed-in user, the sign-in screen for everyone else.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
@@ -13,7 +13,7 @@ import { fontFiles, makeStyles, ThemeProvider, useTheme } from '@/theme';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
 
-// Tik keturi naudojami šrifto storiai, kad programėlė būtų mažesnė.
+// Only the four font weights in use, to keep the app small.
 const fonts = {
   [fontFiles.regular]: require('@expo-google-fonts/ibm-plex-sans/400Regular/IBMPlexSans_400Regular.ttf'),
   [fontFiles.medium]: require('@expo-google-fonts/ibm-plex-sans/500Medium/IBMPlexSans_500Medium.ttf'),
@@ -22,8 +22,8 @@ const fonts = {
 };
 
 export default function RootLayout() {
-  // Kol šriftai kraunasi, nieko nerodome, kad tekstas neperšoktų į kitą šriftą.
-  // Nepavykus įkelti, rodome su telefono šriftu.
+  // Nothing is shown while the fonts load, so that the text does not jump to another font.
+  // If they fail to load, the phone's own font is used.
   const [fontsLoaded, fontError] = useFonts(fonts);
   if (!fontsLoaded && !fontError) return null;
   return (
@@ -39,7 +39,7 @@ export default function RootLayout() {
   );
 }
 
-/** Ekranai: prisijungusiam – pradžia, neprisijungusiam – tik prisijungimas (Stack.Protected). */
+/** Screens: home for a signed-in user, only sign-in for others (Stack.Protected). */
 function RootStack() {
   const { colors, scheme } = useTheme();
   const styles = useStyles();
@@ -58,7 +58,7 @@ function RootStack() {
   const signedIn = status === 'signedIn';
   return (
     <>
-    {/* Ekranai su tamsia juosta būsenos juostos spalvą nustato patys. */}
+    {/* Screens with a dark header set the status bar colour themselves. */}
     <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
     <Stack
       screenOptions={{
@@ -70,7 +70,7 @@ function RootStack() {
       }}
     >
       <Stack.Protected guard={signedIn}>
-        {/* Ekranai turi savo juostą (PageHeader), todėl sistemos antraštė nerodoma. */}
+        {/* The screens have their own header (PageHeader), so the system one is hidden. */}
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="new-expense" options={{ headerShown: false }} />
         <Stack.Screen name="expenses/[id]" options={{ headerShown: false }} />

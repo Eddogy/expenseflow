@@ -2,13 +2,13 @@ import { useIsFetching, useIsMutating } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useNavigation } from 'react-router';
 
-// Užimtumo ženklas (juostelė ir žymeklis), kai naudotojas laukia atsakymo.
+// The busy sign (a bar and the cursor) while the user waits for an answer.
 
-// Greiti veiksmai ženklo nerodo, kad nemirgėtų
+// Quick actions do not show the sign, so that nothing flickers
 const DELAY_MS = 200;
 
 export function BusyIndicator() {
-  // Fono atnaujinimai neskaičiuojami – laukiama tik to, ko dar nėra ekrane
+  // Background refreshes do not count: people wait only for what is not on the screen yet
   const loading = useIsFetching({ predicate: (q) => q.state.data === undefined });
   const saving = useIsMutating();
   const navigating = useNavigation().state !== 'idle';
@@ -16,12 +16,12 @@ export function BusyIndicator() {
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
-    // Rodoma po pauzės, slepiama iškart
+    // Shown after a pause, hidden at once
     const timer = window.setTimeout(() => setShown(busy), busy ? DELAY_MS : 0);
     return () => window.clearTimeout(timer);
   }, [busy]);
 
-  // Žymeklis keičiamas visam puslapiui per klasę ant <html>
+  // The cursor of the whole page changes through a class on <html>
   useEffect(() => {
     document.documentElement.classList.toggle('is-busy', shown);
   }, [shown]);

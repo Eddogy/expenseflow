@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import type { TextKey } from '../../i18n/index.ts';
 import { api, ensureOk } from '../../api/client.ts';
 import { errorMessage } from '../../api/errors.ts';
 import { approvalQueueQuery } from '../../api/queries.ts';
@@ -17,23 +19,22 @@ import { countQueueFilters, filterQueue, type QueueFilters, type QueueSort } fro
 import { FilterPanel } from '../../features/expenses/FilterPanel.tsx';
 import { SearchField } from '../../features/expenses/SearchField.tsx';
 import { cameFrom } from '../../lib/backTarget.ts';
-import { formatDate, formatMoney, plural } from '../../lib/format.ts';
-import { categoryLabels } from '../../lib/labels.ts';
+import { formatDate, formatMoney } from '../../lib/format.ts';
+import { categoryLabel, isCategory } from '../../lib/labels.ts';
 import { parseId } from '../../lib/params.ts';
 import { showToast } from '../../lib/toast.ts';
 
-// P8: vadovo tvirtinimo eilė (R2, R12). Eilę ir įspėjimus skaičiuoja serveris; filtrai laikomi adrese, kad išliktų grįžus.
+// The manager's approval queue. The server makes the queue and the warnings; the filters live in the address, so that they survive "Back".
 
-const sortLabels: Record<QueueSort, string> = {
-  oldest: 'Seniausios pirmos',
-  newest: 'Naujausios pirmos',
-  amountDesc: 'Didžiausia suma',
-  amountAsc: 'Mažiausia suma',
+const sortLabels: Record<QueueSort, TextKey> = {
+  oldest: 'Oldest first',
+  newest: 'Newest first',
+  amountDesc: 'Highest amount',
+  amountAsc: 'Lowest amount',
 };
 const isSort = (v: string | null): v is QueueSort => v !== null && v in sortLabels;
-const isCategory = (v: string | null): v is ExpenseCategory => v !== null && v in categoryLabels;
 
-/** Filtrai iš adreso ir jų keitimas. replace: true – kiekviena raidė paieškoje nekuria naujo „Atgal“ žingsnio. */
+/** Filters from the address and changing them. replace: true – letters typed into the search do not add "Back" steps. */
 function useQueueFilters() {
   const [params, setParams] = useSearchParams();
   const sort = params.get('sort');
@@ -42,7 +43,7 @@ function useQueueFilters() {
     search: params.get('q') ?? '',
     employeeId: parseId(params.get('emp') ?? ''),
     project: params.get('prj') ?? '',
-    category: isCategory(category) ? category : '',
+    category: category !== null && isCategory(category) ? category : '',
     warningsOnly: params.get('warn') === '1',
     sort: isSort(sort) ? sort : 'oldest',
   };
@@ -50,7 +51,7 @@ function useQueueFilters() {
   const update = (patch: Partial<QueueFilters>) => {
     const next = { ...filters, ...patch };
     const p = new URLSearchParams();
-    // Į adresą rašome tik tai, kas nustatyta – „tuščias“ adresas lieka trumpas
+    // Only what is set goes to the address, so an address without filters stays short
     if (next.search.trim() !== '') p.set('q', next.search);
     if (next.employeeId !== null) p.set('emp', String(next.employeeId));
     if (next.project !== '') p.set('prj', next.project);
@@ -64,15 +65,16 @@ function useQueueFilters() {
 }
 
 export function ApprovalQueuePage() {
+  const { t } = useTranslation();
   const query = useQuery(approvalQueueQuery());
-  const header = <PageHeader title="Tvirtinimo eilė" />;
+  const header = <PageHeader title={t('Approval queue')} />;
   if (query.isPending) return <>{header}<Loading /></>;
   if (query.isError) return <>{header}<ErrorNotice error={query.error} onRetry={() => void query.refetch()} /></>;
   return (
     <>
       {header}
       {query.data.length === 0 ? (
-        <Empty>Išlaidų, kurias reikėtų tvirtinti, nėra. Kai pavaldiniai jų pateiks, jos atsiras čia.</Empty>
+        <Empty>{t('Nothing to approve. New expenses from your team will appear here.')}</Empty>
       ) : (
         <QueueView items={query.data} />
       )}
@@ -80,30 +82,30 @@ export function ApprovalQueuePage() {
   );
 }
 
-const expenseForms = ['išlaida', 'išlaidos', 'išlaidų'] as const;
 
-/** Kurią išlaidą ką tik patvirtino ar atmetė ({ leaving } nuorodos būsenoje). */
+/** Which expense has just been approved or rejected ({ leaving } in the state of the link). */
 function readLeaving(state: unknown): number | null {
   return typeof state === 'object' && state !== null && 'leaving' in state && typeof state.leaving === 'number' ? state.leaving : null;
 }
 
-/** Kartu tvirtinti galima tik išlaidas su dokumentu (R3) ir be įspėjimų; kitas vadovas turi peržiūrėti atskirai. */
+/** Only expenses with a document and without warnings can be approved together; the manager must look at the others one by one. */
 const canBulkApprove = (d: ApprovalQueueItem) => d.receiptCount > 0 && d.warnings.length === 0;
 
 function QueueView({ items }: { items: readonly ApprovalQueueItem[] }) {
+  const { t } = useTranslation();
   const { filters, update, clear } = useQueueFilters();
   const queryClient = useQueryClient();
   const location = useLocation();
 
-  // Išnykstančių eilučių kopija: sąrašas iš serverio gali atsinaujinti anksčiau, nei baigsis animacija.
+  // A copy of the rows that are fading: the list from the server may refresh before the animation ends.
   const [leaving, setLeaving] = useState<ApprovalQueueItem[]>(() => {
     const id = readLeaving(location.state);
     return items.filter((i) => i.id === id);
   });
-  const [gone, setGone] = useState<ReadonlySet<number>>(() => new Set()); // jau išnykusios – nebepiešiamos
+  const [gone, setGone] = useState<ReadonlySet<number>>(() => new Set()); // already gone, not drawn any more
   const leavingIds = new Set(leaving.map((i) => i.id));
 
-  // Eilutė baigė išnykti: paslepiame ją, o kai išnyko visos – atsisiunčiame eilę iš naujo
+  // A row has faded out: hide it, and when all have gone, load the queue again
   const finishLeaving = (id: number) => {
     setGone((prev) => new Set(prev).add(id));
     setLeaving((prev) => {
@@ -115,7 +117,7 @@ function QueueView({ items }: { items: readonly ApprovalQueueItem[] }) {
 
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<number>>(() => new Set());
 
-  // Pasirinkimuose – tik tie darbuotojai, projektai ir kategorijos, kurie yra eilėje
+  // The choices have only the employees, projects and categories that are in the queue
   const options = useMemo(() => {
     const employees = new Map<number, string>();
     const projects = new Set<string>();
@@ -128,11 +130,11 @@ function QueueView({ items }: { items: readonly ApprovalQueueItem[] }) {
     return {
       employees: [...employees].map(([id, name]) => ({ value: String(id), label: name })).sort((a, b) => a.label.localeCompare(b.label, 'lt')),
       projects: [...projects].sort(),
-      categories: [...categories].sort((a, b) => categoryLabels[a].localeCompare(categoryLabels[b], 'lt')),
+      categories: [...categories].sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b), 'lt')),
     };
   }, [items]);
 
-  // Rodomos: serverio eilė + dar išnykstančios kopijos, be jau išnykusių
+  // Shown: the queue from the server + the fading copies, without the ones already gone
   const visible = [...items.filter((i) => !gone.has(i.id)), ...leaving.filter((g) => !items.some((i) => i.id === g.id) && !gone.has(g.id))];
   const shown = filterQueue(visible, filters);
   const allCount = items.filter((i) => !leavingIds.has(i.id) && !gone.has(i.id)).length;
@@ -140,7 +142,7 @@ function QueueView({ items }: { items: readonly ApprovalQueueItem[] }) {
   const selected = shown.filter((d) => selectedIds.has(d.id) && canBulkApprove(d) && !leavingIds.has(d.id));
   const selectedSum = formatMoney(selected.reduce((sum, d) => sum + Math.round(d.amount * 100), 0) / 100);
 
-  // Kiekvieną tvirtiname atskirai: serveris kiekvienai tikrina taisykles ir versiją (R17), nepavykusios lieka sąraše.
+  // Each one is approved separately: the server checks the rules and the version of each, and the failed ones stay in the list.
   const approveMany = useMutation({
     mutationFn: async (list: readonly ApprovalQueueItem[]) => {
       const ok: ApprovalQueueItem[] = [];
@@ -157,72 +159,72 @@ function QueueView({ items }: { items: readonly ApprovalQueueItem[] }) {
     },
     onSuccess: ({ ok, failed }) => {
       setSelectedIds(new Set());
-      setLeaving((prev) => [...prev, ...ok]); // patvirtintos sklandžiai išnyks
+      setLeaving((prev) => [...prev, ...ok]); // the approved ones will fade out
       void queryClient.invalidateQueries({ queryKey: ['expenses'] });
-      const done = ok.length > 0 ? `Patvirtinta: ${plural(ok.length, expenseForms)}.` : '';
-      showToast(failed.length > 0 ? `${done} Nepavyko: ${failed.join('; ')}.`.trim() : done, failed.length > 0 ? 'danger' : 'success');
+      const done = ok.length > 0 ? t('Approved: {{count}} expenses.', { count: ok.length }) : '';
+      showToast(failed.length > 0 ? `${done} ${t('Not approved: {{list}}', { list: failed.join(' ') })}`.trim() : done, failed.length > 0 ? 'danger' : 'success');
     },
   });
 
   const employeeName = options.employees.find((o) => o.value === String(filters.employeeId))?.label ?? '';
 
   const chips: FilterChip[] = [];
-  if (filters.search.trim() !== '') chips.push({ key: 'q', label: 'Paieška', value: filters.search, onRemove: () => update({ search: '' }) });
-  if (filters.employeeId !== null) chips.push({ key: 'emp', label: 'Darbuotojas', value: employeeName, onRemove: () => update({ employeeId: null }) });
-  if (filters.project !== '') chips.push({ key: 'prj', label: 'Projektas', value: filters.project, onRemove: () => update({ project: '' }) });
-  if (filters.category !== '') chips.push({ key: 'cat', label: 'Kategorija', value: categoryLabels[filters.category], onRemove: () => update({ category: '' }) });
-  if (filters.warningsOnly) chips.push({ key: 'warn', label: 'Rodoma', value: 'tik su įspėjimais', onRemove: () => update({ warningsOnly: false }) });
+  if (filters.search.trim() !== '') chips.push({ key: 'q', label: t('Search'), value: filters.search, onRemove: () => update({ search: '' }) });
+  if (filters.employeeId !== null) chips.push({ key: 'emp', label: t('Employee'), value: employeeName, onRemove: () => update({ employeeId: null }) });
+  if (filters.project !== '') chips.push({ key: 'prj', label: t('Project'), value: filters.project, onRemove: () => update({ project: '' }) });
+  if (filters.category !== '') chips.push({ key: 'cat', label: t('Category'), value: categoryLabel(filters.category), onRemove: () => update({ category: '' }) });
+  if (filters.warningsOnly) chips.push({ key: 'warn', label: t('Showing'), value: t('only with warnings'), onRemove: () => update({ warningsOnly: false }) });
 
   return (
     <>
-      {/* Telefone filtrai paslėpti už mygtuko „Filtrai“ */}
+      {/* On a phone the filters are behind the "Filters" button */}
       <FilterPanel activeCount={countQueueFilters(filters)}>
-        <form className="filters" aria-label="Tvirtinimo eilės filtrai" onSubmit={(e) => e.preventDefault()}>
-          <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder="Nr., darbuotojas, pardavėjas, projektas" />
-          <Combobox label="Darbuotojas" value={filters.employeeId === null ? '' : String(filters.employeeId)} options={options.employees} onChange={(value) => update({ employeeId: parseId(value) })} />
+        <form className="filters" aria-label={t('Approval queue filters')} onSubmit={(e) => e.preventDefault()}>
+          <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder={t('No., employee, vendor, project')} />
+          <Combobox label={t('Employee')} value={filters.employeeId === null ? '' : String(filters.employeeId)} options={options.employees} onChange={(value) => update({ employeeId: parseId(value) })} />
           <label>
-            Projektas
+            {t('Project')}
             <select className="input" value={filters.project} onChange={(e) => update({ project: e.target.value })}>
-              <option value="">Visi</option>
+              <option value="">{t('All')}</option>
               {options.projects.map((p) => (
                 <option key={p} value={p}>{p}</option>
               ))}
             </select>
           </label>
           <label>
-            Kategorija
+            {t('Category')}
             <select className="input" value={filters.category} onChange={(e) => update({ category: isCategory(e.target.value) ? e.target.value : '' })}>
-              <option value="">Visos</option>
+              <option value="">{t('Any')}</option>
               {options.categories.map((c) => (
-                <option key={c} value={c}>{categoryLabels[c]}</option>
+                <option key={c} value={c}>{categoryLabel(c)}</option>
               ))}
             </select>
           </label>
           <label>
-            Rikiuoti
+            {t('Sort by')}
             <select className="input" value={filters.sort} onChange={(e) => update({ sort: isSort(e.target.value) ? e.target.value : 'oldest' })}>
               {Object.entries(sortLabels).map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
+                <option key={value} value={value}>{t(label)}</option>
               ))}
             </select>
           </label>
           <label className="checkbox filters-check">
             <input type="checkbox" checked={filters.warningsOnly} onChange={(e) => update({ warningsOnly: e.target.checked })} />
-            Tik su įspėjimais
+            {t('Only with warnings')}
           </label>
         </form>
       </FilterPanel>
 
       <ActiveFilters chips={chips} onClear={clear} />
 
-      {/* aria-live: skaitytuvas praneša pakeitus filtrą, todėl <p> lieka net tuščias */}
+      {/* aria-live: a screen reader announces a changed filter, so <p> stays even when it is empty */}
       <p className="queue-count" aria-live="polite">
-        {/* Skaičius – tik filtruojant; išnykstančios eilutės neįskaičiuojamos */}
-        {shownCount === allCount ? '' : `Rasta ${shownCount} iš ${allCount}`}
+        {/* The number is shown only when filtering; fading rows do not count */}
+        {shownCount === allCount ? '' : t('{{shownCount}} of {{allCount}} found', { shownCount, allCount })}
       </p>
 
       {shown.length === 0 ? (
-        <Empty>Pagal pasirinktus filtrus išlaidų nerasta. Pakeiskite arba išvalykite filtrus.</Empty>
+        <Empty>{t('No expenses match these filters. Change or clear them.')}</Empty>
       ) : (
         <QueueTable
           items={shown}
@@ -233,19 +235,15 @@ function QueueView({ items }: { items: readonly ApprovalQueueItem[] }) {
         />
       )}
 
-      {/* Pažymėtas išlaidas galima patvirtinti vienu paspaudimu */}
-      <SelectionBar count={selected.length} summary={`Pažymėta: ${selected.length}, suma ${selectedSum}`} onClear={() => setSelectedIds(new Set())}>
+      {/* The selected expenses can be approved with one click */}
+      <SelectionBar count={selected.length} summary={t('{{count}} selected, {{selectedSum}} in total', { count: selected.length, selectedSum })} onClear={() => setSelectedIds(new Set())}>
         <ConfirmButton
-          label={approveMany.isPending ? 'Tvirtinama…' : 'Patvirtinti'}
+          label={approveMany.isPending ? t('Approving…') : t('Approve')}
           className="btn btn-primary btn-sm"
           confirmClassName="btn btn-primary"
-          confirmLabel="Patvirtinti"
+          confirmLabel={t('Approve')}
           disabled={approveMany.isPending}
-          question={`Patvirtinti ${plural(selected.length, ['išlaidą', 'išlaidas', 'išlaidų'])} už ${selectedSum}? ${
-            selected.length === 1
-              ? 'Ji turi dokumentą ir neturi įspėjimų; po patvirtinimo ją apmokės buhalterija.'
-              : 'Jos visos turi dokumentus ir neturi įspėjimų; po patvirtinimo jas apmokės buhalterija.'
-          }`}
+          question={t('Approve {{count}} expenses, {{total}} in total? All have a document and no warnings. Accounting pays them next.', { count: selected.length, total: selectedSum })}
           onConfirm={() => approveMany.mutate(selected)}
         />
       </SelectionBar>
@@ -255,14 +253,15 @@ function QueueView({ items }: { items: readonly ApprovalQueueItem[] }) {
 
 interface QueueTableProps {
   items: readonly ApprovalQueueItem[];
-  leavingIds: ReadonlySet<number>; // eilutės, kurios dabar išnyksta (patvirtintos)
-  onLeft: (id: number) => void; // eilutė baigė išnykti
+  leavingIds: ReadonlySet<number>; // rows that are fading now (approved)
+  onLeft: (id: number) => void; // a row has faded out
   selectedIds: ReadonlySet<number>;
   onSelect: (ids: ReadonlySet<number>) => void;
 }
 
 function QueueTable({ items, leavingIds, onLeft, selectedIds, onSelect }: QueueTableProps) {
-  const location = useLocation(); // išlaidos puslapis pagal tai grąžins atgal kartu su filtrais
+  const { t } = useTranslation();
+  const location = useLocation(); // the expense page will use it to go back together with the filters
   const selectable = items.filter((d) => canBulkApprove(d) && !leavingIds.has(d.id));
   const allSelected = selectable.length > 0 && selectable.every((d) => selectedIds.has(d.id));
   const toggle = (id: number, on: boolean) => {
@@ -272,26 +271,26 @@ function QueueTable({ items, leavingIds, onLeft, selectedIds, onSelect }: QueueT
     onSelect(next);
   };
   return (
-    <div className="table-wrap" role="region" aria-label="Tvirtinimo eilės lentelė">
+    <div className="table-wrap" role="region" aria-label={t('Approval queue table')}>
       <table className="data table-cards">
         <thead>
           <tr>
-            {/* Pažymi visas rodomas išlaidas, kurias galima tvirtinti kartu */}
+            {/* Selects all the shown expenses that can be approved together */}
             <th scope="col" className="check-col">
-              <input type="checkbox" aria-label="Pažymėti visas išlaidas be įspėjimų" checked={allSelected} disabled={selectable.length === 0} onChange={(e) => onSelect(e.target.checked ? new Set(selectable.map((d) => d.id)) : new Set())} />
+              <input type="checkbox" aria-label={t('Select all expenses without warnings')} checked={allSelected} disabled={selectable.length === 0} onChange={(e) => onSelect(e.target.checked ? new Set(selectable.map((d) => d.id)) : new Set())} />
             </th>
-            <th scope="col">Nr.</th>
-            <th scope="col">Data</th>
-            <th scope="col">Darbuotojas</th>
-            <th scope="col">Pardavėjas</th>
-            {/* Projektas ir kategorija – viename stulpelyje, kad lentelė būtų siauresnė */}
-            <th scope="col" className="hide-sm">Projektas</th>
+            <th scope="col">{t('No.')}</th>
+            <th scope="col">{t('Date')}</th>
+            <th scope="col">{t('Employee')}</th>
+            <th scope="col">{t('Vendor')}</th>
+            {/* Project and category share one column, so that the table is narrower */}
+            <th scope="col" className="hide-sm">{t('Project')}</th>
             <th scope="col" className="num">
-              Suma
+              {t('Amount')}
             </th>
-            <th scope="col">Įspėjimai</th>
+            <th scope="col">{t('Warnings')}</th>
             <th scope="col">
-              <span className="visually-hidden">Veiksmas</span>
+              <span className="visually-hidden">{t('Action')}</span>
             </th>
           </tr>
         </thead>
@@ -303,34 +302,34 @@ function QueueTable({ items, leavingIds, onLeft, selectedIds, onSelect }: QueueT
               className={leavingIds.has(d.id) ? 'is-leaving' : undefined}
               onAnimationEnd={leavingIds.has(d.id) ? () => onLeft(d.id) : undefined}
             >
-              {/* Varnelės paspaudimas eilutės neatidaro */}
-              <td className="check-col" data-label="Tvirtinti kartu">
+              {/* A click on the checkbox does not open the row */}
+              <td className="check-col" data-label={t('Approve together')}>
                 {canBulkApprove(d) && !leavingIds.has(d.id) && (
-                  <input type="checkbox" aria-label={`Pažymėti išlaidą #${d.id} tvirtinti kartu`} checked={selectedIds.has(d.id)} onChange={(e) => toggle(d.id, e.target.checked)} />
+                  <input type="checkbox" aria-label={t('Select expense #{{id}} to approve together', { id: d.id })} checked={selectedIds.has(d.id)} onChange={(e) => toggle(d.id, e.target.checked)} />
                 )}
               </td>
-              {/* Numeris veda į išlaidos peržiūrą – pasižiūrėti prieš sprendžiant */}
-              <td data-label="Nr.">
-                <Link to={`/expenses/${d.id}`} state={cameFrom(location)} className="id-link" aria-label={`Išlaida #${d.id}`}>
+              {/* The number leads to the expense, to look at it before deciding */}
+              <td data-label={t('No.')}>
+                <Link to={`/expenses/${d.id}`} state={cameFrom(location)} className="id-link" aria-label={t('Expense #{{id}}', { id: d.id })}>
                   #{d.id}
                 </Link>
               </td>
-              <td className="nowrap" data-label="Data">{formatDate(d.expenseDate)}</td>
-              <td data-label="Darbuotojas">{d.employeeName}</td>
-              <td data-label="Pardavėjas">{d.vendorName}</td>
+              <td className="nowrap" data-label={t('Date')}>{formatDate(d.expenseDate)}</td>
+              <td data-label={t('Employee')}>{d.employeeName}</td>
+              <td data-label={t('Vendor')}>{d.vendorName}</td>
               <td className="hide-sm">
                 <span className="nowrap">{d.projectCode}</span>
-                <span className="cell-sub">{categoryLabels[d.category]}</span>
+                <span className="cell-sub">{categoryLabel(d.category)}</span>
               </td>
-              <td className="num" data-label="Suma">{formatMoney(d.amount)}</td>
-              {/* Trūkstamas dokumentas rodomas kaip įspėjimas, o ne atskiras stulpelis */}
-              <td data-label="Įspėjimai">
-                <WarningList warnings={d.receiptCount > 0 ? d.warnings : [{ code: 'NoReceipt', message: 'Nėra dokumento – patvirtinti negalima' }, ...d.warnings]} />
+              <td className="num" data-label={t('Amount')}>{formatMoney(d.amount)}</td>
+              {/* A missing document is shown as a warning, not as a separate column */}
+              <td data-label={t('Warnings')}>
+                <WarningList warnings={d.receiptCount > 0 ? d.warnings : [{ code: 'NoReceipt', message: t('No document – cannot be approved') }, ...d.warnings]} />
               </td>
               <td className="row-action-cell">
-                {/* Telefone užrašas matomas visada, kompiuteryje – užvedus pelę */}
+                {/* On a phone the label is always visible, on a computer when the mouse is over it */}
                 <Link to={`/approvals/${d.id}`} className="row-action">
-                  Spręsti <span aria-hidden="true">→</span>
+                  {t('Decide')} <span aria-hidden="true">→</span>
                 </Link>
               </td>
             </ClickableRow>

@@ -1,19 +1,19 @@
 namespace ExpenseFlow.Application.Interfaces;
 
-/// <summary>Prisijungęs naudotojas. Kaip jis atpažintas (slapukas ar JWT), sprendžia API sluoksnis.</summary>
+/// <summary>The signed-in user. How they were recognised (cookie or JWT) is the business of the API layer.</summary>
 public interface ICurrentUser
 {
-    /// <summary>Paskyros Id arba null, jei neprisijungta.</summary>
+    /// <summary>The Id of the account, or null if nobody is signed in.</summary>
     string? UserId { get; }
 
     string? Email { get; }
 
-    /// <summary>Naudotojo vaidmenys (žr. AppRoles).</summary>
+    /// <summary>The roles of the user (see AppRoles).</summary>
     IReadOnlyList<string> Roles { get; }
 
     bool IsInRole(string role);
 
-    /// <summary>Su paskyra susietas darbuotojas (null – paskyra dar nesusieta su darbuotoju).</summary>
+    /// <summary>The employee linked with the account (null: not linked yet).</summary>
     Task<CurrentEmployee?> GetEmployeeAsync(CancellationToken ct = default);
 }
 

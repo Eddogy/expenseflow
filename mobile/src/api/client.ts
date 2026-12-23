@@ -1,11 +1,12 @@
 import createClient from 'openapi-fetch';
 
+import { currentLanguage } from '@/i18n';
 import { refreshSession } from './auth';
 import { NetworkError, ServerUnavailableError, toApiError } from './errors';
 import type { paths } from './schema';
 import { apiBaseUrl, getAccessToken } from './session';
 
-// API klientas su „Bearer“ žetonu: gavus 401, žetonas atnaujinamas ir užklausa kartojama vieną kartą.
+// The API client with the Bearer token: after a 401 the token is refreshed and the request is repeated once.
 
 function bearer(): string | null {
   const token = getAccessToken();
@@ -13,24 +14,24 @@ function bearer(): string | null {
 }
 
 /**
- * Gavus 401 – su kokia Authorization antrašte kartoti užklausą (null – nekartoti, 401 grąžinamas naudotojui).
- * Jei kol užklausa keliavo žetonas jau buvo atnaujintas (kitos užklausos), kartojame su dabartiniu be naujo atnaujinimo.
+ * After a 401: the Authorization header to repeat the request with (null – do not repeat, the user gets the 401).
+ * If another request has already refreshed the token in the meantime, repeat with the current one without a new refresh.
  */
 async function authorizationForRetry(sent: string | null): Promise<string | null> {
   const current = bearer();
   if (current && current !== sent) return current;
   const result = await refreshSession();
-  // Laikina bėda – ne „Sesija baigėsi“: naudotojas lieka prisijungęs ir mato kvietimą bandyti vėliau.
+  // A temporary problem is not an ended session: the user stays signed in and is asked to try later.
   if (result === 'unavailable') throw new ServerUnavailableError();
   return result === 'ok' ? bearer() : null;
 }
 
 /**
- * Užklausos siunčiamos per šią funkciją (openapi-fetch parinktis `fetch`), o ne per middleware: Expo pakeičia globalų
- * fetch savuoju, jo atsakymas nėra `Response` klasės, o middleware tai tikrina ir telefone meta klaidą.
+ * Requests go through this function (the openapi-fetch option `fetch`) and not through middleware: Expo replaces the global
+ * fetch with its own, its answer is not of the class `Response`, and middleware checks that and throws on a phone.
  */
 async function fetchWithBearer(request: Request): Promise<Response> {
-  // Kopija pakartojimui: originalaus kūno (body) antrą kartą perskaityti nebegalima.
+  // A copy for repeating the request: the body of the original can be read only once.
   const copy = request.clone();
   const sent = bearer();
   if (sent) request.headers.set('Authorization', sent);
@@ -42,8 +43,9 @@ async function fetchWithBearer(request: Request): Promise<Response> {
   return send(copy);
 }
 
-/** fetch atmeta pažadą tik tada, kai užklausa nepasiekė serverio – tai paverčiame aiškia ryšio klaida. */
+/** fetch rejects only when the request did not reach the server, so this becomes a clear connection error. */
 async function send(request: Request): Promise<Response> {
+  request.headers.set('Accept-Language', currentLanguage()); // the server explains errors in this language
   try {
     return await fetch(request);
   } catch {
@@ -54,12 +56,13 @@ async function send(request: Request): Promise<Response> {
 export const api = createClient<paths>({ baseUrl: apiBaseUrl, fetch: fetchWithBearer });
 
 /**
- * Tas pats paprastam fetch (čekio įkėlimas multipart/form-data): openapi-fetch failų formų
- * nesiunčia taip, kaip reikia Expo.
+ * The same for a plain fetch (uploading a receipt as multipart/form-data): openapi-fetch does not send file forms
+ * the way Expo needs them.
  */
 export async function authorizedFetch(path: string, init: RequestInit): Promise<Response> {
   const attempt = async (authorization: string | null) => {
     const headers = new Headers(init.headers);
+    headers.set('Accept-Language', currentLanguage());
     if (authorization) headers.set('Authorization', authorization);
     try {
       return await fetch(`${apiBaseUrl}${path}`, { ...init, headers });
@@ -81,8 +84,8 @@ interface ApiResult<T> {
 }
 
 /**
- * Išima duomenis iš openapi-fetch atsakymo; nepavykus meta `ApiError` – taip TanStack Query pamato klaidą
- * (pats openapi-fetch klaidų nemeta, o grąžina `error`).
+ * Takes the data out of an openapi-fetch answer and throws an `ApiError` when it failed, so that TanStack Query sees it
+ * (openapi-fetch itself does not throw, it returns `error`).
  */
 export async function unwrap<T>(request: Promise<ApiResult<T>>): Promise<T> {
   const { data, error, response } = await request;
@@ -90,7 +93,7 @@ export async function unwrap<T>(request: Promise<ApiResult<T>>): Promise<T> {
   return data;
 }
 
-/** Veiksmams, kurie grąžina 204 No Content (pvz., trynimas): turinio nėra, svarbu tik ar pavyko. */
+/** For actions that answer 204 No Content (e.g. deleting): there is no body, only success or failure matters. */
 export async function ensureOk(request: Promise<{ error?: unknown; response: Response }>): Promise<void> {
   const { error, response } = await request;
   if (!response.ok) throw toApiError(response, error);

@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 
-// Bendras formos laukas: užrašas, laukas, užuomina ir klaida. Laukas paduodamas kaip funkcija,
-// kuriai Field perduoda id ir aria-* atributus:
-//   <Field label="Pavadinimas" htmlFor="name" required error={errors.name?.message}>
-//     {(a11y) => <input {...a11y} className="input" {...register('name')} />}
-//   </Field>
+// A form field shared by all forms: label, field, hint and error. The field is given as a function,
+// and Field passes it the id and the aria-* attributes:
+// <Field label="Name" htmlFor="name" required error={errors.name?.message}>
+// {(a11y) => <input {...a11y} className="input" {...register('name')} />}
+// </Field>
 
-/** Ką Field perduoda pačiam laukui: id ir aria-* atributus, kad ekrano skaitytuvas perskaitytų užrašą, užuominą ir klaidą. */
+/** What Field passes to the field: the id and aria-* attributes, so that a screen reader reads the label, the hint and the error. */
 export interface FieldControlProps {
   id: string;
   'aria-invalid': boolean;
@@ -16,16 +16,16 @@ export interface FieldControlProps {
 
 interface FieldProps {
   label: string;
-  /** Lauko id: susieja <label> su lauku (paspaudus užrašą fokusas pereina į lauką, skaitytuvas užrašą perskaito). */
+  /** The id of the field: links it with its <label> (a click on the label focuses the field, a screen reader reads it). */
   htmlFor: string;
   required?: boolean;
-  /** Paslėpti raudoną žvaigždutę (aria-required lieka): formose, kuriose privalomi VISI laukai, ji tik triukšmas. */
+  /** Hide the red asterisk (aria-required stays): in forms where ALL fields are required it is only noise. */
   hideMark?: boolean;
-  /** Klaidos tekstas (jei jo nėra – klaidos nėra). */
+  /** The text of the error (no text – no error). */
   error?: string;
-  /** Užuomina po lauku (pvz., „Bent 3 ženklai“); kol rodoma klaida, užuomina slepiama. */
+  /** A hint under the field (e.g. "At least 3 characters"); hidden while an error is shown. */
   hint?: ReactNode;
-  /** Pats laukas: Field jam duoda id ir aria-* atributus, todėl nė vienas laukas neliks be jų. */
+  /** The field itself: Field gives it the id and aria-* attributes, so no field can be left without them. */
   children: (control: FieldControlProps) => ReactNode;
 }
 
@@ -37,7 +37,7 @@ export function Field({ label, htmlFor, required, hideMark, error, hint, childre
   const control: FieldControlProps = {
     id: htmlFor,
     'aria-invalid': !!error,
-    // Formos su noValidate, todėl privalomumą skaitytuvui praneša aria-required
+    // The forms use noValidate, so aria-required tells a screen reader that the field is required
     'aria-required': required || undefined,
     'aria-describedby': error ? errorId : showHint ? hintId : undefined,
   };
@@ -59,7 +59,7 @@ export function Field({ label, htmlFor, required, hideMark, error, hint, childre
           {hint}
         </p>
       )}
-      {/* role="alert" – pasirodžiusią klaidą ekrano skaitytuvas paskelbia pats */}
+      {/* role="alert": a screen reader announces the error as soon as it appears */}
       {error && (
         <p id={errorId} className="field-error" role="alert">
           {error}

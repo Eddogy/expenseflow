@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { t } from '../../i18n/index.ts';
 import { receiptFileUrl } from '../../api/files.ts';
 import type { DocumentType, ExpenseCategory, ExpenseStatus } from '../../api/types.ts';
 import { StatusIcon } from '../../components/Badges.tsx';
 import { ConfirmButton } from '../../components/ConfirmButton.tsx';
 import { Icon } from '../../components/Icon.tsx';
-import { formatDate, formatDateTime, formatFileSize, formatMoney } from '../../lib/format.ts';
-import { categoryLabels, documentTypeLabels } from '../../lib/labels.ts';
+import { formatDate, formatDateTime, formatFileSize, formatMoney, formatPercent } from '../../lib/format.ts';
+import { categoryLabel, documentTypeLabel, statusLabel } from '../../lib/labels.ts';
 
 export interface ExpenseView {
   id: number;
@@ -26,7 +28,7 @@ export interface ExpenseView {
   status: ExpenseStatus;
   createdAt: string;
   paidAt?: string | null;
-  paidByName?: string | null; // kas apmokėjo (buhalteris ar direktorius)
+  paidByName?: string | null; // who paid (the accountant or the director)
   receipts: readonly ReceiptView[];
   approvals: readonly ApprovalView[];
 }
@@ -41,71 +43,72 @@ export interface ReceiptView {
 export interface ApprovalView {
   id: number;
   approverName: string;
-  decision: 'Patvirtinta' | 'Atmesta';
+  decision: 'Approved' | 'Rejected';
   comment?: string | null;
   decidedAt: string;
 }
 
-// Išlaidos peržiūra (P6) ir vadovo sprendimas (P9) rodo tą patį: duomenys, dokumentas ir eiga – kiekvienas vienoje vietoje.
+// The expense page and the manager's decision show the same things: data, document and history, each in one place.
 
 interface ExpenseOverviewProps {
   expense: ExpenseView;
-  isOwn: boolean; // savo išlaida – eilutės „Darbuotojas“ nereikia
-  canEdit?: boolean; // ar galima taisyti: tada rodomas „Pašalinti“ prie failo ir patarimas, ką daryti po atmetimo
-  canOpenReceipts?: boolean; // ar galima atsidaryti failą (R10; administratoriui – ne)
+  isOwn: boolean; // my own expense: the "Employee" line is not needed
+  canEdit?: boolean; // can it be edited: then the file has "Remove", and after a rejection there is advice on what to do
+  canOpenReceipts?: boolean; // can the file be opened (the administrator cannot)
   onDeleteReceipt?: (receiptId: number) => void;
-  upload?: ReactNode; // failo pridėjimo plotas (tik kai galima taisyti)
-  children?: ReactNode; // papildomas turinys po dokumentu (vadovo sprendimo komentaras)
+  upload?: ReactNode; // the area for adding a file (only when editing is allowed)
+  children?: ReactNode; // extra content after the document (the comment of the manager's decision)
 }
 
 export function ExpenseOverview({ expense: e, isOwn, canEdit = false, canOpenReceipts = false, onDeleteReceipt, upload, children }: ExpenseOverviewProps) {
+  const { t } = useTranslation();
   return (
     <div className="expense-view">
       <section className="expense-part expense-data" aria-labelledby="expense-data-title">
-        <h2 id="expense-data-title">Duomenys</h2>
-        {/* Kiekviena <dl> pora – savo <div>, kad tinklelyje būtų viena ląstelė */}
+        <h2 id="expense-data-title">{t('Details')}</h2>
+        {/* Each pair of <dl> has its own <div>, so that it is one cell of the grid */}
         <dl className="expense-fields">
           <div className="span-2">
-            <dt>Suma su PVM</dt>
+            <dt>{t('Amount incl. VAT')}</dt>
             <dd className="expense-amount">
               {formatMoney(e.amount)}
               <span>
-                PVM {formatMoney(e.vatAmount)} ({e.vatRate} %)
+                {t('VAT {{amount}} ({{rate}})', { amount: formatMoney(e.vatAmount), rate: formatPercent(e.vatRate) })}
               </span>
             </dd>
           </div>
           <div>
-            <dt>Data</dt>
+            <dt>{t('Date')}</dt>
             <dd>{formatDate(e.expenseDate)}</dd>
           </div>
           <div>
-            <dt>Pardavėjas</dt>
+            <dt>{t('Vendor')}</dt>
             <dd>{e.vendorName}</dd>
           </div>
           <div>
-            <dt>Projektas</dt>
+            <dt>{t('Project')}</dt>
             <dd>
               {e.projectCode} <span className="muted">{e.projectName}</span>
             </dd>
           </div>
           <div>
-            <dt>Kategorija</dt>
-            <dd>{categoryLabels[e.category]}</dd>
+            <dt>{t('Category')}</dt>
+            <dd>{categoryLabel(e.category)}</dd>
           </div>
           {!isOwn && (
             <div>
-              <dt>Darbuotojas</dt>
+              <dt>{t('Employee')}</dt>
               <dd>{e.employeeName}</dd>
             </div>
           )}
           <div className="span-2">
-            <dt>Aprašymas</dt>
+            <dt>{t('Description')}</dt>
             <dd>{e.description}</dd>
           </div>
-          {/* „Dalyviai ir tikslas“ – tik reprezentacijos išlaidoms (R15) */}
+          {/* "Participants and purpose": only for client entertainment */}
           {e.participants && (
             <div className="span-2">
-              <dt>Dalyviai ir tikslas</dt>
+              <dt>{t('Participants and purpose')}</dt>
               <dd>{e.participants}</dd>
             </div>
           )}
@@ -113,9 +116,9 @@ export function ExpenseOverview({ expense: e, isOwn, canEdit = false, canOpenRec
       </section>
 
       <section className="expense-part expense-doc" aria-labelledby="expense-doc-title">
-        <h2 id="expense-doc-title">Dokumentas</h2>
+        <h2 id="expense-doc-title">{t('Document')}</h2>
         <p className="expense-doc-name">
-          {documentTypeLabels[e.documentType]} Nr. <span className="mono">{e.receiptNumber}</span>
+          {documentTypeLabel(e.documentType)}, {t('no.')} <span className="mono">{e.receiptNumber}</span>
         </p>
         <ReceiptFiles receipts={e.receipts} canOpen={canOpenReceipts} onDelete={canEdit ? onDeleteReceipt : undefined} />
         {upload}
@@ -124,18 +127,19 @@ export function ExpenseOverview({ expense: e, isOwn, canEdit = false, canOpenRec
       {children && <div className="expense-part expense-extra">{children}</div>}
 
       <section className="expense-part expense-flow" aria-labelledby="expense-flow-title">
-        <h2 id="expense-flow-title">Eiga</h2>
+        <h2 id="expense-flow-title">{t('Progress')}</h2>
         <ExpenseFlow expense={e} canEdit={canEdit} />
       </section>
     </div>
   );
 }
 
-// Ekrane – „dokumentas“, ne „čekis“: įrodymas gali būti ir sąskaita faktūra. Kode lieka Receipt.
+// On the screen it is a "document", not a "receipt": the proof can also be an invoice. In the code it stays Receipt.
 function ReceiptFiles({ receipts, canOpen, onDelete }: { receipts: readonly ReceiptView[]; canOpen: boolean; onDelete?: (receiptId: number) => void }) {
-  // Be dokumento patvirtinti negalima (R3)
+  const { t } = useTranslation();
+  // An expense without a document cannot be approved
   if (receipts.length === 0) {
-    return <p className="expense-doc-missing">Failo dar nėra – be jo vadovas išlaidos patvirtinti negali. Tinka čekis, sąskaita faktūra arba banko operacijos ekrano nuotrauka.</p>;
+    return <p className="expense-doc-missing">{t('There is no file yet, and without one the manager cannot approve the expense. A receipt, an invoice or a screenshot of the bank transaction will do.')}</p>;
   }
   return (
     <ul className="file-list">
@@ -143,7 +147,7 @@ function ReceiptFiles({ receipts, canOpen, onDelete }: { receipts: readonly Rece
         <li key={r.id}>
           <Icon name="receipt" className="file-list-icon" />
           <span className="file-name">
-            {/* Failą serveris atiduoda tik turintiems teisę (R10) */}
+            {/* The server gives the file only to those who may see it */}
             {canOpen ? (
               <a href={receiptFileUrl(r.id)} target="_blank" rel="noreferrer">
                 {r.fileName}
@@ -152,47 +156,47 @@ function ReceiptFiles({ receipts, canOpen, onDelete }: { receipts: readonly Rece
               r.fileName
             )}
             <small>
-              {formatFileSize(r.fileSize)}, įkelta {formatDateTime(r.uploadedAt)}
+              {t('{{fileSize}}, uploaded {{uploadedAt}}', { fileSize: formatFileSize(r.fileSize), uploadedAt: formatDateTime(r.uploadedAt) })}
             </small>
           </span>
-          {onDelete && <ConfirmButton label="Pašalinti" question={`Pašalinti dokumentą „${r.fileName}“?`} className="btn btn-sm btn-quiet" onConfirm={() => onDelete(r.id)} />}
+          {onDelete && <ConfirmButton label={t('Remove')} question={t('Remove the document "{{fileName}}"?', { fileName: r.fileName })} className="btn btn-sm btn-quiet" onConfirm={() => onDelete(r.id)} />}
         </li>
       ))}
     </ul>
   );
 }
 
-// Eigos įvykis; status null – žingsnis dar neįvyko
+// An event of the history; status null – the step has not happened yet
 interface FlowEvent {
   key: string;
   title: string;
   status: ExpenseStatus | null;
-  note: string; // kas ir kada (įvykusiam) arba ko laukiama (būsimam)
-  comment: string | null; // vadovo komentaras (rodomas kaip citata)
-  extra?: string; // papildoma eilutė, pvz., mokėjimo numeris
+  note: string; // who and when (for a past step) or what is awaited (for a coming one)
+  comment: string | null; // the manager's comment (shown as a quote)
+  extra?: string; // an extra line, e.g. the payment number
   rejected: boolean;
 }
 
-// Eiga: įvykę žingsniai + likę iki apmokėjimo
+// The history: past steps and the ones left until payment
 function flowOf(e: ExpenseView, canEdit: boolean): FlowEvent[] {
-  const events: FlowEvent[] = [{ key: 'submitted', title: 'Pateikta', status: 'Pateikta', note: `${e.employeeName}, ${formatDateTime(e.createdAt)}`, comment: null, rejected: false }];
+  const events: FlowEvent[] = [{ key: 'submitted', title: t('Submitted'), status: 'Submitted', note: `${e.employeeName}, ${formatDateTime(e.createdAt)}`, comment: null, rejected: false }];
   const decisions = [...e.approvals].sort((a, b) => a.decidedAt.localeCompare(b.decidedAt));
   decisions.forEach((a, i) => {
-    const rejected = a.decision === 'Atmesta';
-    events.push({ key: `a${a.id}`, title: a.decision, status: a.decision, note: `${a.approverName}, ${formatDateTime(a.decidedAt)}`, comment: a.comment ?? null, rejected });
-    // Po atmetimo – kitas sprendimas arba išlaida jau ne „Atmesta“: vadinasi, pataisyta ir pateikta iš naujo
-    if (rejected && (i < decisions.length - 1 || e.status !== 'Atmesta')) {
-      events.push({ key: `r${a.id}`, title: 'Pataisyta ir pateikta iš naujo', status: 'Pateikta', note: e.employeeName, comment: null, rejected: false });
+    const rejected = a.decision === 'Rejected';
+    events.push({ key: `a${a.id}`, title: statusLabel(a.decision), status: a.decision, note: `${a.approverName}, ${formatDateTime(a.decidedAt)}`, comment: a.comment ?? null, rejected });
+    // After a rejection there is another decision, or the expense is no longer "Rejected": so it was corrected and submitted again
+    if (rejected && (i < decisions.length - 1 || e.status !== 'Rejected')) {
+      events.push({ key: `r${a.id}`, title: t('Corrected and submitted again'), status: 'Submitted', note: e.employeeName, comment: null, rejected: false });
     }
   });
   if (e.paidAt) {
-    events.push({ key: 'paid', title: 'Apmokėta', status: 'Apmoketa', note: `${e.paidByName ?? 'Buhalterija'}, ${formatDateTime(e.paidAt)}`, comment: null, extra: e.paymentReference ? `Mokėjimo Nr. ${e.paymentReference}` : undefined, rejected: false });
+    events.push({ key: 'paid', title: t('Paid'), status: 'Paid', note: `${e.paidByName ?? t('Accounting')}, ${formatDateTime(e.paidAt)}`, comment: null, extra: e.paymentReference ? t('Payment no. {{paymentReference}}', { paymentReference: e.paymentReference }) : undefined, rejected: false });
   }
 
   const todo = (key: string, title: string, note: string): FlowEvent => ({ key, title, status: null, note, comment: null, rejected: false });
-  if (e.status === 'Pateikta') events.push(todo('t-approve', 'Patvirtinta', 'Laukia vadovo sprendimo'), todo('t-pay', 'Apmokėta', ''));
-  if (e.status === 'Patvirtinta') events.push(todo('t-pay', 'Apmokėta', 'Laukia buhalterijos'));
-  if (e.status === 'Atmesta') events.push(todo('t-fix', 'Pateikta iš naujo', canEdit ? 'Pataisykite ir išsaugokite – išlaida grįš vadovui' : 'Laukia darbuotojo pataisymų'));
+  if (e.status === 'Submitted') events.push(todo('t-approve', t('Approved'), t("Waiting for the manager's decision")), todo('t-pay', t('Paid'), ''));
+  if (e.status === 'Approved') events.push(todo('t-pay', t('Paid'), t('Waiting for accounting')));
+  if (e.status === 'Rejected') events.push(todo('t-fix', t('Submitted again'), canEdit ? t('Correct it and save, and the expense goes back to your manager') : t('Waiting for the employee to correct it')));
   return events;
 }
 

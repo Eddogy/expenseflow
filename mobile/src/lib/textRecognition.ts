@@ -1,16 +1,16 @@
-// Teksto atpažinimas telefone (FR-14) per expo-text-extractor (ML Kit); nuotrauka niekur nesiunčiama.
-// Natyvaus modulio nėra Expo Go, todėl jis įkeliamas tik prireikus – be jo laukus žmogus pildo pats.
+// Text recognition on the phone through expo-text-extractor (ML Kit); the photo is not sent anywhere.
+// Expo Go does not have the native module, so it is loaded only when needed; without it the person fills in the fields.
 
 interface TextExtractor {
   isSupported: boolean;
   extractTextFromImage: (uri: string) => Promise<string[]>;
 }
 
-/** Atpažinimo rezultatas: tekstas arba priežastis, kodėl jo nėra (kad žmogui būtų parašyta tiksliai). */
+/** The recognition result: the text, or the reason why there is none (so that the message can be exact). */
 export type RecognitionResult =
   | { kind: 'text'; texts: string[] }
-  | { kind: 'unavailable' } // modulio nėra (Expo Go, telefonas be Google Play paslaugų)
-  | { kind: 'modelLoading' } // Google Play paslaugos dar siunčia modelį
+  | { kind: 'unavailable' } // the module is missing (Expo Go, a phone without Google Play services)
+  | { kind: 'modelLoading' } // Google Play services are still downloading the model
   | { kind: 'failed'; reason: string };
 
 let cached: TextExtractor | null | undefined;
@@ -18,7 +18,7 @@ let cached: TextExtractor | null | undefined;
 function extractor(): TextExtractor | null {
   if (cached === undefined) {
     try {
-      // require, ne import: importas viršuje būtų vykdomas iškart ir Expo Go programėlėje mestų klaidą.
+      // require, not import: an import at the top would run at once and throw in Expo Go.
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const module = require('expo-text-extractor') as TextExtractor;
       cached = module.isSupported ? module : null;
@@ -29,17 +29,17 @@ function extractor(): TextExtractor | null {
   return cached;
 }
 
-/** Ar šiame telefone čekio atpažinimas galimas. */
+/** Can this phone recognise receipts? */
 export function canRecognizeText(): boolean {
   return extractor() !== null;
 }
 
-/** ML Kit klaida „modelis dar siunčiamas“ – ją verta pakartoti po kelių sekundžių. */
+/** The ML Kit error "the model is still downloading": worth trying again in a few seconds. */
 const isModelLoading = (error: unknown) => /download|optional module|waiting/i.test(error instanceof Error ? error.message : String(error));
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Nuotraukos tekstas (ML Kit blokai). Jei modelis dar siunčiamas – du pakartojimai po 3 s, tik tada pasiduodame. */
+/** The text of the photo (ML Kit blocks). While the model is downloading, two more tries 3 s apart, and only then we give up. */
 export async function recognizeText(uri: string): Promise<RecognitionResult> {
   const ml = extractor();
   if (!ml) return { kind: 'unavailable' };

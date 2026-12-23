@@ -16,7 +16,7 @@ const pages: Record<keyof typeof people, string[]> = {
 };
 
 for (const [who, paths] of Object.entries(pages) as [keyof typeof people, string[]][]) {
-  test(`prieinamumas: ${who}`, async ({ browser }) => {
+  test(`accessibility: ${who}`, async ({ browser }) => {
     const page = await signedInPage(browser, people[who]);
     const problems: string[] = [];
     for (const path of paths) {
@@ -29,7 +29,7 @@ for (const [who, paths] of Object.entries(pages) as [keyof typeof people, string
   });
 }
 
-test('prieinamumas: puslapiai be prisijungimo', async ({ page }) => {
+test('accessibility: pages without signing in', async ({ page }) => {
   const problems: string[] = [];
   for (const path of ['/login', '/register', '/reset-password']) {
     await page.goto(path);

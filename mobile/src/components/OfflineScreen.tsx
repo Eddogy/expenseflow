@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,24 +13,25 @@ interface OfflineScreenProps {
 }
 
 /**
- * Paleidus be interneto: žetonas telefone yra, todėl rodome ne prisijungimą, o kvietimą bandyti dar kartą.
- * „Atsijungti“ – jei telefonu naudosis kitas darbuotojas.
+ * Started without internet: the phone has a token, so we invite to try again instead of asking to sign in.
+ * "Sign out" is there in case another employee is going to use the phone.
  */
 export function OfflineScreen({ onRetry, onSignOut }: OfflineScreenProps) {
+  const { t } = useTranslation();
   const { colors, common } = useTheme();
   const styles = useStyles();
-  // Turinys neturi lįsti po būsenos ir navigacijos juostomis (Android piešia per visą ekraną).
+  // The content must not slide under the status and navigation bars (Android draws over the whole screen).
   const insets = useSafeAreaInsets();
   return (
     <View style={[common.screen, styles.center, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }]}>
       <View style={styles.iconCircle}>
         <Ionicons name="cloud-offline-outline" size={30} color={colors.danger} />
       </View>
-      <Text style={styles.title}>Nėra ryšio</Text>
-      <Text style={styles.text}>Serveris nepasiekiamas – bandykite vėliau. Prisijungimas išsaugotas: atsiradus ryšiui slaptažodžio vesti nereikės.</Text>
+      <Text style={styles.title}>{t('No connection')}</Text>
+      <Text style={styles.text}>{t('The server cannot be reached. You are still signed in: once the connection is back, there is no need to enter the password.')}</Text>
       <View style={styles.actions}>
-        <Button title="Bandyti dar kartą" onPress={onRetry} />
-        <Button title="Atsijungti" variant="ghost" onPress={onSignOut} />
+        <Button title={t('Try again')} onPress={onRetry} />
+        <Button title={t('Sign out')} variant="ghost" onPress={onSignOut} />
       </View>
     </View>
   );

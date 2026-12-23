@@ -1,27 +1,31 @@
-// Įėjimo taškas: prijungia React prie puslapio ir pritaiko spalvų temą.
+// The entry point: connects React to the page and applies the colour theme.
 import { StrictMode } from 'react';
 import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { setSessionExpiredHandler } from './api/client.ts';
 import { ME_KEY } from './auth/useAuth.ts';
+import { onLanguageChange } from './i18n/index.ts';
 import { applyTheme, followSystemTheme, initialTheme } from './lib/theme.ts';
-// Visi svetainės stiliai – viename faile; importuojamas tik čia.
+// All styles of the website are in one file, imported only here.
 import './site.css';
 
-// Temą pirmąkart nustato public/theme-init.js (kad ekranas nemirktelėtų); čia patvirtiname ir sekame sistemos temą.
+// public/theme-init.js sets the theme first (so that the screen does not flash); here we confirm it and follow the system theme.
 applyTheme(initialTheme());
 followSystemTheme();
 
-// retry: false – serveriui neveikiant iškart rodome klaidą, o ne tyliai kartojame.
+// retry: false – when the server is down, show the error at once instead of retrying silently.
 const queryClient: QueryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
-  // Po kiekvieno sėkmingo pakeitimo atnaujiname suvestinę, varpelį ir meniu skaičius – nereikia to kartoti kiekvienoje formoje.
+  // After every successful change the summary, the bell and the menu numbers are refreshed, so forms do not have to do it.
   mutationCache: new MutationCache({ onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['dashboard'] }) }),
 });
 
-// Sesijai pasibaigus (401) naudotojas laikomas atsijungusiu – Guard nukreips į /login
+// When the session ends (401), the user counts as signed out and Guard sends them to /login
 setSessionExpiredHandler(() => queryClient.setQueryData(ME_KEY, null));
+
+// Warnings and other texts written by the server arrive again in the new language
+onLanguageChange(() => void queryClient.invalidateQueries());
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

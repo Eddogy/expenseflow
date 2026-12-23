@@ -6,7 +6,7 @@ using ExpenseFlow.Tests.Support;
 
 namespace ExpenseFlow.Tests.Services;
 
-// Pradžios puslapis (darbų sąrašas pagal vaidmenį), audito žurnalas ir „Mano duomenys“.
+// The home page (the tasks of each role), the audit log and "My data".
 public class DashboardAndAuditTests
 {
     private static Expense Approved(TestWorld w, Employee author, ExpenseDetails? details = null)
@@ -17,24 +17,24 @@ public class DashboardAndAuditTests
         return expense;
     }
 
-    // ---- Pradžios puslapis ----
+    // ---- Home page ----
 
     [Fact]
     public async Task Dashboard_Employee_SeesOnlyOwnPart_AndWhatToFix()
     {
         using var w = new TestWorld();
-        w.AddExpense(w.Worker, w.Details(receipt: "CK-1"), withReceipt: false); // be dokumento – reikia sutvarkyti
+        w.AddExpense(w.Worker, w.Details(receipt: "CK-1"), withReceipt: false); // no document – needs attention
         var rejected = w.AddExpense(w.Worker, w.Details(receipt: "CK-2"));
-        rejected.Reject(w.Manager.Id, "Nurodykite tikslą", TestWorld.Now.UtcDateTime);
-        w.AddExpense(w.Worker, w.Details(receipt: "CK-3")); // tvarkinga – dėmesio nereikia
+        rejected.Reject(w.Manager.Id, "State the purpose", TestWorld.Now.UtcDateTime);
+        w.AddExpense(w.Worker, w.Details(receipt: "CK-3")); // in order: needs no attention
         w.Db.SaveChanges();
 
-        w.LoginAs(w.Worker, AppRoles.Darbuotojas);
+        w.LoginAs(w.Worker, AppRoles.Employee);
         var dashboard = await w.DashboardService().GetAsync(CancellationToken.None);
 
         Assert.Equal(2, dashboard.Attention.Count);
-        Assert.Contains(dashboard.Attention, a => a.Note.Contains("Nurodykite tikslą"));
-        Assert.Contains(dashboard.Attention, a => a.Note.Contains("Pridėkite dokumentą"));
+        Assert.Contains(dashboard.Attention, a => a.Note.Contains("State the purpose"));
+        Assert.Contains(dashboard.Attention, a => a.Note.Contains("Add a document"));
         Assert.Equal(2, dashboard.Counts.ToFix);
         Assert.Equal(3, dashboard.MyExpenses.Sum(s => s.Count));
         Assert.Null(dashboard.Manager);
@@ -42,18 +42,18 @@ public class DashboardAndAuditTests
         Assert.Null(dashboard.Admin);
     }
 
-    // Buhalterio išlaidą apmoka direktorius, todėl ji skaičiuojama tik jo „Apmokėjimuose“ (R11)
+    // The director pays the accountant's expense, so it counts only in the director's "Payments"
     [Fact]
     public async Task Dashboard_Director_CountsAccountantsApprovedExpenses_ToPay()
     {
         using var w = new TestWorld();
         var expense = w.AddExpense(w.Accountant, w.Details(receipt: "CK-3"));
-        expense.Approve(w.Manager.Id, null, TestWorld.Now.UtcDateTime); // patvirtino ne direktorius
+        expense.Approve(w.Manager.Id, null, TestWorld.Now.UtcDateTime); // not approved by the director
         w.Db.SaveChanges();
 
-        w.LoginAs(w.Director, AppRoles.Vadovas);
+        w.LoginAs(w.Director, AppRoles.Manager);
         var director = await w.DashboardService().GetAsync(CancellationToken.None);
-        w.LoginAs(w.Manager, AppRoles.Vadovas);
+        w.LoginAs(w.Manager, AppRoles.Manager);
         var manager = await w.DashboardService().GetAsync(CancellationToken.None);
 
         Assert.Equal(1, director.Counts.Payments);
@@ -65,9 +65,9 @@ public class DashboardAndAuditTests
     {
         using var w = new TestWorld();
         w.AddExpense(w.Worker, w.Details(receipt: "CK-1"));
-        w.AddExpense(w.Accountant, w.Details(receipt: "CK-2")); // ne Eglės pavaldinio
+        w.AddExpense(w.Accountant, w.Details(receipt: "CK-2")); // not from Eglė's team
 
-        w.LoginAs(w.Manager, AppRoles.Vadovas);
+        w.LoginAs(w.Manager, AppRoles.Manager);
         var dashboard = await w.DashboardService().GetAsync(CancellationToken.None);
 
         Assert.NotNull(dashboard.Manager);
@@ -81,15 +81,15 @@ public class DashboardAndAuditTests
     public async Task Dashboard_Accountant_DoesNotListOwnOrSelfApprovedPayments() // R11
     {
         using var w = new TestWorld();
-        Approved(w, w.Worker, w.Details(receipt: "CK-1")); // gali apmokėti
-        Approved(w, w.Accountant, w.Details(receipt: "CK-2")); // jos pačios išlaida – neapmoka
+        Approved(w, w.Worker, w.Details(receipt: "CK-1")); // can be paid
+        Approved(w, w.Accountant, w.Details(receipt: "CK-2")); // her own expense: she does not pay it
 
-        w.LoginAs(w.Accountant, AppRoles.Buhalteris);
+        w.LoginAs(w.Accountant, AppRoles.Accountant);
         var dashboard = await w.DashboardService().GetAsync(CancellationToken.None);
 
         Assert.NotNull(dashboard.Accountant);
-        Assert.Equal(1, dashboard.Accountant.AwaitingCount); // tik tos, kurias ji gali apmokėti
-        Assert.Equal(1, dashboard.Counts.Payments); // tas pats skaičius kaip meniu
+        Assert.Equal(1, dashboard.Accountant.AwaitingCount); // only the ones she can pay
+        Assert.Equal(1, dashboard.Counts.Payments); // the same number as in the menu
         Assert.Single(dashboard.Attention, a => a.Key.StartsWith('p'));
     }
 
@@ -97,7 +97,7 @@ public class DashboardAndAuditTests
     public async Task Dashboard_Admin_SeesSystemNumbers()
     {
         using var w = new TestWorld();
-        w.LoginAs(w.Admin, AppRoles.Administratorius);
+        w.LoginAs(w.Admin, AppRoles.Administrator);
         var dashboard = await w.DashboardService().GetAsync(CancellationToken.None);
 
         Assert.NotNull(dashboard.Admin);
@@ -109,13 +109,13 @@ public class DashboardAndAuditTests
     public async Task Dashboard_Accountant_MonthTotals_SplitDoneFromWaiting_AndSkipRejected()
     {
         using var w = new TestWorld();
-        Approved(w, w.Worker, w.Details(amount: 10m, receipt: "CK-1")); // Patvirtinta → Done
-        w.AddExpense(w.Worker, w.Details(amount: 20m, receipt: "CK-2")); // Pateikta → Waiting
+        Approved(w, w.Worker, w.Details(amount: 10m, receipt: "CK-1")); // Approved → Done
+        w.AddExpense(w.Worker, w.Details(amount: 20m, receipt: "CK-2")); // Submitted → Waiting
         var rejected = w.AddExpense(w.Worker, w.Details(amount: 40m, receipt: "CK-3"));
-        rejected.Reject(w.Manager.Id, "Netinka", TestWorld.Now.UtcDateTime); // Atmesta – neskaičiuojama
+        rejected.Reject(w.Manager.Id, "Netinka", TestWorld.Now.UtcDateTime); // Rejected: does not count
         w.Db.SaveChanges();
 
-        w.LoginAs(w.Accountant, AppRoles.Buhalteris);
+        w.LoginAs(w.Accountant, AppRoles.Accountant);
         var dashboard = await w.DashboardService().GetAsync(CancellationToken.None);
 
         var month = Assert.Single(dashboard.Accountant!.Months, m => m.Month == "2026-09");
@@ -124,13 +124,13 @@ public class DashboardAndAuditTests
         Assert.Equal(6, dashboard.Accountant.Months.Count);
     }
 
-    // ---- Audito žurnalas ----
+    // ---- Audit log ----
 
     [Fact]
     public async Task Audit_Employee_Forbidden()
     {
         using var w = new TestWorld();
-        w.LoginAs(w.Worker, AppRoles.Darbuotojas);
+        w.LoginAs(w.Worker, AppRoles.Employee);
         await Assert.ThrowsAsync<ForbiddenException>(() =>
             w.AuditQueryService().ListAsync(new AuditFilter(null, null, null, null), CancellationToken.None));
     }
@@ -144,13 +144,13 @@ public class DashboardAndAuditTests
         w.Audit.Add(AuditActions.ExpenseApproved, "Expense", "2", "Pateikta → Patvirtinta");
         w.Db.SaveChanges();
 
-        w.LoginAs(w.Accountant, AppRoles.Buhalteris);
+        w.LoginAs(w.Accountant, AppRoles.Accountant);
         var byAction = await w.AuditQueryService().ListAsync(new AuditFilter(null, null, null, AuditActions.ExpenseApproved), CancellationToken.None);
         var today = await w.AuditQueryService().ListAsync(new AuditFilter(TestWorld.Today, TestWorld.Today, null, null), CancellationToken.None);
         var otherDay = await w.AuditQueryService().ListAsync(new AuditFilter(TestWorld.Today.AddDays(1), null, null, null), CancellationToken.None);
 
         Assert.Equal(2, byAction.TotalCount);
-        Assert.Equal("2", byAction.Items[0].EntityId); // naujausias viršuje
+        Assert.Equal("2", byAction.Items[0].EntityId); // the newest first
         Assert.Equal(3, today.TotalCount);
         Assert.Equal(0, otherDay.TotalCount);
     }
@@ -158,11 +158,11 @@ public class DashboardAndAuditTests
     [Fact]
     public void StartOfDayUtc_IsLithuanianMidnight()
     {
-        // Lietuvoje rugsėjį UTC+3: Lietuvos 2026-09-15 00:00 = 2026-09-14 21:00 UTC
+        // In September Lithuania is UTC+3: 2026-09-15 00:00 there = 2026-09-14 21:00 UTC
         Assert.Equal(new DateTime(2026, 9, 14, 21, 0, 0), LtTime.StartOfDayUtc(new DateOnly(2026, 9, 15)));
     }
 
-    // ---- Mano duomenys ----
+    // ---- My data ----
 
     [Fact]
     public async Task MyData_ReturnsOnlyOwnExpenses_WithOwnFullIban()
@@ -173,11 +173,11 @@ public class DashboardAndAuditTests
         w.AddExpense(w.Worker, w.Details(receipt: "CK-1"));
         w.AddExpense(w.Colleague, w.Details(receipt: "CK-2"));
 
-        w.LoginAs(w.Worker, AppRoles.Darbuotojas);
+        w.LoginAs(w.Worker, AppRoles.Employee);
         var data = await w.MyDataService().GetAsync(CancellationToken.None);
 
         Assert.Single(data.Expenses);
-        Assert.Equal("LT121000011101001000", data.Employee!.Iban); // savo IBAN – pilnas
+        Assert.Equal("LT121000011101001000", data.Employee!.Iban); // one's own IBAN is full
         Assert.Equal(w.Worker.Id, data.Employee.Id);
     }
 }

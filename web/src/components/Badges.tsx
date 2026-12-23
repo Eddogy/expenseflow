@@ -1,33 +1,34 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ExpenseStatus } from '../api/types.ts';
 
-import { statusLabels } from '../lib/labels.ts';
+import { statusLabel } from '../lib/labels.ts';
 import { Icon } from './Icon.tsx';
 
-// Žymės; būsena rodoma ženklu ir žodžiu, kad ją atskirtų ir neskiriantys spalvų.
+// Badges. A status has a mark and a word, so that people who do not see colours can tell it too.
 
-// Ženklai 20×20 tinklelyje
+// Marks on a 20×20 grid
 const ring = <circle cx="10" cy="10" r="7.2" className="status-ring" />;
 const icons: Record<ExpenseStatus, ReactNode> = {
-  Pateikta: (
+  Submitted: (
     <>
       {ring}
       <path d="M10 6.5V10l2.3 1.5" />
     </>
   ),
-  Patvirtinta: (
+  Approved: (
     <>
       {ring}
       <path d="m6.8 10.2 2.2 2.2 4.2-4.4" />
     </>
   ),
-  Atmesta: (
+  Rejected: (
     <>
       {ring}
       <path d="m7.5 7.5 5 5M12.5 7.5l-5 5" />
     </>
   ),
-  Apmoketa: (
+  Paid: (
     <>
       <circle cx="10" cy="10" r="8" className="status-fill" />
       <path d="m6.6 10.2 2.3 2.3 4.5-4.7" className="status-on-fill" />
@@ -38,16 +39,16 @@ const icons: Record<ExpenseStatus, ReactNode> = {
 export function StatusBadge({ status }: { status: ExpenseStatus }) {
   return (
     <span className={`status status-${status.toLowerCase()}`}>
-      {/* Ženklas dekoratyvus – būseną skaitytuvui pasako žodis */}
+      {/* The mark is decoration; a screen reader gets the status from the word */}
       <svg className="status-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
         {icons[status]}
       </svg>
-      {statusLabels[status]}
+      {statusLabel(status)}
     </span>
   );
 }
 
-/** Tik būsenos ženklas be žodžio (išlaidos eigoje žodis parašytas šalia). Spalvą duoda klasė status-<būsena>. */
+/** Only the status mark without the word (in the history the word is next to it). The colour comes from the class status-<status>. */
 export function StatusIcon({ status }: { status: ExpenseStatus }) {
   return (
     <svg className={`status-icon status-${status.toLowerCase()}`} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
@@ -56,12 +57,13 @@ export function StatusIcon({ status }: { status: ExpenseStatus }) {
   );
 }
 
-/** Aktyvumo žymė; neaktyvus įrašas nesiūlomas naujose išlaidose (R16). Išsiskiria tik „Neaktyvus“. */
+/** Active or not: an inactive item is not offered in new expenses. Only "Inactive" stands out. */
 export function ActiveBadge({ active }: { active: boolean }) {
-  return <span className={active ? 'active-badge is-active' : 'active-badge'}>{active ? 'Aktyvus' : 'Neaktyvus'}</span>;
+  const { t } = useTranslation();
+  return <span className={active ? 'active-badge is-active' : 'active-badge'}>{active ? t('Active') : t('Inactive')}</span>;
 }
 
-/** Įspėjimai vadovui (dublikatas, viršytas biudžetas): veiksmui netrukdo, sprendžia žmogus. */
+/** Warnings for the manager (duplicate, budget exceeded): they do not block the action, the person decides. */
 export function WarningList({ warnings }: { warnings: readonly { code: string; message: string }[] }) {
   if (warnings.length === 0) return null;
   return (

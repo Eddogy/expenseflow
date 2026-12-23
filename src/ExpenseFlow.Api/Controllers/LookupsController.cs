@@ -7,16 +7,16 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ExpenseFlow.Api.Controllers;
 
-/// <summary>Siauri sąrašai formoms ir filtrams: tik tiek duomenų, kiek reikia pasirinkimui (be biudžetų ir klientų).</summary>
+/// <summary>Narrow lists for forms and filters: only the data needed for a choice (no budgets or clients).</summary>
 [Route("api/v1/lookups")]
 [Authorize(Roles = AppRoles.Staff)]
 public sealed class LookupsController(ILookupService lookups) : ApiControllerBase
 {
-    /// <summary>Aktyvūs pardavėjai ir projektai (R16), PVM tarifai ir numatytasis tarifas pagal kategoriją (R13).</summary>
+    /// <summary>Active vendors and projects, VAT rates and the default rate of each category.</summary>
     [HttpGet("expense-form")]
     public async Task<ExpenseFormLookups> ExpenseForm(CancellationToken ct) => await lookups.GetExpenseFormAsync(ct);
 
-    /// <summary>Projektų filtras „Mano išlaidose“: aktyvūs projektai ir tie, kuriuose turite savo išlaidų.</summary>
+    /// <summary>The project filter of "My expenses": active projects and those where the user has expenses.</summary>
     [HttpGet("projects")]
     public async Task<IReadOnlyList<ProjectOption>> Projects(CancellationToken ct) => await lookups.GetMyProjectsAsync(ct);
 }

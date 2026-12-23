@@ -1,6 +1,7 @@
-// Pranešimai (toast) ir patvirtinimo lapas – savi, nes Android Alert atrodo kitaip nei visa programėlė.
+// Messages (toast) and the confirmation sheet are our own, because the Android Alert looks unlike the rest of the app.
 import { Ionicons } from '@expo/vector-icons';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, Modal, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,16 +12,16 @@ type Tone = 'success' | 'danger';
 interface ConfirmOptions {
   title: string;
   text?: string;
-  /** Patvirtinimo mygtuko tekstas, pvz., „Ištrinti“. */
+  /** The text of the confirm button, e.g. "Delete". */
   confirmLabel: string;
-  /** Griaunantis veiksmas (trynimas). */
+  /** A destructive action (deleting). */
   danger?: boolean;
 }
 
 interface Feedback {
-  /** Trumpas pranešimas apačioje (dingsta pats). */
+  /** A short message at the bottom (disappears by itself). */
   toast: (text: string, tone?: Tone) => void;
-  /** „Ar tikrai?“ – grąžina true, jei žmogus patvirtino. */
+  /** "Are you sure?" – returns true if the person confirmed. */
   confirm: (options: ConfirmOptions) => Promise<boolean>;
 }
 
@@ -30,7 +31,7 @@ export function useFeedback(): Feedback {
   return useContext(FeedbackContext);
 }
 
-/** Kiek laiko rodomas pranešimas: ilgesniam tekstui – ilgiau (perskaityti reikia spėti). */
+/** How long the message stays: longer for a longer text, so that there is time to read it. */
 const durationFor = (text: string) => Math.min(7000, 3000 + text.length * 40);
 
 export function FeedbackProvider({ children }: { children: ReactNode }) {
@@ -56,10 +57,11 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
 }
 
 function ToastView({ text, tone, onDone }: { text: string; tone: Tone; onDone: () => void }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  // 0 → 1 – atsiradimas, atgal – išnykimas; useState, kad Animated.Value būtų sukurtas vieną kartą.
+  // 0 → 1 appears, back to 0 disappears; useState, so that Animated.Value is created once.
   const [shown] = useState(() => new Animated.Value(0));
 
   const hide = useCallback(() => {
@@ -74,7 +76,7 @@ function ToastView({ text, tone, onDone }: { text: string; tone: Tone; onDone: (
 
   return (
     <Animated.View
-      // Pranešimas virš turinio, bet pro jį galima spausti tai, kas po juo (box-none).
+      // The message is above the content, but whatever is under it can still be tapped (box-none).
       pointerEvents="box-none"
       style={[
         styles.toastWrap,
@@ -88,7 +90,7 @@ function ToastView({ text, tone, onDone }: { text: string; tone: Tone; onDone: (
           color={tone === 'success' ? colors.mint : '#f19287'}
         />
         <Text style={styles.toastText}>{text}</Text>
-        <Pressable onPress={hide} hitSlop={10} accessibilityRole="button" accessibilityLabel="Uždaryti pranešimą" style={styles.toastClose}>
+        <Pressable onPress={hide} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Close message')} style={styles.toastClose}>
           <Ionicons name="close" size={18} color={colors.inkMuted} />
         </Pressable>
       </View>
@@ -97,14 +99,15 @@ function ToastView({ text, tone, onDone }: { text: string; tone: Tone; onDone: (
 }
 
 function ConfirmView({ options, onAnswer }: { options: ConfirmOptions | null; onAnswer: (ok: boolean) => void }) {
+  const { t } = useTranslation();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={options !== null} transparent animationType="fade" onRequestClose={() => onAnswer(false)} statusBarTranslucent navigationBarTranslucent>
-      {/* Pritemdytas fonas: paspaudus šalia – tas pats, kas „Atšaukti“. */}
-      <Pressable style={styles.backdrop} onPress={() => onAnswer(false)} accessibilityLabel="Atšaukti">
+      {/* The dimmed background: a tap outside is the same as "Cancel". */}
+      <Pressable style={styles.backdrop} onPress={() => onAnswer(false)} accessibilityLabel={t('Cancel')}>
         {options && (
-          // Paspaudimas ant paties lapo fono neturi jo uždaryti.
+          // A tap on the sheet itself must not close it.
           <Pressable style={[styles.sheet, { marginBottom: insets.bottom + 16 }]} onPress={() => undefined} accessible={false}>
             <Text style={styles.sheetTitle} accessibilityRole="header">
               {options.title}
@@ -112,7 +115,7 @@ function ConfirmView({ options, onAnswer }: { options: ConfirmOptions | null; on
             {options.text ? <Text style={styles.sheetText}>{options.text}</Text> : null}
             <View style={styles.sheetActions}>
               <Pressable onPress={() => onAnswer(false)} accessibilityRole="button" style={({ pressed }) => [styles.quiet, pressed && styles.pressed]}>
-                <Text style={styles.quietText}>Atšaukti</Text>
+                <Text style={styles.quietText}>{t('Cancel')}</Text>
               </Pressable>
               <Pressable
                 onPress={() => onAnswer(true)}

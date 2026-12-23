@@ -22,9 +22,9 @@ public class SampleDocumentTests
             [new SampleLine("Dyzelinas", 24.68m, 1.829m, "l")], VatRate: 21, type);
 
     [Theory]
-    [InlineData(DocumentType.KasosKvitas, "image/jpeg")]
-    [InlineData(DocumentType.PvmSaskaitaFaktura, "application/pdf")]
-    [InlineData(DocumentType.Kitas, "application/pdf")]
+    [InlineData(DocumentType.CashReceipt, "image/jpeg")]
+    [InlineData(DocumentType.VatInvoice, "application/pdf")]
+    [InlineData(DocumentType.Other, "application/pdf")]
     public void Create_ReturnsFileThatUploadWouldAccept(DocumentType type, string contentType)
     {
         var file = Documents.Create(Sale(type), photoSeed: 1);
@@ -39,10 +39,10 @@ public class SampleDocumentTests
     [Fact]
     public void Create_SameSeed_GivesSamePhoto_OtherSeed_GivesAnother()
     {
-        var first = Documents.Create(Sale(DocumentType.KasosKvitas), photoSeed: 1).Content;
+        var first = Documents.Create(Sale(DocumentType.CashReceipt), photoSeed: 1).Content;
 
-        Assert.Equal(first, Documents.Create(Sale(DocumentType.KasosKvitas), photoSeed: 1).Content);
-        Assert.NotEqual(first, Documents.Create(Sale(DocumentType.KasosKvitas), photoSeed: 2).Content);
+        Assert.Equal(first, Documents.Create(Sale(DocumentType.CashReceipt), photoSeed: 1).Content);
+        Assert.NotEqual(first, Documents.Create(Sale(DocumentType.CashReceipt), photoSeed: 2).Content);
     }
 
     [Fact]

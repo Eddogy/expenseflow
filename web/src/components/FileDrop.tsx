@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon.tsx';
 
-// Failo pasirinkimo plotas lietuviškai: tikras <input type="file"> permatomas ir uždėtas ant viso ploto,
-// todėl veikia paspaudimas, nutempimas, klaviatūra ir telefono kamera.
+// The area for choosing a file, in our own language: a real <input type="file"> is transparent and covers the whole area,
+// so clicking, dropping, the keyboard and the phone camera all work.
 interface FileDropProps {
   id: string;
   label: string;
@@ -13,7 +14,8 @@ interface FileDropProps {
 }
 
 export function FileDrop({ id, label, hint, multiple = false, disabled = false, onFiles }: FileDropProps) {
-  const [over, setOver] = useState(false); // failas tempiamas virš ploto – paryškiname, kad aišku, kur paleisti
+  const { t } = useTranslation();
+  const [over, setOver] = useState(false); // a file is held over the area: highlight it, to show where to drop
 
   return (
     <div className="field">
@@ -23,7 +25,7 @@ export function FileDrop({ id, label, hint, multiple = false, disabled = false, 
       <div className={over ? 'file-drop is-over' : 'file-drop'}>
         <Icon name="receipt" className="file-drop-icon" />
         <span>
-          <b>Pasirinkite {multiple ? 'failus' : 'failą'}</b> arba nutempkite {multiple ? 'juos' : 'jį'} čia
+          <b>{multiple ? t('Choose files') : t('Choose a file')}</b> {multiple ? t('or drop them here') : t('or drop it here')}
         </span>
         <input
           id={id}
@@ -37,7 +39,7 @@ export function FileDrop({ id, label, hint, multiple = false, disabled = false, 
           onDrop={() => setOver(false)}
           onChange={(e) => {
             onFiles(Array.from(e.target.files ?? []));
-            e.target.value = ''; // kad tą patį failą būtų galima pasirinkti dar kartą
+            e.target.value = ''; // so that the same file can be chosen again
           }}
         />
       </div>

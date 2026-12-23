@@ -7,37 +7,37 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ExpenseFlow.Api.Controllers;
 
-/// <summary>Pradžios puslapis: darbų sąrašas, skaičiai ir kortelės pagal prisijungusio žmogaus vaidmenį.</summary>
+/// <summary>The home page: tasks, numbers and cards for the role of the signed-in person.</summary>
 [Route("api/v1/dashboard")]
 [Authorize(Roles = AppRoles.AnyRole)]
 public sealed class DashboardController(IDashboardService dashboard) : ApiControllerBase
 {
-    /// <summary>Pradžios puslapio (P3) duomenys pagal prisijungusio žmogaus vaidmenį: laukiantys darbai ir skaičiai.</summary>
+    /// <summary>The home page for the role of the signed-in person: waiting tasks and numbers.</summary>
     [HttpGet]
     public async Task<DashboardDto> Get(CancellationToken ct) => await dashboard.GetAsync(ct);
 }
 
-/// <summary>Mano duomenys: kiekvienas mato tik SAVO duomenis (nėra jokio „id“ parametro, todėl svetimų paprašyti neįmanoma).</summary>
+/// <summary>My data: people see only their OWN data (there is no "id" parameter, so nobody can ask for somebody else's).</summary>
 [Route("api/v1/me")]
 [Authorize(Roles = AppRoles.AnyRole)]
 public sealed class MeController(IMyDataService myData) : ApiControllerBase
 {
-    /// <summary>Visi prisijungusio žmogaus asmeniniai duomenys (BDAR – teisė susipažinti su savo duomenimis).</summary>
+    /// <summary>All personal data of the signed-in person (GDPR: the right of access to one's own data).</summary>
     [HttpGet("data")]
     public async Task<MyDataDto> Data(CancellationToken ct) => await myData.GetAsync(ct);
 }
 
-/// <summary>Audito žurnalas – tik skaitymas (buhalteris ir administratorius).</summary>
+/// <summary>The audit log, read only (accountant and administrator).</summary>
 [Route("api/v1/audit")]
 [Authorize(Roles = AppRoles.CatalogViewers)]
 public sealed class AuditController(IAuditQueryService audit) : ApiControllerBase
 {
 
-    /// <summary>Naudotojai, turintys įrašų (filtro sąrašui).</summary>
+    /// <summary>Users who have entries (for the list of the filter).</summary>
     [HttpGet("users")]
     public async Task<IReadOnlyList<AuditUserDto>> Users(CancellationToken ct) => await audit.UsersAsync(ct);
 
-    /// <summary>Audito žurnalo įrašai (P16) su filtrais: laikotarpis, naudotojas, veiksmas; puslapiais po 50.</summary>
+    /// <summary>Entries of the audit log, filtered by period, user and action; 50 per page.</summary>
     [HttpGet]
     public async Task<AuditPage> List(
         [FromQuery] DateOnly? from,

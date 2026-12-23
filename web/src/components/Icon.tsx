@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 
-// Visos ikonos – savos SVG (be bibliotekos); spalva currentColor, dydis – .icon klasė site.css.
-// Ikonos dekoratyvios (aria-hidden): šalia visada yra tekstas.
+// All icons are our own SVG (no library). The colour is currentColor, the size comes from the .icon class in site.css.
+// Icons are decoration (aria-hidden): there is always text next to them.
 
-// Ikonos pavadinimas → SVG kelias (24×24 tinklelis). Nauja ikona – nauja eilutė čia.
+// Icon name → SVG path (24×24 grid). A new icon is a new line here.
 const paths = {
   plus: <path d="M12 5v14M5 12h14" />,
   arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
@@ -26,27 +26,33 @@ const paths = {
     </>
   ),
   close: <path d="M18 6 6 18M6 6l12 12" />,
-  // Pieštukas: įrašyti ar taisyti ranka
+  // Pencil: write or edit by hand
   pen: <path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4" />,
-  // Atsijungti: durys ir rodyklė į išorę
+  // Sign out: a door and an arrow pointing outside
   logout: <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" />,
-  // Įspėjimas: trikampis su šauktuku (naudoja WarningList ir Notice)
+  // Warning: a triangle with an exclamation mark (used by WarningList and Notice)
   alert: (
     <>
       <path d="M12 3.6 2.9 19.4a1 1 0 0 0 .9 1.5h16.4a1 1 0 0 0 .9-1.5Z" />
       <path d="M12 10v4M12 17.3v.1" />
     </>
   ),
-  // Varpelis – „Reikia jūsų dėmesio“ meniu juostoje
+  // Bell: "Needs your attention" in the menu bar
   bell: (
     <>
       <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
       <path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" />
     </>
   ),
-  // ☰ – „hamburgeris“: atidaro meniu telefone
+  // ☰ – the "hamburger": opens the menu on a phone
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z" />
+    </>
+  ),
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
-  // Saulė ir mėnulis – temos jungiklis
+  // Sun and moon: the theme switch
   sun: (
     <>
       <circle cx="12" cy="12" r="4" />
@@ -67,16 +73,16 @@ const paths = {
       <path d="M4 4l16 16" />
     </>
   ),
-  // Rodyklė žemyn – ieškomas sąrašas (Combobox)
+  // Arrow down: a list with a search (Combobox)
   chevronDown: <path d="m6 9 6 6 6-6" />,
-  // Kalendorius – datos laukas
+  // Calendar: a date field
   calendar: (
     <>
       <rect x="3" y="4" width="18" height="18" rx="2" />
       <path d="M16 2v4M8 2v4M3 10h18" />
     </>
   ),
-  // Meniu punktų ikonos (rodomos tik ištraukiamame meniu telefone)
+  // Icons of the menu items (shown only in the slide-out menu on a phone)
   dashboard: (
     <>
       <rect x="3" y="3" width="7" height="9" rx="1.5" />
@@ -140,20 +146,20 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
-// name – kurią ikoną rodyti (privaloma); className – papildoma CSS klasė (neprivaloma, žymi „?“).
+// name – which icon to show (required); className – an extra CSS class (optional).
 export function Icon({ name, className }: { name: IconName; className?: string }) {
   return (
     <svg
-      // Visada klasė „icon“ (dydis), o jei paduota className – pridedama po jos
+      // Always the class "icon" (the size), and className after it if there is one
       className={className ? `icon ${className}` : 'icon'}
-      viewBox="0 0 24 24" // piešimo tinklelis 24×24, mastelis – pagal .icon dydį
-      fill="none" // vidaus neužpildome – ikona tik kontūras
-      stroke="currentColor" // kontūro spalva = šalia esančio teksto spalva
-      strokeWidth="1.8" // linijos storis
-      strokeLinecap="round" // suapvalinti linijos galai
-      strokeLinejoin="round" // suapvalinti kampai
-      aria-hidden="true" // ekrano skaitykla ikonos „neskaito“ (šalia yra tekstas)
-      focusable="false" // senesnė Internet Explorer klaida: neleidžia SVG gauti fokuso (Tab)
+      viewBox="0 0 24 24" // a drawing grid of 24×24, scaled to the size of .icon
+      fill="none" // no fill: an icon is only an outline
+      stroke="currentColor" // the outline has the colour of the text next to it
+      strokeWidth="1.8" // line width
+      strokeLinecap="round" // round line ends
+      strokeLinejoin="round" // round corners
+      aria-hidden="true" // a screen reader skips the icon (there is text next to it)
+      focusable="false" // an old Internet Explorer bug: do not let the SVG take focus (Tab)
     >
       {paths[name]}
     </svg>

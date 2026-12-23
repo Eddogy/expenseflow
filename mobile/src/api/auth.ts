@@ -1,27 +1,34 @@
 import createClient from 'openapi-fetch';
 
+import { currentLanguage, t } from '@/i18n';
 import { ApiError, NetworkError, toApiError } from './errors';
 import type { paths } from './schema';
 import { apiBaseUrl, clearTokens, getRefreshToken, saveTokens, sessionGeneration } from './session';
 
-// Atskiras klientas be „Bearer“ žetono, kad atnaujinimas nesikviestų pats savęs.
-const authApi = createClient<paths>({ baseUrl: apiBaseUrl });
+// A separate client without the Bearer token, so that a refresh does not call itself.
+const authApi = createClient<paths>({
+  baseUrl: apiBaseUrl,
+  fetch: (request) => {
+    request.headers.set('Accept-Language', currentLanguage()); // the server explains errors in this language
+    return fetch(request);
+  },
+});
 
-/** Atšaukimo užklausa ilgiau nelaukiama – atsijungimas neturi strigti be interneto. */
+/** The app does not wait longer than this for the revocation: signing out must not hang without internet. */
 const REVOKE_TIMEOUT_MS = 5_000;
 
 /**
- * Atnaujinimo rezultatas:
- * - `ok` – nauja žetonų pora išsaugota;
- * - `signedOut` – sesijos nebėra (žetono nėra, serveris jį atmetė arba naudotojas ką tik atsijungė);
- * - `unavailable` – laikina bėda (nėra ryšio, 429, 5xx): žetonas paliekamas, bandoma vėliau.
+ * The result of a refresh:
+ * - `ok` – the new pair of tokens is saved;
+ * - `signedOut` – there is no session (no token, the server rejected it, or the user has just signed out);
+ * - `unavailable` – a temporary problem (no connection, 429, 5xx): the token is kept and we try later.
  */
 export type RefreshResult = 'ok' | 'signedOut' | 'unavailable';
 
 let refreshing: Promise<RefreshResult> | null = null;
 
 export async function signIn(email: string, password: string): Promise<void> {
-  // Nepasiekus serverio rodoma ryšio klaida, ne „nenumatyta“.
+  // If the server cannot be reached, the user sees a connection error, not an "unexpected" one.
   const result = await authApi
     .POST('/api/v1/auth/token', { body: { email: email.trim(), password } })
     .catch(() => null);
@@ -29,20 +36,20 @@ export async function signIn(email: string, password: string): Promise<void> {
   const { data, error, response } = result;
   if (!response.ok || !data) {
     const failure = toApiError(response, error);
-    // 401 prisijungiant reiškia blogus duomenis (ne pasibaigusią sesiją), todėl tekstas kitoks nei kitose užklausose.
-    throw failure.status === 401 ? new ApiError(401, 'Neteisingas el. paštas arba slaptažodis.') : failure;
+    // A 401 while signing in means a wrong email or password, not an ended session, so the text differs from other requests.
+    throw failure.status === 401 ? new ApiError(401, t('Wrong email or password.')) : failure;
   }
   await saveTokens(data);
 }
 
 /**
- * Nauja žetonų pora pagal atnaujinimo žetoną. Kelios užklausos vienu metu laukia to paties atnaujinimo:
- * antras atnaujinimas su jau panaudotu žetonu serveriui atrodytų kaip vagystė ir atšauktų visas sesijas.
+ * A new pair of tokens for the refresh token. Requests made at the same time wait for the same refresh:
+ * to the server, a second one with a used token would look like theft, and it would revoke every session.
  */
 export function refreshSession(): Promise<RefreshResult> {
   if (refreshing) return refreshing;
   const current = refreshOnce(sessionGeneration()).finally(() => {
-    // Po atsijungimo galėjo prasidėti naujas atnaujinimas – jo nenuvalome.
+    // A new refresh may have started after signing out, and it must not be cleared.
     if (refreshing === current) refreshing = null;
   });
   refreshing = current;
@@ -50,33 +57,33 @@ export function refreshSession(): Promise<RefreshResult> {
 }
 
 async function refreshOnce(startedAt: number): Promise<RefreshResult> {
-  // Neperskaitomas žetonas (pvz., pasikeitė Keystore raktas) – tas pats, kas jo nėra: reikia prisijungti iš naujo.
+  // A token that cannot be read (e.g. the Keystore key has changed) is the same as no token: the user signs in again.
   const refreshToken = await getRefreshToken().catch(() => null);
   if (!refreshToken) return 'signedOut';
 
   const result = await authApi.POST('/api/v1/auth/refresh', { body: { refreshToken } }).catch(() => null);
-  // Nėra ryšio (fetch klaida) – žetono netriname: kai internetas atsiras, bus bandoma vėl.
+  // No connection (fetch failed): the token is kept, and we try again when the internet is back.
   if (!result) return 'unavailable';
   const { data, response } = result;
 
   if (response.ok && data) {
     if (await saveTokens(data, startedAt)) return 'ok';
-    // Kol laukėme atsakymo, naudotojas atsijungė: naujo žetono nesaugome ir atšaukiame jį serveryje.
+    // The user signed out while we were waiting: the new token is not saved and is revoked on the server.
     revokeInBackground(data.refreshToken);
     return 'signedOut';
   }
   if (response.status === 400 || response.status === 401) {
-    // Tik šie atsakymai reiškia, kad žetonas nebegalioja (pasibaigė, atšauktas, panaudotas).
+    // Only these answers mean that the token is no longer valid (expired, revoked or used).
     if (startedAt === sessionGeneration()) await clearTokens();
     return 'signedOut';
   }
-  // 429, 5xx ir kt. – laikina serverio bėda; galiojančio žetono netriname ir naudotojo neišmetame.
+  // 429, 5xx and the like are temporary server problems: a valid token is kept and the user stays signed in.
   return 'unavailable';
 }
 
 /**
- * Atsijungimas: pirma išvalome telefone (ekranas persijungia iškart), tada fone atšaukiame žetoną serveryje –
- * be interneto naudotojas nelaukia.
+ * Signing out: first the phone is cleared (the screen changes at once), then the token is revoked on the server
+ * in the background, so nobody waits when there is no internet.
  */
 export async function signOut(): Promise<void> {
   refreshing = null;
@@ -89,7 +96,7 @@ function revokeInBackground(refreshToken: string): void {
   const timer = setTimeout(() => controller.abort(), REVOKE_TIMEOUT_MS);
   void authApi
     .POST('/api/v1/auth/revoke', { body: { refreshToken }, signal: controller.signal })
-    // Nepavyko – telefone žetono jau nebėra, serveryje jis baigs galioti pats (14 d.).
+    // It failed, but the phone no longer has the token, and on the server it expires by itself (14 days).
     .catch(() => undefined)
     .finally(() => clearTimeout(timer));
 }

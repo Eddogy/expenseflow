@@ -7,7 +7,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        // Scoped, nes servisai naudoja DbContext, kuris irgi gyvena vieną užklausą
+        // Scoped, because the services use DbContext, which also lives for one request
         services.AddScoped<IVendorService, VendorService>();
         services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<IEmployeeService, EmployeeService>();

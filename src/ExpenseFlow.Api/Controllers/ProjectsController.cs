@@ -7,28 +7,28 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ExpenseFlow.Api.Controllers;
 
-/// <summary>Projektai: CRUD tuo pačiu šablonu kaip pardavėjai (GET sąrašas ir vienas, POST, PUT, DELETE).</summary>
+/// <summary>Projects: create, read, change and delete, in the same way as vendors.</summary>
 [Route("api/v1/projects")]
-// Vaidmuo tikrinamas čia ir dar kartą servise (defense in depth)
+// The role is checked here and once more in the service (defence in depth)
 [Authorize(Roles = AppRoles.CatalogViewers)]
 public sealed class ProjectsController(IProjectService projects) : ApiControllerBase
 {
-    /// <summary>Projektų sąrašas (P13) su filtrais: aktyvumas ir paieška.</summary>
+    /// <summary>The list of projects, filtered by activity and search.</summary>
     [HttpGet]
     public async Task<IReadOnlyList<ProjectDto>> List([FromQuery] bool? active, [FromQuery] string? search, CancellationToken ct) =>
         await projects.ListAsync(active, search, ct);
 
-    /// <summary>Vadovų pasirinkimas projekto formoje (tik buhalteris).</summary>
-    [Authorize(Roles = AppRoles.Buhalteris)]
+    /// <summary>Managers to choose from in the project form (accountant only).</summary>
+    [Authorize(Roles = AppRoles.Accountant)]
     [HttpGet("managers")]
     public async Task<IReadOnlyList<ManagerOptionDto>> Managers(CancellationToken ct) => await projects.ListManagerOptionsAsync(ct);
 
-    /// <summary>Vienas projektas. Jei jo nėra – 404.</summary>
+    /// <summary>One project; 404 if there is none.</summary>
     [HttpGet("{id:int}")]
     public async Task<ProjectDto> Get(int id, CancellationToken ct) => await projects.GetAsync(id, ct);
 
-    /// <summary>Naujas projektas (tik buhalteris). Sėkmė – 201 Created ir antraštė Location; pasikartojantis kodas – 400 prie lauko „code“.</summary>
-    [Authorize(Roles = AppRoles.Buhalteris)]
+    /// <summary>A new project (accountant only). Success is 201 Created with a Location header; a code already in use is a 400 on the field "code".</summary>
+    [Authorize(Roles = AppRoles.Accountant)]
     [HttpPost]
     [ProducesResponseType<ProjectDto>(StatusCodes.Status201Created)]
     public async Task<ActionResult<ProjectDto>> Create(ProjectRequest request, CancellationToken ct)
@@ -37,14 +37,14 @@ public sealed class ProjectsController(IProjectService projects) : ApiController
         return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
     }
 
-    /// <summary>Projekto pakeitimas (tik buhalteris): pakeičiami visi laukai.</summary>
-    [Authorize(Roles = AppRoles.Buhalteris)]
+    /// <summary>Changes a project (accountant only): all fields are replaced.</summary>
+    [Authorize(Roles = AppRoles.Accountant)]
     [HttpPut("{id:int}")]
     public async Task<ProjectDto> Update(int id, ProjectRequest request, CancellationToken ct) =>
         await projects.UpdateAsync(id, request, ct);
 
-    /// <summary>Projekto trynimas (tik buhalteris). 204 No Content – pavyko; jei projektas turi išlaidų – 409 (galima tik deaktyvuoti).</summary>
-    [Authorize(Roles = AppRoles.Buhalteris)]
+    /// <summary>Deletes a project (accountant only): 204 No Content on success, 409 if it has expenses (then it can only be made inactive).</summary>
+    [Authorize(Roles = AppRoles.Accountant)]
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

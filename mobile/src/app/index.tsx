@@ -1,9 +1,10 @@
-// Pradžios ekranas: grąžintina suma, suvestinė pagal būsenas ir išlaidos pagal mėnesį.
+// The home screen: the amount to be paid back, a summary by status and expenses by month.
 import { Ionicons } from '@expo/vector-icons';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,25 +12,27 @@ import { api, unwrap } from '@/api/client';
 import { ApiError, errorMessage, isNetworkError } from '@/api/errors';
 import type { ExpenseListItem, ExpenseStatus } from '@/api/types';
 import { useAuth } from '@/auth/useAuth';
+import { LanguageButton } from '@/components/LanguageButton';
 import { Logo } from '@/components/Logo';
 import { Notice } from '@/components/Notice';
 import { StateMessage } from '@/components/StateMessage';
-import { StatusBadge, StatusIcon, statusLabels } from '@/components/StatusBadge';
-import { formatMoney, vocative } from '@/lib/format';
-import { monthTitle } from '@/lib/labels';
+import { StatusBadge, StatusIcon } from '@/components/StatusBadge';
+import type { TextKey } from '@/i18n';
+import { formatMoney, greetingName } from '@/lib/format';
+import { monthTitle, statusLabel } from '@/lib/labels';
 import { makeStyles, useTheme } from '@/theme';
 
 const PAGE_SIZE = 20;
 
-// 403 čia reiškia paskyrą be vaidmens ar be susieto darbuotojo, todėl rodome savo paaiškinimą.
-const NO_ACCESS_MESSAGE = 'Šiai paskyrai dar nepriskirtas vaidmuo. Kreipkitės į administratorių.';
+// Here a 403 means an account without a role or a linked employee, so we show our own explanation.
+const NO_ACCESS_MESSAGE: TextKey = 'This account has no role yet. Ask your administrator.';
 
 interface Section {
   title: string;
   data: ExpenseListItem[];
 }
 
-/** Išlaidos (jau surikiuotos nuo naujausių) → skyriai pagal mėnesį. */
+/** Expenses (already sorted, newest first) → sections by month. */
 function groupByMonth(items: readonly ExpenseListItem[]): Section[] {
   const sections: Section[] = [];
   for (const item of items) {
@@ -44,11 +47,12 @@ function groupByMonth(items: readonly ExpenseListItem[]): Section[] {
 type Totals = { myExpenses: readonly { status: ExpenseStatus; count: number; sum: number }[] };
 
 export default function MyExpensesScreen() {
+  const { t } = useTranslation();
   const { colors, common } = useTheme();
   const styles = useStyles();
   const { signOut } = useAuth();
   const router = useRouter();
-  // Android piešia per visą ekraną: sąrašas neturi lįsti po būsenos ir navigacijos juostomis.
+  // Android draws over the whole screen: the list must not slide under the status and navigation bars.
   const insets = useSafeAreaInsets();
 
   const query = useInfiniteQuery({
@@ -56,7 +60,7 @@ export default function MyExpensesScreen() {
     queryFn: ({ pageParam }) =>
       unwrap(api.GET('/api/v1/expenses', { params: { query: { page: pageParam, pageSize: PAGE_SIZE } } })),
     initialPageParam: 1,
-    // Dar yra puslapių, kol parodyta mažiau įrašų nei iš viso; kitaip – undefined (daugiau nebus).
+    // There are more pages while fewer items are shown than exist; otherwise undefined (no more).
     getNextPageParam: (last) => (last.page * last.pageSize < last.totalCount ? last.page + 1 : undefined),
   });
   const dashboard = useQuery({ queryKey: ['dashboard'], queryFn: () => unwrap(api.GET('/api/v1/dashboard')) });
@@ -72,10 +76,10 @@ export default function MyExpensesScreen() {
     void refetchSummary();
   }, [refetchList, refetchSummary]);
 
-  // Grįžus iš kito ekrano (pvz., pateikus naują išlaidą) duomenys pažymėti pasenusiais – parsisiunčiame iš naujo.
+  // Coming back from another screen (e.g. after a new expense) the data is marked as out of date, so load it again.
   useFocusEffect(
     useCallback(() => {
-      // Nepavykus (nėra ryšio) automatiškai nekartojame – kitaip užklausos eitų be galo; lieka „Bandyti dar kartą“.
+      // After a failure (no connection) we do not retry by ourselves, or requests would never end; "Try again" stays on the screen.
       if (listStale && !listFetching && !listFailed) refresh();
     }, [listStale, listFetching, listFailed, refresh]),
   );
@@ -98,7 +102,7 @@ export default function MyExpensesScreen() {
               onNew={() => router.push('/new-expense')}
               onSignOut={() => void signOut()}
             />
-            {/* Sąrašas jau yra, bet atnaujinti nepavyko: paliekame senus duomenis ir rodome pastabą. */}
+            {/* The list is there, but refreshing failed: keep the old data and show a note. */}
             {query.isError && items.length > 0 && (
               <View style={styles.banner}>
                 <Notice text={errorMessage(query.error)} />
@@ -119,7 +123,7 @@ export default function MyExpensesScreen() {
         renderSectionFooter={() => <View style={styles.sectionGap} />}
         refreshControl={
           <RefreshControl
-            // isRefetching tampa „true“ ir kraunant kitą puslapį – be šios sąlygos viršuje sukiotųsi atnaujinimo skritulys.
+            // isRefetching is also true while the next page loads; without this condition the refresh spinner would turn at the top.
             refreshing={query.isRefetching && !query.isFetchingNextPage}
             onRefresh={refresh}
             colors={[colors.accent]}
@@ -132,19 +136,19 @@ export default function MyExpensesScreen() {
         }}
         ListEmptyComponent={
           query.isPending ? (
-            <Text style={[common.muted, styles.loading]}>Įkeliama…</Text>
+            <Text style={[common.muted, styles.loading]}>{t('Loading…')}</Text>
           ) : noAccess ? (
-            <StateMessage icon="lock-closed-outline" title="Šios paskyros išlaidų nėra" text={NO_ACCESS_MESSAGE} />
+            <StateMessage icon="lock-closed-outline" title={t('This account has no expenses')} text={t(NO_ACCESS_MESSAGE)} />
           ) : query.isError ? (
-            // Nepavykus įkelti „Išlaidų dar nėra“ būtų netiesa – rodome priežastį ir kvietimą bandyti dar kartą.
+            // After a failed load "No expenses yet" would be untrue, so we show the reason and an invitation to try again.
             <StateMessage
               icon={isNetworkError(query.error) ? 'cloud-offline-outline' : 'alert-circle-outline'}
-              title={isNetworkError(query.error) ? 'Nėra ryšio' : 'Nepavyko įkelti išlaidų'}
+              title={isNetworkError(query.error) ? t('No connection') : t('Could not load the expenses')}
               text={errorMessage(query.error)}
               onRetry={refresh}
             />
           ) : (
-            <StateMessage icon="receipt-outline" title="Išlaidų dar nėra" text="Nufotografuokite čekį ir pateikite pirmą išlaidą." />
+            <StateMessage icon="receipt-outline" title={t('No expenses yet')} text={t('Take a photo of a receipt and submit the first one.')} />
           )
         }
       />
@@ -155,19 +159,20 @@ export default function MyExpensesScreen() {
 interface BandProps {
   name: string | undefined;
   totals: Totals | undefined;
-  /** Ar paskyra gali teikti išlaidas (be vaidmens – ne). */
+  /** Can this account submit expenses (without a role it cannot)? */
   canSubmit: boolean;
   onNew: () => void;
   onSignOut: () => void;
 }
 
-/** Tamsi juosta: logotipas, veiksmai ir suma, kurią įmonė dar grąžins (pateikta + patvirtinta). */
+/** The dark header: logo, actions and the amount the company still has to pay back (submitted + approved). */
 function Band({ name, totals, canSubmit, onNew, onSignOut }: BandProps) {
+  const { t } = useTranslation();
   const { colors, scheme, toggle } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const sum = (status: ExpenseStatus) => totals?.myExpenses.find((t) => t.status === status)?.sum ?? 0;
-  const owed = sum('Pateikta') + sum('Patvirtinta');
+  const sum = (status: ExpenseStatus) => totals?.myExpenses.find((row) => row.status === status)?.sum ?? 0;
+  const owed = sum('Submitted') + sum('Approved');
   const first = name?.split(' ')[0];
   return (
     <View style={[styles.band, { paddingTop: insets.top + 10 }]}>
@@ -179,11 +184,12 @@ function Band({ name, totals, canSubmit, onNew, onSignOut }: BandProps) {
             onPress={toggle}
             hitSlop={6}
             accessibilityRole="button"
-            accessibilityLabel={scheme === 'dark' ? 'Įjungti šviesią temą' : 'Įjungti tamsią temą'}
+            accessibilityLabel={scheme === 'dark' ? t('Switch to the light theme') : t('Switch to the dark theme')}
           >
             <Ionicons name={scheme === 'dark' ? 'sunny-outline' : 'moon-outline'} size={20} color={colors.inkText} />
           </Pressable>
-          <Pressable style={styles.iconButton} onPress={onSignOut} hitSlop={6} accessibilityRole="button" accessibilityLabel="Atsijungti">
+          <LanguageButton color={colors.inkText} />
+          <Pressable style={styles.iconButton} onPress={onSignOut} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('Sign out')}>
             <Ionicons name="log-out-outline" size={21} color={colors.inkText} />
           </Pressable>
           {canSubmit && (
@@ -191,22 +197,22 @@ function Band({ name, totals, canSubmit, onNew, onSignOut }: BandProps) {
               style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
               onPress={onNew}
               accessibilityRole="button"
-              accessibilityLabel="Nauja išlaida"
+              accessibilityLabel={t('New expense')}
             >
               <Ionicons name="add" size={26} color={colors.onPrimary} />
             </Pressable>
           )}
         </View>
       </View>
-      <Text style={styles.hello}>{first ? `Labas, ${vocative(first)}` : 'Labas'}</Text>
+      <Text style={styles.hello}>{first ? t('Hello, {{name}}', { name: greetingName(first) }) : t('Hello')}</Text>
       {totals && (
         <Text style={styles.owed}>
           {owed > 0 ? (
             <>
-              Įmonė jums dar grąžins <Text style={styles.owedSum}>{formatMoney(owed)}</Text>.
+              {t('The company still owes you')} <Text style={styles.owedSum}>{formatMoney(owed)}</Text>.
             </>
           ) : (
-            'Visos išlaidos apmokėtos – įmonė jums nieko neskolinga.'
+            t('All your expenses have been paid.')
           )}
         </Text>
       )}
@@ -214,41 +220,45 @@ function Band({ name, totals, canSubmit, onNew, onSignOut }: BandProps) {
   );
 }
 
-// Kelio būsenos (be atmestų): juostoje ir stulpeliuose rodomos ta pačia tvarka kaip išlaida keliauja.
-const pathStatuses: readonly ExpenseStatus[] = ['Pateikta', 'Patvirtinta', 'Apmoketa'];
-const pathNotes: Record<string, string> = { Pateikta: 'laukia vadovo', Patvirtinta: 'laukia buhalterijos', Apmoketa: 'pervesta jums' };
+// The statuses on the path (without rejected): the bar and the columns show them in the order an expense travels.
+const path: readonly { status: ExpenseStatus; note: TextKey }[] = [
+  { status: 'Submitted', note: 'with the manager' },
+  { status: 'Approved', note: 'with accounting' },
+  { status: 'Paid', note: 'sent to you' },
+];
 
-/** Suvestinė: bendra suma, juosta pagal būsenas ir kiekvienos būsenos suma bei kiekis. */
+/** Summary: the total, a bar by status, and the amount and count of each status. */
 function Summary({ totals }: { totals: Totals }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useStyles();
-  const of = (status: ExpenseStatus) => totals.myExpenses.find((t) => t.status === status) ?? { count: 0, sum: 0 };
-  const total = pathStatuses.reduce((acc, s) => acc + of(s).sum, 0);
-  const rejected = of('Atmesta');
+  const of = (status: ExpenseStatus) => totals.myExpenses.find((row) => row.status === status) ?? { count: 0, sum: 0 };
+  const total = path.reduce((acc, { status: s }) => acc + of(s).sum, 0);
+  const rejected = of('Rejected');
   return (
     <View style={styles.summary}>
       <Text style={styles.summaryTitle}>
-        {/* „Iš viso“ – tik kelyje esančios; atmestos grąžintos taisyti ir rodomos atskirai. */}
-        Mano išlaidos <Text style={styles.summaryTotal}>iš viso {formatMoney(total)}</Text>
+        {/* The total counts only expenses on the path; rejected ones were returned to be corrected and are shown separately. */}
+        {t('My expenses')} <Text style={styles.summaryTotal}>{t('{{total}} in total', { total: formatMoney(total) })}</Text>
       </Text>
-      {/* Kiekvienos būsenos dalis pagal sumą. */}
+      {/* The share of each status by amount. */}
       {total > 0 && (
         <View style={styles.bar}>
-          {pathStatuses.map((s) =>
+          {path.map(({ status: s }) =>
             of(s).sum > 0 ? <View key={s} style={[styles.barPart, { flex: of(s).sum, backgroundColor: colors.status[s] }]} /> : null,
           )}
         </View>
       )}
       <View style={styles.columns}>
-        {pathStatuses.map((s) => (
+        {path.map(({ status: s, note }) => (
           <View key={s} style={styles.column}>
             <View style={styles.columnHead}>
               <StatusIcon status={s} size={16} />
-              <Text style={styles.columnLabel}>{statusLabels[s]}</Text>
+              <Text style={styles.columnLabel}>{statusLabel(s)}</Text>
             </View>
             <Text style={styles.columnSum}>{formatMoney(of(s).sum)}</Text>
             <Text style={styles.columnNote}>
-              {of(s).count} {countWord(of(s).count)}, {pathNotes[s]}
+              {t('{{count}} expenses', { count: of(s).count })}, {t(note)}
             </Text>
           </View>
         ))}
@@ -256,12 +266,12 @@ function Summary({ totals }: { totals: Totals }) {
       {rejected.count > 0 && (
         <View style={styles.rejected}>
           <View style={styles.columnHead}>
-            <StatusIcon status="Atmesta" size={16} />
-            <Text style={styles.columnLabel}>Atmesta</Text>
+            <StatusIcon status="Rejected" size={16} />
+            <Text style={styles.columnLabel}>{statusLabel('Rejected')}</Text>
           </View>
           <Text style={styles.columnSum}>{formatMoney(rejected.sum)}</Text>
           <Text style={styles.columnNote}>
-            {rejected.count} {countWord(rejected.count)}, grąžinta taisyti
+            {t('{{count}} expenses', { count: rejected.count })}, {t('to be corrected')}
           </Text>
         </View>
       )}
@@ -269,23 +279,15 @@ function Summary({ totals }: { totals: Totals }) {
   );
 }
 
-/** „1 išlaida“, „2 išlaidos“, „10 išlaidų“ – lietuviški linksniai pagal skaičių. */
-function countWord(n: number): string {
-  const last = n % 10;
-  const lastTwo = n % 100;
-  if (last === 1 && lastTwo !== 11) return 'išlaida';
-  if (last >= 2 && last <= 9 && (lastTwo < 12 || lastTwo > 19)) return 'išlaidos';
-  return 'išlaidų';
-}
-
-/** Viena išlaidos eilutė: pardavėjas, suma, data, projektas ir būsena. */
+/** One expense in the list: vendor, amount, date, project and status. */
 function ExpenseRow({ expense: e, first, last, onPress }: { expense: ExpenseListItem; first: boolean; last: boolean; onPress: () => void }) {
+  const { t } = useTranslation();
   const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${e.vendorName}, ${formatMoney(e.amount)}, atidaryti išlaidą`}
+      accessibilityLabel={t('{{vendorName}}, {{amount}}, open the expense', { vendorName: e.vendorName, amount: formatMoney(e.amount) })}
       style={({ pressed }) => [styles.row, first && styles.rowFirst, last && styles.rowLast, !first && styles.rowDivider, pressed && styles.rowPressed]}
     >
       <View style={styles.rowTop}>
@@ -302,7 +304,7 @@ function ExpenseRow({ expense: e, first, last, onPress }: { expense: ExpenseList
         {e.receiptCount === 0 && (
           <View style={styles.missing}>
             <View style={styles.warnRing} />
-            <Text style={styles.meta}>Be dokumento</Text>
+            <Text style={styles.meta}>{t('No document')}</Text>
           </View>
         )}
       </View>
@@ -312,7 +314,7 @@ function ExpenseRow({ expense: e, first, last, onPress }: { expense: ExpenseList
 
 const useStyles = makeStyles((t) => ({
   list: { flexGrow: 1 },
-  // Tamsus fonas po būsenos juosta, kad slenkant laikrodis liktų įskaitomas.
+  // A dark background under the status bar, so that the clock stays readable while scrolling.
   statusBar: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1, backgroundColor: t.colors.ink },
   loading: { textAlign: 'center', paddingVertical: 32 },
   banner: { marginHorizontal: 16, marginTop: 16 },
@@ -362,5 +364,5 @@ const useStyles = makeStyles((t) => ({
   meta: { fontSize: 13, color: t.colors.muted },
   rowStatus: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
   missing: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  warnRing: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: t.colors.status.Pateikta },
+  warnRing: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: t.colors.status.Submitted },
 }));
