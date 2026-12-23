@@ -4,12 +4,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { request } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { API, API_HTTP_PORT, API_PORT, CONTAINER, DB_PORT } from './ports.ts';
 
 // Starts a temporary SQL Server container and the API for the tests, then stops and removes everything.
-
-const CONTAINER = 'expenseflow-e2e-db';
-const DB_PORT = 14333; // not 1433, which a local SQL Server may be using
-const API_HTTPS = 'https://localhost:7080'; // Vite forwards API requests here
 
 const children: ChildProcess[] = [];
 
@@ -39,7 +36,7 @@ function sleep(ms: number): Promise<void> {
 /** Is the API up? The development certificate is signed by the computer itself, so it is not checked. */
 function apiIsHealthy(): Promise<boolean> {
   return new Promise((resolve) => {
-    const req = request(`${API_HTTPS}/api/v1/health`, { rejectUnauthorized: false }, (res) => {
+    const req = request(`${API}/api/v1/health`, { rejectUnauthorized: false }, (res) => {
       res.resume();
       resolve(res.statusCode === 200);
     });
@@ -59,7 +56,7 @@ async function waitUntil(what: string, check: () => boolean | Promise<boolean>, 
 
 export default async function globalSetup(): Promise<() => void> {
   if (await apiIsHealthy()) {
-    throw new Error('An API is already running on port 7080. Stop it and run the tests again: they start their own.');
+    throw new Error(`An API is already running on port ${API_PORT}. Stop it and run the tests again: they start their own.`);
   }
 
   // Random passwords, written nowhere.
@@ -99,14 +96,14 @@ export default async function globalSetup(): Promise<() => void> {
   }
 
   log('Starting the API (it applies the migrations and the demo data itself)…');
-  const api = spawn('dotnet', ['run', '--project', '../src/ExpenseFlow.Api', '--no-launch-profile'], {
+  const api = spawn('dotnet', ['run', '--project', '../src/ExpenseFlow.Api', '--no-launch-profile', ...(process.env.E2E_BUILT ? ['--no-build'] : [])], {
     cwd: process.cwd(),
     detached: process.platform !== 'win32',
     stdio: 'ignore',
     env: {
       ...process.env,
       ASPNETCORE_ENVIRONMENT: 'Development', // turns on Swagger, Scalar and the demo data
-      ASPNETCORE_URLS: `${API_HTTPS};http://localhost:5080`,
+      ASPNETCORE_URLS: `${API};http://localhost:${API_HTTP_PORT}`,
       ConnectionStrings__DefaultConnection: `Server=127.0.0.1,${DB_PORT};Database=ExpenseFlowE2E;User Id=sa;Password=${sqlPassword};TrustServerCertificate=True`,
       Seed__DemoPassword: demoPassword,
       Storage__ReceiptsPath: receipts,

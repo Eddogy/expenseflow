@@ -6,7 +6,7 @@
   align-items: end;
   justify-content: space-between;
   gap: 1.3rem 2rem;
-  margin: calc(-1 * var(--page-top)) 0 1.9rem; /* up to the bar: the tab of the menu and this part are one piece */
+  margin: calc(-1 * var(--page-top)) 0 var(--page-head-gap); /* up to the bar: the tab of the menu and this part are one piece */
   padding: 2.2rem 0 1.9rem;
 }
 
@@ -51,6 +51,13 @@
 .page-actions .filters {
   flex: 1;
   margin: 0;
+}
+
+/* On a phone the button of the page goes under the filters */
+@media (max-width: 640px) {
+  .page-actions > .filters {
+    flex-basis: 100%;
+  }
 }
 
 @media (min-width: 1081px) {

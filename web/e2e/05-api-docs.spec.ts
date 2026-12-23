@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { shot, shotOf } from './helpers.ts';
+import { API } from './ports.ts';
 
 // The development certificate is signed by the computer itself, so HTTPS errors are ignored here.
 test.use({ ignoreHTTPSErrors: true });
 
-const API = 'https://localhost:7080';
 
 test('Scalar shows the API description', async ({ page }) => {
   await page.goto(`${API}/scalar`);

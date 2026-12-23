@@ -1,0 +1,12 @@
+// Two parts of the tests can run at once (npm run e2e:parts), so each part has its own ports and its own database.
+const slot = Number(process.env.E2E_SLOT ?? 0);
+
+export const WEB_PORT = 5173 + slot;
+export const API_PORT = 7080 + slot;
+export const API_HTTP_PORT = 5080 + slot;
+export const DB_PORT = 14333 + slot; // not 1433, which a local SQL Server may be using
+export const CONTAINER = slot === 0 ? 'expenseflow-e2e-db' : `expenseflow-e2e-db-${slot}`;
+
+export const WEB = `http://localhost:${WEB_PORT}`;
+export const API = `https://localhost:${API_PORT}`; // Vite forwards API requests here
+export const VITE_CACHE = slot === 0 ? 'node_modules/.vite' : `node_modules/.vite-e2e-${slot}`;

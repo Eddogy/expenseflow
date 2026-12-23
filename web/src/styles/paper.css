@@ -16,7 +16,7 @@
 
 /* A torn sheet cannot have a shadow of its own (the mask would cut it), so its parent gives it */
 .paper {
-  filter: drop-shadow(0 1px 1px rgb(6 26 18 / 16%)) drop-shadow(0 10px 18px rgb(6 26 18 / 7%));
+  filter: var(--sheet-drop);
 }
 
 /* ---- A strip of tickets: between two of them there is a dashed line and a notch at each end, so one can be torn off.

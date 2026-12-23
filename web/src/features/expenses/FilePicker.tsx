@@ -74,7 +74,7 @@ function Picture({ file }: { file: File }) {
   if (state === 'failed') {
     return (
       <div className="doc-preview is-file">
-        <Icon name="report" />
+        <Icon name="document" />
         <strong>{t('The picture cannot be shown')}</strong>
         <span>{t('Check that this is the right file')}</span>
       </div>

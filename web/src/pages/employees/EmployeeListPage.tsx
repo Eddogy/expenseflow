@@ -38,7 +38,6 @@ export function EmployeeListPage() {
         }
       />
 
-
       {query.isPending && <Loading />}
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
 

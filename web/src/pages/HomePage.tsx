@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { dashboardQuery } from '../api/queries.ts';
-import type { Dashboard, MonthTotal } from '../api/types.ts';
+import type { Dashboard } from '../api/types.ts';
 import { ErrorNotice, Loading } from '../components/Feedback.tsx';
-import { MonthBars } from '../components/MonthBars.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
 import { AccountsDesk, ApprovalsDesk, OwnDesk, PaymentsDesk } from '../features/home/desks.tsx';
 import { OwnMoney } from '../features/home/OwnMoney.tsx';
 import { RecentChanges } from '../features/home/RecentChanges.tsx';
+import { SpentMonths } from '../features/home/SpentMonths.tsx';
 import { useFirstVisit } from '../lib/firstVisit.ts';
 
 // Home answers one question: what do I do now? The desk at the top has the work, under it are only two quiet parts.
@@ -42,9 +42,9 @@ function HomeView({ dashboard }: { dashboard: Dashboard }) {
       <Desk dashboard={dashboard} also={also} />
       <div className="home-cols">
         {accountant !== null ? (
-          <MonthsPart title={t('What the company spent')} months={accountant.months} link />
+          <SpentMonths title={t('What the company spent')} months={accountant.months} report="/reports/monthly" />
         ) : manager !== null ? (
-          <MonthsPart title={t('What the team spent')} months={manager.months} />
+          <SpentMonths title={t('What the team spent')} months={manager.months} report="/reports/department" />
         ) : (
           admin !== null && <RecentChanges />
         )}
@@ -52,27 +52,5 @@ function HomeView({ dashboard }: { dashboard: Dashboard }) {
         {hasOwn && <OwnMoney totals={myExpenses} />}
       </div>
     </div>
-  );
-}
-
-/** Six months of spending; for the accountant every month opens its report. */
-function MonthsPart({ title, months, link = false }: { title: string; months: readonly MonthTotal[]; link?: boolean }) {
-  return (
-    <section aria-labelledby="home-months">
-      <h2 id="home-months">{title}</h2>
-      <MonthBars
-        label={title}
-        months={months.map((m, i) => {
-          const [year, month] = m.month.split('-').map(Number); // "2026-11"
-          return {
-            key: m.month,
-            month: (month ?? 1) - 1,
-            total: link ? m.done : m.done + m.waiting, // the report of a month counts only approved expenses
-            now: i === months.length - 1,
-            to: link ? `/reports/monthly?year=${year}&month=${month}` : undefined,
-          };
-        })}
-      />
-    </section>
   );
 }

@@ -5,9 +5,13 @@ import { defineConfig } from 'vitest/config'
 // The version in the footer comes from package.json.
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
 
+// The browser tests that run at the same time have their own API
+const api = { target: process.env.API_URL ?? 'https://localhost:7080', secure: false } // the development certificate is signed by the computer itself
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  cacheDir: process.env.VITE_CACHE ?? 'node_modules/.vite', // two servers at once must not write the same cache
   // So that iOS 15 works too (the default target of Vite is Safari 16).
   build: {
     target: ['es2020', 'safari15'],
@@ -24,11 +28,10 @@ export default defineConfig({
   // Requests are passed on to the API server: for the browser it is the same address, so CORS is not needed and the cookie works.
   server: {
     proxy: {
-      // The development certificate is signed by the computer itself.
-      '/api': { target: 'https://localhost:7080', secure: false },
-      '/openapi': { target: 'https://localhost:7080', secure: false },
-      '/swagger': { target: 'https://localhost:7080', secure: false },
-      '/scalar': { target: 'https://localhost:7080', secure: false },
+      '/api': api,
+      '/openapi': api,
+      '/swagger': api,
+      '/scalar': api,
     },
   },
   // The default environment is node; component tests ask for @vitest-environment jsdom themselves.

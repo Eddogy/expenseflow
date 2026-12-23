@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "api:types": "openapi-typescript ../src/ExpenseFlow.Api/openapi.json -o src/api/schema.d.ts && openapi-typescript ../src/ExpenseFlow.Api/openapi.json -o ../mobile/src/api/schema.d.ts",
     "api:check": "openapi-typescript ../src/ExpenseFlow.Api/openapi.json -o src/api/schema.d.ts --check && openapi-typescript ../src/ExpenseFlow.Api/openapi.json -o ../mobile/src/api/schema.d.ts --check",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:parts": "node e2e/in-parts.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "5.104.1",

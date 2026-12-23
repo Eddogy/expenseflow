@@ -11,7 +11,7 @@ import { Icon } from '../../components/Icon.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { Pagination } from '../../components/Pagination.tsx';
 import { CatalogFilters } from '../../features/catalog/CatalogFilters.tsx';
-import { BudgetMeter } from '../../features/projects/BudgetMeter.tsx';
+import { BudgetLeft } from '../../features/projects/BudgetLeft.tsx';
 import { useRole } from '../../auth/useAuth.ts';
 import { formatDate, formatMoney } from '../../lib/format.ts';
 import { DEFAULT_PAGE_SIZE, useCatalogList } from '../../lib/useCatalogList.ts';
@@ -38,13 +38,12 @@ export function ProjectListPage() {
             <CatalogFilters search={list.search} show={list.show} placeholder={t('Code, name, client or manager')} onSearch={list.setSearch} onShow={list.setShow} />
             {canEdit && (
               <Link to="/projects/new" className="button button-main">
-              <Icon name="plus" /> {t('New project')}
-            </Link>
-          )}
+                <Icon name="plus" /> {t('New project')}
+              </Link>
+            )}
           </>
         }
       />
-
 
       {query.isPending && <Loading />}
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
@@ -64,7 +63,12 @@ export function ProjectListPage() {
                   <th scope="col" className="num">
                     {t('Budget')}
                   </th>
-                  <th scope="col">{t('Used')}</th>
+                  <th scope="col" className="num">
+                    {t('Used')}
+                  </th>
+                  <th scope="col" className="num">
+                    {t('Left')}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -83,8 +87,10 @@ export function ProjectListPage() {
                       {formatDate(p.startDate)} – {p.endDate ? formatDate(p.endDate) : '…'}
                     </td>
                     <td className="num card-value">{formatMoney(p.budgetLimit)}</td>
-                    <td className="card-note">
-                      <BudgetMeter used={p.budgetUsed} limit={p.budgetLimit} />
+                    <td className="num">{formatMoney(p.budgetUsed)}</td>
+                    <td className="num card-side">
+                      <span className="card-only">{t('Left')} </span>
+                      <BudgetLeft used={p.budgetUsed} limit={p.budgetLimit} />
                     </td>
                   </ClickableRow>
                 ))}

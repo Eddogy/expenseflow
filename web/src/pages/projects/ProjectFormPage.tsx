@@ -122,7 +122,6 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
     });
   };
 
-
   return (
     <>
       <BackLink to={backTo}>{project ? project.code : t('All projects')}</BackLink>

@@ -44,7 +44,6 @@ export function VendorListPage() {
         }
       />
 
-
       {query.isPending && <Loading />}
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
 
