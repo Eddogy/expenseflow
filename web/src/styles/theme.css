@@ -1,137 +1,119 @@
 /* ============================================================================
    COLOURS AND SIZES (light theme)
-   Contrast (WCAG AA): text on surfaces ≥ 7:1, secondary text ≥ 4.5:1.
+   Everything on the screen is paper on a green desk: white sheets, green-striped accounting paper, stamps in ink.
+   Contrast (WCAG AA): text ≥ 7:1, secondary text ≥ 4.5:1.
    ============================================================================ */
 
 :root {
   color-scheme: light;
 
-  /* --- Backgrounds and surfaces --- */
-  --bg: #eef4f1;
-  --surface: #ffffff; /* cards, tables */
-  --surface-2: #f5f9f7; /* secondary surface (e.g. "Cancel") */
-  --surface-3: #e9f1ed; /* on hover */
-  --border: #dce7e1;
-  --border-strong: #c2d4ca; /* border of buttons and fields */
+  /* --- The desk: the bar at the top and the first screen of the home page --- */
+  --desk-deep: #0a3527; /* the bar */
+  --desk: #0f4a37;
+  --desk-text: #cfe2d8;
+  --desk-muted: #9dc0af;
+  --desk-line: rgb(255 255 255 / 16%);
+  --mint: #3ddc97; /* the main button, the word "Flow", the current month */
+  --mint-hover: #5ee7ac;
+  --mint-edge: #1b9562; /* the lower edge of a button */
+  --on-mint: #06231a;
 
-  /* --- Text --- */
-  --text: #142a21;
-  --text-strong: #07140e; /* headings */
-  --muted: #4d6358; /* explanations, dates */
+  /* --- Paper --- */
+  --bg: #e9f0eb;
+  --surface: #ffffff;
+  --surface-2: #f2f8f4;
+  --stripe: #e2f2e8; /* every second row of a table */
+  --stripe-hover: #c9e9d6;
+  --slip: #fffefb; /* a receipt is paper in both themes */
+  --slip-ink: #1f2b25;
 
-  /* --- Main (green) colour --- */
-  /* White text on this green is 5.02:1 (WCAG AA asks for ≥ 4.5:1). */
-  --primary: #0b7f56;
-  --primary-hover: #0a734e;
+  /* --- Text and lines --- */
+  --text: #1a2e24;
+  --text-strong: #0b1c14;
+  --muted: #4a6055;
+  --border: #c6d6cc;
+  --border-strong: #9fb6a9;
+  --rule: #10231a; /* the thick line under the heading of a table */
+
+  /* --- Green as ink: links, focus, ticks --- */
+  --primary: #0b7a52;
+  --primary-hover: #075c3d;
   --on-primary: #ffffff;
-  --primary-line: #93d4b6;
-  --primary-glow: rgb(13 138 94 / 35%);
-  --link: #0a6b48; /* ≥ 4.5:1 against white */
-  --focus: #0d8a5e;
+  --link: #0a6845;
+  --focus: #0b7a52;
+  --ring: rgb(11 122 82 / 28%);
 
-  /* --- Menu bar: dark in both themes --- */
-  --nav-bg: #0b1a14;
-  --nav-border: #17291f;
-  --nav-pop: #102319; /* background of the user panel */
-  --nav-divider: #1f342a; /* line between groups of the menu */
-  --nav-text: #c9dad1;
-  --nav-hover: rgb(255 255 255 / 5%);
-  --nav-active: rgb(61 220 151 / 11%);
-  --nav-accent: #3ddc97; /* line under the current item, the word "Flow" */
-  --nav-muted: #7f988b; /* icons, names of groups */
-  --nav-hover-2: rgb(255 255 255 / 9%);
-
-  /* --- Tables, fields, statuses --- */
-  --row-hover: #f3f8f5;
+  /* --- Fields --- */
   --input-bg: #ffffff;
-  /* Border of fields: 3.74:1 against white (WCAG 1.4.11 asks ≥ 3:1); --border-strong is too pale for this. */
-  --input-border: #74897e;
-  --primary-ring: rgb(11 127 86 / 18%); /* ring around the active field */
-  --danger: #b4473d; /* error text (5.4:1 against white) */
-  --chart-done: #1d6b4c; /* chart: approved */
-  --chart-wait: #9fb4c8; /* chart: waiting for a decision */
-  --primary-soft: #def3e9; /* halo of the dots in the timeline */
-  /* Warning message (Notice); text 8.96:1 */
-  --warning-bg: #fff6df;
-  --warning-line: #f0d496;
-  --warning-text: #5f3e00;
-  --warning: #8a5a00; /* the "!" circle of a warning */
-  --on-warning: #ffffff;
-  /* Status marks. The text next to a mark stays dark (--text-strong), only the mark has the colour. */
-  --st-pending: #c4842a;
-  --st-approved: #1f9d6a;
-  --st-rejected: #cf6a5f;
-  --st-paid: #0b7f56;
-  --st-todo: #bccdc3; /* a step not reached yet: border of the dot */
-  --st-todo-line: #d3e0d8;
-  --st-on: #ffffff; /* "×" on a coloured dot */
+  --input-border: #6b8377; /* the lower line of a field, ≥ 3:1 against white (WCAG 1.4.11) */
+
+  /* --- Statuses are inks: pencil, blue stamp, red stamp, green stamp --- */
+  --st-pending: #9a5b00;
+  --st-approved: #2f45a8;
+  --st-rejected: #b5342a;
+  --st-paid: #0b7a52;
+  --st-todo: #9fb6a9;
+  --danger: #b5342a;
+  --warning: #9a5b00;
+  --note: #fff0cc; /* a note stuck next to something that needs a look */
+  --note-text: #5c3a00;
+  --badge: #c2493e; /* the number on the bell; white digits on it 4.9:1 */
 
   --content-w: 1520px; /* the largest width of the content */
-  --radius: 8px; /* buttons and fields */
-  --radius-lg: 10px; /* cards */
-  /* Cards have no shadow: a border separates them from the background. */
-  --shadow: none;
-  --shadow-lg: 0 30px 80px -24px rgb(10 40 28 / 30%); /* the slide-out menu */
-  --font: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
-  --mono: 'IBM Plex Mono', 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
+  --gutter: 2.5rem; /* the gap at the sides of a page */
+  --bar-h: 3.75rem; /* the height of the bar */
+  --radius: 6px; /* things to press and to fill in; paper has square corners */
+  --lift: 0 18px 44px -14px rgb(5 35 24 / 38%); /* only for what lies above the page */
+
+  --font: 'Sofia Sans', 'Segoe UI', system-ui, sans-serif;
+  --display: 'Sofia Sans Extra Condensed', 'Arial Narrow', 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', Consolas, 'Liberation Mono', monospace;
 }
 
 /* ============================================================================
    DARK THEME – data-theme="dark" on <html> (set by lib/theme.ts)
+   The same desk in the evening: the sheets are dark, the receipts are still paper.
    ============================================================================ */
 
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  /* The background is darker than the bar (--nav-bg), so the edge of the bar is clear */
-  --bg: #050b08;
-  --surface: #0e1814;
-  --surface-2: #13201a;
-  --surface-3: #1a2a22;
-  --border: #1d2e26;
-  --border-strong: #2b4237;
+  --desk-deep: #0b2f23;
+  --desk: #0d3b2c;
 
-  --text: #dce9e2;
-  --text-strong: #f3faf6;
-  --muted: #8ea69a;
+  --bg: #0a1310;
+  --surface: #121f19;
+  --surface-2: #17271f;
+  --stripe: #182a21;
+  --stripe-hover: #21402f;
+  --slip: #e9ece6;
+
+  --text: #d8e6de;
+  --text-strong: #f2f9f5;
+  --muted: #93ab9f;
+  --border: #283d32;
+  --border-strong: #466154;
+  --rule: #7f9c8d;
 
   --primary: #3ddc97;
-  --primary-hover: #6ae8b0;
-  --on-primary: #03140c; /* dark text on mint; also changes the colour of the receipt in the logo */
-  --primary-line: rgb(61 220 151 / 38%);
-  --primary-glow: rgb(61 220 151 / 45%);
+  --primary-hover: #7cecba;
+  --on-primary: #06231a;
   --link: #6fe3ad;
   --focus: #7cf0bd;
+  --ring: rgb(61 220 151 / 30%);
 
-  /* The bar and pop-ups are lighter than the background, otherwise they would melt into it */
-  --nav-bg: #0f2119;
-  --nav-border: #1a2c23;
-  --nav-pop: #1a3026;
-  --nav-divider: #2b4237;
+  --input-bg: #0e1915;
+  --input-border: #6d8a7c;
 
-  --row-hover: #12201a;
-  --input-bg: #0b1511;
-  --input-border: #55766a; /* 3.7:1 against the background of a field */
-  --primary-ring: rgb(61 220 151 / 22%);
-  --danger: #ff8f86;
-  --chart-done: #3aa57a;
-  --chart-wait: #6f8499;
-  --primary-soft: rgb(61 220 151 / 12%);
-  --warning-bg: rgb(244 197 90 / 9%);
-  --warning-line: rgb(244 197 90 / 32%);
-  --warning-text: #f7dc9b;
-  --warning: #f4c55a;
-  --on-warning: #1d1500;
-  /* Status colours are lighter (≥ 6.8:1 against the background); the dark "paid" would not be visible here */
-  --st-pending: #e8ac57;
-  --st-approved: #4fe0a0;
-  --st-rejected: #f19287;
-  --st-paid: #3ddc97;
-  --st-todo: #3b5247;
-  --st-todo-line: #2b4237;
-  --st-on: #0e1814;
+  --st-pending: #f0b45c;
+  --st-approved: #a9b8ff;
+  --st-rejected: #ff9c90;
+  --st-paid: #4fe0a0;
+  --st-todo: #56705f;
+  --danger: #ff9c90;
+  --warning: #f0b45c;
+  --note: #3a2e12;
+  --note-text: #ffdf9e;
 
-  /* No shadow on cards in the dark theme either; --shadow-lg stays for parts that pop up */
-  --shadow: none;
-  --shadow-lg: 0 30px 80px -20px rgb(0 0 0 / 70%);
+  --lift: 0 18px 44px -14px rgb(0 0 0 / 80%);
 }
