@@ -45,8 +45,8 @@
   --st-rejected: #b5342a;
   --st-paid: #075a3c;
   --danger: #b5342a;
-  --note: #fff4d9; /* a note next to something that needs a look */
-  --note-text: #5c3a00;
+  --note: #f7eedb; /* sand: a note next to something that needs a look; seen, but it does not shout */
+  --note-text: #6b4f1d;
 }
 
 :root {
@@ -120,8 +120,8 @@
   --st-rejected: #ff9c90;
   --st-paid: #3ddc97;
   --danger: #ff9c90;
-  --note: #2e2510;
-  --note-text: #ffdf9e;
+  --note: #2a2517;
+  --note-text: #e2cb9b;
 }
 
 :root[data-theme='dark'] {
