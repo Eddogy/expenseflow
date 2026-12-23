@@ -1,0 +1,60 @@
+/* ============================================================================
+   PRINT: only the content, without the menu, buttons and filters, black text on white.
+   Backgrounds are not printed, so statuses rely on a word and a border.
+   ============================================================================ */
+
+@media print {
+  .skip-link,
+  .topbar,
+  .app-header,
+  .backdrop,
+  .app-footer,
+  .filters,
+  .status-tabs,
+  .pagination,
+  .page-actions,
+  .back-link {
+    display: none;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .app-main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .panel,
+  .table-wrap {
+    border-color: #999;
+    box-shadow: none;
+  }
+
+  .table-wrap {
+    overflow: visible; /* paper does not scroll, so the whole table is shown */
+  }
+
+  /* The status path and the steps must keep their colours in print */
+  .status-track {
+    print-color-adjust: exact;
+  }
+}
+
+/* ============================================================================
+   HIGH CONTRAST MODE (forced-colors)
+   The system removes backgrounds, so dots are filled with system colours (CanvasText, Canvas).
+   ============================================================================ */
+
+@media (forced-colors: active) {
+  .status-node {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+
+  .status-link {
+    background: GrayText;
+  }
+}

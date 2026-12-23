@@ -13,7 +13,7 @@ export function NotFoundPage() {
       </p>
       {/* The code helps to report the problem to support */}
       <p className="muted">{t('Error code: 404')}</p>
-      <Link to="/" className="btn btn-primary">
+      <Link to="/" className="button button-main">
         {t('Go to the home page')}
       </Link>
     </>

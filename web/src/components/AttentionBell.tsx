@@ -26,7 +26,7 @@ export function AttentionBell({ className = '' }: { className?: string }) {
       {/* The number on the icon is for the eyes only; a screen reader gets it from aria-label */}
       <button
         type="button"
-        className="icon-btn bell-btn"
+        className="icon-button bell-button"
         onClick={toggle}
         aria-expanded={open}
         aria-controls={panelId}

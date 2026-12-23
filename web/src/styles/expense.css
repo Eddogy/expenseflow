@@ -1,0 +1,358 @@
+/* One expense: its details, documents, progress and the decision of the manager. */
+
+/* ============================================================================
+   EXPENSE DETAILS (ExpenseDetailsPage)
+   ============================================================================ */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+/* Pairs of name and value (<dl>) */
+.details {
+  display: grid;
+  grid-template-columns: minmax(140px, max-content) 1fr;
+  gap: 0.6rem 1.25rem;
+  margin: 0;
+}
+
+.details dt {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.details dd {
+  margin: 0;
+  color: var(--text-strong);
+}
+
+.amount {
+  color: var(--text-strong);
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* ============================================================================
+   DECISION BAR (approval page): sticks to the bottom of the screen
+   On the left what is being decided, on the right the buttons.
+   ============================================================================ */
+
+/* On the dark band secondary buttons stay see-through (the more specific rules win) */
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  box-shadow: 0 0 0 100vmax var(--bg);
+  clip-path: inset(0 -100vmax);
+}
+
+/* The summary takes the free space, so the buttons stay on the right */
+.action-bar-summary {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+  margin: 0;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.action-bar-summary .text-danger {
+  font-size: 0.86rem;
+}
+
+/* On a phone the summary is a separate row above the buttons */
+@media (max-width: 640px) {
+  .action-bar-summary {
+    flex-basis: 100%;
+  }
+}
+
+/* When the page opens, the bar rises from the bottom */
+@media (prefers-reduced-motion: no-preference) {
+  .action-bar {
+    animation: bar-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.15s backwards;
+  }
+}
+
+@keyframes bar-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* ============================================================================
+   EXPENSE DETAILS (ExpenseOverview): no cards
+   On a computer the data and the document are on the left, the progress on the right; one column on a phone.
+   ============================================================================ */
+
+.expense-view {
+  display: grid;
+  grid-template-areas: 'data' 'flow' 'doc' 'extra';
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.expense-data {
+  grid-area: data;
+}
+
+.expense-doc {
+  grid-area: doc;
+}
+
+.expense-extra {
+  grid-area: extra;
+}
+
+.expense-flow {
+  grid-area: flow;
+}
+
+/* A section has a line on top (except the first one) */
+.expense-part {
+  padding: 1.4rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.expense-data {
+  padding-top: 0.4rem;
+  border-top: none;
+}
+
+.expense-part > h2 {
+  margin: 0 0 1rem;
+  font-size: 1.02rem;
+}
+
+@media (min-width: 1000px) {
+  .expense-view {
+    grid-template-areas:
+      'data flow'
+      'doc flow'
+      'extra flow'
+      '. flow';
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-rows: auto auto auto 1fr; /* a taller progress does not stretch the sections on the left */
+    column-gap: 3rem;
+  }
+
+  .expense-flow {
+    padding: 0.4rem 0 1.4rem 2rem;
+    border-top: none;
+    border-left: 1px solid var(--border);
+  }
+}
+
+/* Fields: two columns (one on a phone), the label above the value */
+.expense-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem 2rem;
+  margin: 0;
+}
+
+.expense-fields .span-2 {
+  grid-column: 1 / -1;
+}
+
+.expense-fields dt {
+  margin-bottom: 0.2rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.expense-fields dd {
+  margin: 0;
+  color: var(--text-strong);
+}
+
+/* The amount is the largest; VAT is small under it */
+.expense-amount {
+  font-family: var(--mono);
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.expense-amount span {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-family: var(--font, inherit);
+  font-size: 0.86rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Document: type and number, the files under them */
+.expense-doc-name {
+  margin: 0 0 0.8rem;
+  color: var(--text-strong);
+}
+
+.expense-doc-missing {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.92rem;
+}
+
+.expense-upload {
+  margin-top: 1rem;
+}
+
+/* A row of a file: icon, name, "Remove" on the right */
+.file-list-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+}
+
+.file-list .file-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.file-list .file-name small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* ---- Progress: a vertical timeline ---- */
+
+.flow {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: 0.8rem;
+  padding-bottom: 1.2rem;
+}
+
+.flow-step:last-child {
+  padding-bottom: 0;
+}
+
+.flow-step .status-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* The line between marks: solid for what has happened, dashed for what has not */
+.flow-step::before {
+  content: '';
+  position: absolute;
+  top: 25px;
+  bottom: 4px;
+  left: 9.25px;
+  width: 1.5px;
+  background: var(--border-strong);
+}
+
+.flow-step:last-child::before {
+  display: none;
+}
+
+.flow-step:has(+ .is-todo)::before,
+.flow-step.is-todo::before {
+  width: 0;
+  background: none;
+  border-left: 1.5px dashed var(--border-strong);
+}
+
+/* A step that has not happened: a dashed circle */
+.flow-todo {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 50%;
+}
+
+.flow-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.flow-text strong {
+  color: var(--text-strong);
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.flow-text span {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.is-todo .flow-text strong {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* The manager's comment; for a rejection on a pinkish background */
+.flow-comment {
+  display: block;
+  margin-top: 0.45rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+.is-rejected .flow-comment {
+  background: color-mix(in srgb, var(--st-rejected) 12%, var(--surface));
+}
+
+/* The step being waited for: amber, turning slowly, shows where the expense is now */
+.flow-step:not(.is-todo) + .is-todo .flow-todo {
+  border-color: var(--st-pending);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flow-step:not(.is-todo) + .is-todo .flow-todo {
+    animation: todo-spin 9s linear infinite;
+  }
+}
+
+@keyframes todo-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* The manager's comment on the decision page has no card */
+.expense-extra .decision h2 {
+  margin: 0 0 0.9rem;
+  font-size: 1.02rem;
+}
+
+@media (min-width: 560px) {
+  .expense-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

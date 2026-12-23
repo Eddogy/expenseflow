@@ -21,7 +21,7 @@ export function AccessDenied() {
       <p>{t('This page is for another role. If you need access, ask your administrator.')}</p>
       {/* The same code the server would return, like "404" on the not-found page */}
       <p className="muted">{t('Error code: 403')}</p>
-      <Link to="/" className="btn btn-primary">
+      <Link to="/" className="button button-main">
         {t('Go to the home page')}
       </Link>
     </>

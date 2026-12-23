@@ -1,0 +1,86 @@
+/* ============================================================================
+   LOGO (Logo)
+   ============================================================================ */
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.logo-mark {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+/* The gradient of the tile and the colour of the receipt are in the section "Logo tile" below */
+.logo-text {
+  color: var(--text-strong);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.logo-text b {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* ============================================================================
+   LOGO TILE (Logo): a gradient, the receipt is always white
+   On the menu bar E turns into F and back about every 14 s, and "Flow" lights up for a moment.
+   ============================================================================ */
+
+.logo-paper {
+  fill: #fff;
+}
+
+/* transform-box: the bar shrinks from its own edge, not from the edge of the whole SVG */
+.logo-e-foot {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-header .logo-e-foot,
+  .topbar .logo-e-foot {
+    animation: logo-e-to-f 14s cubic-bezier(0.65, 0, 0.35, 1) 4s infinite;
+  }
+
+  .app-header .logo-text b,
+  .topbar .logo-text b {
+    animation: logo-flow-glow 14s ease-in-out 4s infinite;
+  }
+}
+
+@keyframes logo-e-to-f {
+  0%,
+  84% {
+    transform: scaleX(1);
+  }
+
+  88%,
+  94% {
+    transform: scaleX(0);
+  }
+
+  98%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes logo-flow-glow {
+  0%,
+  84%,
+  98%,
+  100% {
+    text-shadow: none;
+  }
+
+  88%,
+  94% {
+    text-shadow: 0 0 12px rgb(61 220 151 / 75%);
+  }
+}

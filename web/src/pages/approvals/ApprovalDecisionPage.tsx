@@ -113,7 +113,7 @@ function DecisionView({ expense, warnings, canDecide }: { expense: ExpenseDetail
                 {conflict && (
                   <>
                     {' '}
-                    <button type="button" className="btn btn-ghost" onClick={() => { decide.reset(); void refresh(); }}>
+                    <button type="button" className="button button-second" onClick={() => { decide.reset(); void refresh(); }}>
                       {t('Refresh')}
                     </button>
                   </>
@@ -160,15 +160,15 @@ function DecisionView({ expense, warnings, canDecide }: { expense: ExpenseDetail
               {!hasReceipt && <span className="text-danger">{t('It cannot be approved without a document')}</span>}
             </p>
             {/* "Cancel" is a quiet button: it is not a decision, it is stepping back */}
-            <Link to="/approvals" className="btn btn-quiet">
+            <Link to="/approvals" className="button button-quiet">
               {t('Cancel')}
             </Link>
             {/* The same marks as in the statuses */}
-            <button type="button" className="btn btn-danger" disabled={decide.isPending} onClick={reject}>
+            <button type="button" className="button button-danger" disabled={decide.isPending} onClick={reject}>
               <Icon name="close" />
               {t('Reject')}
             </button>
-            <button type="button" className="btn btn-primary" disabled={!hasReceipt || decide.isPending} onClick={() => decide.mutate('approve')}>
+            <button type="button" className="button button-main" disabled={!hasReceipt || decide.isPending} onClick={() => decide.mutate('approve')}>
               <Icon name="approve" />
               {t('Approve')}
             </button>

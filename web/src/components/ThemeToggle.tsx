@@ -18,7 +18,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
   return (
     <button
       type="button"
-      className={compact ? 'icon-btn' : 'theme-toggle'}
+      className={compact ? 'icon-button' : 'theme-toggle'}
       onClick={() => chooseTheme(next)}
       aria-label={label}
       title={label}

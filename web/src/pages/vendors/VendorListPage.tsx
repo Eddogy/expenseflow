@@ -34,7 +34,7 @@ export function VendorListPage() {
         subtitle={list.total === list.all ? t('{{all}} in total', { all: list.all }) : t('{{all}} in total, {{total}} shown', { all: list.all, total: list.total })} /* "shown" only when filtering */
         actions={
           canEdit && (
-            <Link to="/vendors/new" className="btn btn-primary">
+            <Link to="/vendors/new" className="button button-main">
               <Icon name="plus" /> {t('New vendor')}
             </Link>
           )

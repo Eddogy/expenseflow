@@ -25,7 +25,7 @@ export function SelectionBar({ count, summary, onClear, children }: SelectionBar
       <span className="selection-bar-text" aria-live="polite">
         {summary}
       </span>
-      <button type="button" className="btn btn-sm selection-bar-clear" onClick={onClear}>
+      <button type="button" className="button button-small selection-bar-clear" onClick={onClear}>
         {t('Clear selection')}
       </button>
       {children}

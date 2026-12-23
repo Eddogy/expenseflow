@@ -252,10 +252,10 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
           </label>
 
           <div className="form-actions">
-            <Link to={backTo} className="btn btn-quiet">
+            <Link to={backTo} className="button button-quiet">
               {t('Cancel')}
             </Link>
-            <button type="submit" className="btn btn-primary" disabled={save.isPending}>
+            <button type="submit" className="button button-main" disabled={save.isPending}>
               {save.isPending ? t('Saving…') : t('Save')}
             </button>
           </div>

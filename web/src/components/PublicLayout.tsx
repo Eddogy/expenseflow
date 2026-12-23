@@ -23,7 +23,7 @@ export function PublicLayout() {
           <LanguageSwitch />
           <ThemeToggle compact />
           {/* A quiet button: going back is not the main action, and bright mint would only distract here */}
-          <button type="button" className="btn btn-quiet public-back" onClick={goBack}>
+          <button type="button" className="button button-quiet public-back" onClick={goBack}>
             {t('← Go back')}
           </button>
         </div>

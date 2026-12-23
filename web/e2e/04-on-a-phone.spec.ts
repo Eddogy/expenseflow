@@ -27,7 +27,7 @@ test('on a phone the bell panel opens and closes with a tap outside', async ({ p
   const panel = page.locator('.topbar .bell-panel');
   await expect(panel).toBeHidden();
 
-  await page.locator('.topbar .bell-btn').tap();
+  await page.locator('.topbar .bell-button').tap();
   await expect(panel).toBeVisible();
 
   await page.locator('.app-footer').tap(); // a tap outside the panel

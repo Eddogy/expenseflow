@@ -40,9 +40,9 @@ function headline(d: Dashboard): ReactNode {
 
 /** One action in the header, by the same role as the sentence. */
 function headerAction(d: Dashboard): ReactNode {
-  if (d.manager && d.manager.pendingApprovals > 0) return <Link to="/approvals" className="btn btn-primary">{t('Open the queue')}</Link>;
-  if (d.accountant && d.accountant.awaitingCount > 0) return <Link to="/payments" className="btn btn-primary">{t('Pay')}</Link>;
-  if (d.admin && d.admin.pendingAccounts > 0) return <Link to="/admin/users" className="btn btn-primary">{t('Activate accounts')}</Link>;
+  if (d.manager && d.manager.pendingApprovals > 0) return <Link to="/approvals" className="button button-main">{t('Open the queue')}</Link>;
+  if (d.accountant && d.accountant.awaitingCount > 0) return <Link to="/payments" className="button button-main">{t('Pay')}</Link>;
+  if (d.admin && d.admin.pendingAccounts > 0) return <Link to="/admin/users" className="button button-main">{t('Activate accounts')}</Link>;
   return null;
 }
 

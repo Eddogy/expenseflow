@@ -80,7 +80,7 @@ export function ProjectDetailsPage() {
         actions={
           canEdit && (
           <>
-            <Link to={`/projects/${project.id}/edit`} className="btn btn-ghost">
+            <Link to={`/projects/${project.id}/edit`} className="button button-second">
               {t('Edit')}
             </Link>
             {project.expenseCount === 0 ? (

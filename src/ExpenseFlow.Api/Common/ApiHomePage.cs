@@ -38,7 +38,7 @@ public static class ApiHomePage
               + Link("/openapi/v1.json", "openapi/v1.json", Texts.Get("The description for programs. The types of the website and the app are made from it."))
             : string.Empty;
 
-        // Styles are in the page because the server has no access to the website's site.css; the colours are the same
+        // Styles are in the page because the server has no access to the website's styles; the colours are the same
         return $$"""
             <!doctype html>
             <html lang="{{CultureInfo.CurrentUICulture.TwoLetterISOLanguageName}}">

@@ -223,7 +223,7 @@ function PendingRow({ account: a, card, busy, onActivate }: PendingRowProps) {
       <td>{card && <RightsFields label={a.email} value={rights} onChange={setRights} />}</td>
       <td>
         {/* Roles work only for an account linked with an employee */}
-        <button type="button" className="btn btn-sm btn-primary" disabled={!card || busy} onClick={() => card && onActivate(card, rights)}>
+        <button type="button" className="button button-small button-main" disabled={!card || busy} onClick={() => card && onActivate(card, rights)}>
           {t('Activate')}
         </button>
       </td>
@@ -279,7 +279,7 @@ function ActiveRow({ account: a, department, subordinates, isMe, busy, onSave }:
       </td>
       <td>
         {changed ? (
-          <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => onSave(rights)}>
+          <button type="button" className="button button-small button-main" disabled={busy} onClick={() => onSave(rights)}>
             {t('Save')}
           </button>
         ) : (

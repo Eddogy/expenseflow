@@ -7,8 +7,8 @@ import { setSessionExpiredHandler } from './api/client.ts';
 import { ME_KEY } from './auth/useAuth.ts';
 import { onLanguageChange } from './i18n/index.ts';
 import { applyTheme, followSystemTheme, initialTheme } from './lib/theme.ts';
-// All styles of the website are in one file, imported only here.
-import './site.css';
+// All styles of the website come from this one file.
+import './styles/index.css';
 
 // public/theme-init.js sets the theme first (so that the screen does not flash); here we confirm it and follow the system theme.
 applyTheme(initialTheme());

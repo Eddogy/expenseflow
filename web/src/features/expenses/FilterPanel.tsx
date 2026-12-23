@@ -5,7 +5,7 @@ import { useMediaQuery } from '../../lib/useMediaQuery.ts';
 // The wrapper of the filters: behind "Filters" (<details>) on a phone, always visible on a computer.
 export function FilterPanel({ activeCount, children }: { activeCount: number; children: ReactNode }) {
   const { t } = useTranslation();
-  const wide = useMediaQuery('(min-width: 641px)'); // the same width as in the phone rules of site.css
+  const wide = useMediaQuery('(min-width: 641px)'); // the same width as in the phone rules of forms.css
   const [open, setOpen] = useState(false);
 
   if (wide) return <>{children}</>;

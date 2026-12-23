@@ -32,10 +32,10 @@ export function PendingPage() {
         </p>
         {message && <Notice kind="warning">{message}</Notice>}
         <div className="form-actions">
-          <button type="button" className="btn btn-primary" onClick={() => void recheck()}>
+          <button type="button" className="button button-main" onClick={() => void recheck()}>
             {t('Check again')}
           </button>
-          <button type="button" className="btn btn-ghost" onClick={logout}>
+          <button type="button" className="button button-second" onClick={logout}>
             {t('Sign out')}
           </button>
         </div>

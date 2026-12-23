@@ -45,8 +45,8 @@ export function BankPayBar({ selected, onClear, onDone }: { selected: readonly P
     <SelectionBar count={selected.length} summary={t('{{count}} selected, {{total}} in total', { count: selected.length, total })} onClear={onClear}>
       <ConfirmButton
         label={pay.isPending ? t('Sending…') : t('Pay through the bank')}
-        className="btn btn-primary btn-sm"
-        confirmClassName="btn btn-primary"
+        className="button button-main button-small"
+        confirmClassName="button button-main"
         confirmLabel={t('Send to the bank')}
         disabled={pay.isPending}
         question={t('Send {{count}} payments to the bank, {{total}} in total? The bank returns the payment numbers and the expenses become paid.', { count: selected.length, total })}
@@ -88,8 +88,8 @@ export function PayNowButton({ expenseId, rowVersion, amount, employeeName }: { 
   return (
     <ConfirmButton
       label={pay.isPending ? t('Sending…') : t('Pay through the bank')}
-      className={pay.isPending ? 'btn btn-primary is-busy' : 'btn btn-primary'}
-      confirmClassName="btn btn-primary"
+      className={pay.isPending ? 'button button-main is-busy' : 'button button-main'}
+      confirmClassName="button button-main"
       confirmLabel={t('Send to the bank')}
       disabled={pay.isPending}
       question={t('Send a payment of {{amount}} to the bank? Expense #{{expenseId}}, recipient {{employeeName}}. The bank returns the payment number and the expense becomes paid.', { amount: formatMoney(amount), expenseId, employeeName })}

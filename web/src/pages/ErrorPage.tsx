@@ -30,10 +30,10 @@ export function ErrorPage() {
       </p>
       <p className="row">
         {/* A real reload and not the router: it clears an app state that may be damaged */}
-        <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+        <button type="button" className="button button-main" onClick={() => window.location.reload()}>
           {t('Reload the page')}
         </button>
-        <a className="btn btn-ghost" href="/">
+        <a className="button button-second" href="/">
           {t('Go to the home page')}
         </a>
       </p>

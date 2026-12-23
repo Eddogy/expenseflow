@@ -1,0 +1,297 @@
+/* Vendors, projects, employees, accounts and roles, the audit log. */
+
+/* ============================================================================
+   LISTS OF RECORDS (vendors, projects, employees)
+   ============================================================================ */
+
+/* A narrower card on pages with details */
+.narrow {
+  max-width: 44rem;
+}
+
+.narrow + .field-hint,
+.narrow + .section-title {
+  margin-top: 1.2rem;
+}
+
+/* Codes (VAT, company, IBAN): mono font, never broken */
+.mono {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  white-space: nowrap;
+}
+
+/* The budget bar (<meter>): appearance: none makes it the same in all browsers */
+.budget {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  white-space: nowrap;
+}
+
+.budget meter {
+  width: 7rem;
+  height: 0.6rem;
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+.budget meter::-webkit-meter-bar {
+  height: 0.6rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+/* Zones: ≤ 50% green, 50–80% amber, > 80% red */
+.budget meter::-webkit-meter-optimum-value {
+  border-radius: 999px;
+  background: var(--st-approved);
+}
+
+.budget meter::-webkit-meter-suboptimum-value {
+  border-radius: 999px;
+  background: var(--warning);
+}
+
+.budget meter::-webkit-meter-even-less-good-value {
+  border-radius: 999px;
+  background: var(--danger);
+}
+
+.budget meter:-moz-meter-optimum::-moz-meter-bar {
+  background: var(--st-approved);
+}
+
+.budget meter:-moz-meter-sub-optimum::-moz-meter-bar {
+  background: var(--warning);
+}
+
+.budget meter:-moz-meter-sub-sub-optimum::-moz-meter-bar {
+  background: var(--danger);
+}
+
+/* ============================================================================
+   ACCOUNTS, PRIVACY, AUDIT
+   ============================================================================ */
+
+/* Long text: lines of about 70 characters are easier to read */
+.prose {
+  max-width: 46rem;
+}
+
+.prose h2 {
+  margin: 1.8rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.prose p,
+.prose li {
+  line-height: 1.65;
+}
+
+.prose ul {
+  padding-left: 1.3rem;
+}
+
+/* Tags in the table of accounts (You / Locked / Waiting for activation) always have a word */
+.tag {
+  /* A tag is a ring and a word; the colour of the ring (--tag-c) shows how important it is */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0.7rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.tag::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 2px solid var(--tag-c, var(--st-todo));
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.tag-pending {
+  --tag-c: var(--warning);
+  color: var(--text);
+}
+
+.tag-locked {
+  --tag-c: var(--danger);
+  color: var(--text);
+}
+
+/* The explanation of roles above the table of accounts */
+.role-legend {
+  margin: 0 0 0.4rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* Every role is a separate row with a ring */
+.role-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap; /* "Manager · 7 people" is not broken into two lines */
+}
+
+.role-list li::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 2px solid var(--role-c, var(--st-todo));
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.role-list .role-manager {
+  --role-c: var(--primary);
+}
+
+.role-list .role-extra {
+  --role-c: var(--warning);
+}
+
+/* Manager checkbox next to the extra right; wraps on a narrow screen */
+.rights-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+
+.rights-fields .input {
+  width: auto;
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start; /* the checkbox stays level with the first line */
+  gap: 0.5rem;
+  max-width: 100%;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  /* No nowrap: on a narrow phone the text wraps instead of sticking out */
+}
+
+/* ============================================================================
+   DETAILS OF A VENDOR, PROJECT OR EMPLOYEE (.facts)
+   Pairs with the name above the value in a grid, no card.
+   ============================================================================ */
+
+.facts {
+  padding: 0.4rem 0 1.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.facts-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+  gap: 1.1rem 2rem;
+  margin: 0;
+}
+
+.facts-list dt {
+  margin-bottom: 0.2rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.facts-list dd {
+  margin: 0;
+  color: var(--text-strong);
+}
+
+/* The number next to the heading of a section ("Expenses 8") */
+.section-count {
+  margin-left: 0.35rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* ============================================================================
+   ACCOUNTS: roles and the folded explanation
+   ============================================================================ */
+
+/* Roles are only text; a manager and an extra right stand out */
+.role-list li::before {
+  display: none;
+}
+
+.role-list li {
+  color: var(--muted);
+}
+
+.role-list .role-manager,
+.role-list .role-extra {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+/* "What do the roles mean?" is an explanation that unfolds */
+.hint-details {
+  margin: -0.3rem 0 0.9rem;
+  font-size: 0.88rem;
+}
+
+.hint-details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--link);
+  cursor: pointer;
+  list-style: none;
+}
+
+.hint-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.hint-details > summary::before {
+  content: '?';
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.hint-details[open] .role-legend {
+  margin-top: 0.5rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  background: var(--surface-3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hint-details[open] .role-legend {
+    animation: field-in 0.2s ease-out;
+  }
+}
+
+/* A long list (e.g. the people of a manager) takes the full width of the data */
+.facts-list .span-all {
+  grid-column: 1 / -1;
+}

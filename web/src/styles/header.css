@@ -1,0 +1,458 @@
+/* The dark band under the menu: title, back link, actions, tabs, filters and the period of a report. */
+
+/* ============================================================================
+   PAGE HEADER (PageHeader): title on the left, actions on the right
+   ============================================================================ */
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.page-head h1 {
+  margin: 0;
+}
+
+.page-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* The link "← My expenses" above the heading */
+.back-link {
+  display: inline-flex;
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+/* ============================================================================
+   DARK HEADER BAND (PageHeader)
+   Continues from the menu over the full width; only in the frame with the menu (.app-main).
+   ============================================================================ */
+
+/* The top gap is in a variable: the band moves up to the menu by the same amount */
+.app-main {
+  --main-pt: 2.25rem;
+}
+
+@media (max-width: 960px) {
+  .app-main {
+    --main-pt: 1.4rem;
+  }
+}
+
+/* Full width: the spread of box-shadow paints the sides, clip-path cuts the top and bottom, and the HTML stays as it is */
+.app-main .page-head {
+  margin-top: calc(-1 * var(--main-pt));
+  margin-bottom: 1.75rem;
+  padding: calc(var(--main-pt) + 0.4rem) 0 1.9rem;
+  background: var(--nav-bg);
+  box-shadow: 0 0 0 100vmax var(--nav-bg);
+  clip-path: inset(0 -100vmax);
+  color: #fff;
+}
+
+.app-main .page-head h1 {
+  color: #fff;
+}
+
+.app-main .page-sub {
+  color: var(--nav-text);
+}
+
+/* The status mark in the subtitle: the word is light */
+.app-main .page-head .status {
+  color: #fff;
+}
+
+/* "← Back" is also in the band, above the title */
+.app-main > .back-link {
+  display: flex;
+  width: max-content;
+  margin: calc(-1 * var(--main-pt)) 0 0;
+  padding: calc(var(--main-pt) + 0.4rem) 0 0.55rem;
+  background: var(--nav-bg);
+  box-shadow: 0 0 0 100vmax var(--nav-bg);
+  clip-path: inset(0 -100vmax);
+  color: var(--nav-text);
+}
+
+.app-main > .back-link:hover {
+  color: #fff;
+}
+
+.app-main > .back-link + .page-head {
+  margin-top: 0;
+  padding-top: 0;
+  clip-path: inset(-2px -100vmax 0); /* covers a half-pixel gap between the bands */
+}
+
+/* Secondary buttons on the dark band are see-through with a light border */
+.app-main .page-head .button-second {
+  background: rgb(255 255 255 / 6%);
+  border-color: rgb(255 255 255 / 20%);
+  color: #fff;
+}
+
+.app-main .page-head .button-second:hover:not(:disabled) {
+  background: rgb(255 255 255 / 12%);
+  border-color: rgb(255 255 255 / 32%);
+  color: #fff;
+}
+
+/* No dark band in print */
+@media print {
+  .app-main .page-head,
+  .app-main > .back-link {
+    margin-top: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    clip-path: none;
+    color: #000;
+  }
+
+  .app-main .page-head h1,
+  .app-main .page-head .status {
+    color: #000;
+  }
+}
+
+/* ============================================================================
+   LISTS: status tabs on the dark band, the first card climbs onto the band
+   The rules look at what follows the header (:has, +), so the code of the pages does not change.
+   ============================================================================ */
+
+/* The tabs continue the band over the full width */
+.app-main .page-head:has(+ .status-tabs) {
+  margin-bottom: 0;
+  padding-bottom: 1rem;
+}
+
+.app-main .page-head + .status-tabs {
+  margin: 0 0 1.75rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 0;
+  background: var(--nav-bg);
+  box-shadow: 0 0 0 100vmax var(--nav-bg);
+  clip-path: inset(-2px -100vmax 0); /* -2 px on top: no half-pixel gap between the header and the tabs */
+}
+
+.app-main .page-head + .status-tabs .status-tab-face {
+  margin: 0;
+  padding: 0.45rem 0.8rem;
+  border: 0;
+  border-radius: 8px;
+  color: var(--nav-text);
+  font-weight: 500;
+}
+
+.app-main .page-head + .status-tabs .status-tab:hover .status-tab-face {
+  color: #fff;
+}
+
+/* The chosen one is white, without a line */
+.app-main .page-head + .status-tabs .status-tab input:checked + .status-tab-face {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* The number is a pill: mint for the chosen tab, pale for the others */
+.app-main .page-head + .status-tabs .status-tab-count {
+  min-width: 1.6rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 7%);
+  color: var(--nav-muted);
+  font-family: inherit;
+  font-weight: 600;
+  text-align: center;
+}
+
+.app-main .page-head + .status-tabs .status-tab input:checked + .status-tab-face .status-tab-count {
+  background: rgb(61 220 151 / 14%);
+  color: var(--nav-accent);
+}
+
+.app-main .page-head + .status-tabs .status-tab input:focus-visible + .status-tab-face {
+  outline-color: var(--nav-accent);
+}
+
+/* If a card follows the band, the band gets longer and the card climbs onto it */
+.app-main .page-head:has(+ :is(.filter-panel, .filters, .table-wrap, .panel, .notice)),
+.app-main .page-head + .status-tabs:has(+ :is(.filter-panel, .filters, .table-wrap, .panel, .notice)) {
+  padding-bottom: 4.6rem;
+  margin-bottom: -3.25rem;
+}
+
+/* The card is drawn above the band (both have position, the later one wins) */
+.app-main :is(.page-head, .status-tabs) + :is(.filter-panel, .filters, .table-wrap, .panel, .notice) {
+  position: relative;
+}
+
+/* An empty "N of M found" row (no filter) takes no space */
+.queue-count:empty {
+  margin: 0;
+}
+
+/* ============================================================================
+   STICKY FILTERS, ONLY ON A PHONE
+   On a computer filters would take too much height, so they scroll with the page;
+   on a phone only the closed "Filters" sticks.
+   ============================================================================ */
+
+:root {
+  --sticky-top: calc(3.5rem + 1px); /* height of the menu bar + its bottom line */
+  --tabs-row: 2.35rem; /* height of the row of status tabs */
+}
+
+@media (max-width: 1180px) {
+  :root {
+    --sticky-top: 3.5rem; /* on a tablet and a phone: the narrow bar with ☰ */
+  }
+}
+
+/* Only on a phone and only if the screen is high enough */
+@media (max-width: 640px) and (min-height: 600px) {
+  .app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) {
+    position: sticky;
+    top: calc(var(--sticky-top) + 0.6rem);
+    z-index: 6;
+    container-type: scroll-state; /* lets @container know when the card is stuck */
+  }
+
+  /* When stuck: a strip of background above the card and a shadow below it (fades in smoothly) */
+  .app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel)::before,
+  .app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel)::after {
+    content: '';
+    position: absolute;
+    pointer-events: none; /* does not catch presses, the fields under it work */
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel)::before {
+    right: -1px;
+    bottom: 100%;
+    left: -1px;
+    height: calc(0.6rem + 2px);
+    background: var(--bg);
+  }
+
+  .app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel)::after {
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: 0 10px 24px -12px rgb(7 20 14 / 35%);
+  }
+
+  @container scroll-state(stuck: top) {
+    .app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel)::before,
+    .app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel)::after {
+      opacity: 1;
+    }
+  }
+
+  /* Open filters that are taller than the screen scroll inside */
+  .app-main .filter-panel[open] {
+    max-height: calc(100dvh - var(--sticky-top) - 1.2rem);
+    overflow-y: auto;
+  }
+}
+
+/* On working pages the background flow is paler and slower, so it does not catch the eye */
+.flow-bg.is-quiet {
+  opacity: 0.8;
+}
+
+.flow-bg.is-quiet .flow-dot {
+  animation-duration: 16s;
+}
+
+.flow-bg.is-quiet .flow-dot-2 {
+  animation-duration: 20s;
+}
+
+@media print {
+  .flow-bg {
+    display: none;
+  }
+}
+
+/* On the dark band "Delete" is see-through, only the icon is coral */
+.app-main .page-head .button-danger {
+  background: rgb(255 255 255 / 8%);
+  border-color: transparent;
+  color: #e6efea;
+}
+
+.app-main .page-head .button-danger .icon {
+  color: #f19287;
+}
+
+.app-main .page-head .button-danger:hover:not(:disabled) {
+  background: rgb(255 255 255 / 14%);
+  color: #ffc9c2;
+}
+
+/* ============================================================================
+   CHOOSING A PERIOD ON THE HEADER BAND (reports)
+   ============================================================================ */
+
+.period {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.app-main .page-head .period select.input {
+  width: auto;
+  min-height: 40px;
+  border-color: rgb(255 255 255 / 20%);
+  background-color: rgb(255 255 255 / 7%);
+  /* a light arrow on a dark background (the same drawing as in the dark theme) */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9d3c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color: #fff;
+  font-weight: 500;
+}
+
+.app-main .page-head .period select.input:hover {
+  border-color: rgb(255 255 255 / 34%);
+  background-color: rgb(255 255 255 / 12%);
+}
+
+/* The list of options has ordinary colours (the browser draws it) */
+.app-main .page-head .period option {
+  background: var(--input-bg);
+  color: var(--text-strong);
+}
+
+/* ============================================================================
+   LAYERS OF A PAGE
+   The dark band has the title and the main action, the background has content to read,
+   and the white surface has tables, lists, filters and pop-ups.
+   ============================================================================ */
+
+.home .money-flow {
+  margin: 0;
+  padding: 1.4rem 0;
+}
+
+.home > .page-head + .money-flow {
+  padding-top: 0.4rem;
+}
+
+/* ============================================================================
+   FILTERS AS A PART OF THE HEADER BAND
+   They continue the dark band under the title and tabs, and the table follows at once.
+   ============================================================================ */
+
+/* Above the filters the band has no overlap */
+.app-main .page-head:has(+ :is(.filters, .filter-panel)),
+.app-main .page-head + .status-tabs:has(+ :is(.filters, .filter-panel)) {
+  margin-bottom: 0;
+  padding-bottom: 1.1rem;
+}
+
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) {
+  margin: 0 0 1.5rem;
+  padding: 0.2rem 0 1.5rem;
+  border: none;
+  border-radius: 0;
+  background: var(--nav-bg);
+  box-shadow: 0 0 0 100vmax var(--nav-bg);
+  clip-path: inset(-2px -100vmax 0); /* -2 px on top: no thin gap between the parts of the band */
+  color: var(--nav-text);
+}
+
+.app-main :is(.page-head, .status-tabs) + .filters label,
+.app-main :is(.page-head, .status-tabs) + .filter-panel .filters label {
+  color: var(--nav-muted);
+  font-weight: 500;
+}
+
+/* Fields on a dark background: see-through, light text */
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) .input {
+  border-color: rgb(255 255 255 / 14%);
+  background-color: rgb(255 255 255 / 6%);
+  color: #fff;
+}
+
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) .input:hover {
+  border-color: rgb(255 255 255 / 26%);
+  background-color: rgb(255 255 255 / 9%);
+}
+
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) .input:focus-visible {
+  border-color: var(--nav-accent);
+  background-color: rgb(255 255 255 / 9%);
+  box-shadow: 0 0 0 3px rgb(61 220 151 / 25%);
+}
+
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) .input::placeholder {
+  color: var(--nav-muted);
+  opacity: 0.85;
+}
+
+/* A light arrow; the list of options has ordinary colours (the browser draws it) */
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) select.input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9d3c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) select.input,
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) select.input:has(> option[value='']:checked) {
+  color: #fff;
+}
+
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) option {
+  background: var(--input-bg);
+  color: var(--text-strong);
+}
+
+/* The icons of the calendar and the arrow are light */
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) :is(.date-field-icon, .combo-icon) {
+  color: var(--nav-muted);
+}
+
+/* Checkboxes ("Only with warnings") have light text */
+.app-main :is(.page-head, .status-tabs) + :is(.filters, .filter-panel) .filters-check {
+  color: var(--nav-text);
+}
+
+/* On a phone the closed "Filters" is a row of the dark band */
+.app-main :is(.page-head, .status-tabs) + .filter-panel > summary {
+  color: #fff;
+}
+
+.app-main :is(.page-head, .status-tabs) + .filter-panel .filters {
+  margin: 0;
+  padding: 0.6rem 0 0;
+  border: none;
+  background: transparent;
+}
+
+/* The strip behind the stuck "Filters" is dark */
+.app-main :is(.page-head, .status-tabs) + .filter-panel::before {
+  background: var(--nav-bg);
+}

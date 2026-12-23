@@ -29,7 +29,7 @@ export function EmployeeListPage() {
         title={t('Employees')}
         subtitle={list.total === list.all ? t('{{all}} in total', { all: list.all }) : t('{{all}} in total, {{total}} shown', { all: list.all, total: list.total })} /* "shown" only when filtering */
         actions={
-          <Link to="/employees/new" className="btn btn-primary">
+          <Link to="/employees/new" className="button button-main">
             <Icon name="plus" /> {t('New employee')}
           </Link>
         }

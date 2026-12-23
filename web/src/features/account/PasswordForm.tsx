@@ -96,7 +96,7 @@ export function PasswordForm({ askCurrent, submitLabel, save, onSaved }: Props) 
           />
         )}
       </Field>
-      <button type="submit" className="btn btn-primary btn-block" disabled={mutation.isPending}>
+      <button type="submit" className="button button-main button-wide" disabled={mutation.isPending}>
         {submitLabel}
       </button>
     </form>

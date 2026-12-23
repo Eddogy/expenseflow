@@ -112,7 +112,7 @@ export function RegisterPage() {
             />
           )}
         </Field>
-        <button type="submit" className="btn btn-primary btn-block" disabled={registerAccount.isPending}>
+        <button type="submit" className="button button-main button-wide" disabled={registerAccount.isPending}>
           {t('Create an account')}
         </button>
       </form>

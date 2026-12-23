@@ -1,0 +1,57 @@
+/* ============================================================================
+   NARROWER SCREENS
+   These blocks come after the main rules on purpose: at equal specificity the later rule wins.
+   ============================================================================ */
+
+/* ≤ 960 px: smaller gaps */
+@media (max-width: 960px) {
+  .app-main {
+    padding: 1.4rem 1.1rem 2rem;
+  }
+
+  .app-footer {
+    padding: 1rem 1.1rem 1.4rem;
+  }
+}
+
+/* On a phone filters go in two columns, so the table is closer to the top; at 320 px in one.
+   The search and "Clear" take the whole row. */
+@media (max-width: 640px) {
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  }
+
+  .filters .input {
+    min-width: 0;
+  }
+
+  .filter-search,
+  .filters .button {
+    grid-column: 1 / -1;
+  }
+
+  /* On a phone the name and the value go one under the other; long words break */
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem 0;
+  }
+
+  .details dt {
+    margin-top: 0.55rem;
+  }
+
+  .details dd {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* "Reduced motion": animations are switched off; !important, because it must win over every transition */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

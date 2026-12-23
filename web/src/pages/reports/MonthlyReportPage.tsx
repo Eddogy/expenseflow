@@ -76,7 +76,7 @@ export function MonthlyReportPage() {
             {reportFiles.map((format) => {
               const busy = download.isPending && download.variables === format; // this very file is being prepared
               return (
-                <button key={format} type="button" className={busy ? 'btn btn-ghost is-busy' : 'btn btn-ghost'} aria-busy={busy} disabled={download.isPending || report === undefined} onClick={() => download.mutate(format)}>
+                <button key={format} type="button" className={busy ? 'button button-second is-busy' : 'button button-second'} aria-busy={busy} disabled={download.isPending || report === undefined} onClick={() => download.mutate(format)}>
                   {busy ? t('Preparing…') : format}
                 </button>
               );

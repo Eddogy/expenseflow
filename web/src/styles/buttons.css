@@ -1,0 +1,160 @@
+/* ============================================================================
+   BUTTONS: .button is the shape, .button-main and .button-second are the colours
+   ============================================================================ */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 40px; /* easy to press with a finger */
+  padding: 0 1.05rem;
+  border: 1px solid transparent; /* the variants change the border colour without changing the size */
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none; /* also for links with .button */
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s,
+    transform 0.06s;
+}
+
+/* A pressed button moves down by 1 px */
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* A smaller button (in a table row, in paging) */
+.button-small {
+  min-height: 32px;
+  padding: 0 0.75rem;
+  border-radius: 8px;
+  font-size: 0.84rem;
+}
+
+/* ============================================================================
+   BUTTONS: the main one is filled mint with dark text (easier to read than white),
+   the secondary one is white with a light border
+   ============================================================================ */
+
+/* The main action (one per page) */
+.button-main {
+  background: var(--nav-accent);
+  border-color: var(--nav-accent);
+  color: #03140c;
+}
+
+.button-main:hover:not(:disabled) {
+  background: #66e7b0;
+  border-color: #66e7b0;
+  color: #03140c;
+}
+
+/* A secondary action (e.g. "Cancel") */
+.button-second {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  box-shadow: 0 1px 2px rgb(7 20 14 / 6%);
+  color: var(--text-strong);
+}
+
+.button-second:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--input-border);
+  color: var(--text-strong);
+}
+
+/* Keyboard: the same mint ring as in fields */
+.button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   BUTTONS: "Reject / Delete" and the quiet "Cancel"
+   ============================================================================ */
+
+:root {
+  --reject-ink: #9c3f35; /* the text of rejecting has 6:1 on a soft background */
+}
+
+:root[data-theme='dark'] {
+  --reject-ink: #f6a59b;
+}
+
+/* A destructive action is a calm greyish button; the coral icon shows the danger,
+   on hover the text does too. It does not compete with the main action. */
+.button-danger {
+  background: color-mix(in srgb, var(--text) 9%, var(--bg)); /* against the page background, otherwise it would hardly be seen */
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--text-strong);
+}
+
+.button-danger .icon {
+  color: var(--st-rejected);
+}
+
+.button-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 14%, var(--bg));
+  border-color: transparent;
+  color: var(--reject-ink);
+}
+
+/* A quiet action ("Cancel"): only text, a background on hover */
+.button-quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-strong);
+}
+
+.button-quiet:hover:not(:disabled) {
+  background: var(--surface-3);
+  color: var(--text-strong);
+}
+
+/* An icon in a button is a little smaller with a thicker line */
+.button .icon {
+  width: 1.05em;
+  height: 1.05em;
+  stroke-width: 2.4;
+}
+
+/* ============================================================================
+   IN PROGRESS (.button.is-busy): a spinning sign before the text
+   ============================================================================ */
+
+.button.is-busy {
+  cursor: default; /* the spinning sign is enough */
+}
+
+.button.is-busy:disabled {
+  opacity: 1; /* a working button does not fade: it means "in progress", not "not allowed" */
+}
+
+.button.is-busy::before {
+  content: '';
+  width: 0.9em;
+  height: 0.9em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: busy-spin 0.7s linear infinite;
+}
+
+@keyframes busy-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
