@@ -1,8 +1,7 @@
 namespace ExpenseFlow.Application.Entities;
 
 /// <summary>
-/// One transfer to one employee. The row is saved BEFORE the order goes to the bank: if the server stops halfway,
-/// the row shows that money may be on its way, and the bank can be asked again with the same EndToEndId.
+/// One transfer to one employee, a line of a <see cref="PaymentOrder"/>.
 /// Created and changed only by <see cref="Expense"/>, so it always agrees with the expense status.
 /// </summary>
 public class BankTransfer : Entity
@@ -24,6 +23,8 @@ public class BankTransfer : Entity
 
     public int ExpenseId { get; private set; }
     public Expense Expense { get; private set; } = null!;
+    public int PaymentOrderId { get; private set; }
+    public PaymentOrder PaymentOrder { get; private set; } = null!;
 
     /// <summary>Our own number, printed on the bank statement. The bank carries out one number only once.</summary>
     public string EndToEndId { get; private set; } = string.Empty;
@@ -55,6 +56,12 @@ public class BankTransfer : Entity
     {
         Status = BankTransferStatus.Rejected;
         RejectReason = reason.Length > 200 ? reason[..200] : reason;
+        AnsweredAt = utcNow;
+    }
+
+    internal void Cancel(DateTime utcNow)
+    {
+        Status = BankTransferStatus.Cancelled;
         AnsweredAt = utcNow;
     }
 }

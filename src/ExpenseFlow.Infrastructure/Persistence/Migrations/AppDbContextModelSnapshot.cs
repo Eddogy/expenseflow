@@ -135,6 +135,9 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
                     b.Property<int>("ExpenseId")
                         .HasColumnType("int");
 
+                    b.Property<int>("PaymentOrderId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Reference")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -159,7 +162,9 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ExpenseId")
                         .IsUnique()
-                        .HasFilter("[Status] <> 2");
+                        .HasFilter("[Status] IN (0, 1)");
+
+                    b.HasIndex("PaymentOrderId");
 
                     b.HasIndex("RequestedById");
 
@@ -334,6 +339,57 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
                     b.HasIndex("VendorId", "ExpenseDate");
 
                     b.ToTable("Expenses");
+                });
+
+            modelBuilder.Entity("ExpenseFlow.Application.Entities.PaymentOrder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BankPaymentId")
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("Channel")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ConfirmUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RequestedById")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
+
+                    b.HasIndex("RequestedById");
+
+                    b.HasIndex("Status")
+                        .HasFilter("[Status] IN (0, 1)");
+
+                    b.ToTable("PaymentOrders");
                 });
 
             modelBuilder.Entity("ExpenseFlow.Application.Entities.Project", b =>
@@ -772,6 +828,12 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("ExpenseFlow.Application.Entities.PaymentOrder", "PaymentOrder")
+                        .WithMany("Transfers")
+                        .HasForeignKey("PaymentOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("ExpenseFlow.Application.Entities.Employee", "RequestedBy")
                         .WithMany()
                         .HasForeignKey("RequestedById")
@@ -779,6 +841,8 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Expense");
+
+                    b.Navigation("PaymentOrder");
 
                     b.Navigation("RequestedBy");
                 });
@@ -830,6 +894,17 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
                     b.Navigation("Project");
 
                     b.Navigation("Vendor");
+                });
+
+            modelBuilder.Entity("ExpenseFlow.Application.Entities.PaymentOrder", b =>
+                {
+                    b.HasOne("ExpenseFlow.Application.Entities.Employee", "RequestedBy")
+                        .WithMany()
+                        .HasForeignKey("RequestedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RequestedBy");
                 });
 
             modelBuilder.Entity("ExpenseFlow.Application.Entities.Project", b =>
@@ -920,6 +995,11 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
 
                     b.Navigation("Receipts");
 
+                    b.Navigation("Transfers");
+                });
+
+            modelBuilder.Entity("ExpenseFlow.Application.Entities.PaymentOrder", b =>
+                {
                     b.Navigation("Transfers");
                 });
 #pragma warning restore 612, 618

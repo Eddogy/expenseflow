@@ -192,7 +192,7 @@
 
   .auth-receipt .stamp,
   .error-slip .stamp,
-  .pay-stamp {
+  .order-slip .stamp {
     animation: stamp-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 0.45s backwards;
   }
 }

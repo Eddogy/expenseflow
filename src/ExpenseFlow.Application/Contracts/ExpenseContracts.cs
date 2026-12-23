@@ -73,6 +73,7 @@ public sealed record ExpenseDetailsDto(
     string? PaidByName,
     IReadOnlyList<ReceiptDto> Receipts,
     IReadOnlyList<ApprovalDto> Approvals,
+    int? OpenPaymentOrderId, // for the accountant: the order it is being paid with right now
     byte[] RowVersion,
     ExpensePermissions Permissions);
 

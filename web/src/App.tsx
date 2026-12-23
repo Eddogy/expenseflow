@@ -26,6 +26,7 @@ const AuditLogPage = lazy(() => import('./pages/admin/AuditLogPage.tsx').then((m
 const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage.tsx').then((m) => ({ default: m.ChangePasswordPage })));
 const MyDataPage = lazy(() => import('./pages/MyDataPage.tsx').then((m) => ({ default: m.MyDataPage })));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage.tsx').then((m) => ({ default: m.PrivacyPage })));
+const PaymentOrderPage = lazy(() => import('./pages/payments/PaymentOrderPage.tsx').then((m) => ({ default: m.PaymentOrderPage })));
 const PaymentsPage = lazy(() => import('./pages/payments/PaymentsPage.tsx').then((m) => ({ default: m.PaymentsPage })));
 const DepartmentReportPage = lazy(() => import('./pages/reports/DepartmentReportPage.tsx').then((m) => ({ default: m.DepartmentReportPage })));
 const MonthlyReportPage = lazy(() => import('./pages/reports/MonthlyReportPage.tsx').then((m) => ({ default: m.MonthlyReportPage })));
@@ -88,6 +89,7 @@ const router = createBrowserRouter([
       // Accountant
       { path: 'all-expenses', element: <RequireRole roles={ACCOUNTANT}><AllExpensesPage /></RequireRole> }, // all expenses (four tables together)
       { path: 'payments', element: <RequireRole roles={PAYERS}><PaymentsPage /></RequireRole> }, // approved expenses → payment
+      { path: 'payments/orders/:id', element: <RequireRole roles={PAYERS}><PaymentOrderPage /></RequireRole> }, // one payment order: the bank sends people back here
       { path: 'reports/monthly', element: <RequireRole roles={ACCOUNTANT}><MonthlyReportPage /></RequireRole> }, // monthly report
       { path: 'vendors', element: <RequireRole roles={ACCOUNTANT}><VendorListPage /></RequireRole> }, // vendors
       { path: 'vendors/new', element: <RequireRole roles={ACCOUNTANT}><VendorFormPage /></RequireRole> },

@@ -1,4 +1,4 @@
-# Containers: web (nginx + React), api (.NET), db (SQL Server 2025). The secrets come from .env (see .env.example).
+# Containers: web (nginx + React), api (.NET), db (SQL Server 2025), bank (a test bank, no real money). The secrets come from .env (see .env.example).
 # Careful: removing the containers together with their volumes deletes the database and the receipts.
 services:
   db:
@@ -35,11 +35,24 @@ services:
       OpenApi__Enabled: "true"
       Storage__ReceiptsPath: "/app/data/receipts"
       DataProtection__KeysPath: "/app/data/keys"
+      Company__Name: ${COMPANY_NAME:-Logitera, UAB}
+      Company__Iban: ${COMPANY_IBAN:-LT781000022202000300} # made up, as the company itself
+      Bank__BaseUrl: "http://bank:8080" # how the server finds the bank inside Docker
+      Bank__ApiKey: ${BANK_KEY:?Nurodykite BANK_KEY faile .env}
+      Bank__ReturnUrl: "http://localhost:8080/payments/orders" # where the bank sends the person back
       Proxy__ForwardedHeaders: "true" # the API can be reached only through nginx: the visitor's IP comes from X-Forwarded-For
     volumes:
       - receipts:/app/data/receipts
       - dpkeys:/app/data/keys
     # No healthcheck: the aspnet image has no curl / wget. web checks the health of the API and the database.
+
+  bank:
+    build: { context: ., dockerfile: src/ExpenseFlow.TestBank/Dockerfile }
+    restart: unless-stopped
+    environment:
+      Bank__ApiKey: ${BANK_KEY}
+      Bank__PublicUrl: "http://localhost:8081" # how a browser finds the bank
+    ports: ["127.0.0.1:8081:8080"]
 
   web:
     build: { context: ., dockerfile: web/Dockerfile }

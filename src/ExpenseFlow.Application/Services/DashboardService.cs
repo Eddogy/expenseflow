@@ -88,7 +88,7 @@ public sealed class DashboardService(
 
             // Accountants do not pay their own expenses or the ones they approved
             var payable = await db.Expenses.AsNoTracking()
-                .Where(e => e.Status == ExpenseStatus.Approved && e.EmployeeId != accountantId)
+                .Where(e => e.Status == ExpenseStatus.Approved && e.TransferSentAt == null && e.EmployeeId != accountantId)
                 .Select(e => new
                 {
                     e.Id,

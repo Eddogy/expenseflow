@@ -74,7 +74,7 @@ describe('filterQueue of payments', () => {
     approvedAt: '2026-11-21T10:00:00Z',
     canPay: true,
     warnings: [],
-    transferSentAt: null,
+    lastRefusal: null,
     rowVersion: 'AAAAAAAAB9E=',
   };
 

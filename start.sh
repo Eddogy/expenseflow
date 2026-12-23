@@ -23,6 +23,10 @@ DEMO_PASSWORD=Ef1-$(openssl rand -hex 4)
 EOF
   echo "Created .env with new random passwords."
 fi
+# .env made by an older version has no key of the test bank: it is added, everything else stays
+if ! grep -q '^BANK_KEY=' .env; then
+  printf '\nBANK_KEY=%s\n' "$(openssl rand -hex 24)" >> .env
+fi
 
 echo "Building and starting the containers (the first time takes 5–10 minutes, images are downloaded)..."
 docker compose up -d --build

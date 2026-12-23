@@ -83,6 +83,7 @@
   <data name="Equipment and office supplies" xml:space="preserve"><value>Įranga ir biuro prekės</value></data>
   <data name="Error code" xml:space="preserve"><value>Klaidos kodas</value></data>
   <data name="Every request with examples. You can try them in the browser." xml:space="preserve"><value>Visos užklausos su pavyzdžiais. Jas galima išbandyti naršyklėje.</value></data>
+  <data name="Expense no. {0}" xml:space="preserve"><value>Išlaida nr. {0}</value></data>
   <data name="Expense not found." xml:space="preserve"><value>Išlaida nerasta.</value></data>
   <data name="Expenses" xml:space="preserve"><value>Išlaidos</value></data>
   <data name="Failed" xml:space="preserve"><value>Nepavyko</value></data>
@@ -121,6 +122,7 @@
   <data name="Participants and purpose can be up to 300 characters long." xml:space="preserve"><value>Dalyviai ir tikslas – iki 300 simbolių.</value></data>
   <data name="Payment no." xml:space="preserve"><value>Mokėjimo Nr.</value></data>
   <data name="Payment no.: 3–50 capital letters, digits, &quot;-&quot; or &quot;/&quot;." xml:space="preserve"><value>Mokėjimo Nr.: 3–50 didžiųjų raidžių, skaitmenų, „-“ arba „/“.</value></data>
+  <data name="Payment order not found." xml:space="preserve"><value>Mokėjimo pavedimas nerastas.</value></data>
   <data name="Period: {0}. Created: {1} (Lithuanian time)." xml:space="preserve"><value>Laikotarpis: {0}. Sugeneruota: {1} (Lietuvos laiku).</value></data>
   <data name="Phone and internet" xml:space="preserve"><value>Ryšiai</value></data>
   <data name="Phone: +370 and 8 digits." xml:space="preserve"><value>Telefonas: +370 ir 8 skaitmenys.</value></data>
@@ -145,11 +147,11 @@
   <data name="The address may be mistyped." xml:space="preserve"><value>Gal adrese įsivėlė klaida.</value></data>
   <data name="The amount can have up to 2 decimals." xml:space="preserve"><value>Suma – ne daugiau kaip 2 skaitmenys po kablelio.</value></data>
   <data name="The amount must be between €0.01 and €100,000." xml:space="preserve"><value>Suma turi būti nuo 0,01 iki 100 000 €.</value></data>
-  <data name="The bank did not answer. Try again later: the same payment will be checked, and it will not be paid twice." xml:space="preserve"><value>Bankas neatsakė. Bandykite vėliau: bus patikslintas tas pats pavedimas, antrą kartą nesumokėsite.</value></data>
-  <data name="The bank refused the payment." xml:space="preserve"><value>Bankas atmetė pavedimą.</value></data>
-  <data name="The bank refused the payment: the amount must be above zero." xml:space="preserve"><value>Bankas atmetė pavedimą: suma turi būti didesnė už nulį.</value></data>
-  <data name="The bank refused the payment: the recipient is missing." xml:space="preserve"><value>Bankas atmetė pavedimą: nenurodytas gavėjas.</value></data>
-  <data name="The bank refused the payment: the recipient's IBAN is not valid." xml:space="preserve"><value>Bankas atmetė pavedimą: neteisingas gavėjo IBAN.</value></data>
+  <data name="The bank does not know this account. Check the IBAN of the employee." xml:space="preserve"><value>Bankas tokios sąskaitos nežino. Patikrinkite darbuotojo IBAN.</value></data>
+  <data name="The bank is not answering" xml:space="preserve"><value>Bankas neatsiliepia</value></data>
+  <data name="The bank is not answering, so nothing has changed. Try again in a few minutes." xml:space="preserve"><value>Bankas neatsiliepia, todėl niekas nepasikeitė. Bandykite po kelių minučių.</value></data>
+  <data name="The bank itself will say whether this order is paid." xml:space="preserve"><value>Ar šis pavedimas apmokėtas, pasakys pats bankas.</value></data>
+  <data name="The bank refused the payment." xml:space="preserve"><value>Bankas mokėjimą atmetė.</value></data>
   <data name="The budget must be between €0 and €1,000,000." xml:space="preserve"><value>Biudžetas – nuo 0 iki 1 000 000 €.</value></data>
   <data name="The chosen employee does not have the manager right." xml:space="preserve"><value>Pasirinktas darbuotojas neturi vadovo teisės.</value></data>
   <data name="The chosen employee does not have the manager right. It is given on the page of that person." xml:space="preserve"><value>Pasirinktas darbuotojas neturi vadovo teisės. Ji suteikiama to žmogaus puslapyje.</value></data>
@@ -221,6 +223,7 @@
   <data name="The VAT amount cannot be negative." xml:space="preserve"><value>PVM suma negali būti neigiama.</value></data>
   <data name="The vendor has expenses, so it can only be deactivated, not deleted." xml:space="preserve"><value>Pardavėjas turi išlaidų, todėl jį galima tik deaktyvuoti, bet ne ištrinti.</value></data>
   <data name="The year is not valid." xml:space="preserve"><value>Neteisingi metai.</value></data>
+  <data name="There is not enough money in the account of the company." xml:space="preserve"><value>Įmonės sąskaitoje neužtenka pinigų.</value></data>
   <data name="There is nothing at this address" xml:space="preserve"><value>Šiuo adresu nieko nėra</value></data>
   <data name="This account is already linked to another employee." xml:space="preserve"><value>Ši paskyra jau susieta su kitu darbuotoju.</value></data>
   <data name="This address is closed" xml:space="preserve"><value>Šis adresas uždarytas</value></data>
@@ -233,9 +236,12 @@
   <data name="This file is already added to expense no. {0}." xml:space="preserve"><value>Šis failas jau pridėtas prie išlaidos Nr. {0}.</value></data>
   <data name="This file is already used in another expense." xml:space="preserve"><value>Šis failas jau pridėtas prie kitos išlaidos.</value></data>
   <data name="This IBAN is not valid: the check digits do not match. Check that it was copied correctly." xml:space="preserve"><value>IBAN neteisingas: nesutampa kontroliniai skaitmenys. Patikrinkite, ar gerai perrašėte.</value></data>
+  <data name="This order has no file to download." xml:space="preserve"><value>Šis pavedimas neturi failo, kurį būtų galima atsisiųsti.</value></data>
+  <data name="This payment order is already finished." xml:space="preserve"><value>Šis mokėjimo pavedimas jau baigtas.</value></data>
   <data name="This person still has active team members or projects. First assign another manager." xml:space="preserve"><value>Šis žmogus dar turi aktyvių pavaldinių ar projektų. Pirmiausia paskirkite kitą vadovą.</value></data>
   <data name="This record already exists." xml:space="preserve"><value>Toks įrašas jau yra.</value></data>
   <data name="This VAT rate is not allowed." xml:space="preserve"><value>Neleistinas PVM tarifas.</value></data>
+  <data name="This way of paying is not set up." xml:space="preserve"><value>Šis mokėjimo būdas neįjungtas.</value></data>
   <data name="Till receipt" xml:space="preserve"><value>Kasos kvitas</value></data>
   <data name="Till receipt over {0}" xml:space="preserve"><value>Kvitas virš {0}</value></data>
   <data name="Till receipt over {0}: an invoice is needed" xml:space="preserve"><value>Kasos kvitas virš {0}: reikia sąskaitos faktūros</value></data>
@@ -269,9 +275,10 @@
   <data name="You cannot sign in: the employee is deactivated. Ask your administrator." xml:space="preserve"><value>Prisijungti negalima: darbuotojas deaktyvuotas. Kreipkitės į administratorių.</value></data>
   <data name="You cannot take the administrator role away from yourself." xml:space="preserve"><value>Administratoriaus vaidmens sau atimti negalima.</value></data>
   <data name="You may not pay this expense." xml:space="preserve"><value>Šios išlaidos apmokėti negalite.</value></data>
+  <data name="Your own expense is in this order, so another person has to decide." xml:space="preserve"><value>Šiame pavedime yra jūsų pačių išlaida, todėl spręsti turi kitas žmogus.</value></data>
   <data name="Your session has ended. Sign in again." xml:space="preserve"><value>Sesija baigėsi. Prisijunkite iš naujo.</value></data>
   <data name="{0} → {1} (document added)" xml:space="preserve"><value>{0} → {1} (pridėtas dokumentas)</value></data>
-  <data name="{0} → {1} through the bank, payment no. {2}" xml:space="preserve"><value>{0} → {1} per banką, mokėjimo Nr. {2}</value></data>
+  <data name="{0} → {1} through the bank, payment no. {2}" xml:space="preserve"><value>{0} → {1} per banką, mokėjimo nr. {2}</value></data>
   <data name="{0} → {1}, payment no. {2}" xml:space="preserve"><value>{0} → {1}, mokėjimo Nr. {2}</value></data>
   <data name="{0}, {1}, documents: {2}" xml:space="preserve"><value>{0}, {1}, dokumentų: {2}</value></data>
 </root>

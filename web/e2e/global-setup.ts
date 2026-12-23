@@ -4,9 +4,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { request } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { API, API_HTTP_PORT, API_PORT, CONTAINER, DB_PORT } from './ports.ts';
+import { API, API_HTTP_PORT, API_PORT, BANK, BANK_PORT, CONTAINER, DB_PORT, WEB } from './ports.ts';
 
-// Starts a temporary SQL Server container and the API for the tests, then stops and removes everything.
+// Starts a temporary SQL Server container, the test bank and the API for the tests, then stops and removes everything.
 
 const children: ChildProcess[] = [];
 
@@ -46,6 +46,27 @@ function apiIsHealthy(): Promise<boolean> {
   });
 }
 
+async function bankIsHealthy(): Promise<boolean> {
+  try {
+    return (await fetch(`${BANK}/health`, { signal: AbortSignal.timeout(2000) })).ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Starts one of our servers from its source. */
+function startProject(name: string, settings: Record<string, string>): void {
+  const built = process.env.E2E_BUILT ? ['--no-build'] : [];
+  children.push(
+    spawn('dotnet', ['run', '--project', `../src/${name}`, '--no-launch-profile', ...built], {
+      cwd: process.cwd(),
+      detached: process.platform !== 'win32',
+      stdio: 'ignore',
+      env: { ...process.env, ...settings },
+    }),
+  );
+}
+
 async function waitUntil(what: string, check: () => boolean | Promise<boolean>, seconds: number): Promise<void> {
   for (let i = 0; i < seconds; i++) {
     if (await check()) return;
@@ -59,9 +80,14 @@ export default async function globalSetup(): Promise<() => void> {
     throw new Error(`An API is already running on port ${API_PORT}. Stop it and run the tests again: they start their own.`);
   }
 
+  if (await bankIsHealthy()) {
+    throw new Error(`A test bank is already running on port ${BANK_PORT}. Stop it and run the tests again: they start their own.`);
+  }
+
   // Random passwords, written nowhere.
   const sqlPassword = `Aa1!${randomBytes(12).toString('hex')}`;
   const demoPassword = `Aa1!${randomBytes(8).toString('hex')}`;
+  const bankKey = randomBytes(24).toString('hex');
   const receipts = mkdtempSync(join(tmpdir(), 'expenseflow-e2e-'));
 
   const cleanup = (): void => {
@@ -95,22 +121,22 @@ export default async function globalSetup(): Promise<() => void> {
     throw error;
   }
 
+  log('Starting the test bank…');
+  startProject('ExpenseFlow.TestBank', { ASPNETCORE_URLS: BANK, Bank__ApiKey: bankKey, Bank__PublicUrl: BANK });
+  await waitUntil('the test bank is ready', bankIsHealthy, 120);
+
   log('Starting the API (it applies the migrations and the demo data itself)…');
-  const api = spawn('dotnet', ['run', '--project', '../src/ExpenseFlow.Api', '--no-launch-profile', ...(process.env.E2E_BUILT ? ['--no-build'] : [])], {
-    cwd: process.cwd(),
-    detached: process.platform !== 'win32',
-    stdio: 'ignore',
-    env: {
-      ...process.env,
-      ASPNETCORE_ENVIRONMENT: 'Development', // turns on Swagger, Scalar and the demo data
-      ASPNETCORE_URLS: `${API};http://localhost:${API_HTTP_PORT}`,
-      ConnectionStrings__DefaultConnection: `Server=127.0.0.1,${DB_PORT};Database=ExpenseFlowE2E;User Id=sa;Password=${sqlPassword};TrustServerCertificate=True`,
-      Seed__DemoPassword: demoPassword,
-      Storage__ReceiptsPath: receipts,
-      RateLimiting__LoginPermitLimit: '1000', // all sign-ins of the tests come from one address
-    },
+  startProject('ExpenseFlow.Api', {
+    ASPNETCORE_ENVIRONMENT: 'Development', // turns on Swagger, Scalar and the demo data
+    ASPNETCORE_URLS: `${API};http://localhost:${API_HTTP_PORT}`,
+    ConnectionStrings__DefaultConnection: `Server=127.0.0.1,${DB_PORT};Database=ExpenseFlowE2E;User Id=sa;Password=${sqlPassword};TrustServerCertificate=True`,
+    Seed__DemoPassword: demoPassword,
+    Storage__ReceiptsPath: receipts,
+    RateLimiting__LoginPermitLimit: '1000', // all sign-ins of the tests come from one address
+    Bank__BaseUrl: BANK,
+    Bank__ApiKey: bankKey,
+    Bank__ReturnUrl: `${WEB}/payments/orders`,
   });
-  children.push(api);
   await waitUntil('the API is ready', apiIsHealthy, 180);
 
   // The test processes inherit this variable.

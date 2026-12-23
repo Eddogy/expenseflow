@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, ensureOk } from '../../api/client.ts';
 import { ApiError, errorMessage } from '../../api/errors.ts';
 import { showToast } from '../../lib/toast.ts';
-import type { Payable } from './useBankPayment.ts';
+import type { Payable } from './usePay.ts';
 
 /** The money was given another way, for example in cash: the number of that payment is typed in. Folded, because usually the bank pays. */
 export function PayByHand({ expense }: { expense: Payable }) {

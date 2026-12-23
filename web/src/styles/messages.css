@@ -63,8 +63,7 @@
   margin-bottom: 1.2rem;
 }
 
-.warning-item,
-.transfer-open {
+.warning-item {
   display: flex;
   gap: 0.4rem;
   margin: 0;
@@ -79,8 +78,7 @@
   color: var(--warning);
 }
 
-.warning-icon,
-.transfer-open .icon {
+.warning-icon {
   width: 17px;
   height: 17px;
   margin-top: 0.08em;

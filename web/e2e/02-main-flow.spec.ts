@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { people, shot, shotOf, signedInPage, tinyJpeg, todayLt } from './helpers.ts';
+import { BANK } from './ports.ts';
 
 // The whole way through four roles; each person has a separate browser context with its own cookies.
 
@@ -46,7 +47,7 @@ test('an expense goes all the way: submitted → approved → paid → audit log
   await expect(manager.getByRole('button', { name: 'Approve', exact: true })).toBeVisible();
   await shot(manager, '13_approved');
 
-  // 3. The accountant ticks it and sends the payment order to the bank
+  // 3. The accountant ticks it, confirms the order on the page of the bank and is sent back
   const accountant = await signedInPage(browser, people.accountant);
   await accountant.goto('/payments');
   await accountant.getByLabel(`Select expense #${expenseId}`, { exact: true }).check();
@@ -54,8 +55,15 @@ test('an expense goes all the way: submitted → approved → paid → audit log
   await expect(order.getByText('Paulius Jankauskas')).toBeVisible();
   await shotOf(order, '14_payment');
   await order.getByRole('button', { name: 'Pay €41.50' }).click();
-  await accountant.getByRole('button', { name: 'Send to the bank' }).click();
-  await expect(accountant.getByRole('status', { name: 'Answer of the bank' }).getByText(`#${expenseId}`)).toBeVisible();
+  await expect(accountant).toHaveURL(new RegExp(`^${BANK}/pay/`));
+  await expect(accountant.getByText('€41.50').first()).toBeVisible();
+  await shot(accountant, '14_bank');
+  await accountant.getByRole('button', { name: 'Confirm' }).click();
+  await expect(accountant.getByRole('heading', { name: 'The money is on its way' })).toBeVisible();
+  await expect(accountant.getByText(/Payment no\. BNK-/)).toBeVisible();
+  await shot(accountant, '14_paid_order');
+  await accountant.getByRole('link', { name: 'Back to payments' }).click();
+  await expect(accountant.getByRole('heading', { name: 'Payments' })).toBeVisible();
   await expect(accountant.getByLabel(`Select expense #${expenseId}`, { exact: true })).toHaveCount(0);
 
   // 4. The employee sees the final status

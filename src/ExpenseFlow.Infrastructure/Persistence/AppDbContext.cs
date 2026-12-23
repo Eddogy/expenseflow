@@ -22,6 +22,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider t
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<Receipt> Receipts => Set<Receipt>();
     public DbSet<Approval> Approvals => Set<Approval>();
+    public DbSet<PaymentOrder> PaymentOrders => Set<PaymentOrder>();
     public DbSet<BankTransfer> BankTransfers => Set<BankTransfer>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();

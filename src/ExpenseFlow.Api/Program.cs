@@ -87,6 +87,7 @@ builder.Services.AddOptions<JwtOptions>()
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("The setting ConnectionStrings:DefaultConnection is missing.");
 builder.Services.AddInfrastructure(connectionString);
+builder.Services.AddBank(builder.Configuration); // the test bank, or none: then the company pays with a file
 if (builder.Configuration.GetValue<bool>("Seed:Enabled") && builder.Configuration.GetValue("Seed:Documents", true))
 {
     builder.Services.AddSampleDocuments(); // receipt photos and invoices for the demo expenses

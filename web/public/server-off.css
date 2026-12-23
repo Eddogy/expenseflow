@@ -1,0 +1,124 @@
+/* The look of server-off.html: the same dark desk, light and receipt as in the website. A file of its own, because the
+   security rules of the site forbid styles inside a page. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #0a1712;
+  color: #c9dad1;
+  font: 17px/1.55 'Segoe UI', system-ui, sans-serif;
+}
+
+header,
+main {
+  padding-inline: max(24px, (100% - 1072px) / 2);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 60px;
+  background: #040a07;
+}
+
+header a {
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+header b {
+  color: #3ddc97;
+}
+
+a:focus-visible {
+  outline: 3px solid #3ddc97;
+  outline-offset: 3px;
+}
+
+main {
+  display: grid;
+  gap: 40px;
+  padding-block: 56px;
+}
+
+h1 {
+  max-width: 12em;
+  margin: 0 0 14px;
+  color: #fff;
+  font-size: clamp(32px, 5vw, 48px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+main div > p {
+  max-width: 52ch;
+  margin: 0;
+}
+
+main .other {
+  margin-top: 28px;
+}
+
+.slip {
+  /* a mask cuts the teeth of torn paper */
+  --cut: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 14px 51% repeat-x, linear-gradient(#000 0 0) top / 100% 51% no-repeat;
+
+  width: min(100%, 300px);
+  padding: 28px 24px 40px;
+  background: #fffefb;
+  color: #1f2b25;
+  font: 15px/1.5 Consolas, 'Liberation Mono', monospace;
+  -webkit-mask: var(--cut);
+  mask: var(--cut);
+  transform: rotate(2deg);
+}
+
+.slip p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.slip .shop {
+  justify-content: center;
+  font-weight: 700;
+}
+
+.slip .total {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.slip hr {
+  margin: 12px 0;
+  border: 0;
+  border-top: 1px dashed #8a968f;
+}
+
+.stamp {
+  display: block;
+  width: fit-content;
+  margin: 20px auto 4px;
+  padding: 1px 12px;
+  border: 3px solid;
+  border-radius: 6px;
+  color: #b5342a;
+  font: 800 24px/1.2 'Segoe UI', sans-serif;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+}
+
+@media (min-width: 860px) {
+  main {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+    gap: 80px;
+    padding-block: 88px;
+  }
+}

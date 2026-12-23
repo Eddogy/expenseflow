@@ -1,0 +1,291 @@
+/* The test bank. Another company, so nothing here looks like ExpenseFlow: blue ink on cool paper, and the fine lines
+   that are engraved on banknotes. */
+
+:root {
+  --ink: #1c2c6e;
+  --ink-dark: #121d4d;
+  --text: #20263d;
+  --muted: #565e7a;
+  --line: #cfd5e6;
+  --page: #e9edf6;
+  --paper: #fdfdff;
+  --chosen: #eef1fb;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 400 1rem/1.5 "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- The top: a strip of banknote lines ---- */
+
+header {
+  background: var(--ink-dark) url("lines.svg") center / auto 100% repeat-x;
+  color: #fff;
+}
+
+.bar,
+main,
+footer {
+  width: min(100% - 2rem, 40rem);
+  margin-inline: auto;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  padding: 1.4rem 0 4.6rem;
+}
+
+.name {
+  margin-right: auto;
+  font: 700 1.35rem/1.2 Georgia, "Times New Roman", serif;
+}
+
+nav {
+  display: flex;
+  gap: 1rem;
+}
+
+nav a {
+  padding: 0.3rem 0;
+  color: #dbe2fb;
+}
+
+nav a[aria-current] {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ---- The payment lies over the strip ---- */
+
+main {
+  flex: 1;
+  margin-top: -3.2rem;
+}
+
+.order {
+  padding: clamp(1.3rem, 5vw, 2.4rem);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgb(18 29 77 / 18%), 0 18px 40px -20px rgb(18 29 77 / 45%);
+}
+
+h1 {
+  margin: 0;
+  color: var(--ink);
+  font: 700 1.55rem/1.2 Georgia, "Times New Roman", serif;
+  text-wrap: balance;
+}
+
+h2 {
+  margin: 2rem 0 0.4rem;
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+
+.total {
+  margin: 0.5rem 0 1.2rem;
+  color: var(--text);
+  font-size: clamp(2.2rem, 9vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+
+code {
+  color: var(--ink);
+  font: 600 0.88rem/1.6 Consolas, monospace;
+  white-space: nowrap;
+}
+
+dl {
+  margin: 0;
+}
+
+dl > div,
+.transfers li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
+}
+
+dt {
+  color: var(--muted);
+}
+
+dd {
+  margin: 0;
+  text-align: right;
+}
+
+.transfers {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.transfers b {
+  white-space: nowrap;
+}
+
+/* ---- What the bank will do ---- */
+
+fieldset {
+  margin: 2rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+fieldset p {
+  margin: 0.2rem 0 0.9rem;
+  color: var(--muted);
+}
+
+.choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 0.8rem;
+  align-items: center;
+  margin-top: -1px;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+}
+
+.choice:has(:checked) {
+  z-index: 1;
+  border-color: var(--ink);
+  background: var(--chosen);
+}
+
+.choice:has(:focus-visible) {
+  z-index: 2;
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.choice input {
+  position: relative; /* above the label, so the circle itself can be pressed too */
+  z-index: 1;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  outline: 0;
+  accent-color: var(--ink);
+}
+
+.choice label {
+  font-weight: 600;
+}
+
+/* The whole row can be pressed */
+.choice label::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  cursor: pointer;
+}
+
+.choice small {
+  grid-column: 2 / -1;
+}
+
+/* ---- Buttons ---- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1.6rem;
+}
+
+.button {
+  display: inline-block;
+  min-height: 3rem;
+  padding: 0.7rem 1.6rem;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--ink-dark);
+}
+
+.quiet {
+  background: transparent;
+  color: var(--ink);
+}
+
+.quiet:hover {
+  background: var(--chosen);
+}
+
+:is(a, .button):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+header a:focus-visible {
+  outline-color: #fff;
+}
+
+footer {
+  padding: 1.4rem 0 2rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+footer p {
+  margin: 0;
+}
+
+@media (max-width: 30rem) {
+  .actions .button {
+    flex: 1 1 100%;
+  }
+
+  /* The codes go under the name, so that the name keeps its line */
+  .choice code {
+    grid-area: 3 / 2 / 4 / -1;
+  }
+}

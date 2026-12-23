@@ -359,73 +359,104 @@ internal static class Json
     };
 }
 
-/// <summary>Paying through the simulated bank: the bank gives the number, an outdated version is skipped.</summary>
+/// <summary>Paying through the bank: from the button of the accountant to the number on the expense.</summary>
 [Collection(ApiCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class BankPaymentApiTests(ApiFactory factory)
 {
+    private const string Orders = "/api/v1/payments/orders";
+
+    private static StartPaymentRequest Pay(PaymentItem item) => new(PaymentChannel.Bank, [new PaymentOrderItem(item.Id, item.RowVersion)]);
+
     [Fact]
-    public async Task PayBatch_BankGivesReference_AndStaleVersionIsSkipped()
+    public async Task WholeWay_StartedConfirmedAndPaid()
     {
         var accountant = await factory.LoginBrowserAsync("gabija.zukauskiene@logitera.lt");
-        var queue = await accountant.GetFromJsonAsync<List<PaymentItem>>("/api/v1/payments", Json.Options);
-        Assert.NotNull(queue);
-        // The last two (the newest), so that they do not meet other tests that take the first ones
-        var payable = queue.Where(p => p.CanPay).TakeLast(2).ToList();
-        Assert.Equal(2, payable.Count);
-        var (good, stale) = (payable[0], payable[1]);
+        var item = (await QueueAsync(accountant))[^1]; // the newest, so that it does not meet other tests that take the first ones
 
-        var response = await accountant.PostAsJsonAsync("/api/v1/payments/batch", new BatchPaymentRequest(
-        [
-            new BatchPaymentItem(good.Id, good.RowVersion),
-            new BatchPaymentItem(stale.Id, [0, 0, 0, 0, 0, 0, 0, 1]), // an old version: somebody has just changed it
-        ]), Json.Options);
+        var started = await accountant.PostAsJsonAsync(Orders, Pay(item), Json.Options);
+        Assert.Equal(HttpStatusCode.Created, started.StatusCode);
+        var order = await started.Content.ReadFromJsonAsync<PaymentOrderDto>(Json.Options);
+        Assert.NotNull(order!.ConfirmUrl);
+        Assert.DoesNotContain(await QueueAsync(accountant), p => p.Id == item.Id);
+        var waiting = await accountant.GetFromJsonAsync<ExpenseDetailsDto>($"/api/v1/expenses/{item.Id}", Json.Options);
+        Assert.Equal(order.Id, waiting!.OpenPaymentOrderId);
+        Assert.False(waiting.Permissions.CanPay);
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var result = await response.Content.ReadFromJsonAsync<BatchPaymentResult>(Json.Options);
-        Assert.NotNull(result);
-        Assert.Equal(1, result.PaidCount);
-        var paid = Assert.Single(result.Lines, l => l.Paid);
+        await factory.Bank.PressAsync(order.ConfirmUrl, "Confirm");
+        var check = await accountant.PostAsync($"{Orders}/{order.Id}/check", null);
+        var finished = await check.Content.ReadFromJsonAsync<PaymentOrderDto>(Json.Options);
+
+        Assert.Equal(PaymentOrderStatus.Finished, finished!.Status);
+        var paid = await accountant.GetFromJsonAsync<ExpenseDetailsDto>($"/api/v1/expenses/{item.Id}", Json.Options);
+        Assert.Equal(ExpenseStatus.Paid, paid!.Status);
         Assert.StartsWith("BNK-", paid.PaymentReference); // the bank gave the number, not a person
-        Assert.False(Assert.Single(result.Lines, l => !l.Paid).Paid);
-
-        var details = await accountant.GetFromJsonAsync<ExpenseDetailsDto>($"/api/v1/expenses/{good.Id}", Json.Options);
-        Assert.Equal(ExpenseStatus.Paid, details!.Status);
-        Assert.Equal(paid.PaymentReference, details.PaymentReference);
-        var untouched = await accountant.GetFromJsonAsync<ExpenseDetailsDto>($"/api/v1/expenses/{stale.Id}", Json.Options);
-        Assert.Equal(ExpenseStatus.Approved, untouched!.Status); // the outdated version is not paid
     }
 
     [Fact]
-    public async Task PayBatch_TwoAccountantsAtTheSameTime_MoneyLeavesOnce()
+    public async Task SixClicksAtTheSameTime_OneOrder()
     {
         var first = await factory.LoginBrowserAsync("gabija.zukauskiene@logitera.lt");
         var second = await factory.LoginBrowserAsync("gabija.zukauskiene@logitera.lt");
-        var queue = await first.GetFromJsonAsync<List<PaymentItem>>("/api/v1/payments", Json.Options);
-        // Not the first or the last two: other tests use those
-        var item = queue!.Where(p => p.CanPay).SkipLast(2).Last();
-        var request = new BatchPaymentRequest([new BatchPaymentItem(item.Id, item.RowVersion)]);
+        var item = (await QueueAsync(first))[^2]; // not the one the test above pays
 
         var responses = await Task.WhenAll(Enumerable.Range(0, 6).Select(i =>
-            (i % 2 == 0 ? first : second).PostAsJsonAsync("/api/v1/payments/batch", request, Json.Options)));
+            (i % 2 == 0 ? first : second).PostAsJsonAsync(Orders, Pay(item), Json.Options)));
 
-        Assert.All(responses, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.Created);
+        Assert.All(responses.Where(r => r.StatusCode != HttpStatusCode.Created), // "somebody was faster" or "already sent"
+            r => Assert.True(r.StatusCode is HttpStatusCode.Conflict or HttpStatusCode.BadRequest, r.StatusCode.ToString()));
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var transfer = Assert.Single(await db.BankTransfers.Where(t => t.ExpenseId == item.Id).ToListAsync(TestContext.Current.CancellationToken));
-        Assert.Equal(BankTransferStatus.Accepted, transfer.Status);
-        var expense = await db.Expenses.SingleAsync(e => e.Id == item.Id, TestContext.Current.CancellationToken);
-        Assert.Equal(transfer.Reference, expense.PaymentReference);
-        Assert.Equal(ExpenseStatus.Paid, expense.Status);
+        // Another test may have cancelled an order with the same expense, so only the open ones are counted
+        var transfer = Assert.Single(await db.BankTransfers.Where(t => t.ExpenseId == item.Id && t.Status == BankTransferStatus.Sent)
+            .ToListAsync(TestContext.Current.CancellationToken));
+
+        // Cancelled, so that the expense comes back and other tests can use it. Several people press this at once too
+        var cancelled = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => first.PostAsync($"{Orders}/{transfer.PaymentOrderId}/cancel", null)));
+        Assert.Contains(cancelled, r => r.StatusCode == HttpStatusCode.OK);
+        Assert.DoesNotContain(cancelled, r => (int)r.StatusCode >= 500);
+        Assert.Contains(await QueueAsync(first), p => p.Id == item.Id);
     }
 
     [Fact]
-    public async Task PayBatch_AsEmployee_Returns403()
+    public async Task File_IsForTheAccountantOnly()
     {
-        var worker = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
+        var accountant = await factory.LoginBrowserAsync("gabija.zukauskiene@logitera.lt");
+        var item = (await QueueAsync(accountant))[^3];
+        var started = await accountant.PostAsJsonAsync(Orders, Pay(item) with { Channel = PaymentChannel.File }, Json.Options);
+        var order = await started.Content.ReadFromJsonAsync<PaymentOrderDto>(Json.Options);
 
-        var response = await worker.PostAsJsonAsync("/api/v1/payments/batch", new BatchPaymentRequest([new BatchPaymentItem(1, [1])]), Json.Options);
+        var file = await accountant.GetAsync($"{Orders}/{order!.Id}/file");
+        Assert.Equal("application/xml", file.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("pain.001.001.09", await file.Content.ReadAsStringAsync());
 
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        var director = await factory.LoginBrowserAsync("tomas.kazlauskas@logitera.lt");
+        Assert.Equal(HttpStatusCode.Forbidden, (await director.GetAsync($"{Orders}/{order.Id}/file")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await director.GetAsync($"{Orders}/{order.Id}")).StatusCode); // it is not the director's
+        await accountant.PostAsync($"{Orders}/{order.Id}/cancel", null);
     }
+
+    [Theory]
+    [InlineData("paulius.jankauskas@logitera.lt")] // an employee
+    [InlineData("egle.petrauskiene@logitera.lt")]  // a manager who is not the director
+    [InlineData("lukas.butkus@logitera.lt")]       // the administrator
+    public async Task OtherRoles_GetNothing(string email)
+    {
+        var person = await factory.LoginBrowserAsync(email);
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await person.GetAsync(Orders)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await person.GetAsync($"{Orders}/1")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await person.GetAsync($"{Orders}/1/file")).StatusCode);
+        foreach (var action in (string[])["check", "cancel", "paid"])
+        {
+            Assert.Equal(HttpStatusCode.Forbidden, (await person.PostAsync($"{Orders}/1/{action}", null)).StatusCode);
+        }
+
+        var start = await person.PostAsJsonAsync(Orders, new StartPaymentRequest(PaymentChannel.Bank, [new PaymentOrderItem(1, [1])]), Json.Options);
+        Assert.Equal(HttpStatusCode.Forbidden, start.StatusCode);
+    }
+
+    private static async Task<List<PaymentItem>> QueueAsync(HttpClient client) =>
+        [.. (await client.GetFromJsonAsync<List<PaymentItem>>("/api/v1/payments", Json.Options))!.Where(p => p.CanPay).OrderBy(p => p.Id)];
 }
