@@ -28,9 +28,9 @@ public sealed class ExpensesController(IExpenseService expenses, IExpenseQuerySe
         CancellationToken ct = default) =>
         await expenses.ListMineAsync(new ExpenseFilter(status, projectId, from, to, page, pageSize), ct);
 
-    /// <summary>All expenses, with data from four tables. Accountant and administrator only.</summary>
+    /// <summary>All expenses, with data from four tables. Accountant only.</summary>
     [HttpGet("all")]
-    [Authorize(Roles = AppRoles.CatalogViewers)]
+    [Authorize(Roles = AppRoles.Accountant)]
     public async Task<AllExpensesPage> GetAll([FromQuery] AllExpensesFilter filter, CancellationToken ct) =>
         await allExpenses.ListAllAsync(filter, ct);
 

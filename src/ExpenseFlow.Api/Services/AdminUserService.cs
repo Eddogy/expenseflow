@@ -107,7 +107,7 @@ public sealed class AdminUserService(
             await db.Employees.AnyAsync(e => e.ManagerId == employee.Id && e.IsActive, ct))
         {
             throw new BusinessRuleException(
-                "This employee manages other people. First give them another manager on the \"Employees\" page.", "roles");
+                "This employee manages other people. First give them another manager on the \"People\" page.", "roles");
         }
 
         var toRemove = current.Except(requested).ToList();

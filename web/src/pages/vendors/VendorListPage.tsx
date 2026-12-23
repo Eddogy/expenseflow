@@ -11,11 +11,11 @@ import { Icon } from '../../components/Icon.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { Pagination } from '../../components/Pagination.tsx';
 import { CatalogFilters } from '../../features/catalog/CatalogFilters.tsx';
-import { useRole } from '../../auth/useAuth.ts';
+import { CatalogTabs } from '../../features/catalog/CatalogTabs.tsx';
 import { categoryLabel } from '../../lib/labels.ts';
 import { DEFAULT_PAGE_SIZE, useCatalogList } from '../../lib/useCatalogList.ts';
 
-// The list of vendors with a search and pages; only the accountant creates and changes them.
+// The list of vendors with a search and pages (accountant only).
 
 // Searched in: name, VAT code, company code and city
 const matches = (v: Vendor, text: string) =>
@@ -25,25 +25,24 @@ export function VendorListPage() {
   const { t } = useTranslation();
   const query = useQuery(vendorsQuery());
   const list = useCatalogList(query.data ?? [], matches);
-  const canEdit = useRole() === 'Accountant'; // the administrator can only look at vendors
 
   return (
     <>
       <PageHeader
-        title={t('Vendors')}
+        title={t('Lists')}
+        docTitle={t('Vendors')}
         subtitle={list.total === list.all ? t('{{all}} in total', { all: list.all }) : t('{{all}} in total, {{total}} shown', { all: list.all, total: list.total })}
         actions={
           <>
             <CatalogFilters search={list.search} show={list.show} placeholder={t('Name, VAT number, company code or city')} onSearch={list.setSearch} onShow={list.setShow} />
-            {canEdit && (
-              <Link to="/vendors/new" className="button button-main">
+            <Link to="/vendors/new" className="button button-main">
               <Icon name="plus" /> {t('New vendor')}
             </Link>
-          )}
           </>
         }
       />
 
+      <CatalogTabs />
       {query.isPending && <Loading />}
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
 

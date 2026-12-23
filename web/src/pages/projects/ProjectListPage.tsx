@@ -11,8 +11,8 @@ import { Icon } from '../../components/Icon.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { Pagination } from '../../components/Pagination.tsx';
 import { CatalogFilters } from '../../features/catalog/CatalogFilters.tsx';
+import { CatalogTabs } from '../../features/catalog/CatalogTabs.tsx';
 import { BudgetLeft } from '../../features/projects/BudgetLeft.tsx';
-import { useRole } from '../../auth/useAuth.ts';
 import { formatDate, formatMoney } from '../../lib/format.ts';
 import { DEFAULT_PAGE_SIZE, useCatalogList } from '../../lib/useCatalogList.ts';
 
@@ -26,25 +26,24 @@ export function ProjectListPage() {
   // The projects come from the server (TanStack Query); the database calculates the used part of the budget
   const query = useQuery(projectsQuery());
   const list = useCatalogList(query.data ?? [], matches);
-  const canEdit = useRole() === 'Accountant'; // the administrator can only look at projects
 
   return (
     <>
       <PageHeader
-        title={t('Projects')}
+        title={t('Lists')}
+        docTitle={t('Projects')}
         subtitle={list.total === list.all ? t('{{all}} in total', { all: list.all }) : t('{{all}} in total, {{total}} shown', { all: list.all, total: list.total })}
         actions={
           <>
             <CatalogFilters search={list.search} show={list.show} placeholder={t('Code, name, client or manager')} onSearch={list.setSearch} onShow={list.setShow} />
-            {canEdit && (
-              <Link to="/projects/new" className="button button-main">
-                <Icon name="plus" /> {t('New project')}
-              </Link>
-            )}
+            <Link to="/projects/new" className="button button-main">
+              <Icon name="plus" /> {t('New project')}
+            </Link>
           </>
         }
       />
 
+      <CatalogTabs />
       {query.isPending && <Loading />}
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
 

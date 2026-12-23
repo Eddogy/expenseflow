@@ -16,8 +16,5 @@ public static class AppRoles
     /// <summary>A user without a role (waiting for the administrator) cannot do these actions.</summary>
     public const string AnyRole = Employee + "," + Manager + "," + Accountant + "," + Administrator;
 
-    /// <summary>Vendors, projects and all expenses are visible to the accountant (who manages them) and the administrator (who only looks).</summary>
-    public const string CatalogViewers = Accountant + "," + Administrator;
-
     public static readonly string[] All = [Employee, Manager, Accountant, Administrator];
 }

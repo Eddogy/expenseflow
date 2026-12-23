@@ -4,7 +4,7 @@ import { dashboardQuery } from '../api/queries.ts';
 import type { Dashboard } from '../api/types.ts';
 import { ErrorNotice, Loading } from '../components/Feedback.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
-import { AccountsDesk, ApprovalsDesk, OwnDesk, PaymentsDesk } from '../features/home/desks.tsx';
+import { AccountsDesk, ApprovalsDesk, OwnDesk, PaymentsDesk, PeopleDesk } from '../features/home/desks.tsx';
 import { OwnMoney } from '../features/home/OwnMoney.tsx';
 import { RecentChanges } from '../features/home/RecentChanges.tsx';
 import { SpentMonths } from '../features/home/SpentMonths.tsx';
@@ -31,11 +31,11 @@ function HomeView({ dashboard }: { dashboard: Dashboard }) {
   const work = [
     { Desk: ApprovalsDesk, count: counts.approvals, to: '/approvals', label: t('Approvals: {{count}}', { count: counts.approvals }) },
     { Desk: PaymentsDesk, count: counts.payments, to: '/payments', label: t('Payments: {{count}}', { count: counts.payments }) },
-    { Desk: AccountsDesk, count: counts.pendingAccounts, to: '/admin/users', label: t('New accounts: {{count}}', { count: counts.pendingAccounts }) },
+    { Desk: AccountsDesk, count: counts.pendingAccounts, to: '/employees', label: t('New accounts: {{count}}', { count: counts.pendingAccounts }) },
   ].filter((w) => w.count > 0);
-  const Desk = work[0]?.Desk ?? OwnDesk;
+  const Desk = work[0]?.Desk ?? (admin !== null ? PeopleDesk : OwnDesk);
   const also = work.slice(1);
-  if (work.length > 0 && counts.toFix > 0) also.push({ Desk: OwnDesk, count: counts.toFix, to: '/expenses?status=Rejected', label: t('To correct: {{count}}', { count: counts.toFix }) });
+  if (Desk !== OwnDesk && counts.toFix > 0) also.push({ Desk: OwnDesk, count: counts.toFix, to: '/expenses?status=Rejected', label: t('To correct: {{count}}', { count: counts.toFix }) });
 
   return (
     <div className={animate ? 'home is-first' : 'home'}>

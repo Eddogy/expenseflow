@@ -27,12 +27,11 @@ public sealed class MeController(IMyDataService myData) : ApiControllerBase
     public async Task<MyDataDto> Data(CancellationToken ct) => await myData.GetAsync(ct);
 }
 
-/// <summary>The audit log, read only (accountant and administrator).</summary>
+/// <summary>The audit log, read only (administrator). It also has the actions of accountants, so they do not check themselves.</summary>
 [Route("api/v1/audit")]
-[Authorize(Roles = AppRoles.CatalogViewers)]
+[Authorize(Roles = AppRoles.Administrator)]
 public sealed class AuditController(IAuditQueryService audit) : ApiControllerBase
 {
-
     /// <summary>Users who have entries (for the list of the filter).</summary>
     [HttpGet("users")]
     public async Task<IReadOnlyList<AuditUserDto>> Users(CancellationToken ct) => await audit.UsersAsync(ct);

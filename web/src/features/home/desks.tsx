@@ -97,7 +97,7 @@ export function PaymentsDesk({ dashboard, also }: RoleDeskProps) {
 /** The administrator: people who registered and cannot sign in yet. */
 export function AccountsDesk({ dashboard, also }: RoleDeskProps) {
   const { t } = useTranslation();
-  const pending = dashboard.attention.filter((item) => item.to === '/admin/users');
+  const pending = dashboard.attention.filter((item) => item.key.startsWith('u'));
   return (
     <Desk
       title={t('{{count}} new accounts to activate', { count: dashboard.counts.pendingAccounts })}
@@ -106,9 +106,31 @@ export function AccountsDesk({ dashboard, also }: RoleDeskProps) {
           {t('Hello, {{name}}.', { name: greetingName(dashboard.displayName) })} {t('These people have registered and cannot sign in yet.')}
         </>
       }
-      action={{ to: '/admin/users', label: t('Activate accounts') }}
+      action={{ to: pending.length === 1 && pending[0] ? pending[0].to : '/employees', label: t('Activate accounts') }}
       also={also}
       slips={pending.map((item) => ({ key: item.key, to: item.to, shop: item.label.split('@')[0] ?? item.label, line: item.note, amount: null }))}
+    />
+  );
+}
+
+/** The administrator when no account waits: can everybody sign in? */
+export function PeopleDesk({ dashboard, also }: RoleDeskProps) {
+  const { t } = useTranslation();
+  const people = dashboard.admin?.activeEmployees ?? 0;
+  const missing = dashboard.admin?.withoutAccount ?? 0;
+  return (
+    <Desk
+      title={missing > 0 ? t('{{count}} people have no account yet', { count: missing }) : t('Everyone can sign in')}
+      text={
+        <>
+          {t('Hello, {{name}}.', { name: greetingName(dashboard.displayName) })}{' '}
+          {missing > 0
+            ? t('They register with their work email, and then you give them their rights.')
+            : t('{{count}} people work here, and no new account is waiting.', { count: people })}
+        </>
+      }
+      action={{ to: '/employees', label: t('Open the list of people') }}
+      also={also}
     />
   );
 }

@@ -15,7 +15,7 @@ public sealed class ExpenseQueryService(IAppDbContext db, ICurrentUser currentUs
 
     public async Task<AllExpensesPage> ListAllAsync(AllExpensesFilter filter, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant, AppRoles.Administrator);
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant);
         // Explicit joins: each becomes an SQL INNER JOIN
         var query =
             from e in db.Expenses.AsNoTracking()

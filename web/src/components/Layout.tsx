@@ -19,6 +19,7 @@ import { UserMenu } from './UserMenu.tsx';
 
 interface MenuItem {
   to: string; // address
+  twin?: string; // the second page of the same item, changed by tabs
   label: TextKey; // label
   icon: IconName; // icon (shown only in the slide-out menu on a phone)
   roles: readonly Role[]; // which roles see this item
@@ -31,7 +32,6 @@ interface MenuGroup {
 }
 
 const ALL: readonly Role[] = ['Employee', 'Manager', 'Accountant', 'Administrator'];
-// Only the accountant changes financial data, the administrator can only look; "My expenses" is for everyone.
 
 // Menu items with their roles: people see only their own. This is only a convenience, the API checks the access.
 const menu: readonly MenuGroup[] = [
@@ -55,20 +55,18 @@ const menu: readonly MenuGroup[] = [
     id: 'finance',
     title: 'Finance',
     items: [
-      { to: '/all-expenses', label: 'All expenses', icon: 'table', roles: ['Accountant', 'Administrator'] },
+      { to: '/all-expenses', label: 'All expenses', icon: 'table', roles: ['Accountant'] },
       { to: '/payments', label: 'Payments', icon: 'wallet', roles: ['Accountant', 'Manager'] },
       { to: '/reports/monthly', label: 'Monthly report', icon: 'calendar', roles: ['Accountant'] },
-      { to: '/vendors', label: 'Vendors', icon: 'store', roles: ['Accountant', 'Administrator'] },
-      { to: '/projects', label: 'Projects', icon: 'folder', roles: ['Accountant', 'Administrator'] },
+      { to: '/vendors', twin: '/projects', label: 'Lists', icon: 'folder', roles: ['Accountant'] },
     ],
   },
   {
     id: 'administration',
     title: 'Administration',
     items: [
-      { to: '/employees', label: 'Employees', icon: 'users', roles: ['Administrator'] },
-      { to: '/admin/users', label: 'Accounts', icon: 'shield', roles: ['Administrator'] },
-      { to: '/admin/audit', label: 'Audit', icon: 'history', roles: ['Accountant', 'Administrator'] },
+      { to: '/employees', label: 'People', icon: 'users', roles: ['Administrator'] },
+      { to: '/admin/audit', label: 'Audit', icon: 'history', roles: ['Administrator'] },
     ],
   },
 ];
@@ -229,7 +227,7 @@ export function Layout() {
               <div className="nav-items">
                 {group.items.map((item) => (
                   // end: "/" and "/expenses" are active only on an exact match (otherwise somebody else's expense would highlight "My expenses")
-                  <NavLink key={item.to} to={item.to} end={item.to === '/' || item.to === '/expenses'} className="menu-link" onClick={close} viewTransition>
+                  <NavLink key={item.to} to={item.twin && pathname.startsWith(item.twin) ? item.twin : item.to} end={item.to === '/' || item.to === '/expenses'} className="menu-link" onClick={close} viewTransition>
                     <span className="nav-mark" aria-hidden="true" />
                     <Icon name={item.icon} />
                     <span>{t(item.label)}</span>

@@ -101,7 +101,8 @@ public class DashboardAndAuditTests
         var dashboard = await w.DashboardService().GetAsync(CancellationToken.None);
 
         Assert.NotNull(dashboard.Admin);
-        Assert.True(dashboard.Admin.TotalEmployees >= 7);
+        Assert.True(dashboard.Admin.ActiveEmployees >= 7);
+        Assert.InRange(dashboard.Admin.WithoutAccount, 0, dashboard.Admin.ActiveEmployees);
         Assert.Null(dashboard.Manager);
     }
 
@@ -126,11 +127,14 @@ public class DashboardAndAuditTests
 
     // ---- Audit log ----
 
-    [Fact]
-    public async Task Audit_Employee_Forbidden()
+    [Theory]
+    [InlineData(AppRoles.Employee)]
+    [InlineData(AppRoles.Manager)]
+    [InlineData(AppRoles.Accountant)] // the log has the accountant's own payments, so somebody else reads it
+    public async Task Audit_EveryoneButTheAdministrator_IsForbidden(string role)
     {
         using var w = new TestWorld();
-        w.LoginAs(w.Worker, AppRoles.Employee);
+        w.LoginAs(w.Worker, role);
         await Assert.ThrowsAsync<ForbiddenException>(() =>
             w.AuditQueryService().ListAsync(new AuditFilter(null, null, null, null), CancellationToken.None));
     }
@@ -144,7 +148,7 @@ public class DashboardAndAuditTests
         w.Audit.Add(AuditActions.ExpenseApproved, "Expense", "2", "Pateikta → Patvirtinta");
         w.Db.SaveChanges();
 
-        w.LoginAs(w.Accountant, AppRoles.Accountant);
+        w.LoginAs(w.Admin, AppRoles.Administrator);
         var byAction = await w.AuditQueryService().ListAsync(new AuditFilter(null, null, null, AuditActions.ExpenseApproved), CancellationToken.None);
         var today = await w.AuditQueryService().ListAsync(new AuditFilter(TestWorld.Today, TestWorld.Today, null, null), CancellationToken.None);
         var otherDay = await w.AuditQueryService().ListAsync(new AuditFilter(TestWorld.Today.AddDays(1), null, null, null), CancellationToken.None);

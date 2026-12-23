@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rightsOf, rolesFor, sameRights } from './roles.ts';
+import { rightsOf, rolesFor, sameRights } from './rights.ts';
 
 describe('account rights', () => {
   it('reads the rights from the role list', () => {

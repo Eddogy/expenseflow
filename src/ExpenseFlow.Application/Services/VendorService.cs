@@ -16,13 +16,13 @@ public interface IVendorService
 /// • codes of a Lithuanian vendor (VAT code LT…) are checked strictly, foreign ones more loosely;
 /// • the VAT code is unique (409 if it already exists);
 /// • a vendor with expenses cannot be deleted, only made inactive (409), so that old expenses keep their history.
-/// Only an accountant changes vendors; an administrator may look.
+/// Only for the accountant: an administrator manages people and has no work with vendors (least privilege).
 /// </summary>
 public sealed class VendorService(IAppDbContext db, ICurrentUser currentUser) : IVendorService
 {
     public async Task<IReadOnlyList<VendorDto>> ListAsync(bool? active, string? search, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant, AppRoles.Administrator); // the administrator only looks
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant);
         // AsNoTracking: we read only to show, so EF does not have to track changes (faster)
         var query = db.Vendors.AsNoTracking();
         if (active is { } isActive)
@@ -46,13 +46,13 @@ public sealed class VendorService(IAppDbContext db, ICurrentUser currentUser) : 
 
     public async Task<VendorDto> GetAsync(int id, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant, AppRoles.Administrator);
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant);
         return await FindAsync(id, ct);
     }
 
     public async Task<VendorDto> CreateAsync(VendorRequest request, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant); // only the accountant can change it
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant);
         var vendor = new Vendor();
         await ApplyAsync(vendor, request, ct);
         db.Vendors.Add(vendor);
@@ -62,7 +62,7 @@ public sealed class VendorService(IAppDbContext db, ICurrentUser currentUser) : 
 
     public async Task<VendorDto> UpdateAsync(int id, VendorRequest request, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant); // only the accountant can change it
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant);
         var vendor = await db.Vendors.FirstOrDefaultAsync(v => v.Id == id, ct)
             ?? throw new NotFoundException("Vendor not found.");
         await ApplyAsync(vendor, request, ct);

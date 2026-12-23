@@ -50,6 +50,21 @@ public sealed class ApiSecurityTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.NotFound, (await signedIn.GetAsync(url)).StatusCode);
     }
 
+    [Theory] // each role reaches only what its work needs, also when the address is typed by hand
+    [InlineData("lukas.butkus@logitera.lt", "/api/v1/vendors", "/api/v1/projects", "/api/v1/expenses/all", "/api/v1/payments", "/api/v1/approvals")]
+    [InlineData("gabija.zukauskiene@logitera.lt", "/api/v1/audit", "/api/v1/audit/users", "/api/v1/employees", "/api/v1/admin/users")]
+    [InlineData("egle.petrauskiene@logitera.lt", "/api/v1/vendors", "/api/v1/projects", "/api/v1/expenses/all", "/api/v1/audit", "/api/v1/employees")]
+    [InlineData("paulius.jankauskas@logitera.lt", "/api/v1/vendors", "/api/v1/expenses/all", "/api/v1/payments", "/api/v1/approvals", "/api/v1/audit", "/api/v1/admin/users")]
+    public async Task AnotherRolesData_IsForbidden(string email, params string[] addresses)
+    {
+        var client = await factory.LoginBrowserAsync(email);
+
+        foreach (var address in addresses)
+        {
+            Assert.Equal((address, HttpStatusCode.Forbidden), (address, (await client.GetAsync(address)).StatusCode));
+        }
+    }
+
     [Fact]
     public async Task PasswordHash_IsStoredInsteadOfPassword() // the password is not saved as plain text anywhere
     {

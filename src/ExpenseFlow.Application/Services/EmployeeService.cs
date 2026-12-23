@@ -133,7 +133,8 @@ public sealed class EmployeeService(
             e.ManagerId,
             e.Manager == null ? null : e.Manager.FirstName + " " + e.Manager.LastName,
             e.IdentityUserId != null,
-            db.Expenses.Count(x => x.EmployeeId == e.Id)));
+            db.Expenses.Count(x => x.EmployeeId == e.Id),
+            db.Projects.Count(p => p.ManagerId == e.Id && p.IsActive)));
 
     private async Task ValidateAsync(EmployeeRequest r, Employee? existing, CancellationToken ct)
     {
@@ -178,12 +179,12 @@ public sealed class EmployeeService(
         // Without the "Manager" role nobody could approve the expenses of the team
         if (managerChanged && manager.IdentityUserId is null)
         {
-            throw new BusinessRuleException("The chosen employee has no account yet. The manager right is given on the \"Accounts and roles\" page.", "managerId");
+            throw new BusinessRuleException("The chosen employee has no account yet. The manager right is given on the page of that person.", "managerId");
         }
 
         if (managerChanged && !await directory.IsInRoleAsync(manager.IdentityUserId!, AppRoles.Manager, ct))
         {
-            throw new BusinessRuleException("The chosen employee does not have the manager right. It is given on the \"Accounts and roles\" page.", "managerId");
+            throw new BusinessRuleException("The chosen employee does not have the manager right. It is given on the page of that person.", "managerId");
         }
 
         if (managerChanged && !manager.IsActive)

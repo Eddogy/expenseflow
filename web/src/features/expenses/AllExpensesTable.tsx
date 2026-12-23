@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { ClickableRow } from '../../components/ClickableRow.tsx';
-import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
-import { useRole } from '../../auth/useAuth.ts';
 import { SortableTh } from '../../components/SortableTh.tsx';
 import { StatusBadge } from '../../components/Badges.tsx';
 import { cameFrom } from '../../lib/backTarget.ts';
@@ -17,9 +15,6 @@ export function AllExpensesTable({ items, sort, onSort, showStatus = true }: { i
   const { t } = useTranslation();
   // The current address, so that the expense page knows where to return
   const location = useLocation();
-  // The administrator does not open other people's expenses, so the rows have no links
-  const canOpen = useRole() === 'Accountant';
-  const Row = canOpen ? ClickableRow : PlainRow;
 
   return (
     <div className="table-wrap" role="region" aria-label={t('Table of all expenses')}>
@@ -42,15 +37,11 @@ export function AllExpensesTable({ items, sort, onSort, showStatus = true }: { i
         </thead>
         <tbody>
           {items.map((e) => (
-            <Row key={e.id} to={`/expenses/${e.id}`} state={cameFrom(location)}>
+            <ClickableRow key={e.id} to={`/expenses/${e.id}`} state={cameFrom(location)}>
               <td>
-                {canOpen ? (
-                  <Link to={`/expenses/${e.id}`} state={cameFrom(location)} className="id-link row-link" aria-label={t('Expense #{{id}}', { id: e.id })}>
+                <Link to={`/expenses/${e.id}`} state={cameFrom(location)} className="id-link row-link" aria-label={t('Expense #{{id}}', { id: e.id })}>
                   #{e.id}
                 </Link>
-                ) : (
-                  <span>#{e.id}</span>
-                )}
               </td>
               <td className="nowrap">{formatDate(e.expenseDate)}</td>
               <td className="card-main">
@@ -68,15 +59,10 @@ export function AllExpensesTable({ items, sort, onSort, showStatus = true }: { i
                   <StatusBadge status={e.status} />
                 </td>
               )}
-            </Row>
+            </ClickableRow>
           ))}
         </tbody>
       </table>
     </div>
   );
-}
-
-/** A row without a link (for the administrator). Takes the same parameters as ClickableRow. */
-function PlainRow({ children }: { to?: string; state?: unknown; children: ReactNode }) {
-  return <tr>{children}</tr>;
 }

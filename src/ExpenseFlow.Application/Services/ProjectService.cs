@@ -13,13 +13,13 @@ public interface IProjectService
 /// <summary>
 /// Projects and how much of their budget is used.
 /// Used budget is the sum of approved and paid expenses, added up by the database.
-/// Only an accountant changes projects. A project that has expenses can be deactivated, not deleted (409).
+/// Only for the accountant. A project that has expenses can be deactivated, not deleted (409).
 /// </summary>
 public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser, IUserDirectory directory) : IProjectService
 {
     public async Task<IReadOnlyList<ProjectDto>> ListAsync(bool? active, string? search, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant, AppRoles.Administrator); // the administrator only looks
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant);
         var query = db.Projects.AsNoTracking();
         if (active is { } isActive)
         {
@@ -52,13 +52,13 @@ public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser, I
 
     public async Task<ProjectDto> GetAsync(int id, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant, AppRoles.Administrator);
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant);
         return await FindAsync(id, ct);
     }
 
     public async Task<ProjectDto> CreateAsync(ProjectRequest request, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant); // only the accountant can change it
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant);
         await ValidateAsync(request, existing: null, ct);
         var project = new Project();
         Apply(project, request);
@@ -69,7 +69,7 @@ public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser, I
 
     public async Task<ProjectDto> UpdateAsync(int id, ProjectRequest request, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant); // only the accountant can change it
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant);
         var project = await db.Projects.FirstOrDefaultAsync(p => p.Id == id, ct)
             ?? throw new NotFoundException("Project not found.");
         await ValidateAsync(request, project, ct);
