@@ -1,138 +1,129 @@
 # ExpenseFlow
 
-Darbuotojų išlaidų apskaitos ir tvirtinimo sistema mažai įmonei (20–50 darbuotojų): svetainė, serveris (API) ir
-Android programėlė. Kursinis projektas, Kauno kolegija, Programų sistemos, 2026 m. **Būsena: baigta, versija 2.0.0.**
+[Lietuviškai](README.lt.md)
 
-## About
+Expense tracking and approval for a small company (20–50 people). An employee photographs a receipt, a manager approves it,
+an accountant pays it back and downloads the monthly report. One API, a web app and an Android app.
 
-ExpenseFlow is an expense tracking and approval system for a small company (20–50 people): employees submit expenses
-with receipts, managers approve or reject them, accountants pay and report. A study project at Kauno kolegija, 2026.
+**This is a third-semester coursework project** (Software Systems, Kauno kolegija, autumn 2026).
+**Most of the code was written by AI** (Claude Code). My part was planning the system, deciding how it should behave,
+reviewing the results and testing it as each kind of user.
 
-- **One REST API, two clients:** ASP.NET Core Web API (.NET 10, EF Core, SQL Server), a React + TypeScript web app and
-  an Android app (React Native + Expo) with on-device receipt recognition (ML Kit).
-- **Tests:** xUnit with Testcontainers, Vitest, Jest, and Playwright (run locally).
-- **CI and Docker:** GitHub Actions builds, lints and tests every change; the system runs as three containers.
-- **Run it:** with Docker Desktop, run `paleisk.sh` (macOS/Linux) or `paleisk.ps1` (Windows), then open
-  http://localhost:8080. Exact commands are below; the UI and the rest of this README are in Lithuanian.
-
-## Highlights
-
-- **Business rules live in the domain:** an expense changes state only through its own methods.
-- **Secure by default:** endpoints require sign-in; cookie + CSRF token for the web, JWT for the app; rate-limited login.
-- **No silent overwrites:** approvals use optimistic concurrency (`RowVersion`).
-- **Safe uploads:** file type is checked by content, not by extension.
-- **Tested against a real database:** integration tests start SQL Server in a container.
-
-## Ekranai
-
-| Svetainė: vadovo tvirtinimo eilė | Svetainė: apmokėjimai |
+| Manager: approval queue | Accountant: payments |
 |---|---|
-| ![Tvirtinimo eilė su įspėjimais](docs/screenshots/web-tvirtinimas.png) | ![Apmokėjimų sąrašas](docs/screenshots/web-apmokejimai.png) |
-| **Programėlė: nauja išlaida** | **Programėlė: išlaidos peržiūra** |
-| ![Naujos išlaidos forma telefone](docs/screenshots/android-nauja-islaida.png) | ![Išlaidos duomenys ir eiga telefone](docs/screenshots/android-perziura.png) |
+| ![Approval queue with warnings](docs/screenshots/web-tvirtinimas.png) | ![Expenses waiting for payment](docs/screenshots/web-apmokejimai.png) |
+| **Android: new expense** | **Android: expense details** |
+| ![New expense form on a phone](docs/screenshots/android-nauja-islaida.png) | ![Expense details and history on a phone](docs/screenshots/android-perziura.png) |
 
-Ekranuose – išgalvoti demonstraciniai duomenys.
+The interface is in Lithuanian for now; English is being added in version 3. All people and amounts in the screenshots are made up.
 
-## Kam skirta
+## Try it
 
-Mažose įmonėse išlaidų dokumentai pasimeta, neaišku, kas patvirtinta ir kas jau apmokėta, pasitaiko dvigubų
-kompensacijų. ExpenseFlow visą kelią sutvarko vienoje vietoje:
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and git. Nothing else has to be installed.
 
-- **darbuotojas** užregistruoja išlaidą ir prisega dokumentą (čekį, sąskaitą); telefone čekį nufotografuoja, o
-  programėlė pati atpažįsta sumą, datą ir pardavėją;
-- **vadovas** patvirtina arba atmeta savo skyriaus išlaidas; buhalterės išlaidas tvirtina direktorius;
-- **buhalteris** mato visas išlaidas, pažymi apmokėjimą, sudaro mėnesio ataskaitą (PDF, CSV);
-- **administratorius** tvarko paskyras ir vaidmenis, mato veiksmų žurnalą.
-
-Išlaidos kelias: *Pateikta → Patvirtinta → Apmokėta*, arba *Pateikta → Atmesta → pataisyta → vėl Pateikta*.
-
-## Technologijos
-
-| Dalis | Technologijos |
-|---|---|
-| Serveris | C# 14, .NET 10, ASP.NET Core Web API (`/api/v1`), EF Core 10, SQL Server 2025, ASP.NET Core Identity (svetainei – slapukas, programėlei – JWT), QuestPDF, OpenAPI + Swagger UI ir Scalar |
-| Svetainė | React 19 + TypeScript (Vite), React Router, TanStack Query, React Hook Form, `openapi-fetch`; visi stiliai – viename faile `web/src/site.css` |
-| Programėlė | React Native + Expo (TypeScript), čekio atpažinimas telefone (Google ML Kit) |
-| Testai | xUnit + Testcontainers (tikras SQL Server), Vitest, Jest, Playwright |
-| Paleidimas | Docker (3 konteineriai: `web`, `api`, `db`), Caddy (HTTPS serveryje), GitHub Actions (CI) |
-
-## Kaip paleisti savo kompiuteryje (Windows, macOS, Linux)
-
-Reikia tik **Docker Desktop** ([atsisiųsti](https://www.docker.com/products/docker-desktop/)) ir **git**.
-Programuoti nieko nereikia: .NET, Node.js ir SQL Server veikia konteineriuose.
-
-**1.** Įjunkite Docker Desktop ir palaukite, kol jis pasileis.
-
-**2.** Atsisiųskite projektą ir paleiskite vieną skriptą:
-
-macOS / Linux (Terminal):
 ```bash
 git clone https://github.com/Eddogy/expenseflow.git
 cd expenseflow
-bash paleisk.sh
+bash paleisk.sh                                              # macOS, Linux
+powershell -ExecutionPolicy Bypass -File .\paleisk.ps1       # Windows
 ```
 
-Windows (PowerShell):
-```powershell
-git clone https://github.com/Eddogy/expenseflow.git
-cd expenseflow
-powershell -ExecutionPolicy Bypass -File .\paleisk.ps1
-```
+The script creates random passwords, starts three containers, fills the database with sample data and prints the **demo password**.
+The first start takes 5–10 minutes because the images are downloaded. Later starts take about a minute.
 
-Skriptas pats sukuria failą `.env` su atsitiktiniais slaptažodžiais, paleidžia konteinerius, sukuria duomenų bazę su
-testiniais duomenimis (26 darbuotojai, 28 pardavėjai, 26 projektai, 72 išlaidos) ir parašo **prisijungimo slaptažodį**.
-Pirmas paleidimas trunka 5–10 min. (atsisiunčiami atvaizdai), vėlesni – ~1 min.
+Open **http://localhost:8080** and sign in. Every account uses the password printed by the script
+(it is also in the `.env` file, line `DEMO_PASSWORD`).
 
-**3.** Naršyklėje atidarykite **http://localhost:8080** ir prisijunkite (slaptažodis visoms paskyroms – tas, kurį
-parašė skriptas; jį rasite ir faile `.env`, eilutėje `DEMO_PASSWORD`):
-
-| Vaidmuo | El. paštas | Ką pabandyti |
+| Role | Email | What to look at |
 |---|---|---|
-| Darbuotojas | paulius.jankauskas@expenseflow.lt | „Nauja išlaida“ – užpildyti ir prisegti dokumentą (JPG, PNG, PDF) |
-| Vadovas | egle.petrauskiene@expenseflow.lt | „Tvirtinimas“ – patvirtinti arba atmesti išlaidą |
-| Direktorius | tomas.kazlauskas@expenseflow.lt | tvirtina vadovų ir buhalterės išlaidas |
-| Buhalteris | gabija.zukauskiene@expenseflow.lt | „Visos išlaidos“, „Apmokėjimai“, „Mėnesio ataskaita“ (PDF, CSV) |
-| Administratorius | lukas.butkus@expenseflow.lt | „Darbuotojai“, „Paskyros“, „Auditas“ |
+| Employee | `paulius.jankauskas@expenseflow.lt` | Submit an expense, attach a receipt |
+| Manager | `egle.petrauskiene@expenseflow.lt` | Approve or reject, see the warnings |
+| Accountant | `gabija.zukauskiene@expenseflow.lt` | Pay, monthly report in PDF and CSV |
+| Administrator | `lukas.butkus@expenseflow.lt` | Employees, accounts, audit log |
+| Director | `tomas.kazlauskas@expenseflow.lt` | Approves managers and the accountant |
 
-Taip pat: **http://localhost:8080/swagger** ir **/scalar** – API aprašas, **/api/v1/health** – būklė („Healthy“).
+**The whole path in five steps**
 
-**Sustabdyti:** `docker compose stop` (duomenys lieka). **Vėl paleisti:** tas pats skriptas.
-`docker compose down -v` ištrina duomenų bazę ir prisegtus dokumentus.
+1. Sign in as the employee, choose *Nauja išlaida* (New expense), fill in the form and attach a file from
+   [`docs/sample-receipts`](docs/sample-receipts). Expenses older than 90 days are refused, so if the date on the sample is too old, enter today's.
+2. Sign in as the manager and open *Tvirtinimas* (Approvals). Approve the expense.
+3. Sign in as the accountant and open *Apmokėjimai* (Payments). Select it and pay. The bank is simulated, no money moves.
+4. Open *Mėnesio ataskaita* (Monthly report) and download the PDF.
+5. Sign in as the employee again: the expense is paid and its history shows who did what and when.
 
-**Mac su M procesoriumi (Apple Silicon):** SQL Server išleidžiamas tik x86 procesoriams, todėl Docker Desktop jį
-paleidžia per emuliaciją. Docker Desktop → *Settings → General* turi būti įjungta
-*„Use Rosetta for x86_64/amd64 emulation on Apple Silicon“* (naujose versijose įjungta iš karto), o *Resources* –
-bent 4 GB atminties.
+The API can be explored at http://localhost:8080/swagger and http://localhost:8080/scalar.
 
-## Testai
+**Android:** the app that needs no server is in
+[Releases, v2.1.0](https://github.com/Eddogy/expenseflow/releases/tag/v2.1.0-be-serverio). It keeps its data on the phone.
+The v2.0.0 app was built for a demo server that is now switched off.
 
-```bash
-dotnet test --solution ExpenseFlow.slnx          # serveris: reikia .NET 10 SDK ir veikiančio Docker
-cd web && npm ci && npm test                    # svetainė: reikia Node.js 22.22 ar naujesnio
-cd mobile && npm ci && npm test                 # programėlė
+**Stop:** `docker compose stop`. **Mac with Apple Silicon:** SQL Server has no ARM image, so turn on Rosetta in
+Docker Desktop (*Settings → General*) and give Docker at least 4 GB of memory.
+
+## How it is built
+
+```mermaid
+flowchart LR
+  W["Web app<br/>React, TypeScript"] -->|cookie + CSRF token| A
+  M["Android app<br/>React Native, Expo"] -->|JWT| A
+  A["API<br/>ASP.NET Core, .NET 10"] --> D[("SQL Server 2025")]
+  A --> F["Receipt files"]
+  A --> B["Bank, simulated"]
 ```
 
-Integraciniai serverio testai patys paleidžia laikiną SQL Server konteinerį ir jį ištrina, todėl kūrimo duomenų
-bazės neliečia. Tie patys testai automatiškai vykdomi GitHub Actions kiekvienam pakeitimui (`.github/workflows/ci.yml`).
+| Part | Technology | Why |
+|---|---|---|
+| API | C# 14, ASP.NET Core, EF Core, Identity | One set of rules for both clients |
+| Web | React 19, TypeScript, Vite, TanStack Query | API types are generated from the OpenAPI document, not written by hand |
+| Android | React Native, Expo, ML Kit | The receipt is read on the phone; the photo goes only to the company's own server |
+| Database | SQL Server 2025 | Course requirement |
+| Run and check | Docker Compose, GitHub Actions | The same three containers everywhere |
 
-## Mobilioji programėlė (Android)
+Code worth opening first:
 
-Skiltyje **Releases** yra du APK:
+- [`Expense.cs`](src/ExpenseFlow.Application/Entities/Expense.cs): an expense changes its state only through its own methods, so a rule cannot be skipped.
+- [`ExpenseService.cs`](src/ExpenseFlow.Application/Services/ExpenseService.cs): permissions, duplicate check and audit entry in one transaction.
+- [`PaymentService.cs`](src/ExpenseFlow.Application/Services/PaymentService.cs): who may pay whom, and paying several expenses at once.
+- [`ExpenseForm.tsx`](web/src/features/expenses/ExpenseForm.tsx): the form that shows server errors next to the right field.
 
-- [**v2.1.0-be-serverio**](https://github.com/Eddogy/expenseflow/releases/tag/v2.1.0-be-serverio) – veikia be serverio: duomenys saugomi telefone (AsyncStorage). Kodas – šakoje
-  [`mobilioji-be-serverio`](https://github.com/Eddogy/expenseflow/tree/mobilioji-be-serverio).
-- **v2.0.0** – dirba su serveriu, bet surinktas su demonstraciniu serveriu, kuris jau išjungtas. Norint naudoti su savo
-  serveriu, APK reikia surinkti iš naujo – [`mobile/README.md`](mobile/README.md).
+## Rules and the tests that hold them
 
-## Aplankai
-
-| Aplankas | Kas jame |
+| Rule | Test |
 |---|---|
-| `src/ExpenseFlow.Api/` | Web API: valdikliai, prisijungimas, saugos nustatymai, `Program.cs` |
-| `src/ExpenseFlow.Application/` | Verslo logika: esybės (`Expense` pati saugo savo būsenas), servisai, DTO |
-| `src/ExpenseFlow.Infrastructure/` | EF Core, migracijos, testiniai duomenys, dokumentų saugykla, PDF ir CSV |
-| `tests/ExpenseFlow.Tests/` | xUnit testai (vienetų ir integraciniai) |
-| `web/` | Svetainė (React + TypeScript) |
-| `mobile/` | Android programėlė (React Native + Expo) |
-| `db/` | SQL schema, testiniai duomenys (`seed_data.json`), užklausų su JOIN pavyzdžiai |
-| `deploy/` | Paskelbimas internete: Caddy, `docker-compose.prod.yml`, atsarginės kopijos – [`deploy/README.md`](deploy/README.md) |
+| Nobody approves or pays their own expense | `ExpenseTests.Approve_OwnExpense_Throws`, `PaymentTests.MarkPaid_OwnExpense_Throws` |
+| Whoever approved an expense cannot also pay it | `PaymentTests.MarkPaid_ByTheApprover_Throws` |
+| Two managers approving at the same moment: one succeeds | `ExpenseApiTests.Approve_TwoManagersAtTheSameTime_OnlyOneSucceeds` |
+| The same receipt file cannot be used twice | `ReceiptServiceTests.Add_SameFileTwice_Conflict` |
+| A web page renamed to `.png` is not accepted as a receipt | `ReceiptServiceTests.Add_HtmlRenamedToPng_Throws` |
+| A colleague's expense looks as if it does not exist | `ExpenseReadTests.Get_ColleaguesExpense_IsNotFound` |
+| Input VAT is deductible only with a VAT invoice | `ReportServiceTests.Monthly_DeductibleVat_OnlyForVatInvoices` |
+
+| Tests | Number | Run |
+|---|---|---|
+| Server, unit | 280 | `dotnet test --solution ExpenseFlow.slnx` |
+| Server, against a real SQL Server in a container | 53 | same command, needs Docker |
+| Web | 148 | `cd web && npm ci && npm test` |
+| Android | 63 | `cd mobile && npm ci && npm test` |
+
+With 10,000 expenses in the database every measured request stays inside its limit. The slowest one, the monthly PDF, took
+3.2 s of the allowed 10 s (measured locally, one user).
+
+## What broke and how it was fixed
+
+- **Receipt reading worked in development and failed in the released app.** The release build removes unused code, and it removed parts
+  of ML Kit too. Keep rules fixed it. Since then the release build is tried on a device before it is published.
+- **The accountant's own expenses could never be paid.** The director approves them, and whoever approves may not pay, so nobody was left.
+  Now the director may do both, for the accountant only.
+
+## What is missing
+
+- The bank is simulated and always succeeds. Version 3 adds a test bank that can also refuse, stall and time out.
+- A payment is sent before it is saved. With a simulated bank this is harmless, with a real one it could pay twice. Fixed in version 3.
+- Interface in Lithuanian only, and so are the code comments.
+- No online demo: the server ran on a student credit that has ended.
+- The Android app is signed with a development key. There is no iPhone build.
+
+## Folders
+
+`src/` API, business rules, database · `web/` web app · `mobile/` Android app · `tests/` server tests ·
+`db/` schema and sample data · `deploy/` running it on a server
