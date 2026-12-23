@@ -177,7 +177,7 @@
   max-width: 80%;
   margin: 0 0 0 1.2rem;
   padding: 0.55rem 1.5rem 0.4rem;
-  background: var(--desk);
+  background: var(--night);
   clip-path: polygon(0.8rem 0, calc(100% - 0.8rem) 0, 100% 100%, 0 100%);
   color: var(--mint);
   font: 600 1rem/1.3 var(--mono);
@@ -188,8 +188,8 @@
   gap: 0.35rem;
   min-height: 14rem;
   padding: 1.5rem;
-  background: var(--desk);
-  color: var(--desk-text);
+  background: var(--night);
+  color: var(--night-text);
   overflow-wrap: anywhere;
 }
 
@@ -199,7 +199,7 @@
 
 .folder-body .folder-name {
   color: #fff;
-  font: 800 2.1rem/1 var(--display);
+  font: 600 1.45rem/1.15 var(--font);
 }
 
 .folder-body .folder-foot {
@@ -213,7 +213,7 @@
 
 .folder-foot b {
   color: #fff;
-  font: 800 1.7rem/1 var(--display);
+  font: 600 1.25rem/1.1 var(--font);
 }
 
 /* ============================================================================

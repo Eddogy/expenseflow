@@ -17,15 +17,11 @@
   }
 }
 
-.queue {
-  border-top: 2px solid var(--rule);
-}
-
 .queue-head {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  min-height: 2.9rem;
+  gap: 0.9rem;
+  min-height: 3.2rem;
   padding: 0 1rem 0 0.8rem;
   background: var(--surface);
   color: var(--muted);
@@ -34,6 +30,8 @@
 .queue-head b {
   margin-left: auto;
   color: var(--text-strong);
+  font-family: var(--mono);
+  font-weight: 500;
 }
 
 .queue-list {
@@ -47,8 +45,8 @@
   background: var(--surface);
 }
 
-.queue-item:nth-child(odd) {
-  background: var(--stripe);
+.queue-item + .queue-item {
+  background: var(--dash), var(--surface);
 }
 
 .queue-item > input {
@@ -72,7 +70,7 @@
 }
 
 .queue-item:hover {
-  background: var(--stripe-hover);
+  background: var(--hover);
 }
 
 .queue-what,
@@ -103,12 +101,12 @@
 
 /* The open expense: the row turns dark, as if the paper was taken from the pile and the desk is seen */
 .queue-item.is-active {
-  background: var(--desk-deep);
+  background: var(--night);
   box-shadow: inset 5px 0 0 var(--mint);
 }
 
 .is-active > a {
-  color: var(--desk-text);
+  color: var(--night-text);
 }
 
 .is-active .queue-what {
@@ -226,32 +224,124 @@
 }
 
 /* ============================================================================
-   PAYMENTS: the waiting expenses on the left, the payment order that adds them up on the right
+   PAYMENTS: the waiting expenses on the left, the payment order that adds them up on the right.
+   Both come out of the black part of the page like paper from a till: a slot, and the paper begins inside it.
    ============================================================================ */
+
+.page-head:has(+ .pay) {
+  margin-bottom: 0;
+  padding-bottom: 4.6rem;
+}
+
+.pay {
+  position: relative;
+  margin-top: -2.6rem;
+
+  --slot: linear-gradient(#000, #0a1711);
+  --slot-light: inset 0 1px 2px #000, 0 1px 0 rgb(61 220 151 / 34%), 0 0 26px rgb(61 220 151 / 26%);
+}
+
+.pay-list {
+  position: relative;
+  z-index: 0;
+  filter: drop-shadow(0 1px 1px rgb(6 26 18 / 16%)) drop-shadow(0 10px 18px rgb(6 26 18 / 7%));
+}
+
+.pay-list .table-wrap {
+  filter: none;
+}
+
+.pay-list::before,
+.pay::after {
+  content: '';
+  position: absolute;
+  inset: -6px -12px auto;
+  z-index: -1;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--slot);
+  box-shadow: var(--slot-light);
+}
+
+.pay::after {
+  display: none;
+}
+
+/* The paper is darker where it leaves the slot */
+.pay-list .queue-head,
+.pay-side .slip {
+  background-image: linear-gradient(rgb(5 13 9 / 42%), #0000 16px);
+}
+
+.pay-list .queue-head {
+  padding: 0.4rem 1.5rem 0;
+  -webkit-mask: var(--cut-bottom);
+  -webkit-mask-composite: source-in;
+  mask: var(--cut-bottom);
+  mask-composite: intersect;
+}
+
+@media (max-width: 900px) {
+  .pay-list .queue-head {
+    padding-inline: 1.1rem;
+  }
+
+  /* The total is above the first ticket, so it has notches at the top too */
+  .pay-table.table-cards tbody tr:first-child:not(:last-child) {
+    background: var(--dash), var(--ticket);
+    -webkit-mask: var(--cut-top), var(--cut-bottom);
+    -webkit-mask-composite: source-in;
+    mask: var(--cut-top), var(--cut-bottom);
+    mask-composite: intersect;
+  }
+}
 
 @media (min-width: 1081px) {
   .pay {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 24rem;
+    grid-template-columns: minmax(0, 1fr) 24.5rem;
     align-items: start;
-    gap: 2.5rem;
+    gap: 2.8rem;
+  }
+
+  .pay::after {
+    right: -12px;
+    left: auto;
+    z-index: 0;
+    display: block;
+    width: calc(24.5rem + 24px);
+  }
+
+  .pay-side {
+    position: sticky;
+    top: calc(var(--bar-h) + 1.2rem);
+    z-index: 1;
+    filter: drop-shadow(0 16px 24px rgb(6 26 18 / 24%));
   }
 
   .slip.pay-order {
-    position: sticky;
-    top: calc(var(--bar-h) + 1.2rem);
     display: flex;
     flex-direction: column;
     max-height: calc(100dvh - var(--bar-h) - 2.4rem);
   }
 }
 
-.pay-list {
-  border-top: 2px solid var(--rule);
+/* The paper is printed out of the slot when the page opens */
+@media (prefers-reduced-motion: no-preference) {
+  .pay-list > :not(.empty),
+  .pay-side {
+    animation: paper-out 0.45s steps(12) backwards;
+  }
 }
 
-.pay-list .queue-head {
-  padding: 0 1.1rem;
+@keyframes paper-out {
+  from {
+    clip-path: inset(0 -3rem 100%);
+  }
+
+  to {
+    clip-path: inset(0 -3rem -3rem);
+  }
 }
 
 table.data.pay-table td {
@@ -262,13 +352,21 @@ table.data.pay-table .card-main > :is(p, .warning-list) {
   margin: 0.35rem 0 0;
 }
 
-/* A ticked row is on the order: marked with the same mint as the current menu item of a list */
-table.data tbody tr.is-selected {
-  background: color-mix(in srgb, var(--mint) 24%, var(--surface));
+.pay-table td a.id-link:not(.button) {
+  color: var(--muted);
+  font-weight: 500;
 }
 
-table.data tbody tr.is-selected:nth-child(odd) {
-  background: color-mix(in srgb, var(--mint) 36%, var(--surface));
+/* A ticked ticket is on the order */
+table.data tbody tr.is-selected,
+table.data tbody tr.is-selected:hover {
+  --ticket: color-mix(in srgb, var(--mint) 13%, var(--surface));
+}
+
+@media (min-width: 901px) {
+  table.data tbody tr.is-selected > td:first-child {
+    box-shadow: inset 4px 0 0 var(--mint);
+  }
 }
 
 /* Next to the order there is room for the vendor only on a wide screen */
@@ -293,8 +391,8 @@ table.data tbody tr.is-selected:nth-child(odd) {
 }
 
 .slip.pay-order {
-  padding: 1.8rem 1.6rem 2.4rem;
-  font-size: 0.9rem;
+  padding: 2.1rem 1.7rem 2.6rem;
+  font-size: 0.95rem;
 }
 
 .pay-order-empty {

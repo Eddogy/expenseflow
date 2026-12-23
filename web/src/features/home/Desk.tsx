@@ -5,7 +5,7 @@ import { FlowBackground } from '../../components/FlowBackground.tsx';
 import { cameFrom } from '../../lib/backTarget.ts';
 import { formatAmount } from '../../lib/format.ts';
 
-// The first screen of the home page: a green desk. On the left one sentence about what to do now and one button,
+// The first screen of the home page: a black desk. On the left one sentence about what to do now and one button,
 // on the right the receipts it is about. Every role gets the same desk with its own work on it.
 
 export interface DeskSlip {
@@ -36,7 +36,7 @@ export function Desk({ title, text, action, also = [], slips = [] }: DeskProps) 
   const { t } = useTranslation();
   const location = useLocation(); // the opened page will know where "back" leads
   return (
-    <section className="desk">
+    <section className="desk band night">
       <title>{`${t('Home')} – ExpenseFlow`}</title>
       <FlowBackground />
       <div className="desk-words">
@@ -50,7 +50,7 @@ export function Desk({ title, text, action, also = [], slips = [] }: DeskProps) 
               </Link>
             )}
             {also.map((item) => (
-              <Link key={item.to} to={item.to} className="desk-also">
+              <Link key={item.to} to={item.to} className="button button-second button-large">
                 {item.label}
               </Link>
             ))}

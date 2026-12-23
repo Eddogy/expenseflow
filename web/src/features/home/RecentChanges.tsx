@@ -20,22 +20,24 @@ export function RecentChanges() {
       ) : query.data.items.length === 0 ? (
         <p>{t('Nothing has been changed yet.')}</p>
       ) : (
-        <ul className="ledger">
-          {query.data.items.map((e) => (
-            <li key={e.id} className="ledger-row">
-              <span>
-                {auditActionLabel(e.action)}
-                <small>
-                  {entityTypeLabel(e.entityType)} #{e.entityId}
-                </small>
-              </span>
-              <span className="muted">
-                {e.userEmail ?? t('system')}
-                <small>{formatDateTime(e.occurredAt)}</small>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <div className="paper">
+          <ul className="ledger">
+            {query.data.items.map((e) => (
+              <li key={e.id} className="ledger-row">
+                <span>
+                  {auditActionLabel(e.action)}
+                  <small>
+                    {entityTypeLabel(e.entityType)} #{e.entityId}
+                  </small>
+                </span>
+                <span className="muted">
+                  {e.userEmail ?? t('system')}
+                  <small>{formatDateTime(e.occurredAt)}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       <p className="home-more">
         <Link to="/admin/audit">{t('Open the audit log')}</Link>

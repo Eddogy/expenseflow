@@ -2,12 +2,17 @@ import { useTranslation } from 'react-i18next';
 import type { ExpenseStatus } from '../api/types.ts';
 import { statusLabel } from '../lib/labels.ts';
 import { Icon } from './Icon.tsx';
+import { StatusIcon } from './StatusIcon.tsx';
 
 // A status is always a word too, so that people who do not see colours can tell it.
 
 export function StatusBadge({ status }: { status: ExpenseStatus }) {
-  // The square of ink before the word is drawn in status.css
-  return <span className={`status status-${status.toLowerCase()}`}>{statusLabel(status)}</span>;
+  return (
+    <span className={`status status-${status.toLowerCase()}`}>
+      <StatusIcon status={status} />
+      {statusLabel(status)}
+    </span>
+  );
 }
 
 /** The same status as a stamp on paper. */
