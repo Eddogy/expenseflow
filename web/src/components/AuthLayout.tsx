@@ -60,9 +60,8 @@ export function AuthLayout() {
             <span>{formatAmount(2.15)}</span>
           </p>
           <hr />
-          <p className="slip-center">{t('Thank you for your visit')}</p>
-          <div className="slip-bars" />
           <p className="stamp">{t('APPROVED')}</p>
+          <div className="slip-bars" />
         </div>
       </aside>
 

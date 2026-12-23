@@ -1,15 +1,16 @@
 /* Everything the system says: notes, warnings, errors, an empty list, loading, the message at the bottom, the question before a serious step. */
 
-/* ---- A note on the page (Notice): a coloured slip with a sign ---- */
+/* ---- A note on the page (Notice): a quiet slip with a sign; only a failure is coloured ---- */
 
 .notice {
-  --tone: var(--note);
-  --tone-text: var(--note-text);
+  --tone: var(--hover);
+  --tone-text: var(--text-strong);
 
   display: flex;
   gap: 0.75rem;
   margin: 0 0 1.2rem;
   padding: 0.85rem 1.1rem;
+  border-radius: var(--radius);
   background: var(--tone);
   color: var(--tone-text);
   font-weight: 600;
@@ -22,6 +23,10 @@
 
 .notice .icon {
   margin-top: 0.12em;
+}
+
+.notice-warning .icon {
+  color: var(--warning);
 }
 
 .notice-title {
@@ -43,7 +48,7 @@
   --tone-text: var(--text-strong);
 }
 
-/* ---- Warnings of an expense: words on a strip of sand; a person decides, so they are not red ---- */
+/* ---- Warnings of an expense: a sign and words in a soft ochre; a person decides, so they are not red ---- */
 
 .warning-list {
   display: grid;
@@ -71,10 +76,7 @@
 
 .warning-item,
 .queue-note {
-  padding: 0.2rem 0.6rem 0.25rem 0.45rem;
-  border-radius: 6px;
-  background: var(--note);
-  color: var(--note-text);
+  color: var(--warning);
 }
 
 .warning-icon,
