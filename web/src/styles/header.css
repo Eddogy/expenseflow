@@ -49,7 +49,7 @@
 }
 
 @media (max-width: 1080px) {
-  .page-actions:has(.filters),
+  .page-actions:has(> .filters),
   .page-actions .filters {
     width: 100%;
   }
