@@ -140,14 +140,33 @@
   margin-bottom: 0.9rem;
 }
 
-@media (max-width: 1180px) {
+/* The people stay next to the receipt, the long table of expenses goes under both and takes the whole width */
+@media (max-width: 1400px) {
+  .month-cols {
+    gap: 2.4rem 2.2rem;
+  }
+
+  .month-side {
+    position: static;
+  }
+
+  .month-tables {
+    display: contents;
+  }
+
+  .month-rows {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
   .month-cols {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .month-side {
-    position: static;
-    width: min(100%, 24rem);
+    width: min(100%, 26rem);
+    margin-inline: auto;
   }
 }
 
@@ -172,9 +191,5 @@
   .year-months {
     grid-template-columns: repeat(4, 1fr);
     row-gap: 0.5rem;
-  }
-
-  .month-side {
-    width: 100%;
   }
 }

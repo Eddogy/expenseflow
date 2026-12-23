@@ -53,9 +53,10 @@
 }
 
 .auth-lead {
-  max-width: 42%; /* the receipt lies to the right of it */
+  max-width: 20rem; /* the receipt lies to the right of it */
   margin: 1.6rem 0 0;
   font-size: 1.2rem;
+  text-wrap: pretty;
 }
 
 /* The receipt lies across the lower corner; the part with the stamp and the total stays in sight */
@@ -96,7 +97,7 @@
 
 .auth-card h1 {
   margin-bottom: 1.4rem;
-  font-size: 2.6rem;
+  font-size: clamp(2rem, 2.9vw, 2.25rem); /* one line in either language */
 }
 
 .auth-card h1:has(+ .auth-intro) {
@@ -131,7 +132,14 @@
   font-size: 0.94rem;
 }
 
-/* On a phone the desk is only a strip with the slogan, and the form takes the rest */
+/* The words beside the receipt need a wide column; squeezed between it and the edge they would be a list of single words */
+@media (max-width: 1200px), (max-height: 700px) {
+  .auth-lead {
+    display: none;
+  }
+}
+
+/* No room for the desk: only a low bar with the logo and the floating money stays. The slogan needs space around it, so here it is not shown at all */
 @media (max-width: 900px) {
   .auth-page {
     grid-template-rows: auto 1fr;
@@ -139,32 +147,40 @@
   }
 
   .auth-hero {
-    gap: 1.1rem;
-    padding: 1.1rem 1.2rem 1.3rem;
+    display: block;
+    padding: 0.9rem clamp(1rem, 4vw, 2rem);
   }
 
-  .auth-hero h2 {
-    font-size: clamp(2.1rem, 10vw, 3.4rem);
-  }
-
-  .auth-hero :is(.auth-lead, .auth-receipt, .flow-bg) {
+  .auth-hero :is(.auth-words, .auth-receipt) {
     display: none;
   }
 
+  .auth-hero .flow-bg {
+    -webkit-mask: linear-gradient(90deg, #0000 30%, #000 75%);
+    mask: linear-gradient(90deg, #0000 30%, #000 75%);
+  }
+
+  .auth-hero .flow-drawing {
+    top: calc(50% - 250px); /* the middle, where the signs are, as in the headers of the app */
+  }
+
   .auth-side {
-    padding: 0;
+    padding-inline: clamp(0.8rem, 4vw, 2rem);
   }
 
   .auth-card {
-    align-self: start;
-    max-width: 34rem;
-    margin: 0;
-    padding-top: 1.7rem;
-    border-top: 0;
+    margin-block: clamp(1rem, 5vh, 3rem);
   }
 
-  .auth-footer {
-    padding-inline: 1rem;
+  .auth-card h1 {
+    font-size: clamp(1.7rem, 5.5vw, 2.2rem);
+  }
+}
+
+/* The links and the switches stay in one line on a phone; the version is the first thing nobody needs */
+@media (max-width: 480px) {
+  .auth-version {
+    display: none;
   }
 }
 

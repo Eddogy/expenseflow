@@ -697,6 +697,17 @@
   }
 }
 
+/* 320 px: a smaller name leaves room for the buttons */
+@media (max-width: 340px) {
+  .topbar .logo-text {
+    font-size: 1.05rem;
+  }
+
+  .public-bar .logo-text {
+    display: none;
+  }
+}
+
 /* ============================================================================
    MOVING BETWEEN PAGES (View Transitions): the tab slides to the new place, the page changes quickly
    ============================================================================ */

@@ -50,10 +50,10 @@
 
 :root {
   /* --- Night: the bar, the top of a page, the sign-in. The same in both themes --- */
-  --bar: #030705; /* the menu bar */
-  --night-top: #0d1f18; /* the tab of the current page and the top edge of the black part under it */
-  --night: #08130f;
-  --night-line: #1a2a23;
+  --bar: #040a07; /* the menu bar */
+  --night-top: #0f241b; /* the tab of the current page and the top edge of the black part under it */
+  --night: #0a1712;
+  --night-line: #1b2d25;
   --night-text: #c9dad1;
   --night-muted: #8fa99c;
 
@@ -91,10 +91,10 @@
 .night {
   color-scheme: dark;
 
-  --bg: #050b08;
-  --surface: #0f1a15;
-  --surface-2: #14211b;
-  --hover: #15231c;
+  --bg: #070f0b;
+  --surface: #111d17;
+  --surface-2: #16241d;
+  --hover: #17261f;
   --hover-strong: #20342a;
 
   --text: #d5e3dc;
@@ -123,7 +123,7 @@
 }
 
 :root[data-theme='dark'] {
-  --night: #0a1612; /* a little lighter than the page, so its edge is seen */
+  --night: #0c1a15; /* a little lighter than the page, so its edge is seen */
   --slip: #e9ece6;
   --lift: 0 24px 60px -18px rgb(0 0 0 / 85%);
 }
@@ -148,7 +148,7 @@
   z-index: -1;
   background:
     radial-gradient(38rem 20rem at 76% 78%, rgb(61 220 151 / 11%), #0000 72%),
-    linear-gradient(var(--night-top), var(--night) 62%, #050d0a);
+    linear-gradient(var(--night-top), var(--night) 62%, #07110d);
   pointer-events: none;
 }
 

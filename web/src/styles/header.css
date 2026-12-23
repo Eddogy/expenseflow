@@ -158,6 +158,14 @@
   opacity: 0.62;
 }
 
+/* On a narrow page the words take the whole width, so the money shows only at the right */
+@media (max-width: 900px) {
+  .flow-bg.is-quiet {
+    -webkit-mask: linear-gradient(90deg, #0000 35%, #000 80%);
+    mask: linear-gradient(90deg, #0000 35%, #000 80%);
+  }
+}
+
 .flow-sign {
   position: absolute;
   top: 0;

@@ -18,7 +18,8 @@ interface RoleDeskProps {
   also: Also;
 }
 
-const oldest = (days: readonly string[]) => days.reduce((first, day) => (day < first ? day : first), days[0] ?? '');
+// The date stands in a sentence: the invisible word joiner keeps it from breaking after a hyphen
+const oldest = (days: readonly string[]) => days.reduce((first, day) => (day < first ? day : first), days[0] ?? '').replaceAll('-', '-\u2060');
 
 /** The manager: expenses of the team that wait for a decision. */
 export function ApprovalsDesk({ dashboard, also }: RoleDeskProps) {

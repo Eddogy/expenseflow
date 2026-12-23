@@ -266,7 +266,13 @@
   filter: var(--sheet-drop);
 }
 
+/* The rows look at the width of the whole page part: four short columns fit next to the order too */
+.pay {
+  container: sheet / inline-size;
+}
+
 .pay-list .table-wrap {
+  container: none;
   filter: none;
 }
 
@@ -284,7 +290,7 @@
   mask-composite: intersect;
 }
 
-@media (max-width: 900px) {
+@container sheet (max-width: 880px) {
   .pay-list .queue-head {
     padding-inline: 1.1rem;
   }
