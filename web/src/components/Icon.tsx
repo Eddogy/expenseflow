@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-// All icons are our own SVG (no library). The colour is currentColor, the size comes from the .icon class in site.css.
+// All icons are our own SVG (no library). The colour is currentColor, the size comes from the .icon class in base.css.
 // Icons are decoration (aria-hidden): there is always text next to them.
 
 // Icon name → SVG path (24×24 grid). A new icon is a new line here.

@@ -35,8 +35,8 @@ export function ResetLinkButton({ userId, person }: { userId: string; person: st
     <>
       <ConfirmButton
         label={t('New password')}
-        className="btn btn-sm btn-quiet"
-        confirmClassName="btn btn-primary"
+        className="button button-small button-quiet"
+        confirmClassName="button button-main"
         confirmLabel={t('Create the link')}
         disabled={create.isPending}
         question={t('Create a password link? The account "{{person}}" is signed out on all devices. You will not see the new password.', { person })}
@@ -50,10 +50,10 @@ export function ResetLinkButton({ userId, person }: { userId: string; person: st
             <input className="input mono" readOnly value={url} aria-label={t('Link')} onFocus={(e) => e.target.select()} />
           </div>
           <div className="confirm-actions">
-            <button type="submit" className="btn btn-ghost">
+            <button type="submit" className="button button-second">
               {t('Close')}
             </button>
-            <button type="button" className="btn btn-primary" onClick={() => void copy()}>
+            <button type="button" className="button button-main" onClick={() => void copy()}>
               {t('Copy')}
             </button>
           </div>

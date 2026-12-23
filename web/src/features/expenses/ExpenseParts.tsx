@@ -159,7 +159,7 @@ function ReceiptFiles({ receipts, canOpen, onDelete }: { receipts: readonly Rece
               {t('{{fileSize}}, uploaded {{uploadedAt}}', { fileSize: formatFileSize(r.fileSize), uploadedAt: formatDateTime(r.uploadedAt) })}
             </small>
           </span>
-          {onDelete && <ConfirmButton label={t('Remove')} question={t('Remove the document "{{fileName}}"?', { fileName: r.fileName })} className="btn btn-sm btn-quiet" onConfirm={() => onDelete(r.id)} />}
+          {onDelete && <ConfirmButton label={t('Remove')} question={t('Remove the document "{{fileName}}"?', { fileName: r.fileName })} className="button button-small button-quiet" onConfirm={() => onDelete(r.id)} />}
         </li>
       ))}
     </ul>

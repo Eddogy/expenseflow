@@ -43,7 +43,7 @@ export function AttentionPanel({ items }: { items: readonly AttentionItem[] }) {
                 <span className="attention-why">{item.note}</span>
               </div>
               <span className="attention-amount">{item.amount === null ? '' : formatMoney(item.amount)}</span>
-              <Link to={item.to} state={cameFrom(location)} className="btn btn-sm btn-quiet attention-go" tabIndex={-1} aria-hidden="true">
+              <Link to={item.to} state={cameFrom(location)} className="button button-small button-quiet attention-go" tabIndex={-1} aria-hidden="true">
                 {actionFor(item)} <span aria-hidden="true">→</span>
               </Link>
             </li>

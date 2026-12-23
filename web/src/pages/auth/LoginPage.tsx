@@ -75,7 +75,7 @@ export function LoginPage() {
             <PasswordInput {...a11y} autoComplete="current-password" {...register('password', { required: t('Enter a password.') })} />
           )}
         </Field>
-        <button type="submit" className="btn btn-primary btn-block" disabled={login.isPending}>
+        <button type="submit" className="button button-main button-wide" disabled={login.isPending}>
           {login.isPending ? t('Signing in…') : t('Sign in')}
         </button>
       </form>

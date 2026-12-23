@@ -74,7 +74,7 @@ export function VendorDetailsPage() {
         actions={
           canEdit && (
             <>
-              <Link to={`/vendors/${vendor.id}/edit`} className="btn btn-ghost">
+              <Link to={`/vendors/${vendor.id}/edit`} className="button button-second">
                 {t('Edit')}
               </Link>
               {vendor.expenseCount === 0 ? (

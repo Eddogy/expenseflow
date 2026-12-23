@@ -434,10 +434,10 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
 
         <div className="form-actions">
           {/* "Cancel" leads to a fixed address, not "back" */}
-          <Link to={cancelTo} className="btn btn-quiet">
+          <Link to={cancelTo} className="button button-quiet">
             {t('Cancel')}
           </Link>
-          <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+          <button type="submit" className="button button-main" disabled={isSubmitting}>
             {submitLabel}
           </button>
         </div>

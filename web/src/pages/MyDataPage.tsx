@@ -29,7 +29,7 @@ function MyDataView({ data }: { data: MyData }) {
         title={t('My data')}
         subtitle={t('Prepared {{exportedAt}}', { exportedAt: formatDateTime(data.exportedAt) })}
         actions={
-          <button type="button" className="btn btn-primary" onClick={() => void downloadJson(data, t('my-data.json'))}>
+          <button type="button" className="button button-main" onClick={() => void downloadJson(data, t('my-data.json'))}>
             {t('Download JSON')}
           </button>
         }

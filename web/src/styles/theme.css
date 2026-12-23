@@ -1,0 +1,137 @@
+/* ============================================================================
+   COLOURS AND SIZES (light theme)
+   Contrast (WCAG AA): text on surfaces ≥ 7:1, secondary text ≥ 4.5:1.
+   ============================================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* --- Backgrounds and surfaces --- */
+  --bg: #eef4f1;
+  --surface: #ffffff; /* cards, tables */
+  --surface-2: #f5f9f7; /* secondary surface (e.g. "Cancel") */
+  --surface-3: #e9f1ed; /* on hover */
+  --border: #dce7e1;
+  --border-strong: #c2d4ca; /* border of buttons and fields */
+
+  /* --- Text --- */
+  --text: #142a21;
+  --text-strong: #07140e; /* headings */
+  --muted: #4d6358; /* explanations, dates */
+
+  /* --- Main (green) colour --- */
+  /* White text on this green is 5.02:1 (WCAG AA asks for ≥ 4.5:1). */
+  --primary: #0b7f56;
+  --primary-hover: #0a734e;
+  --on-primary: #ffffff;
+  --primary-line: #93d4b6;
+  --primary-glow: rgb(13 138 94 / 35%);
+  --link: #0a6b48; /* ≥ 4.5:1 against white */
+  --focus: #0d8a5e;
+
+  /* --- Menu bar: dark in both themes --- */
+  --nav-bg: #0b1a14;
+  --nav-border: #17291f;
+  --nav-pop: #102319; /* background of the user panel */
+  --nav-divider: #1f342a; /* line between groups of the menu */
+  --nav-text: #c9dad1;
+  --nav-hover: rgb(255 255 255 / 5%);
+  --nav-active: rgb(61 220 151 / 11%);
+  --nav-accent: #3ddc97; /* line under the current item, the word "Flow" */
+  --nav-muted: #7f988b; /* icons, names of groups */
+  --nav-hover-2: rgb(255 255 255 / 9%);
+
+  /* --- Tables, fields, statuses --- */
+  --row-hover: #f3f8f5;
+  --input-bg: #ffffff;
+  /* Border of fields: 3.74:1 against white (WCAG 1.4.11 asks ≥ 3:1); --border-strong is too pale for this. */
+  --input-border: #74897e;
+  --primary-ring: rgb(11 127 86 / 18%); /* ring around the active field */
+  --danger: #b4473d; /* error text (5.4:1 against white) */
+  --chart-done: #1d6b4c; /* chart: approved */
+  --chart-wait: #9fb4c8; /* chart: waiting for a decision */
+  --primary-soft: #def3e9; /* halo of the dots in the timeline */
+  /* Warning message (Notice); text 8.96:1 */
+  --warning-bg: #fff6df;
+  --warning-line: #f0d496;
+  --warning-text: #5f3e00;
+  --warning: #8a5a00; /* the "!" circle of a warning */
+  --on-warning: #ffffff;
+  /* Status marks. The text next to a mark stays dark (--text-strong), only the mark has the colour. */
+  --st-pending: #c4842a;
+  --st-approved: #1f9d6a;
+  --st-rejected: #cf6a5f;
+  --st-paid: #0b7f56;
+  --st-todo: #bccdc3; /* a step not reached yet: border of the dot */
+  --st-todo-line: #d3e0d8;
+  --st-on: #ffffff; /* "×" on a coloured dot */
+
+  --content-w: 1520px; /* the largest width of the content */
+  --radius: 8px; /* buttons and fields */
+  --radius-lg: 10px; /* cards */
+  /* Cards have no shadow: a border separates them from the background. */
+  --shadow: none;
+  --shadow-lg: 0 30px 80px -24px rgb(10 40 28 / 30%); /* the slide-out menu */
+  --font: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --mono: 'IBM Plex Mono', 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
+}
+
+/* ============================================================================
+   DARK THEME – data-theme="dark" on <html> (set by lib/theme.ts)
+   ============================================================================ */
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* The background is darker than the bar (--nav-bg), so the edge of the bar is clear */
+  --bg: #050b08;
+  --surface: #0e1814;
+  --surface-2: #13201a;
+  --surface-3: #1a2a22;
+  --border: #1d2e26;
+  --border-strong: #2b4237;
+
+  --text: #dce9e2;
+  --text-strong: #f3faf6;
+  --muted: #8ea69a;
+
+  --primary: #3ddc97;
+  --primary-hover: #6ae8b0;
+  --on-primary: #03140c; /* dark text on mint; also changes the colour of the receipt in the logo */
+  --primary-line: rgb(61 220 151 / 38%);
+  --primary-glow: rgb(61 220 151 / 45%);
+  --link: #6fe3ad;
+  --focus: #7cf0bd;
+
+  /* The bar and pop-ups are lighter than the background, otherwise they would melt into it */
+  --nav-bg: #0f2119;
+  --nav-border: #1a2c23;
+  --nav-pop: #1a3026;
+  --nav-divider: #2b4237;
+
+  --row-hover: #12201a;
+  --input-bg: #0b1511;
+  --input-border: #55766a; /* 3.7:1 against the background of a field */
+  --primary-ring: rgb(61 220 151 / 22%);
+  --danger: #ff8f86;
+  --chart-done: #3aa57a;
+  --chart-wait: #6f8499;
+  --primary-soft: rgb(61 220 151 / 12%);
+  --warning-bg: rgb(244 197 90 / 9%);
+  --warning-line: rgb(244 197 90 / 32%);
+  --warning-text: #f7dc9b;
+  --warning: #f4c55a;
+  --on-warning: #1d1500;
+  /* Status colours are lighter (≥ 6.8:1 against the background); the dark "paid" would not be visible here */
+  --st-pending: #e8ac57;
+  --st-approved: #4fe0a0;
+  --st-rejected: #f19287;
+  --st-paid: #3ddc97;
+  --st-todo: #3b5247;
+  --st-todo-line: #2b4237;
+  --st-on: #0e1814;
+
+  /* No shadow on cards in the dark theme either; --shadow-lg stays for parts that pop up */
+  --shadow: none;
+  --shadow-lg: 0 30px 80px -20px rgb(0 0 0 / 70%);
+}

@@ -1,0 +1,71 @@
+/* Department summary and monthly report. */
+
+/* ============================================================================
+   DEPARTMENT SUMMARY (DepartmentReportPage)
+   ============================================================================ */
+
+.section-title {
+  margin: 1.6rem 0 0.7rem;
+  font-size: 1.05rem;
+}
+
+/* The first cell is <th scope="row">, but looks like ordinary data */
+table.data tbody th,
+table.data tfoot th {
+  font-weight: 500;
+  text-align: left;
+}
+
+/* The "Total" row */
+table.data tfoot th,
+table.data tfoot td {
+  background: var(--surface-2);
+  border-top: 2px solid var(--border);
+  border-bottom: none;
+  color: var(--text-strong);
+}
+
+.strong {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+/* The table of months (14 columns): the first column stays in place while scrolling sideways */
+table.pivot th,
+table.pivot td {
+  padding: 0.6rem 0.55rem;
+  font-size: 0.84rem;
+}
+
+table.pivot tbody th,
+table.pivot tfoot th {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  white-space: nowrap;
+}
+
+table.pivot tfoot th {
+  background: var(--surface-2);
+}
+
+/* ============================================================================
+   MONTHLY REPORT (MonthlyReportPage)
+   ============================================================================ */
+
+.page-head + .field-hint {
+  margin: -0.5rem 0 1rem;
+}
+
+/* The subtotal of a department */
+table.data tr.subtotal th,
+table.data tr.subtotal td {
+  background: var(--surface-2);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+/* An employee is indented under the department */
+table.data th.indent {
+  padding-left: 1.9rem;
+}

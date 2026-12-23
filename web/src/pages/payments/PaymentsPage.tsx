@@ -117,7 +117,7 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
         actions={
           // Selects all the shown expenses; they are sent only after a confirmation in the bar at the bottom
           payable.length > 0 && (
-            <button type="button" className="btn btn-primary" onClick={() => setSelectedIds(new Set(payable.map((d) => d.id)))}>
+            <button type="button" className="button button-main" onClick={() => setSelectedIds(new Set(payable.map((d) => d.id)))}>
               <Icon name="wallet" />
               {t('Pay through the bank')}
             </button>
@@ -286,7 +286,7 @@ function PayForm({ item }: { item: PaymentItem }) {
 
   if (!open) {
     return (
-      <button type="button" className="btn btn-sm btn-quiet pay-open" aria-label={t('Enter no. for expense #{{id}}', { id: item.id })} onClick={() => setOpen(true)}>
+      <button type="button" className="button button-small button-quiet pay-open" aria-label={t('Enter no. for expense #{{id}}', { id: item.id })} onClick={() => setOpen(true)}>
         <Icon name="pen" />
         {t('Enter no.')}
       </button>
@@ -317,7 +317,7 @@ function PayForm({ item }: { item: PaymentItem }) {
         value={reference}
         onChange={(e) => setReference(e.target.value)}
       />
-      <button type="submit" className="btn btn-sm btn-ghost" disabled={pay.isPending}>
+      <button type="submit" className="button button-small button-second" disabled={pay.isPending}>
         {t('Mark as paid')}
       </button>
       {fieldError && (
@@ -331,7 +331,7 @@ function PayForm({ item }: { item: PaymentItem }) {
           {conflict && (
             <>
               {' '}
-              <button type="button" className="btn btn-sm btn-ghost" onClick={() => { pay.reset(); void queryClient.invalidateQueries({ queryKey: ['payments'] }); }}>
+              <button type="button" className="button button-small button-second" onClick={() => { pay.reset(); void queryClient.invalidateQueries({ queryKey: ['payments'] }); }}>
                 {t('Refresh')}
               </button>
             </>

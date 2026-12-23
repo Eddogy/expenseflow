@@ -90,12 +90,12 @@ export function ErrorNotice({ error, onRetry }: { error: unknown; onRetry?: () =
       </p>
       <div className="state-actions">
         {info.signIn && (
-          <Link to="/login" className="btn btn-primary btn-sm">
+          <Link to="/login" className="button button-main button-small">
             {t('Sign in')}
           </Link>
         )}
         {onRetry && info.canRetry && (
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => {
+          <button type="button" className="button button-second button-small" onClick={() => {
               leftRef.current = RETRY_S;
               setLeft(RETRY_S);
               onRetry();

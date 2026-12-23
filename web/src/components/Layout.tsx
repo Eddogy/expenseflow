@@ -76,7 +76,7 @@ const menu: readonly MenuGroup[] = [
 // The year in the footer, calculated once
 const year = new Date().getFullYear();
 
-// Must match @media (max-width: 1180px) in site.css
+// Must match @media (max-width: 1180px) in layout.css
 const MOBILE_MENU_QUERY = '(max-width: 1180px)';
 
 export function Layout() {
@@ -180,7 +180,7 @@ export function Layout() {
         <button
           ref={openButton}
           type="button"
-          className="icon-btn"
+          className="icon-button"
           aria-label={t('Open menu')}
           aria-expanded={navOpen}
           aria-controls="main-menu"
@@ -194,7 +194,7 @@ export function Layout() {
         <AttentionBell />
         {/* "+" – a new expense in one tap on a phone */}
         {canSubmit && (
-          <Link to="/expenses/new" className="icon-btn topbar-add" aria-label={t('New expense')} title={t('New expense')}>
+          <Link to="/expenses/new" className="icon-button topbar-add" aria-label={t('New expense')} title={t('New expense')}>
             <Icon name="plus" />
             {/* On a narrow phone only the "+" is left */}
             <span className="topbar-add-text">{t('New expense')}</span>
@@ -211,7 +211,7 @@ export function Layout() {
           <button
             ref={closeButton}
             type="button"
-            className="icon-btn menu-close"
+            className="icon-button menu-close"
             aria-label={t('Close menu')}
             onClick={closeAndReturnFocus}
           >
@@ -229,7 +229,7 @@ export function Layout() {
               <div className="nav-items">
                 {group.items.map((item) => (
                   // end: "/" and "/expenses" are active only on an exact match (otherwise somebody else's expense would highlight "My expenses")
-                  <NavLink key={item.to} to={item.to} end={item.to === '/' || item.to === '/expenses'} className="nav-link" onClick={close} viewTransition>
+                  <NavLink key={item.to} to={item.to} end={item.to === '/' || item.to === '/expenses'} className="menu-link" onClick={close} viewTransition>
                     <span className="nav-mark" aria-hidden="true" />
                     <Icon name={item.icon} />
                     <span>{t(item.label)}</span>
@@ -248,7 +248,7 @@ export function Layout() {
         </nav>
 
         {canSubmit && (
-          <Link to="/expenses/new" className="btn btn-primary menu-cta" title={t('New expense')} onClick={close}>
+          <Link to="/expenses/new" className="button button-main menu-cta" title={t('New expense')} onClick={close}>
             <Icon name="plus" /> <span className="cta-text">{t('New expense')}</span>
           </Link>
         )}

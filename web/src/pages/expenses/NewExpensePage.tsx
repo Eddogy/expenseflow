@@ -97,7 +97,7 @@ function FilePicker({ files, onChange }: { files: File[]; onChange: (files: File
           {files.map((f, i) => (
             <li key={`${f.name}-${i}`}>
               <span className="file-name">{f.name}</span>
-              <button type="button" className="btn btn-sm btn-ghost" aria-label={t('Remove {{name}}', { name: f.name })} onClick={() => onChange(files.filter((_, j) => j !== i))}>
+              <button type="button" className="button button-small button-second" aria-label={t('Remove {{name}}', { name: f.name })} onClick={() => onChange(files.filter((_, j) => j !== i))}>
                 {t('Remove')}
               </button>
             </li>

@@ -74,14 +74,14 @@ function ExpenseDetailsView({ expense }: { expense: ExpenseDetailsDto }) {
         actions={
           <>
             {canApprove && (
-              <Link to={`/approvals/${expense.id}`} className="btn btn-primary">
+              <Link to={`/approvals/${expense.id}`} className="button button-main">
                 {t('Approve or reject')}
               </Link>
             )}
             {/* It can be paid right here, without looking for it in the list */}
             {canPay && <PayNowButton expenseId={expense.id} rowVersion={expense.rowVersion} amount={expense.amount} employeeName={expense.employeeName} />}
             {canEdit && (
-              <Link to={`/expenses/${expense.id}/edit`} className="btn btn-ghost">
+              <Link to={`/expenses/${expense.id}/edit`} className="button button-second">
                 {t('Edit')}
               </Link>
             )}

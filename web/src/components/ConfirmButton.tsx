@@ -12,11 +12,11 @@ interface ConfirmButtonProps {
   confirmClassName?: string; // the look of the confirm button: red for deleting, the main one for paying
 }
 
-export function ConfirmButton({ label, question, confirmLabel = label, onConfirm, disabled, className = 'btn btn-danger', confirmClassName = 'btn btn-danger' }: ConfirmButtonProps) {
+export function ConfirmButton({ label, question, confirmLabel = label, onConfirm, disabled, className = 'button button-danger', confirmClassName = 'button button-danger' }: ConfirmButtonProps) {
   const { t } = useTranslation();
   // <dialog> is opened by the browser's showModal(), so a ref is needed
   const dialog = useRef<HTMLDialogElement>(null);
-  const danger = confirmClassName.includes('btn-danger'); // a destructive action: coral mark and button
+  const danger = confirmClassName.includes('button-danger'); // a destructive action: coral mark and button
   // The question is split into a title (up to "?") and an explanation
   const split = typeof question === 'string' ? question.indexOf('? ') : -1;
   const title = split >= 0 && typeof question === 'string' ? question.slice(0, split + 1) : question;
@@ -36,7 +36,7 @@ export function ConfirmButton({ label, question, confirmLabel = label, onConfirm
             {text && <p className="confirm-text">{text}</p>}
           </div>
           <div className="confirm-actions">
-            <button type="submit" className="btn btn-quiet" value="cancel">
+            <button type="submit" className="button button-quiet" value="cancel">
               {t('Cancel')}
             </button>
             <button type="submit" className={confirmClassName} value="confirm" onClick={onConfirm}>

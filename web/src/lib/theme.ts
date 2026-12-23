@@ -1,4 +1,4 @@
-// Light / dark theme: the data-theme attribute on <html>, the colours are in site.css.
+// Light / dark theme: the data-theme attribute on <html>, the colours are in styles/theme.css.
 
 export type Theme = 'light' | 'dark';
 

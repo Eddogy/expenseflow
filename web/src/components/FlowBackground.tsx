@@ -1,7 +1,7 @@
-// Thin lines with slowly moving dots in the background of a header (the "flow"). The movement is in site.css
+// Thin lines with slowly moving dots in the background of a header (the "flow"). The movement is in styles/home.css
 // (stroke-dashoffset); with pathLength=100 the same CSS fits lines of different length.
 
-// The speed and start of each dot are in the classes of site.css (no inline styles)
+// The speed and start of each dot are in the classes of home.css (no inline styles)
 const lines = [
   'M0 150 C 160 110, 300 190, 460 130 S 700 70, 800 95',
   'M0 185 C 180 160, 320 215, 500 170 S 720 130, 800 145',

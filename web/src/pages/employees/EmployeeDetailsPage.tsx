@@ -86,7 +86,7 @@ export function EmployeeDetailsPage() {
         }
         actions={
           <>
-            <Link to={`/employees/${employee.id}/edit`} className="btn btn-ghost">
+            <Link to={`/employees/${employee.id}/edit`} className="button button-second">
               {t('Edit')}
             </Link>
             {employee.expenseCount === 0 ? (

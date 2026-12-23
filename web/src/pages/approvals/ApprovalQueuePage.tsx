@@ -239,8 +239,8 @@ function QueueView({ items }: { items: readonly ApprovalQueueItem[] }) {
       <SelectionBar count={selected.length} summary={t('{{count}} selected, {{selectedSum}} in total', { count: selected.length, selectedSum })} onClear={() => setSelectedIds(new Set())}>
         <ConfirmButton
           label={approveMany.isPending ? t('Approving…') : t('Approve')}
-          className="btn btn-primary btn-sm"
-          confirmClassName="btn btn-primary"
+          className="button button-main button-small"
+          confirmClassName="button button-main"
           confirmLabel={t('Approve')}
           disabled={approveMany.isPending}
           question={t('Approve {{count}} expenses, {{total}} in total? All have a document and no warnings. Accounting pays them next.', { count: selected.length, total: selectedSum })}

@@ -1,0 +1,101 @@
+/* Work that waits: the approval queue and payments. */
+
+/* ============================================================================
+   PAYMENTS (PaymentsPage)
+   ============================================================================ */
+
+/* A second line in the same cell (e.g. a date under a name) */
+.block {
+  display: block;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+/* IBAN in mono font and never broken, so it is easy to compare with the transfer */
+.iban {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  white-space: nowrap;
+}
+
+/* The field of the payment number and its button in one row; on a narrow screen the button goes below */
+.pay-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pay-form .input {
+  width: 10.5rem; /* 14–20 characters are enough for the number */
+}
+
+/* The payment number in capitals, the server keeps it that way too */
+.upper {
+  text-transform: uppercase;
+}
+
+.table-wrap + .field-hint {
+  margin-top: 0.7rem;
+}
+
+/* ---- Approval queue: a shorter table ---- */
+
+/* The second line in a cell is smaller and paler */
+.cell-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* "Doc." is an abbreviation with an explanation; without the dotted underline */
+table.data th abbr {
+  text-decoration: none;
+  cursor: help;
+}
+
+/* "Decide →" on a computer appears when the row is hovered or focused; opacity, so rows do not jump.
+   On a phone (no hover) it is always visible. */
+@media (hover: hover) and (min-width: 721px) {
+  table.data td.row-action-cell a.row-action {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  table.data tr:hover td.row-action-cell a.row-action,
+  table.data tr:focus-within td.row-action-cell a.row-action {
+    opacity: 1;
+  }
+}
+
+/* ============================================================================
+   AN APPROVED ROW DISAPPEARS (approval queue)
+   The animation is needed: the row is removed when it ends (onAnimationEnd).
+   ============================================================================ */
+
+table.data tr.is-leaving {
+  pointer-events: none;
+  animation: row-leave 0.6s ease-in forwards;
+}
+
+@keyframes row-leave {
+  0% {
+    background-color: color-mix(in srgb, var(--st-approved) 16%, var(--surface));
+  }
+
+  45% {
+    opacity: 1;
+    background-color: color-mix(in srgb, var(--st-approved) 16%, var(--surface));
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  table.data tr.is-leaving {
+    animation: toast-fade-out 0.01s forwards;
+  }
+}
