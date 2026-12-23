@@ -33,7 +33,7 @@ for _ in $(seq 1 90); do
     DEMO=$(grep '^DEMO_PASSWORD=' .env | cut -d= -f2-)
     echo ""
     echo "ExpenseFlow veikia: http://localhost:8080"
-    echo "Prisijungimas, pvz.: paulius.jankauskas@expenseflow.lt (darbuotojas), slaptažodis visoms paskyroms: $DEMO"
+    echo "Prisijungimas, pvz.: paulius.jankauskas@logitera.lt (darbuotojas), slaptažodis visoms paskyroms: $DEMO"
     echo "Kitos paskyros – README.md. Sustabdyti: docker compose stop"
     exit 0
   fi

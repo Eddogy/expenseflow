@@ -2,14 +2,14 @@ import { parseReceipt, type KnownVendor } from './receiptParser';
 
 // Pardavėjai kaip formos sąraše (PVM kodai – pavyzdiniai).
 const vendors: KnownVendor[] = [
-  { id: 1, name: 'Circle K Kaunas Savanorių', vatCode: 'LT100003914215' },
-  { id: 2, name: 'Hesburger Kaunas', vatCode: 'LT112233445517' },
-  { id: 3, name: 'Čili pica Kaunas', vatCode: 'LT221133557719' },
+  { id: 1, name: 'Oktana, UAB', vatCode: 'LT100003914215' },
+  { id: 2, name: 'Greitas kąsnis, UAB', vatCode: 'LT112233445517' },
+  { id: 3, name: 'Picos kampas, UAB', vatCode: 'LT221133557719' },
 ];
 
 // Tipiškas degalinės kasos kvitas taip, kaip jį grąžina ML Kit (blokai su eilutėmis, lietuviškos raidės dalinai prarastos).
 const fuelReceipt = [
-  'UAB CIRCLE K LIETUVA\nSavanoriu pr. 200, Kaunas\nPVM kodas LT100003914215',
+  'OKTANA\nSavanoriu pr. 418, Kaunas\nPVM kodas LT100003914215',
   'Kvito Nr. 0412',
   '95 benzinas 30,12 L x 1,659\n49,97',
   'PVM 21%  8,67',
@@ -34,7 +34,7 @@ describe('parseReceipt', () => {
   });
 
   it('suma kitoje eilutėje po „Iš viso“, data dd.MM.yyyy, pardavėjas – pagal pavadinimą', () => {
-    const guess = parseReceipt(['HESBURGER', 'Mėsainis 5,90', 'Gėrimas 2,10', 'IŠ VISO', '8,00', '04.12.2026 12:31'], vendors);
+    const guess = parseReceipt(['GREITAS KĄSNIS', 'Mėsainis 5,90', 'Gėrimas 2,10', 'IŠ VISO', '8,00', '04.12.2026 12:31'], vendors);
     expect(guess.amount).toBe(8);
     expect(guess.date).toBe('2026-12-04');
     expect(guess.vendorId).toBe(2);

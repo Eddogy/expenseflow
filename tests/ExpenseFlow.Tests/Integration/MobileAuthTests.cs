@@ -15,7 +15,7 @@ namespace ExpenseFlow.Tests.Integration;
 [Trait("Category", "Integration")]
 public sealed class MobileAuthTests(ApiFactory factory)
 {
-    private const string Email = "paulius.jankauskas@expenseflow.lt";
+    private const string Email = "paulius.jankauskas@logitera.lt";
 
     private async Task<TokenResponse> LoginAsync(HttpClient client, string email = Email)
     {
@@ -123,7 +123,7 @@ public sealed class MobileAuthTests(ApiFactory factory)
     [Fact]
     public async Task Refresh_ParallelRequestsWithSameToken_AllGetSameSuccessor() // atominė rotacija: tik vienas „laimi“
     {
-        var first = await LoginAsync(factory.CreateBrowserClient(), "greta.rimkute@expenseflow.lt");
+        var first = await LoginAsync(factory.CreateBrowserClient(), "greta.rimkute@logitera.lt");
 
         var responses = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ =>
             factory.CreateBrowserClient().PostAsJsonAsync("/api/v1/auth/refresh", new RefreshRequest(first.RefreshToken))));
@@ -173,7 +173,7 @@ public sealed class MobileAuthTests(ApiFactory factory)
     [Fact]
     public async Task AccessToken_AfterSecurityStampChange_Returns401() // vaidmenų / slaptažodžio pakeitimas nutraukia ir programėlės sesiją
     {
-        const string email = "ugne.zukaite@expenseflow.lt";
+        const string email = "ugne.zukaite@logitera.lt";
         var client = factory.CreateBrowserClient();
         var tokens = await LoginAsync(client, email);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
@@ -191,7 +191,7 @@ public sealed class MobileAuthTests(ApiFactory factory)
     [Fact]
     public async Task AccessToken_OfDeactivatedEmployee_Returns401() // R16: deaktyvuotas darbuotojas iškart netenka prieigos
     {
-        const string email = "lina.zukaite@expenseflow.lt";
+        const string email = "lina.zukaite@logitera.lt";
         var client = factory.CreateBrowserClient();
         var tokens = await LoginAsync(client, email);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
@@ -215,8 +215,8 @@ public sealed class MobileAuthTests(ApiFactory factory)
     {
         var phone = factory.CreateBrowserClient();
         var tablet = factory.CreateBrowserClient();
-        var phoneTokens = await LoginAsync(phone, "gabija.zukauskiene@expenseflow.lt");
-        var tabletTokens = await LoginAsync(tablet, "gabija.zukauskiene@expenseflow.lt");
+        var phoneTokens = await LoginAsync(phone, "gabija.zukauskiene@logitera.lt");
+        var tabletTokens = await LoginAsync(tablet, "gabija.zukauskiene@logitera.lt");
 
         await phone.PostAsJsonAsync("/api/v1/auth/revoke", new RefreshRequest(phoneTokens.RefreshToken));
         var late = await phone.PostAsJsonAsync("/api/v1/auth/refresh", new RefreshRequest(phoneTokens.RefreshToken));

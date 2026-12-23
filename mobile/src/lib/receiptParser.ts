@@ -70,7 +70,7 @@ function findDate(lines: readonly string[]): string | null {
 
 /**
  * Pardavėjas: patikimiausia – PVM mokėtojo kodas („LT100001234567“), nes jis čeke būtinas ir vienareikšmis;
- * jei kodo nėra – pavadinimo pirmasis žodis (pvz., „CIRCLE“ iš „Circle K Kaunas Savanorių“) čeko viršuje.
+ * jei kodo nėra – pavadinimo pirmasis žodis (pvz., „OKTANA“ iš „Oktana, UAB“) čeko viršuje.
  */
 function findVendor(lines: readonly string[], vendors: readonly KnownVendor[]): number | null {
   const compact = plain(lines.join(' ')).replace(/\s+/g, '');
@@ -98,7 +98,7 @@ function firstTextLine(lines: readonly string[]): string | null {
   return line ? line.slice(0, 100) : null;
 }
 
-/** Dokumento Nr.: tekstas po „Nr.“ (pvz., „Kvito Nr. 0412“, „Čekio Nr: CK-2026-0412“), jei atitinka formos taisyklę. */
+/** Dokumento Nr.: tekstas po „Nr.“ (pvz., „Kvito Nr. 0412“, „Čekio Nr: 190/098“), jei atitinka formos taisyklę. */
 function findReceiptNumber(lines: readonly string[]): string | null {
   for (const line of lines) {
     const m = plain(line).match(/\bNR\b\.?:?\s*([A-Z0-9/-]{3,30})/);

@@ -61,7 +61,7 @@ public sealed class AccountSeeder(AppDbContext db, UserManager<IdentityUser> use
             throw new InvalidOperationException("Nenurodytas Seed:DemoPassword (dotnet user-secrets arba aplinkos kintamasis).");
         }
 
-        var probe = new IdentityUser { UserName = "seed@expenseflow.lt", Email = "seed@expenseflow.lt" };
+        var probe = new IdentityUser { UserName = "seed@logitera.lt", Email = "seed@logitera.lt" };
         var errors = new List<string>();
         foreach (var validator in users.PasswordValidators)
         {

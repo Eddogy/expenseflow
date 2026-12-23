@@ -1,10 +1,10 @@
--- ExpenseFlow – demonstracinės užklausos: SELECT / INSERT / UPDATE / DELETE ir JOIN per kelias lenteles.
+﻿-- ExpenseFlow – demonstracinės užklausos: SELECT / INSERT / UPDATE / DELETE ir JOIN per kelias lenteles.
 -- Išvardijimai DB'je – skaičiai:
 --   Status: 0 Pateikta, 1 Patvirtinta, 2 Atmesta, 3 Apmokėta;  Category: 0 Degalai, 1 Maitinimas, 2 Transportas,
 --   3 Apgyvendinimas, 4 Įranga ir biuro prekės, 5 Kita, 6 Reprezentacija, 7 Ryšiai;  DocumentType: 0 Kasos kvitas, 1 PVM sąskaita faktūra, 2 Sąskaita faktūra, 3 Kitas.
 -- Seederis datas perstumia iki „šiandien – 3 d.“, todėl datos skaičiuojamos nuo šiandienos.
 -- Id sutampa su db/seed_data.json. Laikas DB'je – UTC.
-USE ExpenseFlow; -- LocalDB (Docker – ExpenseFlowDb)
+USE ExpenseFlow3; -- LocalDB (Docker – ExpenseFlowDb)
 GO
 
 -- 0. Šešios pagrindinės lentelės ir jų įrašų skaičius
@@ -79,14 +79,14 @@ DECLARE @NewId int;
 INSERT INTO Expenses (EmployeeId, VendorId, ProjectId, ExpenseDate, Amount, VatRate, VatAmount, Category, DocumentType,
                       Description, ReceiptNumber, Status, CreatedAt)
 VALUES (7, 8, 2, CAST(DATEADD(day, -1, GETDATE()) AS date), 12.40, 21, 2.15, 1, 0,
-        N'Kava su klientu', 'CK-2026-7777', 0, SYSUTCDATETIME());
+        N'Kava su klientu', '191/777', 0, SYSUTCDATETIME());
 SET @NewId = SCOPE_IDENTITY();
 
 -- 8. SELECT – ką tik įrašyta išlaida
 SELECT Id, ExpenseDate, Amount, VatAmount, Description, Status FROM Expenses WHERE Id = @NewId;
 
 -- 9. UPDATE – autorius pataiso aprašymą, kol išlaida dar „Pateikta“ (R1); UpdatedAt – UTC
-UPDATE Expenses SET Description = N'Kava su klientu UAB „Baltijos medis“', UpdatedAt = SYSUTCDATETIME()
+UPDATE Expenses SET Description = N'Kava su klientu „Girios baldai“', UpdatedAt = SYSUTCDATETIME()
 WHERE Id = @NewId AND Status = 0;
 
 -- 10. DELETE – autorius ištrina savo nepatvirtintą išlaidą (R1, R19: patvirtintų trinti negalima)

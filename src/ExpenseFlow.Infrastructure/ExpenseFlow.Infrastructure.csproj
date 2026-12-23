@@ -8,12 +8,17 @@
   <ItemGroup>
     <!-- Testinių duomenų failas įdedamas į programą kaip resursas, todėl nereikia ieškoti jo diske -->
     <EmbeddedResource Include="..\..\db\seed_data.json" LogicalName="ExpenseFlow.Seed.seed_data.json" />
+    <!-- Fonts and textures for demo receipts -->
+    <EmbeddedResource Include="Seed\Documents\Assets\*.*" Exclude="**\LICENSES.txt" LogicalName="ExpenseFlow.Seed.Documents.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="QuestPDF" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
   </ItemGroup>
 
 </Project>

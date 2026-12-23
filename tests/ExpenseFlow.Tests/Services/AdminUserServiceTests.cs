@@ -32,7 +32,7 @@ public class AdminUserServiceTests
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
         world.LoginAs(world.Admin, AppRoles.Administratorius);
-        var stranger = await AddStrangerAsync(identity, "svetimas@expenseflow.lt");
+        var stranger = await AddStrangerAsync(identity, "svetimas@logitera.lt");
 
         var error = await Assert.ThrowsAsync<BusinessRuleException>(() =>
             identity.Admin().SetRolesAsync(stranger.Id, [AppRoles.Darbuotojas], Ct));
@@ -108,7 +108,7 @@ public class AdminUserServiceTests
         world.LoginAs(world.Admin, AppRoles.Administratorius);
         await identity.AddAccountAsync(world.Admin, AppRoles.Administratorius);
         await identity.AddAccountAsync(world.Worker, AppRoles.Darbuotojas);
-        var stranger = await AddStrangerAsync(identity, "naujas@expenseflow.lt");
+        var stranger = await AddStrangerAsync(identity, "naujas@logitera.lt");
 
         await Assert.ThrowsAsync<ConflictException>(() =>
             identity.Admin().LinkEmployeeAsync(stranger.Id, world.Worker.Id, Ct));

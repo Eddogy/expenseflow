@@ -21,13 +21,13 @@ export function AuthLayout() {
 
         {/* Kvitas su antspaudu – tik iliustracija, todėl skaitytuvui paslėptas */}
         <div className="auth-receipt" aria-hidden="true">
-          <p className="rc rb">UAB „Vero Cafe“</p>
-          <p className="rc">Laisvės al. 10, Kaunas</p>
-          <p className="rc">PVM kodas LT100001234</p>
+          <p className="rc rb">Kavos stotelė, MB</p>
+          <p className="rc">Laisvės al. 131, Kaunas</p>
+          <p className="rc">PVM mokėtojo kodas LT100048014311</p>
           <hr />
           <p className="row">
-            <span>Kvitas</span>
-            <span>CK-2026-0451</span>
+            <span>Kvito Nr.</span>
+            <span>190/098</span>
           </p>
           <p className="row">
             <span>Data</span>
@@ -48,7 +48,7 @@ export function AuthLayout() {
           </p>
           <hr />
           <p className="row tot">
-            <span>IŠ VISO EUR</span>
+            <span>Mokėti EUR</span>
             <span>12,40</span>
           </p>
           <p className="row">
@@ -56,7 +56,7 @@ export function AuthLayout() {
             <span>2,15</span>
           </p>
           <hr />
-          <p className="rc">Ačiū, kad užsukote!</p>
+          <p className="rc">Ačiū, kad apsilankėte</p>
           <p className="auth-stamp">
             PATVIRTINTA
             <small>2026-09-11</small>

@@ -356,7 +356,7 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
             <p>Pagal numerį ir failą vadovas bei buhalterija sutikrina išlaidą.</p>
           </div>
           <div className="form-grid">
-            <Field label="Dokumento Nr." htmlFor="receiptNumber" required error={errors.receiptNumber?.message} hint="Pvz., CK-2026-0412">
+            <Field label="Dokumento Nr." htmlFor="receiptNumber" required error={errors.receiptNumber?.message} hint="Pvz., 190/098">
               {(a11y) => (
                 <input
                   {...a11y}

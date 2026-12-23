@@ -72,6 +72,11 @@ builder.Services.AddOptions<JwtOptions>()
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Nėra nustatymo ConnectionStrings:DefaultConnection.");
 builder.Services.AddInfrastructure(connectionString);
+if (builder.Configuration.GetValue<bool>("Seed:Enabled") && builder.Configuration.GetValue("Seed:Documents", true))
+{
+    builder.Services.AddSampleDocuments(); // receipt photos and invoices for the demo expenses
+}
+
 builder.Services.AddApplication(); // verslo logikos servisai
 
 // Identity: paskyros, slaptažodžių maišos (PBKDF2), vaidmenys, užrakinimas

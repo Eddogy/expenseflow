@@ -17,12 +17,12 @@ public class ExportFormatTests
     [Fact]
     public void Csv_StartsWithBom_UsesSemicolonAndDecimalComma()
     {
-        var bytes = new CsvExportFormat().Write(Report("Circle K"));
+        var bytes = new CsvExportFormat().Write(Report("Oktana, UAB"));
 
         Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, bytes[..3]); // UTF-8 BOM: Excel teisingai rodo lietuviškas raides
         var text = Encoding.UTF8.GetString(bytes);
         Assert.StartsWith("﻿sep=;", text); // Excel sužino skirtuką nepriklausomai nuo regiono
-        Assert.Contains(";\"Circle K\";", text);
+        Assert.Contains(";\"Oktana, UAB\";", text);
         Assert.Contains(";12,40;", text); // suma su kableliu
     }
 

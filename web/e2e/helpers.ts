@@ -7,10 +7,10 @@ const SHOTS_DIR = process.env.E2E_SHOTS ?? join('test-results', 'shots');
 
 /** Testinės paskyros iš db/seed_data.json, po vieną kiekvienam vaidmeniui. */
 export const people = {
-  employee: 'paulius.jankauskas@expenseflow.lt', // D1 darbuotojas
-  manager: 'egle.petrauskiene@expenseflow.lt', // V1 vadovė (Paulius – jos pavaldinys)
-  accountant: 'gabija.zukauskiene@expenseflow.lt', // B1 buhalterė
-  admin: 'lukas.butkus@expenseflow.lt', // A1 administratorius
+  employee: 'paulius.jankauskas@logitera.lt', // D1 darbuotojas
+  manager: 'egle.petrauskiene@logitera.lt', // V1 vadovė (Paulius – jos pavaldinys)
+  accountant: 'gabija.zukauskiene@logitera.lt', // B1 buhalterė
+  admin: 'lukas.butkus@logitera.lt', // A1 administratorius
 } as const;
 
 /** Prisijungia per prisijungimo formą. */

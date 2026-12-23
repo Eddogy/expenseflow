@@ -21,7 +21,7 @@ const item = (over: Partial<ApprovalQueueItem>): ApprovalQueueItem => ({
 const items = [
   item({ id: 32 }),
   item({ id: 63, expenseDate: '2026-11-18', amount: 240, vendorName: 'Radisson Blu Kaunas' }),
-  item({ id: 78, expenseDate: '2026-11-25', employeeId: 11, employeeName: 'Paulius Jankauskas', vendorName: 'Circle K', category: 'Degalai', projectCode: 'PRJ-02', amount: 12.34 }),
+  item({ id: 78, expenseDate: '2026-11-25', employeeId: 11, employeeName: 'Paulius Jankauskas', vendorName: 'Oktana, UAB', category: 'Degalai', projectCode: 'PRJ-02', amount: 12.34 }),
   item({ id: 6, expenseDate: '2026-11-26', employeeId: 11, employeeName: 'Paulius Jankauskas', vendorName: 'Caffeine', category: 'Maitinimas', amount: 11.2, warnings: [{ code: 'PossibleDuplicate', message: 'Galimas dublikatas' }] }),
 ];
 const ids = (list: readonly ApprovalQueueItem[]) => list.map((i) => i.id);

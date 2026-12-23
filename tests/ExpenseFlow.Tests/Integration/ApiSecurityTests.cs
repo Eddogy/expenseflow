@@ -27,7 +27,7 @@ public sealed class ApiSecurityTests(ApiFactory factory)
     [Fact]
     public async Task UnknownRoute_Returns404WithSecurityHeaders() // A02, A10: ir klaidų atsakymuose antraštės lieka
     {
-        var client = await factory.LoginBrowserAsync("paulius.jankauskas@expenseflow.lt");
+        var client = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
 
         var response = await client.GetAsync("/api/v1/nera-tokio-adreso");
 
@@ -46,7 +46,7 @@ public sealed class ApiSecurityTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
 
         // Prisijungus – 404: adreso tikrai nėra, nes OpenApi:Enabled testuose nenustatytas
-        var signedIn = await factory.LoginBrowserAsync("paulius.jankauskas@expenseflow.lt");
+        var signedIn = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
         Assert.Equal(HttpStatusCode.NotFound, (await signedIn.GetAsync(url)).StatusCode);
     }
 
@@ -56,7 +56,7 @@ public sealed class ApiSecurityTests(ApiFactory factory)
         using var scope = factory.Services.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
 
-        var user = await users.FindByEmailAsync("paulius.jankauskas@expenseflow.lt");
+        var user = await users.FindByEmailAsync("paulius.jankauskas@logitera.lt");
 
         Assert.NotNull(user);
         Assert.NotEqual(ApiFactory.DemoPassword, user.PasswordHash);
@@ -66,7 +66,7 @@ public sealed class ApiSecurityTests(ApiFactory factory)
     [Fact]
     public async Task SqlInjectionAttempt_InSearch_ReturnsNothingAndNoError() // A05: parametrai, ne sujungtas tekstas
     {
-        var accountant = await factory.LoginBrowserAsync("gabija.zukauskiene@expenseflow.lt");
+        var accountant = await factory.LoginBrowserAsync("gabija.zukauskiene@logitera.lt");
 
         var response = await accountant.GetAsync("/api/v1/vendors?search=" + Uri.EscapeDataString("' OR 1=1 --"));
 
@@ -79,7 +79,7 @@ public sealed class ApiSecurityTests(ApiFactory factory)
     [Fact]
     public async Task ScriptInDescription_IsStoredAsTextOnly() // A05: <script> nevykdomas, API grąžina tekstą be pakeitimų
     {
-        var client = await factory.LoginBrowserAsync("greta.rimkute@expenseflow.lt");
+        var client = await factory.LoginBrowserAsync("greta.rimkute@logitera.lt");
         var form = await client.GetFromJsonAsync<ExpenseFormLookups>("/api/v1/lookups/expense-form", Json.Options);
         Assert.NotNull(form);
         var today = ExpenseFlow.Application.Common.LtTime.Today(TimeProvider.System);
@@ -100,7 +100,7 @@ public sealed class ApiSecurityTests(ApiFactory factory)
     [Fact]
     public async Task MalformedJson_Returns400WithoutInternalDetails() // A10: klaida – ne 500 ir ne steko pėdsakas
     {
-        var client = await factory.LoginBrowserAsync("paulius.jankauskas@expenseflow.lt");
+        var client = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
 
         var response = await client.PostAsync("/api/v1/expenses",
             new StringContent("{ ne json", System.Text.Encoding.UTF8, "application/json"));
@@ -117,7 +117,7 @@ public sealed class ApiSecurityTests(ApiFactory factory)
         // Ta pati DB, bet griežta riba: bendroje programoje ji atlaisvinta, kad testai nesiblokuotų
         await using var strict = factory.WithWebHostBuilder(b => b.UseSetting("RateLimiting:LoginPermitLimit", "3"));
         var client = strict.CreateClient();
-        var wrong = new LoginRequest("nera.tokio@expenseflow.lt", "Neteisingas1!");
+        var wrong = new LoginRequest("nera.tokio@logitera.lt", "Neteisingas1!");
 
         var statuses = new List<HttpStatusCode>();
         for (var i = 0; i < 5; i++)

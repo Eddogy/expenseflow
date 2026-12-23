@@ -62,7 +62,7 @@ export default function LoginScreen() {
               name="email"
               label="El. paštas"
               rules={{ required: 'El. paštas privalomas.' }}
-              input={{ keyboardType: 'email-address', autoCapitalize: 'none', autoComplete: 'email', placeholder: 'vardas.pavarde@expenseflow.lt' }}
+              input={{ keyboardType: 'email-address', autoCapitalize: 'none', autoComplete: 'email', placeholder: 'vardas.pavarde@logitera.lt' }}
             />
             <TextField
               control={control}

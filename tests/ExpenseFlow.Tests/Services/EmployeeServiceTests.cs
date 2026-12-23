@@ -8,7 +8,7 @@ namespace ExpenseFlow.Tests.Services;
 // Darbuotojų taisyklės: el. paštas, vadovų grandinė be ciklo, trynimas.
 public class EmployeeServiceTests
 {
-    private static EmployeeRequest Request(string email = "naujas@expenseflow.lt", int? managerId = null,
+    private static EmployeeRequest Request(string email = "naujas@logitera.lt", int? managerId = null,
         bool active = true, string first = "Naujas", string last = "Darbuotojas") =>
         new(first, last, email, "+37060000001", "Specialistas", "Pardavimai", "LT323456789012345678",
             new DateOnly(2024, 1, 1), active, managerId);
@@ -36,7 +36,7 @@ public class EmployeeServiceTests
         var ex = await Assert.ThrowsAsync<BusinessRuleException>(() => world.EmployeeService().CreateAsync(request, CancellationToken.None));
 
         Assert.Equal("iban", ex.Field);
-        Assert.DoesNotContain(world.Db.Employees, e => e.Email == "naujas@expenseflow.lt"); // niekas neįrašyta
+        Assert.DoesNotContain(world.Db.Employees, e => e.Email == "naujas@logitera.lt"); // niekas neįrašyta
     }
 
     [Fact]
@@ -46,9 +46,9 @@ public class EmployeeServiceTests
         world.LoginAs(world.Admin, AppRoles.Administratorius);
         var service = world.EmployeeService();
 
-        var created = await service.CreateAsync(Request(email: "  Naujas@ExpenseFlow.LT "), CancellationToken.None);
+        var created = await service.CreateAsync(Request(email: "  Naujas@Logitera.LT "), CancellationToken.None);
 
-        Assert.Equal("naujas@expenseflow.lt", created.Email);
+        Assert.Equal("naujas@logitera.lt", created.Email);
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public class EmployeeServiceTests
         using var world = new TestWorld();
         world.LoginAs(world.Admin, AppRoles.Administratorius);
         var service = world.EmployeeService();
-        var inactive = await service.CreateAsync(Request(email: "buves@expenseflow.lt", active: false), CancellationToken.None);
+        var inactive = await service.CreateAsync(Request(email: "buves@logitera.lt", active: false), CancellationToken.None);
 
         var ex = await Assert.ThrowsAsync<BusinessRuleException>(() => service.CreateAsync(Request(managerId: inactive.Id), CancellationToken.None));
 
@@ -195,7 +195,7 @@ public class EmployeeServiceTests
         using var world = new TestWorld();
         world.LoginAs(world.Admin, AppRoles.Administratorius);
         var service = world.EmployeeService();
-        await service.CreateAsync(Request(email: "buves@expenseflow.lt", active: false, first: "Buvęs", last: "Darbuotojas"), CancellationToken.None);
+        await service.CreateAsync(Request(email: "buves@logitera.lt", active: false, first: "Buvęs", last: "Darbuotojas"), CancellationToken.None);
 
         var active = await service.ListAsync(true, null, CancellationToken.None);
         var search = await service.ListAsync(null, "Buvęs", CancellationToken.None);
