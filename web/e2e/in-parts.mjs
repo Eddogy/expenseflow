@@ -5,7 +5,7 @@ import { execFileSync, spawn } from 'node:child_process';
 const PARTS = [
   ['01', '02', '03', '04', '05'],
   ['06', '07', '10'],
-  ['08', '09'],
+  ['08', '09', '11'],
 ];
 
 // One build for all: two "dotnet run" at once would write the same files

@@ -296,6 +296,9 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
                     b.Property<int>("ProjectId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("QuestionAskedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ReceiptNumber")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -309,6 +312,9 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("TransferSentAt")
                         .HasColumnType("datetime2");
@@ -339,6 +345,40 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
                     b.HasIndex("VendorId", "ExpenseDate");
 
                     b.ToTable("Expenses");
+                });
+
+            modelBuilder.Entity("ExpenseFlow.Application.Entities.ExpenseMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AuthorId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExpenseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("ExpenseId");
+
+                    b.ToTable("ExpenseMessages");
                 });
 
             modelBuilder.Entity("ExpenseFlow.Application.Entities.PaymentOrder", b =>
@@ -896,6 +936,25 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
                     b.Navigation("Vendor");
                 });
 
+            modelBuilder.Entity("ExpenseFlow.Application.Entities.ExpenseMessage", b =>
+                {
+                    b.HasOne("ExpenseFlow.Application.Entities.Employee", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ExpenseFlow.Application.Entities.Expense", "Expense")
+                        .WithMany("Messages")
+                        .HasForeignKey("ExpenseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+
+                    b.Navigation("Expense");
+                });
+
             modelBuilder.Entity("ExpenseFlow.Application.Entities.PaymentOrder", b =>
                 {
                     b.HasOne("ExpenseFlow.Application.Entities.Employee", "RequestedBy")
@@ -992,6 +1051,8 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ExpenseFlow.Application.Entities.Expense", b =>
                 {
                     b.Navigation("Approvals");
+
+                    b.Navigation("Messages");
 
                     b.Navigation("Receipts");
 

@@ -50,7 +50,8 @@ public sealed class DashboardService(
                 .Take(5)
                 .Select(e => new ExpenseListItem(
                     e.Id, e.ExpenseDate, e.VendorId, e.Vendor.Name, e.ProjectId, e.Project.Code, e.Project.Name, e.Category,
-                    e.Amount, e.VatAmount, e.Status, e.Receipts.Count(), e.Description, e.ReceiptNumber))
+                    e.Amount, e.VatAmount, e.Status, e.Receipts.Count(), e.Description, e.ReceiptNumber,
+                    e.QuestionAskedAt != null))
                 .ToListAsync(ct);
 
             var toFix = await MyToFixAsync(me, ct);
@@ -64,18 +65,16 @@ public sealed class DashboardService(
         if (viewer is { IsManager: true, EmployeeId: int managerId })
         {
             var queue = await approvals.GetQueueAsync(ct);
-            approvalCount = queue.Count;
-            var ids = queue.Select(q => q.Id).ToList();
-            var created = await db.Expenses.AsNoTracking()
-                .Where(e => ids.Contains(e.Id))
-                .Select(e => new { e.Id, e.CreatedAt })
-                .ToDictionaryAsync(e => e.Id, e => e.CreatedAt, ct);
-            attention.AddRange(queue.Take(AttentionLimit).Select(q => new AttentionItemDto(
+            var mineToDecide = queue.Where(q => !q.WaitsForAnswer).ToList();
+            approvalCount = mineToDecide.Count;
+            attention.AddRange(mineToDecide.OrderByDescending(q => q.Reminded || q.Answer is not null).Take(AttentionLimit).Select(q => new AttentionItemDto(
                 $"a{q.Id}", $"/approvals/{q.Id}", $"#{q.Id}", $"{q.EmployeeName} · {q.VendorName}", q.Amount,
-                Texts.Get("Waiting for a decision since {0}", Day(created.GetValueOrDefault(q.Id))))));
+                q.Answer is not null ? Texts.Get("Answered: \"{0}\"", q.Answer)
+                    : q.Reminded ? Texts.Get("Reminds you: waiting since {0}", Day(q.WaitingSince))
+                    : Texts.Get("Waiting for a decision since {0}", Day(q.WaitingSince)))));
 
             var subordinates = db.Expenses.Where(e => e.Employee.ManagerId == managerId);
-            manager = new ManagerDashboard(queue.Count, queue.Count(q => q.Warnings.Count > 0), await MonthsAsync(subordinates, today, ct));
+            manager = new ManagerDashboard(approvalCount, mineToDecide.Count(q => q.Warnings.Count > 0), await MonthsAsync(subordinates, today, ct));
         }
 
         // Accountant: what waits for payment and how much has been paid
@@ -186,6 +185,11 @@ public sealed class DashboardService(
                     .OrderByDescending(a => a.DecidedAt)
                     .Select(a => a.Comment)
                     .FirstOrDefault(),
+                Question = e.QuestionAskedAt == null ? null : e.Messages
+                    .Where(m => m.Kind == MessageKind.Question)
+                    .OrderByDescending(m => m.SentAt)
+                    .Select(m => m.Text)
+                    .FirstOrDefault(),
             })
             .ToListAsync(ct);
 
@@ -196,6 +200,10 @@ public sealed class DashboardService(
             if (r.Status == ExpenseStatus.Rejected)
             {
                 reason = string.IsNullOrWhiteSpace(r.LastRejection) ? Texts.Get("Rejected: correct it and submit again") : Texts.Get("Rejected: \"{0}\"", r.LastRejection);
+            }
+            else if (r.Question is not null)
+            {
+                reason = Texts.Get("Your manager asks: \"{0}\"", r.Question);
             }
             else if (r.ReceiptCount == 0)
             {

@@ -100,7 +100,7 @@ public sealed class TestWorld : IDisposable
     public FakeBankGateway Bank { get; } = new();
     public CompanyOptions Company { get; } = new() { Name = "Logitera, UAB", Iban = "LT781000022202000300" };
     private PayerRules Payers => new(Db, User, Directory);
-    public PaymentService PaymentService() => new(Db, Payers, Audit, Time, Warnings);
+    public PaymentService PaymentService() => new(Db, User, Payers, Audit, Time, Warnings);
     public PaymentOrderUpdater PaymentOrderUpdater() => new(Db, Bank, Audit, Time);
     public PaymentOrderService PaymentOrderService() => new(Db, Payers, PaymentOrderUpdater(), Bank,
         new ExpenseFlow.Infrastructure.Bank.SepaPaymentFile(), Microsoft.Extensions.Options.Options.Create(Company), Time);

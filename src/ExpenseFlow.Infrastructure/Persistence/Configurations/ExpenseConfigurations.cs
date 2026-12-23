@@ -31,6 +31,8 @@ public sealed class ExpenseConfiguration : IEntityTypeConfiguration<Expense>
         b.HasMany(e => e.Approvals).WithOne(a => a.Expense).HasForeignKey(a => a.ExpenseId).OnDelete(DeleteBehavior.Cascade);
         // Restrict: a transfer is a money record, so an expense that has one cannot be deleted
         b.HasMany(e => e.Transfers).WithOne(t => t.Expense).HasForeignKey(t => t.ExpenseId).OnDelete(DeleteBehavior.Restrict);
+        b.HasMany(e => e.Messages).WithOne(m => m.Expense).HasForeignKey(m => m.ExpenseId).OnDelete(DeleteBehavior.Cascade);
+        b.Navigation(e => e.Messages).UsePropertyAccessMode(PropertyAccessMode.Field);
         b.Navigation(e => e.Transfers).UsePropertyAccessMode(PropertyAccessMode.Field);
         b.Navigation(e => e.Receipts).UsePropertyAccessMode(PropertyAccessMode.Field);
         b.Navigation(e => e.Approvals).UsePropertyAccessMode(PropertyAccessMode.Field);
@@ -62,6 +64,15 @@ public sealed class ApprovalConfiguration : IEntityTypeConfiguration<Approval>
     {
         b.Property(a => a.Comment).HasMaxLength(300);
         b.HasOne(a => a.Approver).WithMany().HasForeignKey(a => a.ApproverId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class ExpenseMessageConfiguration : IEntityTypeConfiguration<ExpenseMessage>
+{
+    public void Configure(EntityTypeBuilder<ExpenseMessage> b)
+    {
+        b.Property(m => m.Text).HasMaxLength(ExpenseMessage.MaxLength).IsRequired();
+        b.HasOne(m => m.Author).WithMany().HasForeignKey(m => m.AuthorId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

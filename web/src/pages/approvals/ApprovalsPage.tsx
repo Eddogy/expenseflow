@@ -79,7 +79,7 @@ function Workdesk({ items, openedId }: { items: readonly ApprovalQueueItem[]; op
   function decided(id: number, decision: DecisionKind) {
     leave([id]);
     void queryClient.invalidateQueries({ queryKey: ['expense', id] });
-    showToast(decision === 'approve' ? t('Expense #{{id}} approved.', { id }) : t('Expense #{{id}} rejected.', { id }));
+    showToast({ approve: t('Expense #{{id}} approved.', { id }), reject: t('Expense #{{id}} rejected.', { id }), ask: t('Your question about expense #{{id}} is sent.', { id }) }[decision]);
     const next = wide ? nextId : null; // on a phone the pile is shown again
     void navigate({ pathname: next === null ? '/approvals' : `/approvals/${next}`, search: location.search }, { replace: wide });
     desk.current?.focus(); // the pressed button is gone, so a keyboard continues from the desk

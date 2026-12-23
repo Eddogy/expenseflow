@@ -286,5 +286,12 @@
     {"Id": 46, "ExpenseId": 73, "ApproverId": 1, "Decision": 0, "Comment": "Gerai.", "DecidedAt": "2026-10-22T11:33:00"},
     {"Id": 47, "ExpenseId": 75, "ApproverId": 1, "Decision": 0, "Comment": null, "DecidedAt": "2026-11-10T06:20:00"},
     {"Id": 48, "ExpenseId": 76, "ApproverId": 1, "Decision": 1, "Comment": "Kokie tai mokymai? Pridėkite kvietimą arba programą.", "DecidedAt": "2026-11-11T06:19:00"}
+  ],
+  "messages": [
+    {"Id": 1, "ExpenseId": 36, "AuthorId": 3, "Kind": 0, "Text": "Kodėl suma beveik dvigubai didesnė nei rugsėjį?", "SentAt": "2026-10-27T08:20:00"},
+    {"Id": 2, "ExpenseId": 64, "AuthorId": 2, "Kind": 0, "Text": "Ausinės skirtos jums ar visai audito komandai?", "SentAt": "2026-11-13T07:40:00"},
+    {"Id": 3, "ExpenseId": 64, "AuthorId": 11, "Kind": 1, "Text": "Man. Senosios sulūžo, o jų garantija baigėsi vasarą.", "SentAt": "2026-11-13T09:15:00"},
+    {"Id": 4, "ExpenseId": 27, "AuthorId": 11, "Kind": 2, "Text": "", "SentAt": "2026-11-16T07:30:00"},
+    {"Id": 5, "ExpenseId": 70, "AuthorId": 2, "Kind": 0, "Text": "Pas kurį klientą važiavote? Projektą turiu nurodyti ataskaitoje.", "SentAt": "2026-11-16T10:05:00"}
   ]
 }

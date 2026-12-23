@@ -8,6 +8,8 @@ public interface IExpenseService
     Task<ExpenseDetailsDto> CreateAsync(ExpenseRequest request, CancellationToken ct);
     Task<ExpenseDetailsDto> UpdateAsync(int id, UpdateExpenseRequest request, CancellationToken ct);
     Task DeleteAsync(int id, CancellationToken ct);
+    Task AnswerAsync(int id, AnswerRequest request, CancellationToken ct);
+    Task RemindAsync(int id, CancellationToken ct);
 }
 
 /// <summary>
@@ -59,7 +61,8 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
             .Skip((page - 1) * size).Take(size)                                  // only the rows of this page
             .Select(e => new ExpenseListItem(                                    // only the fields that are needed
                 e.Id, e.ExpenseDate, e.VendorId, e.Vendor.Name, e.ProjectId, e.Project.Code, e.Project.Name, e.Category,
-                e.Amount, e.VatAmount, e.Status, e.Receipts.Count(), e.Description, e.ReceiptNumber))
+                e.Amount, e.VatAmount, e.Status, e.Receipts.Count(), e.Description, e.ReceiptNumber,
+                e.QuestionAskedAt != null))
             .ToListAsync(ct);
 
         return new ExpensePage(items, total, page, size);
@@ -79,11 +82,12 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
             .Include(e => e.Receipts)
             .Include(e => e.Approvals).ThenInclude(a => a.Approver)
             .Include(e => e.Transfers)
+            .Include(e => e.Messages).ThenInclude(m => m.Author)
             .VisibleTo(viewer)
             .FirstOrDefaultAsync(e => e.Id == id, ct)
             ?? throw new NotFoundException("Expense not found."); // somebody else's expense is "not found" too
 
-        return ToDetails(expense, viewer);
+        return ToDetails(expense, viewer, LtTime.UtcNow(time));
     }
 
     public async Task<ExpenseDetailsDto> CreateAsync(ExpenseRequest request, CancellationToken ct)
@@ -188,6 +192,32 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
         }
     }
 
+    public async Task AnswerAsync(int id, AnswerRequest request, CancellationToken ct)
+    {
+        var (expense, me) = await LoadOwnAsync(id, ct);
+        expense.Answer(me.Id, request.Text, LtTime.UtcNow(time));
+        audit.Add(AuditActions.QuestionAnswered, nameof(Expense), expense.Id.ToString());
+        await db.SaveWithConcurrencyCheckAsync(ct);
+    }
+
+    public async Task RemindAsync(int id, CancellationToken ct)
+    {
+        var (expense, me) = await LoadOwnAsync(id, ct);
+        expense.Remind(me.Id, LtTime.UtcNow(time));
+        await db.SaveWithConcurrencyCheckAsync(ct);
+    }
+
+    /// <summary>An expense of the person who asks; somebody else's is a 404 here.</summary>
+    private async Task<(Expense Expense, CurrentEmployee Me)> LoadOwnAsync(int id, CancellationToken ct)
+    {
+        var me = await currentUser.EnsureRoleAsync(ct, AppRoles.All);
+        var expense = await db.Expenses
+            .Include(e => e.Messages)
+            .FirstOrDefaultAsync(e => e.Id == id && e.EmployeeId == me.Id, ct)
+            ?? throw new NotFoundException("Expense not found.");
+        return (expense, me);
+    }
+
     /// <summary>The final check on the server: VAT rate, active vendor and project, date. checkMaxAge = false when correcting without a new date.</summary>
     private async Task ValidateDetailsAsync(ExpenseDetails d, DateOnly hireDate, bool checkMaxAge, CancellationToken ct)
     {
@@ -248,7 +278,7 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
         }
     }
 
-    private static ExpenseDetailsDto ToDetails(Expense e, Viewer viewer)
+    private static ExpenseDetailsDto ToDetails(Expense e, Viewer viewer, DateTime utcNow)
     {
         var me = viewer.EmployeeId;
         var canEdit = me is int editor && e.CanBeModifiedBy(editor);
@@ -257,6 +287,8 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
         var canApprove = e.Status == ExpenseStatus.Submitted && ExpenseAccess.IsInApproverScope(e, viewer);
         var canPay = e is { Status: ExpenseStatus.Approved, TransferSentAt: null } && viewer.IsAccountant &&
                      me != e.EmployeeId && me != e.LastApproverId;
+
+        var canSendBack = e is { Status: ExpenseStatus.Approved, TransferSentAt: null } && viewer.IsAccountant && me != e.EmployeeId;
 
         return new ExpenseDetailsDto(
             e.Id, e.EmployeeId, e.Employee.FullName,
@@ -270,8 +302,21 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
                 r.RecognizedAmount, r.RecognizedDate, r.RecognizedVendor, r.RecognitionStatus)).ToList(),
             e.Approvals.OrderBy(a => a.DecidedAt)
                 .Select(a => new ApprovalDto(a.Id, a.Approver.FullName, a.Decision, a.Comment, a.DecidedAt)).ToList(),
+            e.Messages.OrderBy(m => m.SentAt).ThenBy(m => m.Id)
+                .Select(m => new MessageDto(m.Id, m.Author.FullName, m.Kind, m.Text, m.SentAt)).ToList(),
+            e.QuestionAskedAt is not null,
+            e.SubmittedAt ?? e.CreatedAt,
+            e.RemindedAt,
             viewer.IsAccountant ? e.OpenTransfer?.PaymentOrderId : null,
             e.RowVersion,
-            new ExpensePermissions(canEdit, canEdit, canApprove, canPay, ExpenseAccess.CanViewReceipts(e, viewer)));
+            new ExpensePermissions(
+                canEdit,
+                CanDelete: me is int author && e.CanBeDeletedBy(author),
+                canApprove,
+                CanAnswer: me is int asked && e.CanBeAnsweredBy(asked),
+                CanRemind: me is int waiting && e.CanBeRemindedBy(waiting, utcNow),
+                canPay,
+                canSendBack,
+                ExpenseAccess.CanViewReceipts(e, viewer)));
     }
 }

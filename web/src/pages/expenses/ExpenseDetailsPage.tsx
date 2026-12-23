@@ -15,8 +15,10 @@ import { MAX_FILES } from '../../features/expenses/FilePicker.tsx';
 import { ReceiptUploader } from '../../features/expenses/ReceiptUploader.tsx';
 import { PayByHand } from '../../features/payments/PayByHand.tsx';
 import { PayNowButton } from '../../features/payments/PayNowButton.tsx';
+import { SendBack } from '../../features/payments/SendBack.tsx';
 import { Documents } from '../../features/expenses/Documents.tsx';
 import { ExpenseFacts, ExpenseHistory } from '../../features/expenses/ExpenseParts.tsx';
+import { ManagerQuestion } from '../../features/expenses/ManagerQuestion.tsx';
 import { readBackTarget } from '../../lib/backTarget.ts';
 import { useIdParam } from '../../lib/params.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
@@ -47,7 +49,7 @@ function ExpenseDetailsView({ expense }: { expense: ExpenseDetailsDto }) {
   const back = readBackTarget(useLocation().state, isOwn ? { to: '/expenses', label: t('My expenses') } : otherList);
 
   // The buttons follow expense.permissions from the server, and it still checks the right for every action
-  const { canEdit, canDelete, canApprove, canPay, canViewReceipts } = expense.permissions;
+  const { canEdit, canDelete, canApprove, canAnswer, canPay, canSendBack, canViewReceipts } = expense.permissions;
   const lastRejection = [...expense.approvals].sort((a, b) => a.decidedAt.localeCompare(b.decidedAt)).findLast((a) => a.decision === 'Rejected');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -111,9 +113,10 @@ function ExpenseDetailsView({ expense }: { expense: ExpenseDetailsDto }) {
         </Notice>
       )}
 
-      {/* What the manager wants corrected is said first, not only in the history */}
+      {/* What has to be answered or corrected is said first, not only in the history */}
+      {canAnswer && <ManagerQuestion expense={expense} />}
       {isOwn && expense.status === 'Rejected' && lastRejection && (
-        <Notice kind="warning" title={t('Your manager returned this expense')}>
+        <Notice kind="warning" title={t('{{name}} returned this expense', { name: lastRejection.approverName })}>
           {lastRejection.comment}
         </Notice>
       )}
@@ -130,6 +133,7 @@ function ExpenseDetailsView({ expense }: { expense: ExpenseDetailsDto }) {
           </div>
           <ExpenseFacts expense={expense} isOwn={isOwn} />
           {canPay && <PayByHand expense={expense} />}
+          {canSendBack && <SendBack expense={expense} />}
           <h2>{t('Progress')}</h2>
           <ExpenseHistory expense={expense} canEdit={canEdit} />
         </div>

@@ -22,6 +22,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider t
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<Receipt> Receipts => Set<Receipt>();
     public DbSet<Approval> Approvals => Set<Approval>();
+    public DbSet<ExpenseMessage> ExpenseMessages => Set<ExpenseMessage>();
     public DbSet<PaymentOrder> PaymentOrders => Set<PaymentOrder>();
     public DbSet<BankTransfer> BankTransfers => Set<BankTransfer>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
@@ -79,6 +80,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider t
             else if (entry.State == EntityState.Modified)
             {
                 entry.Entity.UpdatedAt = now;
+            }
+
+            if (entry is { Entity: Expense expense, State: EntityState.Added or EntityState.Modified })
+            {
+                expense.StampSubmission(entry.State == EntityState.Added ? expense.CreatedAt : now);
             }
         }
     }

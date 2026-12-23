@@ -47,9 +47,14 @@ public class ExpenseChangeTests
         {
             Expense = request.Expense with
             {
-                VendorId = vendor.Id, ExpenseDate = request.Expense.ExpenseDate.AddDays(-1), VatRate = 12, VatAmount = null,
-                Category = ExpenseCategory.ClientEntertainment, DocumentType = DocumentType.VatInvoice,
-                Description = "Dinner with Jonas Jonaitis", Participants = "Jonas Jonaitis, client",
+                VendorId = vendor.Id,
+                ExpenseDate = request.Expense.ExpenseDate.AddDays(-1),
+                VatRate = 12,
+                VatAmount = null,
+                Category = ExpenseCategory.ClientEntertainment,
+                DocumentType = DocumentType.VatInvoice,
+                Description = "Dinner with Jonas Jonaitis",
+                Participants = "Jonas Jonaitis, client",
             },
         };
 

@@ -37,6 +37,9 @@ const comparers: Record<QueueSort, (a: QueueItem, b: QueueItem) => number> = {
   amountAsc: (a, b) => a.amount - b.amount || a.id - b.id,
 };
 
+// The manager has asked something about it, so the employee has the turn
+const waitsForAnswer = (i: QueueItem) => 'waitsForAnswer' in i && i.waitsForAnswer;
+
 export function filterQueue<T extends QueueItem>(items: readonly T[], f: QueueFilters): T[] {
   // All words must be found, in any order: "agne ibis" finds Agnė's expense at the Ibis hotel
   const tokens = fold(f.search).split(/\s+/).filter((t) => t !== '');
@@ -48,7 +51,7 @@ export function filterQueue<T extends QueueItem>(items: readonly T[], f: QueueFi
       }
       return (f.employeeId === null || i.employeeId === f.employeeId) && (!f.warningsOnly || i.warnings.length > 0);
     })
-    .sort(comparers[f.sort]); // filter has already returned a new array, so sort does not change the original list
+    .sort((a, b) => Number(waitsForAnswer(a)) - Number(waitsForAnswer(b)) || comparers[f.sort](a, b)); // filter has already returned a new array
 }
 
 /** How many filters are on (sorting is not a filter). Shown on the "Filters" button on a phone. */

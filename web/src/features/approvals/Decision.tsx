@@ -9,9 +9,10 @@ import { usePersonId } from '../../auth/useAuth.ts';
 import { WarningList } from '../../components/Badges.tsx';
 import { Empty, ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { Documents } from '../expenses/Documents.tsx';
+import { Talk } from './Talk.tsx';
 import { ExpenseFacts, ExpenseHistory } from '../expenses/ExpenseParts.tsx';
 
-export type DecisionKind = 'approve' | 'reject';
+export type DecisionKind = 'approve' | 'reject' | 'ask';
 
 interface DecisionProps {
   id: number;
@@ -40,14 +41,17 @@ function DecisionView({ expense, inQueue, onDecided }: Omit<DecisionProps, 'id'>
   const canDecide = inQueue !== undefined && expense.permissions.canApprove;
   const hasReceipt = expense.receipts.length > 0;
 
+  // One text field serves the question, the reason of a rejection and a comment to an approval
   const decide = useMutation({
     // rowVersion is what the manager saw: if somebody has changed the expense since, the server answers 409
-    mutationFn: (decision: DecisionKind) =>
-      ensureOk(
-        decision === 'approve'
-          ? api.POST('/api/v1/approvals/{expenseId}/approve', { params: { path: { expenseId: expense.id } }, body: { comment: comment.trim() || null, rowVersion: expense.rowVersion } })
-          : api.POST('/api/v1/approvals/{expenseId}/reject', { params: { path: { expenseId: expense.id } }, body: { comment: comment.trim(), rowVersion: expense.rowVersion } }),
-      ),
+    mutationFn: (decision: DecisionKind) => {
+      const params = { path: { expenseId: expense.id } };
+      const { rowVersion } = expense;
+      const words = comment.trim();
+      if (decision === 'approve') return ensureOk(api.POST('/api/v1/approvals/{expenseId}/approve', { params, body: { comment: words || null, rowVersion } }));
+      if (decision === 'reject') return ensureOk(api.POST('/api/v1/approvals/{expenseId}/reject', { params, body: { comment: words, rowVersion } }));
+      return ensureOk(api.POST('/api/v1/approvals/{expenseId}/ask', { params, body: { text: words, rowVersion } }));
+    },
     onSuccess: (_data, decision) => onDecided(decision),
   });
 
@@ -57,16 +61,16 @@ function DecisionView({ expense, inQueue, onDecided }: Omit<DecisionProps, 'id'>
     for (const key of [['expense', expense.id], ['expenses'], ['approvals']]) void queryClient.invalidateQueries({ queryKey: key });
   };
 
-  function reject() {
-    // A rejection needs a comment (the server checks it again)
+  // Both need words (the server checks them again)
+  function decideWithWords(decision: 'reject' | 'ask') {
     const length = comment.trim().length;
     if (length < 5 || length > 300) {
-      setCommentError(t('Write what to correct, 5 to 300 characters.'));
+      setCommentError(decision === 'ask' ? t('Write the question, 5 to 300 characters.') : t('Write what to correct, 5 to 300 characters.'));
       document.getElementById('comment')?.focus(); // the browser also scrolls to the field
       return;
     }
     setCommentError(null);
-    decide.mutate('reject');
+    decide.mutate(decision);
   }
 
   return (
@@ -77,6 +81,7 @@ function DecisionView({ expense, inQueue, onDecided }: Omit<DecisionProps, 'id'>
 
       <div className="sheet decision-sheet">
         <ExpenseFacts expense={expense} />
+        <Talk expense={expense} />
         {/* Warnings do not block the approval: the person decides */}
         <WarningList warnings={inQueue?.warnings ?? []} />
         {expense.approvals.length > 0 && <ExpenseHistory expense={expense} />}
@@ -103,7 +108,7 @@ function DecisionView({ expense, inQueue, onDecided }: Omit<DecisionProps, 'id'>
                 className="input"
                 rows={2}
                 maxLength={300}
-                placeholder={t('Needed only when you reject')}
+                placeholder={t('Needed when you ask or reject')}
                 aria-describedby={commentError ? 'comment-error' : undefined}
                 aria-invalid={commentError !== null}
                 value={comment}
@@ -116,8 +121,11 @@ function DecisionView({ expense, inQueue, onDecided }: Omit<DecisionProps, 'id'>
               )}
             </div>
             <div className="decision-actions" role="group" aria-label={t('Decision')}>
-              <button type="button" className="button button-danger button-large" disabled={decide.isPending} onClick={reject}>
+              <button type="button" className="button button-danger button-large" disabled={decide.isPending} onClick={() => decideWithWords('reject')}>
                 {t('Reject')}
+              </button>
+              <button type="button" className="button button-second button-large" disabled={decide.isPending} onClick={() => decideWithWords('ask')}>
+                {t('Ask')}
               </button>
               <button type="button" className="button button-main button-large" disabled={!hasReceipt || decide.isPending} onClick={() => decide.mutate('approve')}>
                 {t('Approve')}

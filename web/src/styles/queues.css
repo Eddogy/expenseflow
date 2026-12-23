@@ -124,6 +124,29 @@
   white-space: nowrap;
 }
 
+/* The line between what waits for me and what waits for somebody else's answer */
+.queue-part {
+  padding: 0.75rem 1rem 0.65rem 2.7rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+
+/* The words of the employee: an answer or a reminder */
+.queue-talk {
+  display: flex;
+  gap: 0.4rem;
+  color: var(--text-strong);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.queue-talk q {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* The same colour as the warnings in messages.css */
 .queue-note {
   display: flex;
@@ -132,7 +155,8 @@
   line-height: 1.3;
 }
 
-.queue-note .icon {
+:is(.queue-note, .queue-talk) .icon {
+  flex: none;
   width: 16px;
   height: 16px;
   margin-top: 0.12em;
@@ -155,7 +179,7 @@
   .decision {
     position: sticky;
     top: calc(var(--bar-h) + 1rem);
-    grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 23rem);
     gap: 1.4rem;
     align-items: start;
   }
@@ -178,10 +202,19 @@
   .decision-sheet {
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - 12rem); /* down to the bottom of the screen; a long sheet scrolls inside */
+    height: calc(100dvh - 20rem); /* down to the bottom of the screen, so the buttons are seen at once; a long sheet scrolls inside */
     min-height: 26rem;
     overflow-y: auto;
     padding-bottom: 0;
+  }
+
+  /* When the black part has gone up, there is more room, and the sheet takes it */
+  @supports (animation-timeline: scroll()) {
+    .decision-sheet {
+      animation: sheet-grows linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 13rem;
+    }
   }
 
   /* The buttons are always in the same place: at the bottom of the sheet */
@@ -207,8 +240,8 @@
   bottom: 0;
   z-index: 2;
   display: grid;
-  grid-template-columns: 2fr 3fr;
-  gap: 0.7rem;
+  grid-template-columns: auto auto minmax(0, 1fr); /* no, a question, yes */
+  gap: 0.6rem;
   margin-inline: calc(-1 * clamp(1.1rem, 2.2vw, 1.8rem));
   padding: 0.8rem clamp(1.1rem, 2.2vw, 1.8rem) 1.1rem;
   background: var(--surface);
@@ -223,6 +256,47 @@
     padding-bottom: calc(1rem + env(safe-area-inset-bottom));
     border-top: 1px dashed var(--border-strong);
   }
+}
+
+@keyframes sheet-grows {
+  to {
+    height: calc(100dvh - 7rem);
+  }
+}
+
+.decision-actions > .button {
+  padding-inline: 0.8rem;
+}
+
+@media (min-width: 1081px) {
+  .decision-actions > .button {
+    font-size: 1rem; /* three words must fit in the narrow sheet in both languages */
+  }
+}
+
+/* ---- The question and the answer, next to the data they are about ---- */
+
+.talk {
+  margin: 1.1rem 0 0;
+}
+
+.talk dt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.8rem;
+  color: var(--muted);
+}
+
+.talk dd {
+  margin: 0 0 0.6rem;
+  color: var(--text-strong);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.talk dd:last-child {
+  margin-bottom: 0;
 }
 
 /* ---- A decided expense slides away from the pile ---- */

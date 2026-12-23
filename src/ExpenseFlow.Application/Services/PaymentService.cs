@@ -4,11 +4,13 @@ public interface IPaymentService
 {
     Task<IReadOnlyList<PaymentItem>> GetApprovedAsync(CancellationToken ct);
     Task MarkPaidAsync(int expenseId, PaymentRequest request, CancellationToken ct);
+    Task SendBackAsync(int expenseId, RejectRequest request, CancellationToken ct);
 }
 
 /// <summary>Expenses waiting for payment, and marking one as paid by hand. Paying through the bank is in <see cref="PaymentOrderService"/>.</summary>
 public sealed class PaymentService(
     IAppDbContext db,
+    ICurrentUser currentUser,
     PayerRules payers,
     IAuditLog audit,
     TimeProvider time,
@@ -125,6 +127,21 @@ public sealed class PaymentService(
         expense.MarkPaid(me.Id, request.PaymentReference, LtTime.UtcNow(time), payer.PaysAccountant);
         audit.Add(AuditActions.ExpensePaid, nameof(Expense), expense.Id.ToString(),
             new("{0} → {1}, payment no. {2}", ExpenseStatus.Approved, ExpenseStatus.Paid, expense.PaymentReference!));
+        await db.SaveWithConcurrencyCheckAsync(ct);
+    }
+
+    /// <summary>Only the accountant: the director approves the accountant's expense personally and rejects it there.</summary>
+    public async Task SendBackAsync(int expenseId, RejectRequest request, CancellationToken ct)
+    {
+        var me = await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant);
+        var expense = await db.Expenses
+            .Include(e => e.Approvals)
+            .FirstOrDefaultAsync(e => e.Id == expenseId, ct)
+            ?? throw new NotFoundException("Expense not found.");
+        db.UseClientRowVersion(expense, request.RowVersion);
+
+        expense.SendBack(me.Id, request.Comment, LtTime.UtcNow(time));
+        audit.Add(AuditActions.ExpenseSentBack, nameof(Expense), expense.Id.ToString(), new("{0} → {1}", ExpenseStatus.Approved, ExpenseStatus.Rejected));
         await db.SaveWithConcurrencyCheckAsync(ct);
     }
 }

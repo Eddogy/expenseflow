@@ -5,6 +5,7 @@ public interface IApprovalService
     Task<IReadOnlyList<ApprovalQueueItem>> GetQueueAsync(CancellationToken ct);
     Task ApproveAsync(int expenseId, ApproveRequest request, CancellationToken ct);
     Task RejectAsync(int expenseId, RejectRequest request, CancellationToken ct);
+    Task AskAsync(int expenseId, AskRequest request, CancellationToken ct);
 }
 
 /// <summary>
@@ -42,6 +43,12 @@ public sealed class ApprovalService(
                 e.ReceiptNumber,
                 e.DocumentType,
                 e.Status,
+                e.CreatedAt,
+                e.SubmittedAt,
+                Reminded = e.Messages.Any(m => m.Kind == MessageKind.Reminder && m.SentAt >= e.SubmittedAt),
+                WaitsForAnswer = e.QuestionAskedAt != null,
+                Answer = e.QuestionAskedAt != null ? null : e.Messages.Where(m => m.Kind == MessageKind.Answer && m.SentAt >= e.SubmittedAt)
+                    .OrderByDescending(m => m.SentAt).Select(m => m.Text).FirstOrDefault(),
                 e.RowVersion,
             })
             .ToListAsync(ct);
@@ -57,6 +64,10 @@ public sealed class ApprovalService(
                 r.Id, r.ExpenseDate, r.EmployeeId, r.EmployeeName, r.VendorName, r.ProjectCode,
                 r.Category, r.Amount, r.ReceiptCount,
                 warningMap.TryGetValue(r.Id, out var list) ? list : [],
+                r.SubmittedAt ?? r.CreatedAt,
+                r.Reminded,
+                r.WaitsForAnswer,
+                r.Answer,
                 r.RowVersion))
             .ToList();
     }
@@ -78,6 +89,16 @@ public sealed class ApprovalService(
         db.UseClientRowVersion(expense, request.RowVersion); // somebody else may have changed it in the meantime
         expense.Reject(me.Id, request.Comment, LtTime.UtcNow(time));
         audit.Add(AuditActions.ExpenseRejected, nameof(Expense), expense.Id.ToString(), new("{0} → {1}", ExpenseStatus.Submitted, ExpenseStatus.Rejected));
+        await db.SaveWithConcurrencyCheckAsync(ct);
+    }
+
+    public async Task AskAsync(int expenseId, AskRequest request, CancellationToken ct)
+    {
+        var (expense, me) = await LoadForDecisionAsync(expenseId, ct);
+
+        db.UseClientRowVersion(expense, request.RowVersion);
+        expense.Ask(me.Id, request.Text, LtTime.UtcNow(time));
+        audit.Add(AuditActions.QuestionAsked, nameof(Expense), expense.Id.ToString()); // the words stay with the expense
         await db.SaveWithConcurrencyCheckAsync(ct);
     }
 

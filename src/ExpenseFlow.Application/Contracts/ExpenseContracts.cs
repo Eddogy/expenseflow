@@ -18,7 +18,8 @@ public sealed record ExpenseListItem(
     ExpenseStatus Status,
     int ReceiptCount,
     string Description,
-    string ReceiptNumber);
+    string ReceiptNumber,
+    bool WaitsForAnswer);
 
 /// <summary>A page of the list: rows and the total number (so that the website can draw the page numbers).</summary>
 public sealed record ExpensePage(IReadOnlyList<ExpenseListItem> Items, int TotalCount, int Page, int PageSize);
@@ -39,11 +40,14 @@ public sealed record ReceiptDto(
 
 public sealed record ApprovalDto(int Id, string ApproverName, ApprovalDecision Decision, string? Comment, DateTime DecidedAt);
 
+/// <summary>A question, an answer or a reminder in the history of an expense.</summary>
+public sealed record MessageDto(int Id, string AuthorName, MessageKind Kind, string Text, DateTime SentAt);
+
 /// <summary>
 /// What the signed-in user may do with this expense. The website shows only the allowed buttons, but that is
 /// only a convenience: the server still checks every action.
 /// </summary>
-public sealed record ExpensePermissions(bool CanEdit, bool CanDelete, bool CanApprove, bool CanPay, bool CanViewReceipts);
+public sealed record ExpensePermissions(bool CanEdit, bool CanDelete, bool CanApprove, bool CanAnswer, bool CanRemind, bool CanPay, bool CanSendBack, bool CanViewReceipts);
 
 /// <summary>One expense with all its details.</summary>
 public sealed record ExpenseDetailsDto(
@@ -73,6 +77,10 @@ public sealed record ExpenseDetailsDto(
     string? PaidByName,
     IReadOnlyList<ReceiptDto> Receipts,
     IReadOnlyList<ApprovalDto> Approvals,
+    IReadOnlyList<MessageDto> Messages,
+    bool WaitsForAnswer,
+    DateTime SubmittedAt, // the last time it was handed to the manager
+    DateTime? RemindedAt,
     int? OpenPaymentOrderId, // for the accountant: the order it is being paid with right now
     byte[] RowVersion,
     ExpensePermissions Permissions);

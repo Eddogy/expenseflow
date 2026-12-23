@@ -14,6 +14,10 @@ const item = (over: Partial<ApprovalQueueItem>): ApprovalQueueItem => ({
   amount: 100,
   receiptCount: 1,
   warnings: [],
+  waitingSince: '2026-11-20T08:00:00Z',
+  reminded: false,
+  waitsForAnswer: false,
+  answer: null,
   rowVersion: 'AAAAAAAAB9E=', // the version of the expense; its value does not matter here
   ...over,
 });
@@ -27,6 +31,11 @@ const items = [
 const ids = (list: readonly ApprovalQueueItem[]) => list.map((i) => i.id);
 
 describe('filterQueue', () => {
+  it('puts the ones that wait for an answer after the others', () => {
+    const list = [item({ id: 1, expenseDate: '2026-11-01', waitsForAnswer: true }), item({ id: 2, expenseDate: '2026-11-09' })];
+    expect(ids(filterQueue(list, emptyQueueFilters))).toEqual([2, 1]);
+  });
+
   it('without filters: everything, oldest first', () => {
     expect(ids(filterQueue(items, emptyQueueFilters))).toEqual([63, 32, 78, 6]);
   });

@@ -11,6 +11,9 @@ public static class AuditActions
     public const string ExpenseDeleted = "Expense deleted";
     public const string ExpenseApproved = "Expense approved";
     public const string ExpenseRejected = "Expense rejected";
+    public const string ExpenseSentBack = "Expense sent back";
+    public const string QuestionAsked = "Question asked";
+    public const string QuestionAnswered = "Question answered";
     public const string ExpensePaid = "Expense paid";
     public const string RolesChanged = "Roles changed";
     public const string AccountLinked = "Account linked to an employee";
