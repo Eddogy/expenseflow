@@ -68,10 +68,11 @@
   transform: rotate(-4deg);
 }
 
+/* The stamp has its own empty place on the receipt, so it covers no words */
 .auth-receipt .stamp {
-  position: absolute;
-  bottom: 21%;
-  left: 17%;
+  display: block;
+  width: fit-content;
+  margin: 0.55em auto 0.6em;
   font-size: 1.9em;
 }
 

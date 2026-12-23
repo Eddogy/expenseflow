@@ -124,12 +124,10 @@
   white-space: nowrap;
 }
 
-/* The same sand as the warnings in messages.css */
+/* The same colour as the warnings in messages.css */
 .queue-note {
   display: flex;
-  justify-self: start;
   gap: 0.4rem;
-  margin-top: 0.15rem;
   font-weight: 500;
   line-height: 1.3;
 }
