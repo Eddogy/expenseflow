@@ -99,6 +99,30 @@ public class ReportServiceTests
     }
 
     [Fact]
+    public async Task Monthly_ShowsWhichPapersLostVat()
+    {
+        using var w = new TestWorld();
+        var office = w.Details(amount: 24.20m, receipt: "CK-1") with { Category = ExpenseCategory.Equipment };
+        Approved(w, details: office);
+        Approved(w, details: office with { Amount = 12.10m, ReceiptNumber = "CK-2" });
+        Approved(w, details: w.Details(amount: 60.50m, receipt: "CK-3") with { BuyerNamed = true }); // fuel with the company on it
+        Approved(w, details: w.Details(amount: 6.05m, receipt: "CK-4")); // fuel without it
+        Approved(w, details: office with { ExpenseDate = new DateOnly(2026, 8, 20), ReceiptNumber = "CK-5" }); // August
+        w.AddExpense(details: office with { Amount = 36.30m, ReceiptNumber = "CK-6" }); // not approved yet
+
+        w.LoginAs(w.Accountant, AppRoles.Accountant);
+        var report = await w.ReportService().GetMonthlyAsync(2026, 9, CancellationToken.None);
+
+        Assert.Equal([
+            new LostVatRow("Oktana, UAB", VatLoss.NoInvoice, 2, 6.30m),
+            new LostVatRow("Oktana, UAB", VatLoss.BuyerNotNamed, 1, 1.05m),
+        ], report.LostVat);
+        Assert.Equal(7.35m, report.TotalLostVat);
+        Assert.Equal(11.55m, report.YearLostVat); // with August
+        Assert.Equal(10.50m, report.TotalDeductibleVat);
+    }
+
+    [Fact]
     public async Task Monthly_DeductibleVat_OnlyForVatInvoices()
     {
         using var w = new TestWorld();

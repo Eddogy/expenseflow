@@ -22,16 +22,32 @@ public static class VatCalculator
     /// <summary>The default rate in the form: 12% for accommodation, 21% for other categories. A person can correct it.</summary>
     public static int DefaultRate(ExpenseCategory category) =>
         category == ExpenseCategory.Accommodation ? 12 : MaxRate;
-    /// <summary>Reclaimable VAT for the report: only from a VAT invoice, and 50% of it for client entertainment.</summary>
-    public static decimal Deductible(decimal vatAmount, DocumentType documentType, ExpenseCategory category)
+
+    /// <summary>
+    /// How much VAT the company gets back. It needs a VAT invoice (VAT law, article 64). One exception: a fuel receipt up to
+    /// €150 with the buyer printed on it counts as an invoice (article 80, part 7). Client entertainment gives back half.
+    /// </summary>
+    public static VatReturn ReturnOf(
+        decimal vatAmount, decimal amount, DocumentType documentType, ExpenseCategory category, bool buyerNamed, string vendorVatCode)
     {
-        if (documentType != DocumentType.VatInvoice)
+        if (vatAmount <= 0m)
         {
-            return 0m;
+            return new VatReturn(0m, 0m, VatLoss.None);
         }
 
-        return category == ExpenseCategory.ClientEntertainment
-            ? Math.Round(vatAmount / 2m, 2, MidpointRounding.AwayFromZero)
-            : vatAmount;
+        if (!vendorVatCode.StartsWith("LT", StringComparison.Ordinal))
+        {
+            return new VatReturn(0m, 0m, VatLoss.AnotherCountry);
+        }
+
+        var half = category == ExpenseCategory.ClientEntertainment;
+        var most = half ? Math.Round(vatAmount / 2m, 2, MidpointRounding.AwayFromZero) : vatAmount;
+        var fuelReceipt = CashReceiptRules.CanReplaceInvoice(documentType, category, amount);
+        if (documentType == DocumentType.VatInvoice || (fuelReceipt && buyerNamed))
+        {
+            return new VatReturn(most, 0m, half ? VatLoss.ClientEntertainment : VatLoss.None);
+        }
+
+        return new VatReturn(0m, most, fuelReceipt ? VatLoss.BuyerNotNamed : VatLoss.NoInvoice);
     }
 }

@@ -15,7 +15,7 @@ public class RoleScopeTests
         using var world = new TestWorld();
         world.User.Clear();
 
-        await Assert.ThrowsAsync<ForbiddenException>(() => new VendorService(world.Db, world.User).ListAsync(null, null, Ct));
+        await Assert.ThrowsAsync<ForbiddenException>(() => world.VendorService().ListAsync(null, null, Ct));
     }
 
     [Theory]
@@ -26,7 +26,7 @@ public class RoleScopeTests
         using var world = new TestWorld();
         world.LoginAs(world.Worker, role);
 
-        await Assert.ThrowsAsync<ForbiddenException>(() => new VendorService(world.Db, world.User).ListAsync(null, null, Ct));
+        await Assert.ThrowsAsync<ForbiddenException>(() => world.VendorService().ListAsync(null, null, Ct));
     }
 
     [Fact]
@@ -34,7 +34,7 @@ public class RoleScopeTests
     {
         using var world = new TestWorld();
         world.LoginAs(world.Admin, AppRoles.Administrator);
-        var vendors = new VendorService(world.Db, world.User);
+        var vendors = world.VendorService();
         var projects = new ProjectService(world.Db, world.User, world.Directory);
         var filter = new ExpenseFlow.Application.Contracts.AllExpensesFilter(null, null, null, null, null, null);
 
@@ -99,6 +99,6 @@ public class RoleScopeTests
         world.Accountant.IsActive = false;
         world.LoginAs(world.Accountant, AppRoles.Accountant);
 
-        await Assert.ThrowsAsync<ForbiddenException>(() => new VendorService(world.Db, world.User).ListAsync(null, null, Ct));
+        await Assert.ThrowsAsync<ForbiddenException>(() => world.VendorService().ListAsync(null, null, Ct));
     }
 }

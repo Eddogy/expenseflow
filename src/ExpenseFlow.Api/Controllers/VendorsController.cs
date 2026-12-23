@@ -4,6 +4,7 @@ using ExpenseFlow.Application.Contracts;
 using ExpenseFlow.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ExpenseFlow.Api.Controllers;
 
@@ -14,7 +15,7 @@ namespace ExpenseFlow.Api.Controllers;
 [Route("api/v1/vendors")]
 // The role is checked here and once more in the service (defence in depth)
 [Authorize(Roles = AppRoles.Accountant)]
-public sealed class VendorsController(IVendorService vendors) : ApiControllerBase
+public sealed class VendorsController(IVendorService vendors, IVendorRegistryService registry) : ApiControllerBase
 {
     /// <summary>The list of vendors with optional filters: activity and a search by name.</summary>
     [HttpGet]
@@ -51,4 +52,11 @@ public sealed class VendorsController(IVendorService vendors) : ApiControllerBas
         await vendors.DeleteAsync(id, ct);
         return NoContent();
     }
+
+    /// <summary>Asks the register of VAT payers about the vendor again and keeps the answer. 409 if the register does not answer.</summary>
+    [HttpPost("{id:int}/vat-check")]
+    [EnableRateLimiting("registry")]
+    [ProducesResponseType<VendorDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<VendorDto> CheckVat(int id, CancellationToken ct) => await registry.CheckAsync(id, ct);
 }

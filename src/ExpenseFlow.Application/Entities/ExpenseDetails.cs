@@ -14,4 +14,5 @@ public sealed record ExpenseDetails(
     DocumentType DocumentType,
     string Description,
     string? Participants,
-    string ReceiptNumber);
+    string ReceiptNumber,
+    bool BuyerNamed = false);

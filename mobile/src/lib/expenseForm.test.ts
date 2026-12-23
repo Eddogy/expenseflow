@@ -19,6 +19,7 @@ const rejected: ExpenseDetails = {
   vatAmount: 2.15,
   category: 'ClientEntertainment',
   documentType: 'CashReceipt',
+  buyerNamed: false,
   description: 'Lunch with a client',
   participants: null,
   receiptNumber: 'CK-2026-0412',

@@ -14,22 +14,17 @@ import { scrollToFirstError } from '../../lib/scrollToError.ts';
 import { formatMoney, formatPercent, parseAmount } from '../../lib/format.ts';
 import { categoryLabel, categoryValues, documentTypeLabel, documentTypeValues } from '../../lib/labels.ts';
 import { RECEIPT_NUMBER } from '../../lib/patterns.ts';
-import { cashReceiptLimit, defaultVatRate, invoiceRecommended, maxVat, VAT_RATES, vatFromGross } from '../../lib/vat.ts';
-import type { ExpenseCategory } from '../../api/types.ts';
+import { canNameBuyer, defaultVatRate, maxVat, VAT_RATES, vatFromGross } from '../../lib/vat.ts';
+import type { CompanyCard, ExpenseCategory, VendorOption } from '../../api/types.ts';
+import { NewVendor } from './NewVendor.tsx';
+import { VatAnswer } from './VatAnswer.tsx';
 import { toExpenseRequest, type ExpenseFormValues, type ExpenseRequest } from './expenseFormValues.ts';
 
 // The expense form. Its fields depend on each other: category → VAT rate, client entertainment →
-// participants, a till receipt over the limit → a warning. The checks are the same as on the server.
+// participants, a till receipt → whether the VAT comes back. The checks are the same as on the server.
 
 // Fields that the server can return an error for (shown next to the field)
 const fieldNames = ['expenseDate', 'vendorId', 'projectId', 'category', 'amount', 'vatRate', 'vatAmount', 'documentType', 'description', 'participants', 'receiptNumber'] as const;
-
-/** Vendors and projects to choose from: only what the choice and the date check need. */
-export interface FormVendor {
-  id: number;
-  name: string;
-  category: ExpenseCategory;
-}
 
 export interface FormProject {
   id: number;
@@ -42,8 +37,10 @@ export interface FormProject {
 interface ExpenseFormProps {
   defaultValues: ExpenseFormValues;
   /** Vendors and projects to choose from (active ones; when correcting, also the current one even if it is no longer active). */
-  vendors: readonly FormVendor[];
+  vendors: readonly VendorOption[];
   projects: readonly FormProject[];
+  /** Our company, for the seller who writes an invoice. */
+  company: CompanyCard;
   /** "Today" in Lithuanian time and the hire date, for checking the date. */
   today: string;
   hireDate: string;
@@ -59,7 +56,7 @@ interface ExpenseFormProps {
   expenseId?: number;
 }
 
-export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate, originalDate, submitLabel, cancelTo, onSubmit, note, expenseId }: ExpenseFormProps) {
+export function ExpenseForm({ defaultValues, vendors, projects, company, today, hireDate, originalDate, submitLabel, cancelTo, onSubmit, note, expenseId }: ExpenseFormProps) {
   const { t } = useTranslation();
   // Errors appear after clicking the button, and later as soon as the field is corrected
   const {
@@ -72,7 +69,7 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
     formState: { errors, isSubmitting },
   } = useForm<ExpenseFormValues>({ defaultValues, mode: 'onSubmit', reValidateMode: 'onChange' });
 
-  const [category, amountText, vatRate, documentType] = useWatch({ control, name: ['category', 'amount', 'vatRate', 'documentType'] });
+  const [category, amountText, vatRate, vatText, documentType, buyerNamed] = useWatch({ control, name: ['category', 'amount', 'vatRate', 'vatAmount', 'documentType', 'buyerNamed'] });
 
   // A duplicate warning while the form is being filled in: the same vendor and date, and the same amount or document no.
   const mine = useQuery(myExpensesQuery()).data?.items;
@@ -88,21 +85,33 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
   );
   const amount = parseAmount(amountText);
   const computedVat = amount === null ? null : vatFromGross(amount, Number(vatRate));
-  const showInvoiceWarning = amount !== null && category !== '' && invoiceRecommended(documentType, category, amount);
+  const vatAmount = vatText.trim() === '' ? computedVat : parseAmount(vatText);
+  const vendor = vendors.find((v) => String(v.id) === dupVendor);
+  const vendorHasVat = vendor?.vatCode !== ''; // without a VAT number the seller may not charge VAT at all
+  const [newVendor, setNewVendor] = useState<string | null>(null); // the VAT number typed so far, or null when the list is shown
 
   // After a new amount or rate, the VAT typed by hand is cleared
   function resetManualVat() {
     if (getValues('vatAmount') !== '') setValue('vatAmount', '', { shouldValidate: true });
   }
 
+  /** Choosing a vendor suggests what this person chose for it the last time; a vendor without VAT leaves only 0%. */
+  function applyVendor(chosen: VendorOption) {
+    const suggests = getValues('category') === '' && chosen.category !== 'Other';
+    if (suggests) setValue('category', chosen.category, { shouldValidate: true });
+    if (chosen.vatCode === '') applyRate(0);
+    else if (suggests || !vendorHasVat) applyRate(defaultVatRate(getValues('category') || 'Other'));
+  }
+
+  function applyRate(rate: number) {
+    if (String(rate) === getValues('vatRate')) return;
+    setValue('vatRate', String(rate));
+    resetManualVat();
+  }
+
   // A new category brings its default VAT rate
   function applyCategoryDefaults(value: string) {
-    if (value === '') return;
-    const rate = String(defaultVatRate(value as ExpenseCategory));
-    if (rate !== getValues('vatRate')) {
-      setValue('vatRate', rate);
-      resetManualVat();
-    }
+    if (value !== '' && vendorHasVat) applyRate(defaultVatRate(value as ExpenseCategory));
   }
 
   // Errors that belong to no single field (e.g. a duplicate) are shown above the form
@@ -141,6 +150,17 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
                 control={control}
                 rules={{ required: t('Choose a vendor.') }}
                 render={({ field }) => (
+                  newVendor !== null ? (
+                    <NewVendor
+                      initialCode={newVendor}
+                      onChosen={(chosen) => {
+                        field.onChange(String(chosen.id));
+                        applyVendor(chosen);
+                        setNewVendor(null);
+                      }}
+                      onCancel={() => setNewVendor(null)}
+                    />
+                  ) : (
                   <Combobox
                     id="vendorId"
                     label={t('Vendor')}
@@ -149,19 +169,23 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
                     value={field.value}
                     invalid={errors.vendorId !== undefined}
                     describedBy={errors.vendorId ? 'vendorId-error' : undefined}
-                    options={vendors.map((v) => ({ value: String(v.id), label: v.name }))}
+                    options={vendors.map((v) => ({ value: String(v.id), label: v.name, search: v.vatCode }))}
+                    // What was typed is passed on only when it looks like a VAT number
+                    whenEmpty={{ label: t('Not in the list – add by VAT number'), onChoose: (typed) => setNewVendor(/\d{5}/.test(typed) ? typed : '') }}
                     onChange={(value) => {
                       field.onChange(value);
-                      // Choosing a vendor suggests its category
-                      const vendor = vendors.find((v) => String(v.id) === value);
-                      if (vendor && getValues('category') === '') {
-                        setValue('category', vendor.category, { shouldValidate: true });
-                        applyCategoryDefaults(vendor.category);
-                      }
+                      const chosen = vendors.find((v) => String(v.id) === value);
+                      if (chosen) applyVendor(chosen);
                     }}
                   />
+                  )
                 )}
               />
+              {newVendor === null && (
+                <button type="button" className="link-button" onClick={() => setNewVendor('')}>
+                  {t('Not in the list? Add the seller by its VAT number')}
+                </button>
+              )}
               {errors.vendorId && (
                 <p id="vendorId-error" className="field-error" role="alert">
                   {errors.vendorId.message}
@@ -217,13 +241,7 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
               )}
             </Field>
 
-            {/* Without the buyer on it, a fuel receipt is not accepted as an expense of the company at all */}
-            <Field
-              label={t('Document type')}
-              htmlFor="documentType"
-              required
-              hint={category === 'Fuel' && documentType === 'CashReceipt' ? t('A fuel receipt must name the buyer: ask for the company on it') : t('VAT can be reclaimed only from a VAT invoice')}
-            >
+            <Field label={t('Document type')} htmlFor="documentType" required>
               {(a11y) => (
                 <select {...a11y} className="input" {...register('documentType')}>
                   {documentTypeValues.map((value) => (
@@ -252,10 +270,10 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
               )}
             </Field>
 
-            <Field label={t('VAT rate')} htmlFor="vatRate" required>
+            <Field label={t('VAT rate')} htmlFor="vatRate" required hint={!vendorHasVat && t('This vendor is not a VAT payer')}>
               {(a11y) => (
                 <select {...a11y} className="input" {...register('vatRate', { deps: ['vatAmount'], onChange: resetManualVat })}>
-                  {VAT_RATES.map((rate) => (
+                  {VAT_RATES.filter((rate) => vendorHasVat || rate === 0).map((rate) => (
                     <option key={rate} value={rate}>
                       {formatPercent(rate)}
                     </option>
@@ -297,6 +315,16 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
                 />
               )}
             </Field>
+
+            {canNameBuyer(documentType, category, amount) && (
+              <label className="checkbox span-2 buyer-named">
+                <input type="checkbox" {...register('buyerNamed')} />
+                <span>
+                  {t('{{company}} is printed on the receipt', { company: company.name })}
+                  <small>{t('The till prints it when you show the company card. Written by hand does not count.')}</small>
+                </span>
+              </label>
+            )}
           </div>
           {duplicate && (
             <Notice kind="danger" title={t('This expense already exists – #{{id}}', { id: duplicate.id })}>
@@ -309,11 +337,16 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
               <Link to={`/expenses/${duplicate.id}`}>{t('Open the existing one')}</Link>
             </Notice>
           )}
-          {/* The warning does not stop the user from submitting */}
-          {showInvoiceWarning && (
-            <Notice kind="warning">
-              {t('A till receipt over {{limit}} is not enough for accounting. Ask the seller for an invoice.', { limit: formatMoney(cashReceiptLimit(category)) })}
-            </Notice>
+          {amount !== null && vatAmount !== null && vendor && (
+            <VatAnswer
+              amount={amount}
+              vatAmount={vatAmount}
+              documentType={documentType}
+              category={category}
+              buyerNamed={buyerNamed}
+              vendorVatCode={vendor.vatCode}
+              company={company}
+            />
           )}
         </fieldset>
 

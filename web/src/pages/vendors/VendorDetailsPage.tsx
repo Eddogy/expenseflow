@@ -10,8 +10,10 @@ import { ConfirmButton } from '../../components/ConfirmButton.tsx';
 import { ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { LinkedExpenses } from '../../features/catalog/LinkedExpenses.tsx';
+import { formatDay } from '../../lib/format.ts';
 import { categoryLabel } from '../../lib/labels.ts';
 import { useIdParam } from '../../lib/params.ts';
+import { showToast } from '../../lib/toast.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
 
 // One vendor. A vendor used in expenses cannot be deleted, only made inactive (the server answers 409).
@@ -52,13 +54,22 @@ export function VendorDetailsPage() {
     },
   });
 
+  // Companies leave the register of VAT payers, and then their VAT cannot be reclaimed any more
+  const check = useMutation({
+    mutationFn: () => unwrap(api.POST('/api/v1/vendors/{id}/vat-check', { params: { path: { id: vendorId } } })),
+    onSuccess: (checked) => {
+      queryClient.setQueryData(vendorQuery(vendorId).queryKey, checked);
+      showToast(checked.vatRegistered ? t('The vendor is a VAT payer.') : t('The vendor is not in the register of VAT payers.'), checked.vatRegistered ? undefined : 'danger');
+    },
+  });
+
   if (id === null) return <NotFoundPage />;
   if (query.isPending) return <Loading />;
   if (query.isError) {
     return 'status' in query.error && query.error.status === 404 ? <NotFoundPage /> : <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />;
   }
   const vendor = query.data;
-  const actionError = remove.error ?? deactivate.error;
+  const actionError = remove.error ?? deactivate.error ?? check.error;
 
   return (
     <>
@@ -103,11 +114,29 @@ export function VendorDetailsPage() {
           <dl className="lines">
             <div>
               <dt>{t('VAT number')}</dt>
-              <dd className="mono">{vendor.vatCode}</dd>
+              <dd className={vendor.vatCode === '' ? undefined : 'mono'}>{vendor.vatCode || t('Not a VAT payer')}</dd>
             </div>
+            {vendor.vatCode !== '' && (
+              <div>
+                <dt>{t('Register of VAT payers')}</dt>
+                <dd>
+                  {vendor.vatCheckedAt === null ? (
+                    t('Not checked')
+                  ) : (
+                    <>
+                      <span className={vendor.vatRegistered ? undefined : 'text-danger'}>{vendor.vatRegistered ? t('Registered') : t('Not registered')}</span>
+                      {`, ${formatDay(vendor.vatCheckedAt)}`}
+                    </>
+                  )}
+                  <button type="button" className="link-button" disabled={check.isPending} onClick={() => check.mutate()}>
+                    {check.isPending ? t('Checking…') : t('Check now')}
+                  </button>
+                </dd>
+              </div>
+            )}
             <div>
               <dt>{t('Company code')}</dt>
-              <dd className="mono">{vendor.companyCode}</dd>
+              <dd className="mono">{vendor.companyCode || '–'}</dd>
             </div>
             <div>
               <dt>{t('City')}</dt>

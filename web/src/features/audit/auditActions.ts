@@ -18,6 +18,7 @@ export const auditActions = [
   'Account linked to an employee',
   'Password changed',
   'Password reset started',
+  'Vendor added by VAT number',
 ] as const satisfies readonly TextKey[];
 
 /** Entries written before version 3.0 are in Lithuanian and are shown as they are. */
@@ -26,7 +27,7 @@ export function auditActionLabel(action: string): string {
   return known ? t(known) : action;
 }
 
-const entityTypes: Record<string, TextKey> = { Expense: 'Expense', Receipt: 'Document', Employee: 'Employee', User: 'Account' };
+const entityTypes: Record<string, TextKey> = { Expense: 'Expense', Receipt: 'Document', Employee: 'Employee', User: 'Account', Vendor: 'Vendor' };
 
 /** An unknown type is shown as it is. */
 export function entityTypeLabel(type: string): string {

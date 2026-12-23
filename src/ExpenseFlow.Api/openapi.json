@@ -9433,6 +9433,321 @@
         }
       }
     },
+    "/api/v1/vendor-registry/{vatCode}": {
+      "get": {
+        "tags": [
+          "VendorRegistry"
+        ],
+        "summary": "Who has this VAT number: a vendor of our list, or a company of the public register.",
+        "parameters": [
+          {
+            "name": "vatCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorLookupDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The record does not exist or belongs to someone else.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts: wait a minute.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vendor-registry": {
+      "post": {
+        "tags": [
+          "VendorRegistry"
+        ],
+        "summary": "Adds the company to our vendors under the name the register gives. If it is there already, returns that one.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VendorByVatCodeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VendorByVatCodeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/VendorByVatCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorOption"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts: wait a minute.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/vendors": {
       "get": {
         "tags": [
@@ -10359,6 +10674,219 @@
           }
         }
       }
+    },
+    "/api/v1/vendors/{id}/vat-check": {
+      "post": {
+        "tags": [
+          "Vendors"
+        ],
+        "summary": "Asks the register of VAT payers about the vendor again and keeps the answer. 409 if the register does not answer.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This role may not do this.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The record does not exist or belongs to someone else.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts: wait a minute.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ],
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10915,6 +11443,29 @@
           }
         }
       },
+      "CompanyCard": {
+        "required": [
+          "name",
+          "code",
+          "vatCode",
+          "address"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "vatCode": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          }
+        }
+      },
       "DashboardDto": {
         "required": [
           "displayName",
@@ -11244,6 +11795,7 @@
           "description",
           "participants",
           "receiptNumber",
+          "buyerNamed",
           "status",
           "createdAt",
           "updatedAt",
@@ -11326,6 +11878,9 @@
           },
           "receiptNumber": {
             "type": "string"
+          },
+          "buyerNamed": {
+            "type": "boolean"
           },
           "status": {
             "$ref": "#/components/schemas/ExpenseStatus"
@@ -11414,6 +11969,7 @@
           "projects",
           "vatRates",
           "categories",
+          "company",
           "hireDate"
         ],
         "type": "object",
@@ -11442,6 +11998,9 @@
             "items": {
               "$ref": "#/components/schemas/CategoryOption"
             }
+          },
+          "company": {
+            "$ref": "#/components/schemas/CompanyCard"
           },
           "hireDate": {
             "type": "string",
@@ -11651,6 +12210,10 @@
           },
           "receiptNumber": {
             "type": "string"
+          },
+          "buyerNamed": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -11690,6 +12253,31 @@
           },
           "password": {
             "type": "string"
+          }
+        }
+      },
+      "LostVatRow": {
+        "required": [
+          "vendorName",
+          "reason",
+          "expenseCount",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "vendorName": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/VatLoss"
+          },
+          "expenseCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -11928,6 +12516,9 @@
           "totalAmount",
           "totalVat",
           "totalDeductibleVat",
+          "lostVat",
+          "totalLostVat",
+          "yearLostVat",
           "generatedAt"
         ],
         "type": "object",
@@ -11964,6 +12555,20 @@
             "type": "number",
             "format": "double"
           },
+          "lostVat": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LostVatRow"
+            }
+          },
+          "totalLostVat": {
+            "type": "number",
+            "format": "double"
+          },
+          "yearLostVat": {
+            "type": "number",
+            "format": "double"
+          },
           "generatedAt": {
             "type": "string",
             "format": "date-time"
@@ -11986,6 +12591,7 @@
           "vatRate",
           "vatAmount",
           "deductibleVat",
+          "lostVat",
           "status",
           "paymentReference"
         ],
@@ -12037,6 +12643,10 @@
             "format": "double"
           },
           "deductibleVat": {
+            "type": "number",
+            "format": "double"
+          },
+          "lostVat": {
             "type": "number",
             "format": "double"
           },
@@ -12869,6 +13479,33 @@
           }
         }
       },
+      "VatLoss": {
+        "enum": [
+          "None",
+          "NoInvoice",
+          "BuyerNotNamed",
+          "ClientEntertainment",
+          "AnotherCountry"
+        ]
+      },
+      "VatRegistration": {
+        "enum": [
+          "Unknown",
+          "Registered",
+          "NotRegistered"
+        ]
+      },
+      "VendorByVatCodeRequest": {
+        "required": [
+          "vatCode"
+        ],
+        "type": "object",
+        "properties": {
+          "vatCode": {
+            "type": "string"
+          }
+        }
+      },
       "VendorDto": {
         "required": [
           "id",
@@ -12878,7 +13515,9 @@
           "city",
           "category",
           "isActive",
-          "expenseCount"
+          "expenseCount",
+          "vatRegistered",
+          "vatCheckedAt"
         ],
         "type": "object",
         "properties": {
@@ -12907,6 +13546,63 @@
           "expenseCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "vatRegistered": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "vatCheckedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "VendorLookupDto": {
+        "required": [
+          "vatCode",
+          "registration",
+          "name",
+          "city",
+          "existing",
+          "inactiveVendor"
+        ],
+        "type": "object",
+        "properties": {
+          "vatCode": {
+            "type": "string"
+          },
+          "registration": {
+            "$ref": "#/components/schemas/VatRegistration"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "city": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "existing": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VendorOption"
+              }
+            ]
+          },
+          "inactiveVendor": {
+            "type": "boolean"
           }
         }
       },
@@ -12970,7 +13666,8 @@
           "BudgetExceeded",
           "PossibleDuplicate",
           "CashReceiptOverLimit",
-          "InvoiceRecommended"
+          "BuyerNotNamed",
+          "VendorNotRegistered"
         ]
       },
       "WarningDto": {
@@ -13042,6 +13739,9 @@
     },
     {
       "name": "Reports"
+    },
+    {
+      "name": "VendorRegistry"
     },
     {
       "name": "Vendors"

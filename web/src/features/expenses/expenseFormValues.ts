@@ -1,6 +1,6 @@
 import { t } from '../../i18n/index.ts';
 import { amountToInput, parseAmount } from '../../lib/format.ts';
-import { vatFromGross } from '../../lib/vat.ts';
+import { canNameBuyer, vatFromGross } from '../../lib/vat.ts';
 import type { DocumentType, ExpenseCategory } from '../../api/types.ts';
 
 /** The fields of an expense that fill the form for correcting (an answer of the server fits too). */
@@ -13,6 +13,7 @@ export interface ExpenseFormSource {
   vatRate: number;
   vatAmount: number;
   documentType: DocumentType;
+  buyerNamed: boolean;
   description: string;
   participants: string | null;
   receiptNumber: string;
@@ -30,6 +31,8 @@ export interface ExpenseFormValues {
   /** Empty – VAT is calculated from the rate; filled in only when the document says otherwise. */
   vatAmount: string;
   documentType: DocumentType;
+  /** The company is printed on a fuel receipt. */
+  buyerNamed: boolean;
   description: string;
   participants: string;
   receiptNumber: string;
@@ -45,6 +48,7 @@ export interface ExpenseRequest {
   vatRate: number;
   vatAmount: number;
   documentType: DocumentType;
+  buyerNamed: boolean;
   description: string;
   participants: string | null;
   receiptNumber: string;
@@ -60,6 +64,7 @@ export function emptyExpenseForm(today: string): ExpenseFormValues {
     vatRate: '21',
     vatAmount: '',
     documentType: 'CashReceipt',
+    buyerNamed: false,
     description: '',
     participants: '',
     receiptNumber: '',
@@ -83,6 +88,7 @@ export function expenseFormFromDetails(e: ExpenseFormSource): ExpenseFormValues 
     // A calculated VAT stays empty, so it follows a new amount or rate
     vatAmount: isManualVat(e) ? amountToInput(e.vatAmount) : '',
     documentType: e.documentType,
+    buyerNamed: e.buyerNamed,
     description: e.description,
     participants: e.participants ?? '',
     receiptNumber: e.receiptNumber,
@@ -104,6 +110,8 @@ export function toExpenseRequest(v: ExpenseFormValues): ExpenseRequest {
     // Empty VAT is calculated from the rate
     vatAmount: v.vatAmount.trim() === '' ? vatFromGross(amount, vatRate) : (parseAmount(v.vatAmount) ?? 0),
     documentType: v.documentType,
+    // The box is on the screen only for a fuel receipt; a mark left from before is not sent
+    buyerNamed: v.buyerNamed && canNameBuyer(v.documentType, v.category, amount),
     description: v.description.trim(),
     // Participants are saved only for client entertainment
     participants: v.category === 'ClientEntertainment' ? v.participants.trim() : null,

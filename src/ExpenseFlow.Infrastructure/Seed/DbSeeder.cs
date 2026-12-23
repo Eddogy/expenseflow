@@ -87,7 +87,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
     {
         foreach (var s in data.Vendors)
         {
-            db.Vendors.Add(WithId(new Vendor
+            var vendor = WithId(new Vendor
             {
                 Name = s.Name,
                 VatCode = s.VatCode,
@@ -95,7 +95,9 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
                 City = s.City,
                 Category = s.Category,
                 IsActive = s.IsActive,
-            }, s.Id));
+            }, s.Id);
+            vendor.RecordVatCheck(VatRegistration.Registered, time.GetUtcNow().UtcDateTime);
+            db.Vendors.Add(vendor);
         }
 
         await SaveWithExplicitIdsAsync<Vendor>(ct);
@@ -128,7 +130,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
             var vatRate = s.VatRate ?? VatCalculator.DefaultRate(s.Category);
             var details = new ExpenseDetails(
                 s.VendorId, s.ProjectId, s.ExpenseDate, s.Amount, vatRate, VatCalculator.FromGross(s.Amount, vatRate),
-                s.Category, s.DocumentType, s.Description, s.Participants, s.ReceiptNumber);
+                s.Category, s.DocumentType, s.Description, s.Participants, s.ReceiptNumber, s.BuyerNamed);
 
             // Create checks the rules, so bad data would not get in
             var expense = WithId(Expense.Create(s.EmployeeId, details), s.Id);

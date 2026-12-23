@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useForm, useWatch, type SubmitHandler } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { t } from '../../i18n/index.ts';
 import { api, unwrap } from '../../api/client.ts';
 import { ApiError, applyFieldErrors, errorMessage } from '../../api/errors.ts';
 import { vendorQuery, vendorsQuery } from '../../api/queries.ts';
@@ -39,6 +40,14 @@ export function VendorFormPage() {
 
 const fieldNames = ['name', 'vatCode', 'companyCode', 'city', 'category'] as const;
 
+/** Empty means "not a VAT payer". The server checks that the number is not used twice. */
+function checkVatCode(value: string): string | true {
+  const code = value.replaceAll(/\s/g, '').toUpperCase();
+  if (code === '') return true;
+  if (isLithuanianVat(code)) return VAT_CODE.test(code) || t('VAT number: LT and 9 or 12 digits.');
+  return EU_VAT_CODE.test(code) || t('VAT number: two country letters and 2–12 letters or digits.');
+}
+
 function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -51,6 +60,9 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
     handleSubmit,
     control,
     setError,
+    setValue,
+    getValues,
+    trigger,
     formState: { errors },
   } = useForm<VendorRequest>({
     defaultValues: vendor
@@ -80,6 +92,33 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
     },
   });
 
+  // The register knows the name and the city, so they do not have to be typed
+  const find = useMutation({
+    mutationFn: (vatCode: string) => unwrap(api.GET('/api/v1/vendor-registry/{vatCode}', { params: { path: { vatCode } } })),
+    onSuccess: (found) => {
+      setValue('vatCode', found.vatCode);
+      if (found.existing || found.inactiveVendor) return; // this number is already ours
+      if (found.name) setValue('name', found.name, { shouldValidate: true });
+      if (found.city) setValue('city', found.city, { shouldValidate: true });
+    },
+  });
+  async function fillIn() {
+    if (await trigger('vatCode')) find.mutate(getValues('vatCode').trim());
+  }
+
+  const taken = find.data && (find.data.existing || find.data.inactiveVendor) && find.data.vatCode !== vendor?.vatCode;
+  const vatProblem =
+    errors.vatCode?.message ??
+    (find.error
+      ? errorMessage(find.error)
+      : taken
+        ? t('This vendor is already in the list: {{name}}.', { name: find.data?.name ?? '' })
+        : find.data?.registration === 'NotRegistered'
+          ? t('The register has no such VAT number. Check the digits.')
+          : find.data?.registration === 'Unknown'
+            ? t('The register does not answer now. Fill in the fields yourself.')
+            : undefined);
+
   const submit: SubmitHandler<VendorRequest> = (values) => {
     // No spaces at the ends, codes in capitals (lt100… → LT100…)
     setFormErrors([]);
@@ -87,7 +126,7 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
       ...values,
       name: values.name.trim(),
       city: values.city.trim(),
-      vatCode: values.vatCode.trim().toUpperCase(),
+      vatCode: values.vatCode.replaceAll(/\s/g, '').toUpperCase(),
       companyCode: values.companyCode.trim().toUpperCase(),
     });
   };
@@ -106,6 +145,35 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
                 {formErrors.join(' ')}
               </Notice>
             )}
+            <div className="field">
+              <label htmlFor="vatCode" className="field-label">
+                {t('VAT number')}
+              </label>
+              <div className="new-vendor-row">
+                <input
+                  id="vatCode"
+                  className="input upper mono"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-invalid={errors.vatCode !== undefined}
+                  aria-describedby="vatCode-text"
+                  {...register('vatCode', { validate: checkVatCode, onChange: () => find.reset() })}
+                />
+                <button type="button" className="button button-second" disabled={find.isPending || vatInput.trim() === ''} onClick={() => void fillIn()}>
+                  {find.isPending ? t('Searching…') : t('Fill in from the register')}
+                </button>
+              </div>
+              {vatProblem !== undefined ? (
+                <p id="vatCode-text" className="field-error" role="alert">
+                  {vatProblem}
+                </p>
+              ) : (
+                <p id="vatCode-text" className="field-hint">
+                  {find.data?.registration === 'Registered' ? t('The company is in the register of VAT payers.') : t('E.g. LT100001234 or EE102345619. Leave it empty if the vendor is not a VAT payer.')}
+                </p>
+              )}
+            </div>
+
             <Field label={t('Name')} htmlFor="name" required error={errors.name?.message}>
               {(a11y) => (
                 <input
@@ -120,36 +188,8 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
             </Field>
 
             <Field
-              label={t('VAT number')}
-              htmlFor="vatCode"
-              required
-              error={errors.vatCode?.message}
-              hint={t('Lithuanian company: LT and 9 or 12 digits (LT100001234). Foreign: country letters and the code (EE102345619)')}
-            >
-              {(a11y) => (
-                <input
-                  {...a11y}
-                  className="input upper mono"
-                  autoComplete="off"
-                  spellCheck={false}
-                  {...register('vatCode', {
-                    validate: (v) => {
-                      const code = v.trim().toUpperCase();
-                      if (code === '') return t('Enter the VAT number.');
-                      if (isLithuanianVat(code) && !VAT_CODE.test(code)) return t('VAT number: LT and 9 or 12 digits.');
-                      if (!isLithuanianVat(code) && !EU_VAT_CODE.test(code)) return t('VAT number: two country letters and 2–12 letters or digits.');
-                      // The server checks for a duplicate (409)
-                      return true;
-                    },
-                  })}
-                />
-              )}
-            </Field>
-
-            <Field
               label={t('Company code')}
               htmlFor="companyCode"
-              required
               error={errors.companyCode?.message}
               hint={lithuanian ? t('9 digits') : t('Register code of the foreign company (letters, digits, "-")')}
             >
@@ -162,7 +202,7 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
                   {...register('companyCode', {
                     validate: (v, all) => {
                       const code = v.trim().toUpperCase();
-                      if (code === '') return t('Enter the company code.');
+                      if (code === '') return true; // printed on invoices but not on every receipt
                       if (all.vatCode.trim() === '' || isLithuanianVat(all.vatCode)) return COMPANY_CODE.test(code) || t('The company code has 9 digits.');
                       return FOREIGN_COMPANY_CODE.test(code) || t('The company code has 2–20 letters, digits or "-".');
                     },

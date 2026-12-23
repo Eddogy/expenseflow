@@ -13,6 +13,8 @@ export interface ExpenseFormValues {
   amount: string;
   vatRate: string;
   documentType: string;
+  /** The company is printed on a fuel receipt: 'yes' or empty. */
+  buyerNamed: string;
   receiptNumber: string;
   description: string;
   participants: string;
@@ -31,6 +33,7 @@ export function emptyExpenseForm(today: string): ExpenseFormValues {
     amount: '',
     vatRate: '21',
     documentType: 'CashReceipt',
+    buyerNamed: '',
     receiptNumber: '',
     description: '',
     participants: '',
@@ -47,6 +50,7 @@ export function expenseFormFromDetails(e: ExpenseDetails): ExpenseFormValues {
     amount: amountToInput(e.amount),
     vatRate: String(e.vatRate),
     documentType: e.documentType,
+    buyerNamed: e.buyerNamed ? 'yes' : '',
     receiptNumber: e.receiptNumber,
     description: e.description,
     participants: e.participants ?? '',

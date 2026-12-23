@@ -133,6 +133,7 @@ export default async function globalSetup(): Promise<() => void> {
     Seed__DemoPassword: demoPassword,
     Storage__ReceiptsPath: receipts,
     RateLimiting__LoginPermitLimit: '1000', // all sign-ins of the tests come from one address
+    VatRegistry__Url: '', // the companies of the demo are answered without the internet
     Bank__BaseUrl: BANK,
     Bank__ApiKey: bankKey,
     Bank__ReturnUrl: `${WEB}/payments/orders`,

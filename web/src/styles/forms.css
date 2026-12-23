@@ -352,7 +352,8 @@ textarea.input {
 }
 
 .chip-clear,
-.date-link {
+.date-link,
+.link-button {
   padding: 0.35rem 0.5rem;
   border: 0;
   background: transparent;
@@ -442,6 +443,16 @@ select.input:has(> option[value='']:checked) {
 
 .combo {
   position: relative;
+}
+
+/* This label wraps the field, so the gap goes under the words, the same as in other fields */
+.combo .field-label {
+  margin: 0;
+}
+
+.combo .field-label > span:first-child {
+  display: block;
+  margin-bottom: 0.3rem;
 }
 
 .filters .combo {
@@ -733,6 +744,74 @@ input[type='radio']:checked::after {
   display: flex;
   align-items: flex-start; /* level with the first line of a long text */
   gap: 0.6rem;
+}
+
+.checkbox small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+/* A small action next to a text, not as loud as a button. Lined up with the text around it */
+.link-button {
+  padding-inline: 0;
+  text-align: left;
+}
+
+/* Two of them under each other (what else the accountant can do with an expense) */
+.pay-open {
+  display: block;
+  margin-top: 0.4rem;
+}
+
+/* After a value on the same line */
+dd .link-button {
+  margin-left: 0.7rem;
+  padding-block: 0;
+}
+
+.link-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ---- A vendor by its VAT number: a field with a button ---- */
+
+.new-vendor-row {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.new-vendor-row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.new-vendor-found {
+  margin: 0.8rem 0 0;
+  color: var(--text-strong);
+}
+
+.new-vendor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1.2rem;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 480px) {
+  .new-vendor-row:has(.button) {
+    flex-wrap: wrap;
+  }
+
+  .new-vendor-row .input {
+    flex-basis: 12rem;
+  }
+
+  .new-vendor-row .button {
+    flex: 1 0 auto;
+  }
 }
 
 /* ============================================================================

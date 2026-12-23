@@ -1,5 +1,5 @@
 // What people see instead of the API's code names. Texts are looked up when shown, so they follow the language.
-import type { ApprovalDecision, DocumentType, ExpenseCategory, ExpenseStatus, RecognitionStatus, Role } from '../api/types.ts';
+import type { ApprovalDecision, DocumentType, ExpenseCategory, ExpenseStatus, RecognitionStatus, Role, VatLoss } from '../api/types.ts';
 import { currentLanguage, currentLocale, t, type TextKey } from '../i18n/index.ts';
 
 // "satisfies" makes the compiler ask for a text when the API gets a new value
@@ -31,10 +31,19 @@ const recognition = {
   Failed: 'Could not be read',
 } as const satisfies Record<RecognitionStatus, TextKey>;
 
+const vatLosses = {
+  None: '–',
+  NoInvoice: 'No VAT invoice',
+  BuyerNotNamed: 'The receipt does not name the company',
+  ClientEntertainment: 'Client entertainment',
+  AnotherCountry: 'Another country',
+} as const satisfies Record<VatLoss, TextKey>;
+
 export const statusLabel = (value: ExpenseStatus): string => t(statuses[value]);
 export const decisionLabel = (value: ApprovalDecision): string => t(decisions[value]);
 export const categoryLabel = (value: ExpenseCategory): string => t(categories[value]);
 export const documentTypeLabel = (value: DocumentType): string => t(documentTypes[value]);
+export const vatLossLabel = (value: VatLoss): string => t(vatLosses[value]);
 export const recognitionLabel = (value: RecognitionStatus): string => t(recognition[value]);
 
 /** The server may know a role this version does not; then its own name is shown. */

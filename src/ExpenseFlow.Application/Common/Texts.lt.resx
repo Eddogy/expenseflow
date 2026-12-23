@@ -8,6 +8,7 @@
   <data name=" of " xml:space="preserve"><value> iš </value></data>
   <data name="A Lithuanian company code has 9 digits." xml:space="preserve"><value>Lietuvos įmonės kodas – 9 skaitmenys.</value></data>
   <data name="A project with this code already exists." xml:space="preserve"><value>Projektas su tokiu kodu jau yra.</value></data>
+  <data name="A vendor with this name already exists." xml:space="preserve"><value>Pardavėjas tokiu pavadinimu jau yra.</value></data>
   <data name="A vendor with this VAT number already exists." xml:space="preserve"><value>Pardavėjas su tokiu PVM kodu jau yra.</value></data>
   <data name="Accommodation" xml:space="preserve"><value>Apgyvendinimas</value></data>
   <data name="Account not found." xml:space="preserve"><value>Paskyra nerasta.</value></data>
@@ -70,7 +71,6 @@
   <data name="Enter the city." xml:space="preserve"><value>Įveskite miestą.</value></data>
   <data name="Enter the client." xml:space="preserve"><value>Įveskite klientą.</value></data>
   <data name="Enter the code." xml:space="preserve"><value>Įveskite kodą.</value></data>
-  <data name="Enter the company code." xml:space="preserve"><value>Įveskite įmonės kodą.</value></data>
   <data name="Enter the department." xml:space="preserve"><value>Įveskite skyrių.</value></data>
   <data name="Enter the document number." xml:space="preserve"><value>Įveskite dokumento numerį.</value></data>
   <data name="Enter the first name." xml:space="preserve"><value>Įveskite vardą.</value></data>
@@ -193,6 +193,7 @@
   <data name="The file of the document is missing." xml:space="preserve"><value>Dokumento failas nerastas.</value></data>
   <data name="The first name contains characters that are not allowed." xml:space="preserve"><value>Varde yra neleistinų simbolių.</value></data>
   <data name="The first name must be 2 to 50 characters long." xml:space="preserve"><value>Vardas – nuo 2 iki 50 simbolių.</value></data>
+  <data name="The fuel receipt does not name the company" xml:space="preserve"><value>Degalų kvite nenurodyta įmonė</value></data>
   <data name="The last name contains characters that are not allowed." xml:space="preserve"><value>Pavardėje yra neleistinų simbolių.</value></data>
   <data name="The last name must be 2 to 50 characters long." xml:space="preserve"><value>Pavardė – nuo 2 iki 50 simbolių.</value></data>
   <data name="The link has expired or was already used. Ask your administrator for a new one." xml:space="preserve"><value>Nuoroda nebegalioja arba jau panaudota. Paprašykite administratoriaus naujos.</value></data>
@@ -216,11 +217,17 @@
   <data name="The project has expenses, so it can only be deactivated, not deleted." xml:space="preserve"><value>Projektas turi išlaidų, todėl jį galima tik deaktyvuoti, bet ne ištrinti.</value></data>
   <data name="The question must be 5 to 300 characters long." xml:space="preserve"><value>Klausimas turi būti nuo 5 iki 300 ženklų.</value></data>
   <data name="The reason must be 5 to 300 characters long." xml:space="preserve"><value>Atmetimo priežastis – nuo 5 iki 300 simbolių.</value></data>
+  <data name="The receipt does not name the company" xml:space="preserve"><value>Kvite įmonė nenurodyta</value></data>
+  <data name="The receipt names the company" xml:space="preserve"><value>Kvite nurodyta įmonė</value></data>
   <data name="The recognized amount must be between €0 and €100,000." xml:space="preserve"><value>Atpažinta suma – nuo 0 iki 100 000 €.</value></data>
   <data name="The recognized date is too old." xml:space="preserve"><value>Atpažinta data per sena.</value></data>
   <data name="The recognized vendor can be up to 100 characters long." xml:space="preserve"><value>Atpažintas pardavėjas – iki 100 simbolių.</value></data>
   <data name="The record version is missing. Refresh the page." xml:space="preserve"><value>Trūksta įrašo versijos. Atnaujinkite puslapį.</value></data>
   <data name="The refresh token is missing." xml:space="preserve"><value>Trūksta atnaujinimo žetono.</value></data>
+  <data name="The register does not show the name of this company. Ask the accountant to add it." xml:space="preserve"><value>Registras šios įmonės pavadinimo nerodo. Paprašykite, kad ją pridėtų buhalterė.</value></data>
+  <data name="The register has no such VAT number. Check the digits." xml:space="preserve"><value>Registre tokio PVM kodo nėra. Patikrinkite skaitmenis.</value></data>
+  <data name="The register of VAT payers does not answer now. Try again later or ask the accountant." xml:space="preserve"><value>PVM mokėtojų registras dabar neatsako. Pabandykite vėliau arba kreipkitės į buhalterę.</value></data>
+  <data name="The register of VAT payers does not answer now. Try again later." xml:space="preserve"><value>PVM mokėtojų registras dabar neatsako. Pabandykite vėliau.</value></data>
   <data name="The same expense is already registered (no. {0})." xml:space="preserve"><value>Tokia išlaida jau užregistruota (Nr. {0}).</value></data>
   <data name="The same requests in the classic view." xml:space="preserve"><value>Tos pačios užklausos įprastu Swagger vaizdu.</value></data>
   <data name="The security token has expired. Refresh the page." xml:space="preserve"><value>Saugumo žetonas nebegalioja. Atnaujinkite puslapį.</value></data>
@@ -229,6 +236,7 @@
   <data name="The VAT amount can have up to 2 decimals." xml:space="preserve"><value>PVM suma – ne daugiau kaip 2 skaitmenys po kablelio.</value></data>
   <data name="The VAT amount cannot be negative." xml:space="preserve"><value>PVM suma negali būti neigiama.</value></data>
   <data name="The vendor has expenses, so it can only be deactivated, not deleted." xml:space="preserve"><value>Pardavėjas turi išlaidų, todėl jį galima tik deaktyvuoti, bet ne ištrinti.</value></data>
+  <data name="The vendor is not in the register of VAT payers" xml:space="preserve"><value>Pardavėjo nėra PVM mokėtojų registre</value></data>
   <data name="The year is not valid." xml:space="preserve"><value>Neteisingi metai.</value></data>
   <data name="There is no question to answer." xml:space="preserve"><value>Nėra klausimo, į kurį reikėtų atsakyti.</value></data>
   <data name="There is not enough money in the account of the company." xml:space="preserve"><value>Įmonės sąskaitoje neužtenka pinigų.</value></data>
@@ -251,6 +259,9 @@
   <data name="This person still has active team members or projects. First assign another manager." xml:space="preserve"><value>Šis žmogus dar turi aktyvių pavaldinių ar projektų. Pirmiausia paskirkite kitą vadovą.</value></data>
   <data name="This record already exists." xml:space="preserve"><value>Toks įrašas jau yra.</value></data>
   <data name="This VAT rate is not allowed." xml:space="preserve"><value>Neleistinas PVM tarifas.</value></data>
+  <data name="This vendor has no VAT number." xml:space="preserve"><value>Šis pardavėjas PVM kodo neturi.</value></data>
+  <data name="This vendor is no longer used. Ask the accountant." xml:space="preserve"><value>Šis pardavėjas nebenaudojamas. Kreipkitės į buhalterę.</value></data>
+  <data name="This vendor is not a VAT payer, so the VAT rate is 0%." xml:space="preserve"><value>Šis pardavėjas nėra PVM mokėtojas, todėl PVM tarifas – 0 %.</value></data>
   <data name="This way of paying is not set up." xml:space="preserve"><value>Šis mokėjimo būdas neįjungtas.</value></data>
   <data name="Till receipt" xml:space="preserve"><value>Kasos kvitas</value></data>
   <data name="Till receipt over {0}" xml:space="preserve"><value>Kvitas virš {0}</value></data>

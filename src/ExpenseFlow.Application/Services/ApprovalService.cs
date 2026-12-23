@@ -42,6 +42,9 @@ public sealed class ApprovalService(
                 e.ProjectId,
                 e.ReceiptNumber,
                 e.DocumentType,
+                e.VatAmount,
+                e.BuyerNamed,
+                e.Vendor.VatRegistered,
                 e.Status,
                 e.CreatedAt,
                 e.SubmittedAt,
@@ -55,7 +58,7 @@ public sealed class ApprovalService(
 
         var subjects = rows
             .Select(r => new WarningSubject(r.Id, r.EmployeeId, r.VendorId, r.ProjectId, r.ExpenseDate,
-                r.Amount, r.ReceiptNumber, r.Category, r.DocumentType, r.Status))
+                r.Amount, r.ReceiptNumber, r.Category, r.DocumentType, r.Status, r.VatAmount, r.BuyerNamed, r.VatRegistered))
             .ToList();
         var warningMap = await warnings.ForReviewersAsync(subjects, ct);
 

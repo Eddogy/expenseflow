@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { ExpenseDetailsDto } from '../../api/types.ts';
 import { formatDate, formatMoney, formatPercent } from '../../lib/format.ts';
 import { categoryLabel, documentTypeLabel } from '../../lib/labels.ts';
+import { canNameBuyer } from '../../lib/vat.ts';
 import { historyOf } from './expenseHistory.ts';
 import { RemindButton } from './RemindButton.tsx';
 
@@ -21,6 +22,7 @@ export function ExpenseFacts({ expense: e, isOwn = false }: { expense: ExpenseDe
         <Line name={t('Category')} value={categoryLabel(e.category)} />
         <Line name={t('Project')} value={`${e.projectCode} ${e.projectName}`} />
         <Line name={documentTypeLabel(e.documentType)} value={`${t('no.')} ${e.receiptNumber}`} />
+        {canNameBuyer(e.documentType, e.category, e.amount) && <Line name={t('Company on the receipt')} value={e.buyerNamed ? t('Yes') : t('No')} />}
         <Line name={t('Description')} value={e.description} />
         {/* Only for client entertainment */}
         {e.participants && <Line name={t('Participants and purpose')} value={e.participants} />}

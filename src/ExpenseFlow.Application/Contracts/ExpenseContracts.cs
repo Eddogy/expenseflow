@@ -69,6 +69,7 @@ public sealed record ExpenseDetailsDto(
     string Description,
     string? Participants,
     string ReceiptNumber,
+    bool BuyerNamed,
     ExpenseStatus Status,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
@@ -103,12 +104,13 @@ public sealed record ExpenseRequest(
     [StringLength(300, MinimumLength = 5, ErrorMessage = "The description must be 5 to 300 characters long.")] string Description,
     [StringLength(300, ErrorMessage = "Participants and purpose can be up to 300 characters long.")] string? Participants,
     [Required(ErrorMessage = "Enter the document number.")]
-    [RegularExpression(RegexPatterns.ReceiptNumber, ErrorMessage = "Document no.: 3–30 capital letters, digits, \"-\" or \"/\".")] string ReceiptNumber)
+    [RegularExpression(RegexPatterns.ReceiptNumber, ErrorMessage = "Document no.: 3–30 capital letters, digits, \"-\" or \"/\".")] string ReceiptNumber,
+    bool BuyerNamed = false) // only for fuel receipts: is our company printed on it
 {
     /// <summary>Turns it into the package the entity uses (the same fields without annotations).</summary>
     public ExpenseDetails ToDetails() => new(
         VendorId, ProjectId, ExpenseDate, Amount, VatRate, VatAmount,
-        Category, DocumentType, Description, Participants, ReceiptNumber);
+        Category, DocumentType, Description, Participants, ReceiptNumber, BuyerNamed);
 }
 
 /// <summary>A warning for the manager or the accountant: it does not block the action, a person decides. The code lets the website choose a badge.</summary>

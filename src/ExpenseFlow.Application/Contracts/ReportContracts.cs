@@ -24,7 +24,7 @@ public sealed record DepartmentSummaryDto(
     decimal ApprovedAmount,
     decimal PaidAmount);
 
-/// <summary>A row of the monthly report. DeductibleVat is reclaimable VAT: only from a VAT invoice, 50% for client entertainment.</summary>
+/// <summary>A row of the monthly report. DeductibleVat comes back to the company, LostVat would have with the right document (VatCalculator).</summary>
 public sealed record MonthlyReportRow(
     int ExpenseId,
     DateOnly ExpenseDate,
@@ -40,6 +40,7 @@ public sealed record MonthlyReportRow(
     int VatRate,
     decimal VatAmount,
     decimal DeductibleVat,
+    decimal LostVat,
     ExpenseStatus Status,
     string? PaymentReference);
 
@@ -61,6 +62,9 @@ public sealed record MonthlyDepartmentSummary(
     decimal VatAmount,
     decimal DeductibleVat);
 
+/// <summary>VAT that did not come back because of one vendor's papers: whom to ask for an invoice next time.</summary>
+public sealed record LostVatRow(string VendorName, VatLoss Reason, int ExpenseCount, decimal Amount);
+
 public sealed record MonthlyReportDto(
     int Year,
     int Month,
@@ -69,5 +73,8 @@ public sealed record MonthlyReportDto(
     decimal TotalAmount,
     decimal TotalVat,
     decimal TotalDeductibleVat,
+    IReadOnlyList<LostVatRow> LostVat,
+    decimal TotalLostVat,
+    decimal YearLostVat, // from January to the end of this month
     DateTime GeneratedAt);
 

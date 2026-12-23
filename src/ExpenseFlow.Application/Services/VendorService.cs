@@ -14,11 +14,12 @@ public interface IVendorService
 /// <summary>
 /// Vendors: create, read, change, delete. The rules:
 /// • codes of a Lithuanian vendor (VAT code LT…) are checked strictly, foreign ones more loosely;
-/// • the VAT code is unique (409 if it already exists);
+/// • the VAT code is unique (409 if it already exists), and a new one is looked up in the register of VAT payers;
+/// • a vendor who is not a VAT payer has no VAT code, so its name must be unique instead;
 /// • a vendor with expenses cannot be deleted, only made inactive (409), so that old expenses keep their history.
 /// Only for the accountant: an administrator manages people and has no work with vendors (least privilege).
 /// </summary>
-public sealed class VendorService(IAppDbContext db, ICurrentUser currentUser) : IVendorService
+public sealed class VendorService(IAppDbContext db, ICurrentUser currentUser, IVatRegistry registry, TimeProvider time) : IVendorService
 {
     public async Task<IReadOnlyList<VendorDto>> ListAsync(bool? active, string? search, CancellationToken ct)
     {
@@ -40,7 +41,7 @@ public sealed class VendorService(IAppDbContext db, ICurrentUser currentUser) : 
         return await query
             .OrderBy(v => v.Name).ThenBy(v => v.Id)
             .Select(v => new VendorDto(v.Id, v.Name, v.VatCode, v.CompanyCode, v.City, v.Category, v.IsActive,
-                db.Expenses.Count(e => e.VendorId == v.Id)))
+                db.Expenses.Count(e => e.VendorId == v.Id), v.VatRegistered, v.VatCheckedAt))
             .ToListAsync(ct);
     }
 
@@ -88,7 +89,7 @@ public sealed class VendorService(IAppDbContext db, ICurrentUser currentUser) : 
         await db.Vendors.AsNoTracking()
             .Where(v => v.Id == id)
             .Select(v => new VendorDto(v.Id, v.Name, v.VatCode, v.CompanyCode, v.City, v.Category, v.IsActive,
-                db.Expenses.Count(e => e.VendorId == v.Id)))
+                db.Expenses.Count(e => e.VendorId == v.Id), v.VatRegistered, v.VatCheckedAt))
             .FirstOrDefaultAsync(ct)
         ?? throw new NotFoundException("Vendor not found.");
 
@@ -106,19 +107,34 @@ public sealed class VendorService(IAppDbContext db, ICurrentUser currentUser) : 
                 throw new BusinessRuleException("Lithuanian VAT number: LT and 9 or 12 digits.", "vatCode");
             }
 
-            if (!Regex.IsMatch(companyCode, RegexPatterns.CompanyCode))
+            if (companyCode.Length > 0 && !Regex.IsMatch(companyCode, RegexPatterns.CompanyCode))
             {
                 throw new BusinessRuleException("A Lithuanian company code has 9 digits.", "companyCode");
             }
         }
 
         // Unique: when changing, the vendor itself is skipped (otherwise it would be a duplicate of itself)
-        if (await db.Vendors.AnyAsync(v => v.VatCode == vatCode && v.Id != vendor.Id, ct))
+        if (vatCode.Length > 0 && await db.Vendors.AnyAsync(v => v.VatCode == vatCode && v.Id != vendor.Id, ct))
         {
             throw new ConflictException("A vendor with this VAT number already exists.");
         }
 
-        vendor.Name = r.Name.Trim();
+        var name = r.Name.Trim();
+        if (vatCode.Length == 0 && await db.Vendors.AnyAsync(v => v.VatCode == string.Empty && v.Name == name && v.Id != vendor.Id, ct))
+        {
+            throw new ConflictException("A vendor with this name already exists.");
+        }
+
+        if (vendor.VatCode != vatCode)
+        {
+            vendor.ForgetVatCheck(); // it was about another number
+            if (vatCode.Length > 0)
+            {
+                vendor.RecordVatCheck((await registry.FindAsync(vatCode, ct)).Registration, LtTime.UtcNow(time));
+            }
+        }
+
+        vendor.Name = name;
         vendor.VatCode = vatCode;
         vendor.CompanyCode = companyCode;
         vendor.City = r.City.Trim();

@@ -74,8 +74,8 @@ export function VendorListPage() {
                       <InactiveTag active={v.isActive} />
                       <span className="card-sub">{v.city} · {categoryLabel(v.category)}</span>
                     </td>
-                    <td className="mono" data-copy>{v.vatCode}</td>
-                    <td className="mono" data-copy>{v.companyCode}</td>
+                    <td className="mono" data-copy>{v.vatCode || '–'}</td>
+                    <td className="mono" data-copy>{v.companyCode || '–'}</td>
                     <td>{v.city}</td>
                     <td>{categoryLabel(v.category)}</td>
                     <td className="num">{v.expenseCount}</td>

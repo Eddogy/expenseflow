@@ -178,6 +178,7 @@ export function ExpenseForm({ title, back, subtitle, lookups, defaultValues, tod
           vatAmount: null, // the server calculates VAT
           category: expenseCategory,
           documentType,
+          buyerNamed: v.buyerNamed === 'yes',
           description: v.description.trim(),
           participants: expenseCategory === 'ClientEntertainment' ? v.participants.trim() : null,
           receiptNumber: v.receiptNumber.trim().toUpperCase(),

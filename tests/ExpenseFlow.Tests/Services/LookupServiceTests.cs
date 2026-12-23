@@ -25,7 +25,7 @@ public class LookupServiceTests
         });
         world.Db.SaveChanges();
         world.LoginAs(world.Worker, AppRoles.Employee);
-        var service = new LookupService(world.Db, world.User);
+        var service = world.LookupService();
 
         var lookups = await service.GetExpenseFormAsync(CancellationToken.None);
 
@@ -40,7 +40,7 @@ public class LookupServiceTests
     {
         using var world = new TestWorld();
         world.User.Clear(); // an account without a linked employee
-        var service = new LookupService(world.Db, world.User);
+        var service = world.LookupService();
 
         await Assert.ThrowsAsync<ForbiddenException>(() => service.GetExpenseFormAsync(CancellationToken.None));
     }

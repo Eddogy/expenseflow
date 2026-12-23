@@ -114,17 +114,27 @@ public sealed class ReportService(
                 e.Amount,
                 e.VatRate,
                 e.VatAmount,
+                e.BuyerNamed,
                 e.Status,
                 e.PaymentReference,
             })
             .ToListAsync(ct);
 
-        var rows = data
-            .Select(d => new MonthlyReportRow(
-                d.Id, d.ExpenseDate, d.EmployeeId, d.EmployeeName, d.Department, d.VendorName, d.VendorVatCode, d.ProjectCode,
-                d.Category, d.DocumentType, d.Amount, d.VatRate, d.VatAmount,
-                VatCalculator.Deductible(d.VatAmount, d.DocumentType, d.Category),
-                d.Status, d.PaymentReference))
+        var withVat = data
+            .Select(d => (Expense: d, Vat: VatCalculator.ReturnOf(d.VatAmount, d.Amount, d.DocumentType, d.Category, d.BuyerNamed, d.VendorVatCode)))
+            .ToList();
+        var rows = withVat
+            .Select(x => new MonthlyReportRow(
+                x.Expense.Id, x.Expense.ExpenseDate, x.Expense.EmployeeId, x.Expense.EmployeeName, x.Expense.Department,
+                x.Expense.VendorName, x.Expense.VendorVatCode, x.Expense.ProjectCode, x.Expense.Category, x.Expense.DocumentType,
+                x.Expense.Amount, x.Expense.VatRate, x.Expense.VatAmount, x.Vat.Reclaimable, x.Vat.Lost,
+                x.Expense.Status, x.Expense.PaymentReference))
+            .ToList();
+        var lost = withVat
+            .Where(x => x.Vat.Lost > 0m)
+            .GroupBy(x => (x.Expense.VendorName, x.Vat.Reason))
+            .Select(g => new LostVatRow(g.Key.VendorName, g.Key.Reason, g.Count(), g.Sum(x => x.Vat.Lost)))
+            .OrderByDescending(r => r.Amount).ThenBy(r => r.VendorName)
             .ToList();
 
         return new MonthlyReportDto(
@@ -135,7 +145,21 @@ public sealed class ReportService(
             rows.Sum(r => r.Amount),
             rows.Sum(r => r.VatAmount),
             rows.Sum(r => r.DeductibleVat),
+            lost,
+            rows.Sum(r => r.LostVat),
+            await SumLostVatAsync(new DateOnly(year, 1, 1), to, ct),
             LtTime.UtcNow(time));
+    }
+
+    private async Task<decimal> SumLostVatAsync(DateOnly from, DateOnly to, CancellationToken ct)
+    {
+        // Invoices lose nothing, so they stay in the database
+        var papers = await db.Expenses.AsNoTracking()
+            .Where(e => e.ExpenseDate >= from && e.ExpenseDate < to && e.VatAmount > 0m && e.DocumentType != DocumentType.VatInvoice &&
+                (e.Status == ExpenseStatus.Approved || e.Status == ExpenseStatus.Paid))
+            .Select(e => new { e.VatAmount, e.Amount, e.DocumentType, e.Category, e.BuyerNamed, e.Vendor.VatCode })
+            .ToListAsync(ct);
+        return papers.Sum(e => VatCalculator.ReturnOf(e.VatAmount, e.Amount, e.DocumentType, e.Category, e.BuyerNamed, e.VatCode).Lost);
     }
 
     /// <summary>Departments and their employees. The totals come from the same rows as the table of the report,

@@ -8,6 +8,7 @@ import { Icon } from './Icon.tsx';
 export interface ComboOption {
   value: string;
   label: string;
+  search?: string; // more words by which it can be found, e.g. a code
 }
 
 interface ComboboxProps {
@@ -20,9 +21,13 @@ interface ComboboxProps {
   required?: boolean;
   invalid?: boolean;
   describedBy?: string;
+  /** What to offer when nothing is found, e.g. to add it. Gets what the person has typed. */
+  whenEmpty?: { label: string; onChoose: (query: string) => void };
 }
 
-export function Combobox({ label, value, onChange, options, allLabel, id, required = false, invalid = false, describedBy }: ComboboxProps) {
+const EMPTY = '\0empty'; // the value of that offer; no real option has it
+
+export function Combobox({ label, value, onChange, options, allLabel, id, required = false, invalid = false, describedBy, whenEmpty }: ComboboxProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -34,7 +39,8 @@ export function Combobox({ label, value, onChange, options, allLabel, id, requir
   const all: ComboOption[] = [{ value: '', label: allLabel ?? t('All') }, ...options];
   const selected = all.find((o) => o.value === value) ?? all[0];
   const needle = fold(query.trim());
-  const shown = needle === '' ? all : all.filter((o) => o.value !== '' && fold(o.label).includes(needle));
+  const matching = needle === '' ? all : all.filter((o) => o.value !== '' && fold(`${o.label} ${o.search ?? ''}`).includes(needle));
+  const shown = matching.length === 0 && whenEmpty ? [{ value: EMPTY, label: whenEmpty.label }] : matching;
 
   useEffect(() => {
     if (open) listRef.current?.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest' });
@@ -49,7 +55,8 @@ export function Combobox({ label, value, onChange, options, allLabel, id, requir
 
   function choose(option: ComboOption | undefined) {
     if (option === undefined) return;
-    if (option.value !== value) onChange(option.value);
+    if (option.value === EMPTY) whenEmpty?.onChoose(query.trim());
+    else if (option.value !== value) onChange(option.value);
     setOpen(false);
     setQuery('');
   }

@@ -11,7 +11,10 @@ public sealed record WarningSubject(
     string ReceiptNumber,
     ExpenseCategory Category,
     DocumentType DocumentType,
-    ExpenseStatus Status);
+    ExpenseStatus Status,
+    decimal VatAmount,
+    bool BuyerNamed,
+    bool? VendorRegistered);
 
 /// <summary>
 /// Warnings for the manager and the accountant: a possible duplicate (another employee's), a budget exceeded, a till receipt over the limit.
@@ -81,6 +84,16 @@ public sealed class ExpenseWarningCalculator(IAppDbContext db)
             {
                 list.Add(new WarningDto(WarningCode.CashReceiptOverLimit,
                     Texts.Get("Till receipt over {0}", Formats.RoundMoney(CashReceiptRules.LimitFor(item.Category)))));
+            }
+
+            if (!item.BuyerNamed && CashReceiptRules.CanReplaceInvoice(item.DocumentType, item.Category, item.Amount))
+            {
+                list.Add(new WarningDto(WarningCode.BuyerNotNamed, Texts.Get("The fuel receipt does not name the company")));
+            }
+
+            if (item.VendorRegistered == false && item.VatAmount > 0m)
+            {
+                list.Add(new WarningDto(WarningCode.VendorNotRegistered, Texts.Get("The vendor is not in the register of VAT payers")));
             }
 
             if (list.Count > 0)

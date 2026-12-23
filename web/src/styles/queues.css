@@ -217,9 +217,26 @@
     }
   }
 
-  /* The buttons are always in the same place: at the bottom of the sheet */
-  .decision-sheet > .decision-actions {
-    margin-top: auto;
+  /* The comment and the buttons are always in the same place: at the bottom of the sheet */
+  .decision-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: auto calc(-1 * clamp(1.1rem, 2.2vw, 1.8rem)) 0;
+    padding-inline: clamp(1.1rem, 2.2vw, 1.8rem);
+    border-top: 1px dashed var(--border-strong);
+    background: var(--surface);
+  }
+
+  .decision-foot .field {
+    margin: 0.8rem 0 0;
+  }
+
+  /* One line that grows while typing, so the data above keeps its room on a low screen */
+  .decision-foot .input {
+    min-height: 2.9rem;
+    max-height: 9rem;
+    field-sizing: content;
   }
 }
 
@@ -250,6 +267,11 @@
 @media (max-width: 1080px) {
   .decision-sheet {
     padding-bottom: 0;
+  }
+
+  /* On a phone only the buttons stay on the screen: a field above them would cover the expense */
+  .decision-foot {
+    display: contents;
   }
 
   .decision-actions {

@@ -102,6 +102,12 @@ internal sealed class ReceiptPrinter
             Text($"Kasininkas: {staff}");
         }
 
+        if (sale.BuyerNamed)
+        {
+            Text($"Pirkėjas: {sale.Buyer.Name}");
+            Text($"Pirkėjo PVM kodas: {sale.Buyer.VatCode}");
+        }
+
         Rule();
         var vatGroup = sale.VatRate switch { 21 => "A", 12 => "B", 5 => "C", _ => "D" };
         foreach (var line in sale.Lines)
