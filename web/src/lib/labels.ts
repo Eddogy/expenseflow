@@ -16,6 +16,7 @@ const categories = {
   Other: 'Other',
   ClientEntertainment: 'Client entertainment',
   Communications: 'Phone and internet', // a separate cost line, so not "Other"
+  PerDiem: 'Per diem',
 } as const satisfies Record<ExpenseCategory, TextKey>;
 
 const documentTypes = {
@@ -23,6 +24,7 @@ const documentTypes = {
   VatInvoice: 'VAT invoice',
   Invoice: 'Invoice',
   Other: 'Other document',
+  PerDiemCalculation: 'Per diem calculation',
 } as const satisfies Record<DocumentType, TextKey>;
 
 const recognition = {
@@ -58,8 +60,9 @@ export function isCategory(value: string): value is ExpenseCategory {
   return Object.hasOwn(categories, value);
 }
 
-export const categoryValues = Object.keys(categories) as ExpenseCategory[];
-export const documentTypeValues = Object.keys(documentTypes) as DocumentType[];
+// What can be chosen for a purchase: a per diem has its own form
+export const categoryValues = (Object.keys(categories) as ExpenseCategory[]).filter((c) => c !== 'PerDiem');
+export const documentTypeValues = (Object.keys(documentTypes) as DocumentType[]).filter((d) => d !== 'PerDiemCalculation');
 
 const monthOf = (index: number) => new Date(Date.UTC(2026, index, 1));
 

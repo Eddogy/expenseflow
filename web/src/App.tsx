@@ -21,6 +21,7 @@ import type { Role } from './api/types.ts';
 
 // Pages that are opened rarely are loaded only when needed, so that the first file is smaller.
 const NewExpensePage = lazy(() => import('./pages/expenses/NewExpensePage.tsx').then((m) => ({ default: m.NewExpensePage })));
+const NewTripPage = lazy(() => import('./pages/expenses/NewTripPage.tsx').then((m) => ({ default: m.NewTripPage })));
 const EditExpensePage = lazy(() => import('./pages/expenses/EditExpensePage.tsx').then((m) => ({ default: m.EditExpensePage })));
 const AuditLogPage = lazy(() => import('./pages/admin/AuditLogPage.tsx').then((m) => ({ default: m.AuditLogPage })));
 const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage.tsx').then((m) => ({ default: m.ChangePasswordPage })));
@@ -79,6 +80,7 @@ const router = createBrowserRouter([
       // Employee
       { path: 'expenses', element: <RequireRole roles={SUBMITTERS}><MyExpensesPage /></RequireRole> }, // My expenses
       { path: 'expenses/new', element: <RequireRole roles={SUBMITTERS}><NewExpensePage /></RequireRole> },
+      { path: 'expenses/new/trip', element: <RequireRole roles={SUBMITTERS}><NewTripPage /></RequireRole> }, // a per diem
       { path: 'expenses/:id', element: <ExpenseDetailsPage /> }, // details of one expense
       { path: 'expenses/:id/edit', element: <RequireRole roles={SUBMITTERS}><EditExpensePage /></RequireRole> },
 

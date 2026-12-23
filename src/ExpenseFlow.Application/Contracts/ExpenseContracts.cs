@@ -7,8 +7,8 @@ namespace ExpenseFlow.Application.Contracts;
 public sealed record ExpenseListItem(
     int Id,
     DateOnly ExpenseDate,
-    int VendorId,
-    string VendorName,
+    int? VendorId, // none for a per diem
+    string VendorName, // for a per diem – the country
     int ProjectId,
     string ProjectCode,
     string ProjectName,
@@ -54,7 +54,7 @@ public sealed record ExpenseDetailsDto(
     int Id,
     int EmployeeId,
     string EmployeeName,
-    int VendorId,
+    int? VendorId,
     string VendorName,
     string VendorVatCode,
     int ProjectId,
@@ -70,6 +70,7 @@ public sealed record ExpenseDetailsDto(
     string? Participants,
     string ReceiptNumber,
     bool BuyerNamed,
+    PerDiemDto? Trip, // the calculation, when the expense is a per diem
     ExpenseStatus Status,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
@@ -144,7 +145,7 @@ public sealed record AllExpenseRow(
     int EmployeeId,
     string EmployeeName,
     string Department,
-    int VendorId,
+    int? VendorId,
     string VendorName,
     int ProjectId,
     string ProjectCode,

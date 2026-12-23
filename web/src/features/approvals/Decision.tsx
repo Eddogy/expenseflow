@@ -9,6 +9,7 @@ import { usePersonId } from '../../auth/useAuth.ts';
 import { WarningList } from '../../components/Badges.tsx';
 import { Empty, ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { Documents } from '../expenses/Documents.tsx';
+import { PerDiemSlip } from '../trips/PerDiemSlip.tsx';
 import { Talk } from './Talk.tsx';
 import { ExpenseFacts, ExpenseHistory } from '../expenses/ExpenseParts.tsx';
 
@@ -39,7 +40,7 @@ function DecisionView({ expense, inQueue, onDecided }: Omit<DecisionProps, 'id'>
   const [comment, setComment] = useState('');
   const [commentError, setCommentError] = useState<string | null>(null);
   const canDecide = inQueue !== undefined && expense.permissions.canApprove;
-  const hasReceipt = expense.receipts.length > 0;
+  const hasProof = expense.trip !== null || expense.receipts.length > 0;
 
   // One text field serves the question, the reason of a rejection and a comment to an approval
   const decide = useMutation({
@@ -76,7 +77,7 @@ function DecisionView({ expense, inQueue, onDecided }: Omit<DecisionProps, 'id'>
   return (
     <article className="decision" aria-label={t('Expense #{{id}}', { id: expense.id })}>
       <div className="decision-doc">
-        <Documents receipts={expense.receipts} canOpen={expense.permissions.canViewReceipts} />
+        {expense.trip ? <PerDiemSlip trip={expense.trip} /> : <Documents receipts={expense.receipts} canOpen={expense.permissions.canViewReceipts} />}
       </div>
 
       <div className="sheet decision-sheet">
@@ -127,7 +128,7 @@ function DecisionView({ expense, inQueue, onDecided }: Omit<DecisionProps, 'id'>
               <button type="button" className="button button-second button-large" disabled={decide.isPending} onClick={() => decideWithWords('ask')}>
                 {t('Ask')}
               </button>
-              <button type="button" className="button button-main button-large" disabled={!hasReceipt || decide.isPending} onClick={() => decide.mutate('approve')}>
+              <button type="button" className="button button-main button-large" disabled={!hasProof || decide.isPending} onClick={() => decide.mutate('approve')}>
                 {t('Approve')}
               </button>
             </div>

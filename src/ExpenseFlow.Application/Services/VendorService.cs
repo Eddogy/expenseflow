@@ -119,6 +119,11 @@ public sealed class VendorService(IAppDbContext db, ICurrentUser currentUser, IV
             throw new ConflictException("A vendor with this VAT number already exists.");
         }
 
+        if (r.Category == ExpenseCategory.PerDiem)
+        {
+            throw new BusinessRuleException("Choose another category.", "category");
+        }
+
         var name = r.Name.Trim();
         if (vatCode.Length == 0 && await db.Vendors.AnyAsync(v => v.VatCode == string.Empty && v.Name == name && v.Id != vendor.Id, ct))
         {

@@ -123,6 +123,31 @@ public static class ApprovalScope
              !e.Employee.Manager!.IsActive));
 }
 
+internal static class Transactions
+{
+    /// <summary>
+    /// For "check, then write": in a SERIALIZABLE transaction two requests sent at the same time cannot both find the place free.
+    /// After a temporary error of the database the whole work runs again, so it must create its objects itself.
+    /// </summary>
+    public static async Task<T> InSerializableTransactionAsync<T>(this IAppDbContext db, Func<Task<T>> work, CancellationToken ct)
+    {
+        var strategy = db.Database.CreateExecutionStrategy();
+        var attempt = 0;
+        return await strategy.ExecuteAsync(async () =>
+        {
+            if (attempt++ > 0)
+            {
+                db.ChangeTracker.Clear();
+            }
+
+            await using var transaction = await db.BeginSerializableTransactionAsync(ct);
+            var result = await work();
+            await transaction.CommitAsync(ct);
+            return result;
+        });
+    }
+}
+
 /// <summary>
 /// Optimistic concurrency: if somebody has already changed the record, saving is refused with a 409.
 /// </summary>

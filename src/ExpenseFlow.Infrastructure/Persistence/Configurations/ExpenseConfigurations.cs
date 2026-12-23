@@ -19,6 +19,20 @@ public sealed class ExpenseConfiguration : IEntityTypeConfiguration<Expense>
         // Worked out in code, not stored
         b.Ignore(e => e.LastApproverId);
         b.Ignore(e => e.OpenTransfer);
+        b.Ignore(e => e.IsPerDiem);
+
+        // A part of the expense (it always comes and goes with it), but in its own table: most expenses are not trips
+        b.OwnsOne(e => e.Trip, t =>
+        {
+            t.ToTable("BusinessTrips");
+            t.WithOwner().HasForeignKey(x => x.ExpenseId);
+            t.HasKey(x => x.ExpenseId);
+            t.Property(x => x.CountryCode).HasMaxLength(5).IsUnicode(false);
+            t.Ignore(x => x.Days);
+            t.Ignore(x => x.DailyRate);
+            t.Ignore(x => x.Total);
+            t.Ignore(x => x.Lines);
+        });
 
         // Restrict: an employee, vendor or project with expenses cannot be deleted, only made inactive.
         b.HasOne(e => e.Employee).WithMany().HasForeignKey(e => e.EmployeeId).OnDelete(DeleteBehavior.Restrict);

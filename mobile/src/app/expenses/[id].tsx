@@ -120,11 +120,21 @@ export default function ExpenseScreen() {
             <Text style={styles.label}>{t('Amount incl. VAT')}</Text>
             <Text style={styles.amount}>{formatMoney(e.amount)}</Text>
             <Text style={styles.meta}>
-              {t('VAT {{vatAmount}} ({{vatRate}}%)', { vatAmount: formatMoney(e.vatAmount), vatRate: e.vatRate })}
+              {e.trip ? e.vendorName : t('VAT {{vatAmount}} ({{vatRate}}%)', { vatAmount: formatMoney(e.vatAmount), vatRate: e.vatRate })}
             </Text>
           </View>
-          <Field label={t('Date')} value={e.expenseDate} />
-          <Field label={t('Vendor')} value={e.vendorName} />
+          {e.trip ? (
+            <>
+              <Field label={t('Departure')} value={`${e.trip.from} ${e.trip.leftAt.slice(0, 5)}`} />
+              <Field label={t('Return')} value={`${e.trip.to} ${e.trip.backAt.slice(0, 5)}`} />
+              <Field label={t('Calculation')} value={e.trip.lines.map((l) => `${l.days} × ${formatMoney(l.perDay)}`).join(' + ')} />
+            </>
+          ) : (
+            <>
+              <Field label={t('Date')} value={e.expenseDate} />
+              <Field label={t('Vendor')} value={e.vendorName} />
+            </>
+          )}
           <Field label={t('Project')} value={`${e.projectCode} ${e.projectName}`} />
           <Field label={t('Category')} value={categoryLabel(e.category)} />
           <Field label={t('Document')} value={t('{{type}}, no. {{number}}', { type: documentLabel(e.documentType), number: e.receiptNumber })} />
@@ -136,9 +146,9 @@ export default function ExpenseScreen() {
         <Text style={styles.section}>{t('Progress')}</Text>
         <Flow expense={e} />
 
-        <View style={styles.rule} />
-        <Text style={styles.section}>{t('Documents')}</Text>
-        {e.receipts.length === 0 ? (
+        {!e.trip && <View style={styles.rule} />}
+        {!e.trip && <Text style={styles.section}>{t('Documents')}</Text>}
+        {e.trip ? null : e.receipts.length === 0 ? (
           <View style={styles.missing}>
             <View style={styles.warnRing} />
             <Text style={styles.value}>{t('There is no document yet, and without one your manager cannot approve the expense.')}</Text>

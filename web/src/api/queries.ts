@@ -1,6 +1,7 @@
-import { queryOptions } from '@tanstack/react-query';
+import { queryOptions, skipToken } from '@tanstack/react-query';
 import { backgroundHeaders } from '../lib/activity.ts';
 import { api, unwrap } from './client.ts';
+import type { TripDates } from './types.ts';
 
 // All GET requests and their cache keys (TanStack Query).
 
@@ -58,6 +59,17 @@ export const expenseQuery = (id: number) =>
 /** Lists for the new expense form: active vendors and projects, without budgets. */
 export const expenseFormLookupsQuery = () =>
   queryOptions({ queryKey: ['lookups', 'expense-form'], queryFn: () => unwrap(api.GET('/api/v1/lookups/expense-form')) });
+
+/** Countries with their official rates and the projects, for the form of a per diem. */
+export const tripFormQuery = () => queryOptions({ queryKey: ['lookups', 'trip-form'], queryFn: () => unwrap(api.GET('/api/v1/trips/form')) });
+
+/** The amount of a per diem while the form is being filled in; null – something is still missing. */
+export const perDiemQuery = (dates: TripDates | null) =>
+  queryOptions({
+    queryKey: ['per-diem', dates],
+    queryFn: dates === null ? skipToken : () => unwrap(api.GET('/api/v1/trips/per-diem', { params: { query: { CountryCode: dates.countryCode, From: dates.from, LeftAt: dates.leftAt, To: dates.to, BackAt: dates.backAt } } })),
+    retry: false, // a wrong date does not become right
+  });
 
 /** The manager's approval queue with warnings (duplicate, budget, document) calculated by the server. */
 export const approvalQueueQuery = () =>

@@ -5136,6 +5136,359 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trips/form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Countries with their official rates, and the projects. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TripFormLookups"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/per-diem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How much would be paid for such a trip. Nothing is saved. */
+        get: {
+            parameters: {
+                query?: {
+                    CountryCode?: string;
+                    From?: string;
+                    LeftAt?: string;
+                    To?: string;
+                    BackAt?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PerDiemDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submits a per diem. Days that are already in another trip are a 409. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TripRequest"];
+                    "text/json": components["schemas"]["TripRequest"];
+                    "application/*+json": components["schemas"]["TripRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExpenseDetailsDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Corrects a trip; the amount is worked out again. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateTripRequest"];
+                    "text/json": components["schemas"]["UpdateTripRequest"];
+                    "application/*+json": components["schemas"]["UpdateTripRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExpenseDetailsDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vendor-registry/{vatCode}": {
         parameters: {
             query?: never;
@@ -5929,7 +6282,7 @@ export interface components {
             employeeName: string;
             department: string;
             /** Format: int32 */
-            vendorId: number;
+            vendorId: null | number;
             vendorName: string;
             /** Format: int32 */
             projectId: number;
@@ -6092,7 +6445,7 @@ export interface components {
             paidAmount: number;
         };
         /** @enum {unknown} */
-        DocumentType: "CashReceipt" | "VatInvoice" | "Invoice" | "Other";
+        DocumentType: "CashReceipt" | "VatInvoice" | "Invoice" | "Other" | "PerDiemCalculation";
         EmployeeDto: {
             /** Format: int32 */
             id: number;
@@ -6130,7 +6483,7 @@ export interface components {
             managerId: null | number;
         };
         /** @enum {unknown} */
-        ExpenseCategory: "Fuel" | "Meals" | "Transport" | "Accommodation" | "Equipment" | "Other" | "ClientEntertainment" | "Communications";
+        ExpenseCategory: "Fuel" | "Meals" | "Transport" | "Accommodation" | "Equipment" | "Other" | "ClientEntertainment" | "Communications" | "PerDiem";
         ExpenseDetailsDto: {
             /** Format: int32 */
             id: number;
@@ -6138,7 +6491,7 @@ export interface components {
             employeeId: number;
             employeeName: string;
             /** Format: int32 */
-            vendorId: number;
+            vendorId: null | number;
             vendorName: string;
             vendorVatCode: string;
             /** Format: int32 */
@@ -6159,6 +6512,7 @@ export interface components {
             participants: null | string;
             receiptNumber: string;
             buyerNamed: boolean;
+            trip: null | components["schemas"]["PerDiemDto"];
             status: components["schemas"]["ExpenseStatus"];
             /** Format: date-time */
             createdAt: string;
@@ -6197,7 +6551,7 @@ export interface components {
             /** Format: date */
             expenseDate: string;
             /** Format: int32 */
-            vendorId: number;
+            vendorId: null | number;
             vendorName: string;
             /** Format: int32 */
             projectId: number;
@@ -6405,6 +6759,7 @@ export interface components {
             employee: null | components["schemas"]["EmployeeDto"];
             expenses: components["schemas"]["ExpenseListItem"][];
             messages: components["schemas"]["MyMessageDto"][];
+            trips: components["schemas"]["MyTripDto"][];
             /** Format: date-time */
             exportedAt: string;
         };
@@ -6415,6 +6770,19 @@ export interface components {
             text: string;
             /** Format: date-time */
             sentAt: string;
+        };
+        MyTripDto: {
+            /** Format: int32 */
+            expenseId: number;
+            countryCode: string;
+            /** Format: date */
+            from: string;
+            /** Format: time */
+            leftAt: string;
+            /** Format: date */
+            to: string;
+            /** Format: time */
+            backAt: string;
         };
         PasswordResetLink: {
             userId: string;
@@ -6493,6 +6861,42 @@ export interface components {
             paymentReference: string;
             /** Format: byte */
             rowVersion: string;
+        };
+        PerDiemCountryOption: {
+            code: string;
+            name: string;
+            /** Format: int32 */
+            rate: number;
+        };
+        PerDiemDto: {
+            countryCode: string;
+            countryName: string;
+            /** Format: date */
+            from: string;
+            /** Format: time */
+            leftAt: string;
+            /** Format: date */
+            to: string;
+            /** Format: time */
+            backAt: string;
+            /** Format: int32 */
+            days: number;
+            /** Format: int32 */
+            officialRate: number;
+            /** Format: int32 */
+            percent: number;
+            lines: components["schemas"]["PerDiemLineDto"][];
+            /** Format: double */
+            total: number;
+        };
+        PerDiemLineDto: {
+            /** Format: int32 */
+            days: number;
+            /** Format: double */
+            perDay: number;
+            /** Format: double */
+            amount: number;
+            isShort: boolean;
         };
         ProblemDetails: {
             type?: null | string;
@@ -6602,8 +7006,41 @@ export interface components {
             expiresIn: number;
             refreshToken: string;
         };
+        TripDates: {
+            countryCode: string;
+            /** Format: date */
+            from: string;
+            /** Format: time */
+            leftAt: string;
+            /** Format: date */
+            to: string;
+            /** Format: time */
+            backAt: string;
+        };
+        TripFormLookups: {
+            countries: components["schemas"]["PerDiemCountryOption"][];
+            projects: components["schemas"]["ProjectOption"][];
+            /** Format: date */
+            ratesFrom: string;
+            /** Format: date */
+            ratesUntil: string;
+            ratesSource: string;
+            /** Format: date */
+            hireDate: string;
+        };
+        TripRequest: {
+            dates: components["schemas"]["TripDates"];
+            /** Format: int32 */
+            projectId: number;
+            purpose: string;
+        };
         UpdateExpenseRequest: {
             expense: components["schemas"]["ExpenseRequest"];
+            /** Format: byte */
+            rowVersion: string;
+        };
+        UpdateTripRequest: {
+            trip: components["schemas"]["TripRequest"];
             /** Format: byte */
             rowVersion: string;
         };
@@ -6664,7 +7101,7 @@ export interface components {
             isActive: boolean;
         };
         /** @enum {unknown} */
-        WarningCode: "BudgetExceeded" | "PossibleDuplicate" | "CashReceiptOverLimit" | "BuyerNotNamed" | "VendorNotRegistered";
+        WarningCode: "BudgetExceeded" | "PossibleDuplicate" | "CashReceiptOverLimit" | "BuyerNotNamed" | "VendorNotRegistered" | "MealsOnTrip";
         WarningDto: {
             code: components["schemas"]["WarningCode"];
             message: string;

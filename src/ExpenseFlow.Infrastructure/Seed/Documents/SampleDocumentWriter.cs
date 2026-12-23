@@ -94,7 +94,7 @@ public sealed class SampleDocumentWriter(
     private static SampleSale? SaleOf(Expense expense, SeedData seed)
     {
         var source = seed.Expenses.FirstOrDefault(e => e.Id == expense.Id);
-        var vendor = seed.Vendors.FirstOrDefault(v => v.Id == expense.VendorId && v.VatCode == expense.Vendor.VatCode);
+        var vendor = seed.Vendors.FirstOrDefault(v => v.Id == expense.VendorId && v.VatCode == expense.Vendor?.VatCode);
         if (source is null || vendor is null || source.Amount != expense.Amount || source.ReceiptNumber != expense.ReceiptNumber)
         {
             return null;

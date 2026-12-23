@@ -9,7 +9,7 @@ import { people, signedInPage } from './helpers.ts';
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 const pages: Record<keyof typeof people, string[]> = {
-  employee: ['/', '/expenses', '/expenses/70', '/expenses/70/edit', '/expenses/new', '/password', '/my-data', '/privacy', '/no-such-page'],
+  employee: ['/', '/expenses', '/expenses/70', '/expenses/70/edit', '/expenses/new', '/expenses/new/trip', '/expenses/78', '/password', '/my-data', '/privacy', '/no-such-page'],
   manager: ['/', '/approvals', '/approvals/70', '/reports/department'],
   accountant: ['/', '/all-expenses', '/payments', '/vendors', '/vendors/1', '/vendors/new', '/projects', '/projects/4', '/projects/new', '/reports/monthly'],
   admin: ['/', '/employees', '/employees/3', '/employees/new', '/admin/audit'],

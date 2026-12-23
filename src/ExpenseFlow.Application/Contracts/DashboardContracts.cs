@@ -66,7 +66,11 @@ public sealed record MyDataDto(
     EmployeeDto? Employee,
     IReadOnlyList<ExpenseListItem> Expenses,
     IReadOnlyList<MyMessageDto> Messages,
+    IReadOnlyList<MyTripDto> Trips,
     DateTime ExportedAt);
 
 /// <summary>A question, an answer or a reminder of this person.</summary>
 public sealed record MyMessageDto(int ExpenseId, MessageKind Kind, string Text, DateTime SentAt);
+
+/// <summary>Where this person was and when: the days and hours of a business trip.</summary>
+public sealed record MyTripDto(int ExpenseId, string CountryCode, DateOnly From, TimeOnly LeftAt, DateOnly To, TimeOnly BackAt);

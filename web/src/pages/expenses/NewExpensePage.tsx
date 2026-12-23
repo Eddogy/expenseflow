@@ -9,6 +9,7 @@ import { expenseFormLookupsQuery } from '../../api/queries.ts';
 import type { ExpenseFormLookups } from '../../api/types.ts';
 import { ErrorNotice, Loading } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
+import { ExpenseKind } from '../../features/expenses/ExpenseKind.tsx';
 import { ExpenseForm } from '../../features/expenses/ExpenseForm.tsx';
 import { FilePicker } from '../../features/expenses/FilePicker.tsx';
 import { emptyExpenseForm, type ExpenseRequest } from '../../features/expenses/expenseFormValues.ts';
@@ -61,7 +62,7 @@ function NewExpenseForm({ lookups }: { lookups: ExpenseFormLookups }) {
 
   return (
     <>
-      <PageHeader title={t('New expense')} subtitle={t('Fields marked * are required.')} />
+      <PageHeader title={t('New expense')} actions={<ExpenseKind />} />
       {/* The document on the left, the form on the right: the amount and the number are copied while looking at it */}
       <div className="expense expense-edit">
         <div className="expense-doc">

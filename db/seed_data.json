@@ -165,6 +165,13 @@
     {"Id": 75, "EmployeeId": 5, "VendorId": 27, "ProjectId": 9, "ExpenseDate": "2026-11-05", "Amount": 35.99, "Category": 4, "DocumentType": 1, "Description": "Spausdintuvo kasetė buhalterijai", "ReceiptNumber": "BL-26-08974", "Status": 1, "CreatedAt": "2026-11-06T11:09:00", "Items": [{"Name": "Tonerio kasetė, juoda", "Quantity": 1.0, "Price": 35.99}]},
     {"Id": 76, "EmployeeId": 5, "VendorId": 14, "ProjectId": 9, "ExpenseDate": "2026-11-10", "SoldAt": "07:14:00", "Amount": 22.8, "Category": 2, "DocumentType": 0, "VatRate": 12, "Description": "Autobusas į mokymus Vilniuje", "ReceiptNumber": "323/116", "Status": 2, "CreatedAt": "2026-11-10T05:25:00", "Items": [{"Name": "Kaunas–Vilnius, suaugęs", "Quantity": 2.0, "Price": 11.4}]}
   ],
+  "trips": [
+    {"Id": 77, "EmployeeId": 21, "ProjectId": 2, "CountryCode": "EE", "From": "2026-10-22", "LeftAt": "05:40:00", "To": "2026-10-23", "BackAt": "20:15:00", "Purpose": "Klientų portalo pristatymas Taline", "Status": 0, "CreatedAt": "2026-10-26T07:10:00"},
+    {"Id": 78, "EmployeeId": 7, "ProjectId": 11, "CountryCode": "DK", "From": "2026-10-28", "LeftAt": "06:10:00", "To": "2026-10-30", "BackAt": "22:40:00", "Purpose": "Technologijų mugė Kopenhagoje", "Status": 1, "CreatedAt": "2026-11-02T07:35:00"},
+    {"Id": 79, "EmployeeId": 20, "ProjectId": 24, "CountryCode": "LV", "From": "2026-10-28", "LeftAt": "21:10:00", "To": "2026-10-30", "BackAt": "19:00:00", "Purpose": "Programėlės bandymas su vairuotojais Rygoje", "Status": 0, "CreatedAt": "2026-11-02T09:20:00"},
+    {"Id": 80, "EmployeeId": 21, "ProjectId": 4, "CountryCode": "IE", "From": "2026-10-19", "LeftAt": "05:30:00", "To": "2026-10-21", "BackAt": "23:20:00", "Purpose": "Logistikos konferencija Dubline", "Status": 3, "CreatedAt": "2026-10-22T06:45:00", "PaidAt": "2026-10-28T12:40:00", "PaymentReference": "PAV-2026-0080"},
+    {"Id": 81, "EmployeeId": 12, "ProjectId": 8, "CountryCode": "LT", "From": "2026-11-11", "LeftAt": "08:00:00", "To": "2026-11-13", "BackAt": "18:00:00", "Purpose": "Stebėsenos įranga gamykloje Panevėžyje", "Status": 0, "CreatedAt": "2026-11-16T06:30:00"}
+  ],
   "receipts": [
     {"Id": 1, "ExpenseId": 1, "UploadedAt": "2026-09-25T12:26:00", "RecognitionStatus": 0},
     {"Id": 2, "ExpenseId": 2, "UploadedAt": "2026-10-16T09:06:00", "RecognitionStatus": 1},
@@ -285,7 +292,9 @@
     {"Id": 45, "ExpenseId": 72, "ApproverId": 3, "Decision": 0, "Comment": null, "DecidedAt": "2026-08-12T08:11:00"},
     {"Id": 46, "ExpenseId": 73, "ApproverId": 1, "Decision": 0, "Comment": "Gerai.", "DecidedAt": "2026-10-22T11:33:00"},
     {"Id": 47, "ExpenseId": 75, "ApproverId": 1, "Decision": 0, "Comment": null, "DecidedAt": "2026-11-10T06:20:00"},
-    {"Id": 48, "ExpenseId": 76, "ApproverId": 1, "Decision": 1, "Comment": "Kokie tai mokymai? Pridėkite kvietimą arba programą.", "DecidedAt": "2026-11-11T06:19:00"}
+    {"Id": 48, "ExpenseId": 76, "ApproverId": 1, "Decision": 1, "Comment": "Kokie tai mokymai? Pridėkite kvietimą arba programą.", "DecidedAt": "2026-11-11T06:19:00"},
+    {"Id": 49, "ExpenseId": 78, "ApproverId": 2, "Decision": 0, "Comment": "Mugė buvo suderinta.", "DecidedAt": "2026-11-03T08:05:00"},
+    {"Id": 50, "ExpenseId": 80, "ApproverId": 4, "Decision": 0, "Comment": null, "DecidedAt": "2026-10-23T07:15:00"}
   ],
   "messages": [
     {"Id": 1, "ExpenseId": 36, "AuthorId": 3, "Kind": 0, "Text": "Kodėl suma beveik dvigubai didesnė nei rugsėjį?", "SentAt": "2026-10-27T08:20:00"},

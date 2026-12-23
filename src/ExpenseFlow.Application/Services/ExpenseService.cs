@@ -15,11 +15,9 @@ public interface IExpenseService
 /// <summary>
 /// Loads the data, checks the rights and calls the methods of Expense; the rules themselves live in the entity.
 /// </summary>
-public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, IAuditLog audit, IReceiptStorage storage, TimeProvider time) : IExpenseService
+public sealed class ExpenseService(
+    IAppDbContext db, ICurrentUser currentUser, IAuditLog audit, IReceiptStorage storage, ExpenseDateRules dateRules, TimeProvider time) : IExpenseService
 {
-    /// <summary>An expense cannot be older than 90 days (checked when it is submitted).</summary>
-    public const int MaxAgeDays = 90;
-
     /// <summary>The largest page of "My expenses".</summary>
     public const int MaxListPageSize = 1000;
 
@@ -60,7 +58,7 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
             .OrderByDescending(e => e.ExpenseDate).ThenByDescending(e => e.Id) // the newest first
             .Skip((page - 1) * size).Take(size)                                  // only the rows of this page
             .Select(e => new ExpenseListItem(                                    // only the fields that are needed
-                e.Id, e.ExpenseDate, e.VendorId, e.Vendor.Name, e.ProjectId, e.Project.Code, e.Project.Name, e.Category,
+                e.Id, e.ExpenseDate, e.VendorId, ExpenseTitle.Of(e.Vendor!.Name, e.Trip!.CountryCode), e.ProjectId, e.Project.Code, e.Project.Name, e.Category,
                 e.Amount, e.VatAmount, e.Status, e.Receipts.Count(), e.Description, e.ReceiptNumber,
                 e.QuestionAskedAt != null))
             .ToListAsync(ct);
@@ -102,18 +100,9 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
         await ValidateDetailsAsync(details, hireDate, checkMaxAge: true, ct); // rules that need the database
         _ = Expense.Create(me.Id, details); // the rules of the entity (amount, VAT, client entertainment) fail before the transaction starts
 
-        // The expense and the audit entry are saved in one SERIALIZABLE transaction, so duplicates sent at the same
-        // time do not get through. After a temporary error the whole block runs again from the start.
-        var strategy = db.Database.CreateExecutionStrategy();
-        var attempt = 0;
-        var expenseId = await strategy.ExecuteAsync(async () =>
+        // The expense and the audit entry are saved together, and duplicates sent at the same time do not get through
+        var expenseId = await db.InSerializableTransactionAsync(async () =>
         {
-            if (attempt++ > 0)
-            {
-                db.ChangeTracker.Clear();
-            }
-
-            await using var transaction = await db.BeginSerializableTransactionAsync(ct);
             await EnsureNotDuplicateAsync(details, expenseId: null, me.Id, ct);
             var expense = Expense.Create(me.Id, details);
             db.Expenses.Add(expense);
@@ -122,9 +111,8 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
             await db.SaveChangesAsync(ct);
             audit.Add(AuditActions.ExpenseCreated, nameof(Expense), expense.Id.ToString(), new("{0}", expense.Amount));
             await db.SaveChangesAsync(ct);
-            await transaction.CommitAsync(ct);
             return expense.Id;
-        });
+        }, ct);
 
         return await GetAsync(expenseId, ct);
     }
@@ -234,31 +222,7 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
             throw new BusinessRuleException("This vendor is not a VAT payer, so the VAT rate is 0%.", "vatRate");
         }
 
-        var project = await db.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == d.ProjectId && p.IsActive, ct)
-            ?? throw new BusinessRuleException("Choose an active project.", "projectId");
-
-        // "Today" is Lithuanian
-        var today = LtTime.Today(time);
-        if (d.ExpenseDate > today)
-        {
-            throw new BusinessRuleException("The date cannot be in the future.", "expenseDate");
-        }
-
-        if (checkMaxAge && d.ExpenseDate < today.AddDays(-MaxAgeDays))
-        {
-            throw new BusinessRuleException(new("The expense cannot be more than {0} days old.", MaxAgeDays), "expenseDate");
-        }
-
-        if (d.ExpenseDate < hireDate)
-        {
-            throw new BusinessRuleException("The date cannot be before the hire date.", "expenseDate");
-        }
-
-        if (!project.Covers(d.ExpenseDate))
-        {
-            var end = project.EndDate?.ToString("yyyy-MM-dd") ?? "…";
-            throw new BusinessRuleException(new("The date must be within the project period ({0} – {1}).", project.StartDate, end), "expenseDate");
-        }
+        await dateRules.CheckAsync(d.ProjectId, d.ExpenseDate, hireDate, checkMaxAge, "expenseDate", ct);
     }
 
     /// <summary>
@@ -294,10 +258,10 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
 
         return new ExpenseDetailsDto(
             e.Id, e.EmployeeId, e.Employee.FullName,
-            e.VendorId, e.Vendor.Name, e.Vendor.VatCode,
+            e.VendorId, ExpenseTitle.Of(e.Vendor?.Name, e.Trip?.CountryCode), e.Vendor?.VatCode ?? string.Empty,
             e.ProjectId, e.Project.Code, e.Project.Name,
             e.ExpenseDate, e.Amount, e.VatRate, e.VatAmount, e.Category, e.DocumentType,
-            e.Description, e.Participants, e.ReceiptNumber, e.BuyerNamed, e.Status,
+            e.Description, e.Participants, e.ReceiptNumber, e.BuyerNamed, e.Trip is null ? null : TripService.Describe(e.Trip), e.Status,
             e.CreatedAt, e.UpdatedAt, e.PaidAt, e.PaymentReference, e.PaidBy?.FullName,
             e.Receipts.Select(r => new ReceiptDto(
                 r.Id, r.FileName, r.ContentType, r.FileSize, r.UploadedAt,

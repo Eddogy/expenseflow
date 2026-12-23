@@ -56,6 +56,14 @@ const drawings: Record<ExpenseCategory, ReactNode> = {
       <path {...ink} d="M6.5 6.5 8 2l1 .5-.8 4ZM11 6.5 12.5 2l1 .5-.8 4Z" />
     </>
   ),
+  // A suitcase
+  PerDiem: (
+    <>
+      <path {...pale} d="M2.5 7.5h19V20h-19Z" />
+      <path d="M2.5 7.5h19V20h-19ZM8 7.5V3.5h8v4" />
+      <path {...ink} d="M5.5 7.5h2.300V20H5.5ZM16.200 7.5h2.300V20h-2.300Z" />
+    </>
+  ),
   // A box tied with a ribbon
   Other: (
     <>

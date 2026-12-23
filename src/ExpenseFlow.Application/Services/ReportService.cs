@@ -106,8 +106,8 @@ public sealed class ReportService(
                 e.EmployeeId,
                 EmployeeName = e.Employee.FirstName + " " + e.Employee.LastName,
                 e.Employee.Department,
-                VendorName = e.Vendor.Name,
-                VendorVatCode = e.Vendor.VatCode,
+                VendorName = ExpenseTitle.Of(e.Vendor!.Name, e.Trip!.CountryCode),
+                VendorVatCode = e.Vendor!.VatCode ?? string.Empty,
                 ProjectCode = e.Project.Code,
                 e.Category,
                 e.DocumentType,
@@ -157,7 +157,7 @@ public sealed class ReportService(
         var papers = await db.Expenses.AsNoTracking()
             .Where(e => e.ExpenseDate >= from && e.ExpenseDate < to && e.VatAmount > 0m && e.DocumentType != DocumentType.VatInvoice &&
                 (e.Status == ExpenseStatus.Approved || e.Status == ExpenseStatus.Paid))
-            .Select(e => new { e.VatAmount, e.Amount, e.DocumentType, e.Category, e.BuyerNamed, e.Vendor.VatCode })
+            .Select(e => new { e.VatAmount, e.Amount, e.DocumentType, e.Category, e.BuyerNamed, VatCode = e.Vendor!.VatCode ?? string.Empty })
             .ToListAsync(ct);
         return papers.Sum(e => VatCalculator.ReturnOf(e.VatAmount, e.Amount, e.DocumentType, e.Category, e.BuyerNamed, e.VatCode).Lost);
     }

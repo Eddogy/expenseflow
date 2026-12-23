@@ -114,7 +114,9 @@ public sealed class TestWorld : IDisposable
     public VendorRegistryService VendorRegistryService() => new(Db, User, Registry, VendorService(), Audit, Time);
     public LookupService LookupService() => new(Db, User, Microsoft.Extensions.Options.Options.Create(Company));
 
-    public ExpenseService ExpenseService() => new(Db, User, Audit, Storage, Time);
+    private ExpenseDateRules DateRules => new(Db, Time);
+    public ExpenseService ExpenseService() => new(Db, User, Audit, Storage, DateRules, Time);
+    public TripService TripService() => new(Db, User, Audit, DateRules, ExpenseService(), Microsoft.Extensions.Options.Options.Create(Company));
     public ReceiptService ReceiptService() => new(Db, User, Storage, Audit, Time);
 
     /// <summary>A valid request to create an expense, as the website would send it.</summary>
@@ -129,6 +131,11 @@ public sealed class TestWorld : IDisposable
         int? vendorId = null, int? projectId = null, int vatRate = 21,
         ExpenseCategory category = ExpenseCategory.Fuel, string? participants = null) =>
         new(Request(amount, date, receipt, vendorId, projectId, vatRate, category, participants), []);
+
+    /// <summary>Two full days in Latvia, back yesterday: 2 × €44.</summary>
+    public TripRequest Trip(DateOnly? from = null, DateOnly? to = null, string country = "LV", string leftAt = "07:00", string backAt = "19:30") =>
+        new(new TripDates(country, from ?? Today.AddDays(-2), TimeOnly.Parse(leftAt), to ?? Today.AddDays(-1), TimeOnly.Parse(backAt)),
+            Project.Id, "Meeting with the client in Riga");
 
     /// <summary>The fields of a valid expense: each test changes only what matters to it.</summary>
     public ExpenseDetails Details(decimal amount = 50m, DateOnly? date = null, string receipt = "CK-0001",

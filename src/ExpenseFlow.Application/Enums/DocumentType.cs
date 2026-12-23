@@ -10,4 +10,5 @@ public enum DocumentType
     VatInvoice = 1,
     Invoice = 2,
     Other = 3,
+    PerDiemCalculation = 4, // there is no paper: the calculation itself is the proof
 }

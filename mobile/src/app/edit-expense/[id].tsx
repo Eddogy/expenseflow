@@ -87,12 +87,24 @@ function EditExpense({ expense, lookups }: { expense: ExpenseDetails; lookups: E
     );
   }
 
+  if (expense.trip) {
+    return (
+      <View style={common.screen}>
+        <PageHeader title={t('Edit expense')} back={t('Expense #{{id}}', { id: expense.id })} />
+        <View style={styles.center}>
+          <StateMessage icon="calendar-outline" title={t('Per diem')} text={t('The dates of a trip are corrected on the website.')} />
+        </View>
+      </View>
+    );
+  }
+
   // A vendor or project that is no longer active stays in the list if this expense already uses it.
+  const { vendorId } = expense;
   const formLookups: ExpenseFormLookups = {
     ...lookups,
-    vendors: lookups.vendors.some((v) => v.id === expense.vendorId)
+    vendors: vendorId === null || lookups.vendors.some((v) => v.id === vendorId)
       ? lookups.vendors
-      : [...lookups.vendors, { id: expense.vendorId, name: expense.vendorName, vatCode: expense.vendorVatCode, category: expense.category }],
+      : [...lookups.vendors, { id: vendorId, name: expense.vendorName, vatCode: expense.vendorVatCode, category: expense.category }],
     projects: lookups.projects.some((p) => p.id === expense.projectId)
       ? lookups.projects
       : [...lookups.projects, { id: expense.projectId, code: expense.projectCode, name: expense.projectName, startDate: '2000-01-01', endDate: null }],

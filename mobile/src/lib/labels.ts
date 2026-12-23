@@ -14,6 +14,7 @@ const categories = {
   Other: 'Other',
   ClientEntertainment: 'Client entertainment',
   Communications: 'Phone and internet',
+  PerDiem: 'Per diem',
 } as const satisfies Record<ExpenseCategory, TextKey>;
 
 const documentTypeNames = {
@@ -21,14 +22,19 @@ const documentTypeNames = {
   VatInvoice: 'VAT invoice',
   Invoice: 'Invoice',
   Other: 'Other document',
+  PerDiemCalculation: 'Per diem calculation',
 } as const satisfies Record<DocumentType, TextKey>;
 
 export const statusLabel = (value: ExpenseStatus): string => t(statuses[value]);
 export const categoryLabel = (value: ExpenseCategory): string => t(categories[value]);
 export const documentLabel = (value: DocumentType): string => t(documentTypeNames[value]);
 
-export const categoryValues = Object.keys(categories) as ExpenseCategory[];
-export const documentTypeValues = Object.keys(documentTypeNames) as DocumentType[];
+// What can be chosen for a purchase: a per diem is worked out from a trip
+export const categoryValues = (Object.keys(categories) as ExpenseCategory[]).filter((c) => c !== 'PerDiem');
+export const documentTypeValues = (Object.keys(documentTypeNames) as DocumentType[]).filter((d) => d !== 'PerDiemCalculation');
+
+/** Is a document still missing? A per diem has none: its proof is the calculation. */
+export const lacksDocument = (e: { receiptCount: number; category: ExpenseCategory }) => e.receiptCount === 0 && e.category !== 'PerDiem';
 
 // Written here, so the headings do not depend on which languages the phone has
 const months = {

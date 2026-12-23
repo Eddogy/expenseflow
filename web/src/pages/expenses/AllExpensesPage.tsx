@@ -32,7 +32,7 @@ function buildOptions(rows: readonly AllExpenseRow[]) {
   const projects = new Map<number, string>();
   for (const r of rows) {
     employees.set(r.employeeId, r.employeeName);
-    vendors.set(r.vendorId, r.vendorName);
+    if (r.vendorId !== null) vendors.set(r.vendorId, r.vendorName);
     projects.set(r.projectId, r.projectCode);
   }
   const toOptions = (map: Map<number, string>): Option[] =>

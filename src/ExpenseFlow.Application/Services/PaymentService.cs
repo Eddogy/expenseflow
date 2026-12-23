@@ -32,7 +32,7 @@ public sealed class PaymentService(
                 EmployeeName = e.Employee.FirstName + " " + e.Employee.LastName,
                 e.Employee.Iban,
                 AuthorUserId = e.Employee.IdentityUserId,
-                VendorName = e.Vendor.Name,
+                VendorName = ExpenseTitle.Of(e.Vendor!.Name, e.Trip!.CountryCode),
                 ProjectCode = e.Project.Code,
                 e.Amount,
                 e.VendorId,
@@ -42,7 +42,7 @@ public sealed class PaymentService(
                 e.DocumentType,
                 e.VatAmount,
                 e.BuyerNamed,
-                e.Vendor.VatRegistered,
+                VatRegistered = e.Vendor == null ? null : e.Vendor.VatRegistered,
                 e.Status,
                 LastRefusal = e.Transfers
                     .Where(t => t.Status == BankTransferStatus.Rejected)

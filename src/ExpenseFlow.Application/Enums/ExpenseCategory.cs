@@ -11,4 +11,5 @@ public enum ExpenseCategory
     Other = 5,
     ClientEntertainment = 6, // participants and purpose are required, only 50% of VAT is reclaimable
     Communications = 7, // mobile and internet services
+    PerDiem = 8, // worked out from a business trip, cannot be chosen for a purchase
 }

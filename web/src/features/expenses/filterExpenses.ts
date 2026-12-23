@@ -12,7 +12,7 @@ export interface FilterableExpense {
   status: ExpenseStatus;
   category: ExpenseCategory;
   description: string;
-  vendorId: number;
+  vendorId: number | null; // none for a per diem
   vendorName: string;
   projectId: number;
   projectCode: string;

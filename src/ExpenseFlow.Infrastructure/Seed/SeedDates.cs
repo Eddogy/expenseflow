@@ -51,6 +51,13 @@ public static class SeedDates
             Registry = data.Registry,
             Projects = [.. data.Projects.Select(p => p with { StartDate = p.StartDate.AddDays(days), EndDate = p.EndDate?.AddDays(days) })],
             Expenses = expenses,
+            Trips = [.. data.Trips.Select(t => t with
+            {
+                From = t.From.AddDays(days),
+                To = t.To.AddDays(days),
+                CreatedAt = t.CreatedAt.AddDays(days),
+                PaidAt = t.PaidAt?.AddDays(days),
+            })],
             Receipts = [.. data.Receipts.Select(r => r with { UploadedAt = r.UploadedAt.AddDays(days) })],
             Approvals = [.. data.Approvals.Select(a => a with { DecidedAt = a.DecidedAt.AddDays(days) })],
             Messages = [.. data.Messages.Select(m => m with { SentAt = m.SentAt.AddDays(days) })],

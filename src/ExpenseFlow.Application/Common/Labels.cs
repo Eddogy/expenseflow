@@ -15,6 +15,7 @@ public static class Labels
         ExpenseCategory.Equipment => "Equipment and office supplies",
         ExpenseCategory.ClientEntertainment => "Client entertainment",
         ExpenseCategory.Communications => "Phone and internet",
+        ExpenseCategory.PerDiem => "Per diem",
         _ => category.ToString(),
     };
 
@@ -24,6 +25,7 @@ public static class Labels
         DocumentType.CashReceipt => "Till receipt",
         DocumentType.VatInvoice => "VAT invoice",
         DocumentType.Other => "Other document",
+        DocumentType.PerDiemCalculation => "Per diem calculation",
         _ => type.ToString(),
     };
 }
