@@ -7,6 +7,7 @@ using ExpenseFlow.Application.Contracts;
 using ExpenseFlow.Application.Entities;
 using ExpenseFlow.Application.Enums;
 using ExpenseFlow.Infrastructure.Persistence;
+using ExpenseFlow.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -109,7 +110,6 @@ public sealed class PerformanceTests(PerformanceFixture fixture) : IClassFixture
     private const string Worker = "paulius.jankauskas@logitera.lt";
     private const string Manager = "egle.petrauskiene@logitera.lt";
     private const string Accountant = "gabija.zukauskiene@logitera.lt";
-    private static readonly byte[] JpegStart = [0xFF, 0xD8, 0xFF, 0xE0];
 
     /// <summary>Matuoja 4 kvietimus, įskaitant pirmą šaltą, ir vertina lėčiausią.</summary>
     private async Task<double> MeasureAsync(string name, double limitSeconds, Func<Task<HttpResponseMessage>> call)
@@ -183,10 +183,8 @@ public sealed class PerformanceTests(PerformanceFixture fixture) : IClassFixture
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var expense = await created.Content.ReadFromJsonAsync<ExpenseDetailsDto>(Json.Options);
 
-        // Šiek tiek mažiau nei 5 MB riba: JPEG parašas ir atsitiktiniai baitai
-        var bytes = new byte[5 * 1024 * 1024 - 1024];
-        new Random(7).NextBytes(bytes);
-        JpegStart.CopyTo(bytes, 0);
+        // Just under the 5 MB limit
+        var bytes = TestPhoto.Jpeg("big photo", 5 * 1024 * 1024 - 1024);
         using var form5 = new MultipartFormDataContent();
         var file = new ByteArrayContent(bytes);
         file.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");

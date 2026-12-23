@@ -8,18 +8,10 @@ import type { AdminUser, Employee } from '../../api/types.ts';
 import { useAuth } from '../../auth/useAuth.ts';
 import { ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
+import { ResetLinkButton } from '../../features/account/ResetLinkButton.tsx';
+import { rightsOf, rolesFor, sameRights, type Extra, type Rights } from '../../features/admin/roles.ts';
 
-// P17: paskyrų aktyvavimas (susiejimas su darbuotojo kortele pagal el. paštą) ir papildomos teisės; taisykles tikrina serveris.
-
-type Extra = '' | 'Buhalteris' | 'Administratorius';
-const extraOf = (a: AdminUser): Extra => (a.roles.includes('Administratorius') ? 'Administratorius' : a.roles.includes('Buhalteris') ? 'Buhalteris' : '');
-
-/** Vaidmenys, kuriuos siunčiame serveriui: esami (vadovo ir darbuotojo nelieskome) + pasirinkta papildoma teisė. */
-function rolesWithExtra(current: readonly string[], extra: Extra): string[] {
-  const base = current.filter((r) => r !== 'Buhalteris' && r !== 'Administratorius');
-  const roles = extra === '' ? base : [...base, extra];
-  return roles.length > 0 ? roles : ['Darbuotojas'];
-}
+// P17: activating accounts (linked to an employee card by e-mail) and handing out rights. The server checks the rules.
 
 // Lietuviška daugiskaita: 1 pavaldinys, 2–9 pavaldiniai, 0 ir 11–19 pabaigos – pavaldinių
 const pavaldiniai = (n: number) =>
@@ -48,12 +40,12 @@ export function AdminUsersPage() {
 
   // Aktyvavimas = susieti su darbuotoju (jei dar nesusieta), tada suteikti vaidmenis
   const activate = useMutation({
-    mutationFn: async ({ account, employeeId, extra }: { account: AdminUser; employeeId: number; extra: Extra }) => {
+    mutationFn: async ({ account, employeeId, rights }: { account: AdminUser; employeeId: number; rights: Rights }) => {
       if (account.employeeId === null) {
         await ensureOk(api.PUT('/api/v1/admin/users/{id}/employee', { params: { path: { id: account.id } }, body: { employeeId } }));
       }
       await ensureOk(
-        api.PUT('/api/v1/admin/users/{id}/roles', { params: { path: { id: account.id } }, body: { roles: rolesWithExtra(account.roles, extra) } }),
+        api.PUT('/api/v1/admin/users/{id}/roles', { params: { path: { id: account.id } }, body: { roles: rolesFor(rights) } }),
       );
     },
     onSuccess: () => {
@@ -99,7 +91,7 @@ export function AdminUsersPage() {
                 <tr>
                   <th scope="col">El. paštas</th>
                   <th scope="col">Darbuotojo kortelė</th>
-                  <th scope="col">Papildoma teisė</th>
+                  <th scope="col">Teisės</th>
                   <th scope="col">
                     <span className="visually-hidden">Veiksmas</span>
                   </th>
@@ -112,7 +104,7 @@ export function AdminUsersPage() {
                     account={a}
                     card={cardFor(a)}
                     busy={activate.isPending}
-                    onActivate={(card, extra) => activate.mutate({ account: a, employeeId: card.id, extra })}
+                    onActivate={(card, rights) => activate.mutate({ account: a, employeeId: card.id, rights })}
                   />
                 ))}
               </tbody>
@@ -129,13 +121,13 @@ export function AdminUsersPage() {
           <summary>Ką reiškia vaidmenys?</summary>
         <ul className="role-legend">
           <li>
-            <b>Darbuotojas</b> – kiekvienas naudotojas (rodomas tik tiems, kurie neturi kitos rolės).
+            <b>Darbuotojas</b> – teikia savo išlaidas. Tai gali kiekvienas.
           </li>
           <li>
-            <b>Vadovas</b> – tas, kuriam darbuotojų kortelėse priskirti pavaldiniai; čia nekeičiamas.
+            <b>Vadovas</b> – tvirtina savo pavaldinių išlaidas. Suteikę teisę, pavaldiniams jį nurodykite darbuotojų kortelėse.
           </li>
           <li>
-            <b>Papildoma teisė</b> – buhalterio arba administratoriaus (ne abi); ją suteikia administratorius šioje lentelėje.
+            <b>Buhalteris</b> – apmoka išlaidas ir rengia ataskaitas. <b>Administratorius</b> – tvarko darbuotojus ir paskyras. Abiejų teisių vienas žmogus turėti negali.
           </li>
         </ul>
         </details>
@@ -145,8 +137,8 @@ export function AdminUsersPage() {
               <tr>
                 <th scope="col">Darbuotojas</th>
                 <th scope="col">El. paštas (prisijungimas)</th>
-                <th scope="col">Rolės</th>
-                <th scope="col">Papildoma teisė</th>
+                <th scope="col">Pareigos</th>
+                <th scope="col">Teisės</th>
                 <th scope="col">
                   <span className="visually-hidden">Veiksmas</span>
                 </th>
@@ -161,7 +153,7 @@ export function AdminUsersPage() {
                   subordinates={a.employeeId === null ? 0 : subordinatesOf(a.employeeId)}
                   isMe={a.id === me?.userId}
                   busy={saveRoles.isPending}
-                  onSave={(extra) => saveRoles.mutate({ id: a.id, roles: rolesWithExtra(a.roles, extra) })}
+                  onSave={(rights) => saveRoles.mutate({ id: a.id, roles: rolesFor(rights) })}
                 />
               ))}
             </tbody>
@@ -172,14 +164,27 @@ export function AdminUsersPage() {
   );
 }
 
-// Buhalteris arba administratorius, ne abu – pareigų atskyrimas
-function ExtraRoleSelect({ label, value, onChange }: { label: string; value: Extra; onChange: (extra: Extra) => void }) {
+interface RightsFieldsProps {
+  label: string;
+  value: Rights;
+  onChange: (rights: Rights) => void;
+  /** A manager with people under them cannot lose the right: nobody would approve those people's expenses. */
+  managerLocked?: boolean;
+}
+
+function RightsFields({ label, value, onChange, managerLocked = false }: RightsFieldsProps) {
   return (
-    <select className="input" aria-label={`Papildoma teisė: ${label}`} value={value} onChange={(e) => onChange(e.target.value as Extra)}>
-      <option value="">Nėra</option>
-      <option value="Buhalteris">Buhalteris</option>
-      <option value="Administratorius">Administratorius</option>
-    </select>
+    <div className="rights-fields">
+      <label className="checkbox" title={managerLocked ? 'Pirmiausia pavaldiniams priskirkite kitą vadovą.' : undefined}>
+        <input type="checkbox" aria-label={`Vadovas: ${label}`} checked={value.manager} disabled={managerLocked} onChange={(e) => onChange({ ...value, manager: e.target.checked })} />
+        Vadovas
+      </label>
+      <select className="input" aria-label={`Papildoma teisė: ${label}`} value={value.extra} onChange={(e) => onChange({ ...value, extra: e.target.value as Extra })}>
+        <option value="">Be papildomos teisės</option>
+        <option value="Buhalteris">Buhalteris</option>
+        <option value="Administratorius">Administratorius</option>
+      </select>
+    </div>
   );
 }
 
@@ -187,11 +192,11 @@ interface PendingRowProps {
   account: AdminUser;
   card: Employee | undefined;
   busy: boolean;
-  onActivate: (card: Employee, extra: Extra) => void;
+  onActivate: (card: Employee, rights: Rights) => void;
 }
 
 function PendingRow({ account: a, card, busy, onActivate }: PendingRowProps) {
-  const [extra, setExtra] = useState<Extra>('');
+  const [rights, setRights] = useState<Rights>({ manager: false, extra: '' });
   return (
     <tr>
       <td>
@@ -214,10 +219,10 @@ function PendingRow({ account: a, card, busy, onActivate }: PendingRowProps) {
           </>
         )}
       </td>
-      <td>{card && <ExtraRoleSelect label={a.email} value={extra} onChange={setExtra} />}</td>
+      <td>{card && <RightsFields label={a.email} value={rights} onChange={setRights} />}</td>
       <td>
         {/* Vaidmenys galioja tik su darbuotoju susietai paskyrai (R20) */}
-        <button type="button" className="btn btn-sm btn-primary" disabled={!card || busy} onClick={() => card && onActivate(card, extra)}>
+        <button type="button" className="btn btn-sm btn-primary" disabled={!card || busy} onClick={() => card && onActivate(card, rights)}>
           Aktyvuoti
         </button>
       </td>
@@ -231,13 +236,14 @@ interface ActiveRowProps {
   subordinates: number;
   isMe: boolean;
   busy: boolean;
-  onSave: (extra: Extra) => void;
+  onSave: (rights: Rights) => void;
 }
 
-// „Išsaugoti“ rodomas tik pakeitus vaidmenį, kad mygtukas nesikartotų kiekvienoje eilutėje
+// "Save" appears only after a change, so the button does not repeat on every row
 function ActiveRow({ account: a, department, subordinates, isMe, busy, onSave }: ActiveRowProps) {
-  const [extra, setExtra] = useState<Extra>(extraOf(a));
-  const changed = extra !== extraOf(a);
+  const saved = rightsOf(a.roles);
+  const [rights, setRights] = useState<Rights>(saved);
+  const changed = !sameRights(rights, saved);
   return (
     <tr>
       <td>
@@ -247,34 +253,35 @@ function ActiveRow({ account: a, department, subordinates, isMe, busy, onSave }:
         {department && <span className="muted block">{department}</span>}
       </td>
       <td>{a.email}</td>
-      {/* Vadovas nustatomas pagal darbuotojų korteles (R2), todėl nuoroda veda į kortelę */}
       <td>
         <ul className="role-list">
-          {/* Vadovas ar buhalteris ir taip yra darbuotojas, todėl „Darbuotojas“ – tik be kitų rolių */}
-          {subordinates === 0 && extraOf(a) === '' && <li>Darbuotojas</li>}
-          {subordinates > 0 && a.employeeId !== null && (
+          {/* Everyone is an employee, so the word is shown only when there is nothing more to say */}
+          {!saved.manager && saved.extra === '' && <li>Darbuotojas</li>}
+          {saved.manager && a.employeeId !== null && (
             <li className="role-manager">
               <Link to={`/employees/${a.employeeId}`} title="Atidaryti kortelę su pavaldinių sąrašu">
-                Vadovas · {subordinates} {pavaldiniai(subordinates)}
+                Vadovas · {subordinates === 0 ? 'be pavaldinių' : `${subordinates} ${pavaldiniai(subordinates)}`}
               </Link>
             </li>
           )}
-          {extraOf(a) !== '' && <li className="role-extra">{extraOf(a)}</li>}
+          {saved.extra !== '' && <li className="role-extra">{saved.extra}</li>}
         </ul>
       </td>
       <td>
         {isMe ? (
-          // Savo teisių keisti negalima – jas keičia kitas administratorius (R20)
+          // Another administrator changes them (R20)
           <span className="muted">Savo teisės keisti negalite</span>
         ) : (
-          <ExtraRoleSelect label={a.email} value={extra} onChange={setExtra} />
+          <RightsFields label={a.email} value={rights} onChange={setRights} managerLocked={saved.manager && subordinates > 0} />
         )}
       </td>
       <td>
-        {changed && (
-          <button type="button" className="btn btn-sm btn-ghost" disabled={busy} onClick={() => onSave(extra)}>
+        {changed ? (
+          <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => onSave(rights)}>
             Išsaugoti
           </button>
+        ) : (
+          !isMe && <ResetLinkButton userId={a.id} person={a.employeeName ?? a.email} />
         )}
       </td>
     </tr>

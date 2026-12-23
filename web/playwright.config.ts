@@ -19,6 +19,7 @@ export default defineConfig({
     viewport: { width: 1280, height: 800 },
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
+    actionTimeout: 15_000, // a missing button should fail in seconds, not when the whole test runs out of time
   },
   webServer: {
     command: 'npm run dev',

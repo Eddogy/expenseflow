@@ -212,10 +212,18 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
                     </td>
                     <td className="num" data-label="Suma">{formatMoney(d.amount)}</td>
                     <td data-label="Įspėjimai">
+                      {d.transferSentAt && (
+                        <p className="transfer-open">
+                          <Icon name="history" />
+                          Bankas dar neatsakė (išsiųsta {formatDateTime(d.transferSentAt)})
+                        </p>
+                      )}
                       <WarningList warnings={d.warnings} />
                     </td>
                     <td data-label="Ranka">
-                      {d.canPay ? (
+                      {d.canPay && d.transferSentAt ? (
+                        <span className="muted">Pažymėkite ir siųskite dar kartą: bankas patikslins tą patį pavedimą, antrą kartą nesumokės.</span>
+                      ) : d.canPay ? (
                         <PayForm item={d} />
                       ) : (
                         <span className="muted">
@@ -274,7 +282,7 @@ function PayForm({ item }: { item: PaymentItem }) {
 
   if (!open) {
     return (
-      <button type="button" className="btn btn-sm btn-quiet pay-open" aria-label={`Įrašyti mokėjimo Nr. ranka išlaidai #${item.id}`} onClick={() => setOpen(true)}>
+      <button type="button" className="btn btn-sm btn-quiet pay-open" aria-label={`Įrašyti Nr. išlaidai #${item.id}`} onClick={() => setOpen(true)}>
         <Icon name="pen" />
         Įrašyti Nr.
       </button>

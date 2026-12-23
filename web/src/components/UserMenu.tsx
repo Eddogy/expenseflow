@@ -21,18 +21,22 @@ function usePerson(): { name: string; initials: string } {
   return { name, initials: initials || 'N' };
 }
 
-function AccountContent({ role, onNavigate }: { role: Role; onNavigate: () => void }) {
+function AccountContent({ roles, onNavigate }: { roles: readonly Role[]; onNavigate: () => void }) {
   const person = usePerson();
   const { logout } = useAuth();
   return (
     <>
       <div className="account-head">
         <strong>{person.name}</strong>
-        <span>Vaidmuo: {roleLabels[role]}</span>
+        <span>{roles.map((r) => roleLabels[r]).join(', ') || 'Be vaidmens'}</span>
       </div>
       <Link to="/my-data" className="theme-toggle account-item" onClick={onNavigate}>
         <Icon name="user" />
         Mano duomenys
+      </Link>
+      <Link to="/password" className="theme-toggle account-item" onClick={onNavigate}>
+        <Icon name="shield" />
+        Keisti slaptažodį
       </Link>
       <ThemeToggle />
       {/* Atsijungus serveris pašalina slapuką, Guard nukreipia į /login */}
@@ -44,7 +48,7 @@ function AccountContent({ role, onNavigate }: { role: Role; onNavigate: () => vo
   );
 }
 
-export function UserMenu({ role, onNavigate }: { role: Role; onNavigate: () => void }) {
+export function UserMenu({ roles, onNavigate }: { roles: readonly Role[]; onNavigate: () => void }) {
   const person = usePerson();
   // Paspaudus nuorodą langelis užsidaro
   const { open, ref, toggle, close } = useDropdown();
@@ -52,16 +56,17 @@ export function UserMenu({ role, onNavigate }: { role: Role; onNavigate: () => v
   return (
     <>
       <div className="user-menu" ref={ref}>
-        {/* aria-label – rodomi tik inicialai */}
-        <button type="button" className="user-trigger" onClick={toggle} aria-expanded={open} aria-controls={PANEL_ID} aria-label={`Naudotojo meniu: ${person.name}`}>
-          {person.initials}
+        {/* Only the initials are visible; a screen reader hears the full name instead of them */}
+        <button type="button" className="user-trigger" onClick={toggle} aria-expanded={open} aria-controls={PANEL_ID}>
+          <span aria-hidden="true">{person.initials}</span>
+          <span className="visually-hidden">Naudotojo meniu: {person.name}</span>
         </button>
         <div id={PANEL_ID} hidden={!open} className="user-panel">
-          <AccountContent role={role} onNavigate={close} />
+          <AccountContent roles={roles} onNavigate={close} />
         </div>
       </div>
       <div className="account-inline">
-        <AccountContent role={role} onNavigate={onNavigate} />
+        <AccountContent roles={roles} onNavigate={onNavigate} />
       </div>
     </>
   );

@@ -4,8 +4,8 @@ import { Controller, useForm, type SubmitHandler } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, unwrap } from '../../api/client.ts';
 import { ApiError, applyFieldErrors, errorMessage } from '../../api/errors.ts';
-import { employeesQuery, projectsQuery } from '../../api/queries.ts';
-import type { Employee, EmployeeRequest, Project } from '../../api/types.ts';
+import { adminUsersQuery, employeesQuery, projectsQuery } from '../../api/queries.ts';
+import type { AdminUser, Employee, EmployeeRequest, Project } from '../../api/types.ts';
 import { DateField } from '../../components/DateField.tsx';
 import { Field } from '../../components/Field.tsx';
 import { ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
@@ -37,21 +37,30 @@ export function EmployeeFormPage() {
   const { id: idParam } = useParams();
   const employeesResult = useQuery(employeesQuery());
   const projectsResult = useQuery(projectsQuery());
+  const accountsResult = useQuery(adminUsersQuery()); // tells who has the manager right
   const isEdit = idParam !== undefined;
   const id = isEdit ? parseId(idParam) : null;
-  if (employeesResult.isPending || projectsResult.isPending) return <Loading />;
+  if (employeesResult.isPending || projectsResult.isPending || accountsResult.isPending) return <Loading />;
   if (employeesResult.isError) return <ErrorNotice error={employeesResult.error} onRetry={() => void employeesResult.refetch()} />;
   if (projectsResult.isError) return <ErrorNotice error={projectsResult.error} onRetry={() => void projectsResult.refetch()} />;
+  if (accountsResult.isError) return <ErrorNotice error={accountsResult.error} onRetry={() => void accountsResult.refetch()} />;
   const employees = employeesResult.data;
   const employee = id === null ? undefined : employees.find((e) => e.id === id);
   if (isEdit && employee === undefined) return <NotFoundPage />;
-  return <EmployeeForm key={employee?.id ?? 'new'} employee={employee} employees={employees} projects={projectsResult.data} />;
+  return <EmployeeForm key={employee?.id ?? 'new'} employee={employee} employees={employees} projects={projectsResult.data} accounts={accountsResult.data} />;
 }
 
 // Formos laukai, kuriems serveris gali grąžinti klaidą (rodoma prie lauko)
 const fieldNames = ['firstName', 'lastName', 'email', 'phone', 'position', 'department', 'iban', 'hireDate', 'managerId'] as const;
 
-function EmployeeForm({ employee, employees, projects }: { employee: Employee | undefined; employees: readonly Employee[]; projects: readonly Project[] }) {
+interface EmployeeFormProps {
+  employee: Employee | undefined;
+  employees: readonly Employee[];
+  projects: readonly Project[];
+  accounts: readonly AdminUser[];
+}
+
+function EmployeeForm({ employee, employees, projects, accounts }: EmployeeFormProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   // Klaidos, kurių negalima priskirti vienam laukui, rodomos virš formos
@@ -65,17 +74,16 @@ function EmployeeForm({ employee, employees, projects }: { employee: Employee | 
   const activeSubordinates = employee === undefined ? 0 : employees.filter((e) => e.managerId === employee.id && e.isActive).length;
   const activeProjects = employee === undefined ? 0 : projects.filter((p) => p.managerId === employee.id && p.isActive).length;
 
-  // Vadovu gali būti aktyvus kitas darbuotojas, bet ne pats save ir ne jo paties pavaldinys (tada susidarytų ratas).
-  // Taisant paliekamas ir dabartinis vadovas, net jei jau neaktyvus – kad forma jo „nepamestų“.
-  const managerOptions = useMemo(
-    () =>
-      employees.filter(
-        (m) =>
-          m.id === employee?.managerId ||
-          (m.isActive && m.id !== employee?.id && (employee === undefined || !wouldCreateCycle(employees, employee.id, m.id))),
-      ),
-    [employees, employee],
-  );
+  // A manager is an active person with the manager right, but not the employee themselves or someone below them.
+  // The current manager stays in the list even when inactive, so the form does not lose the value.
+  const managerOptions = useMemo(() => {
+    const withRight = new Set(accounts.filter((a) => a.roles.includes('Vadovas')).map((a) => a.employeeId));
+    return employees.filter(
+      (m) =>
+        m.id === employee?.managerId ||
+        (m.isActive && withRight.has(m.id) && m.id !== employee?.id && (employee === undefined || !wouldCreateCycle(employees, employee.id, m.id))),
+    );
+  }, [accounts, employees, employee]);
   // Skyriai – iš esamų darbuotojų (pasiūlymai laukui), bet galima įrašyti ir naują
   const departments = useMemo(() => [...new Set(employees.map((e) => e.department))].sort((a, b) => a.localeCompare(b, 'lt')), [employees]);
 
@@ -253,7 +261,7 @@ function EmployeeForm({ employee, employees, projects }: { employee: Employee | 
             htmlFor="iban"
             required
             error={errors.iban?.message}
-            hint={employee ? 'Banko sąskaita kompensacijoms. IBAN keitimas bus įrašomas į audito žurnalą (R18)' : 'Banko sąskaita kompensacijoms: LT ir 18 skaitmenų'}
+            hint={employee ? 'Banko sąskaita kompensacijoms. Keitimas įrašomas į audito žurnalą.' : 'Banko sąskaita kompensacijoms: LT ir 18 skaitmenų'}
           >
             {(a11y) => (
               <input
@@ -294,7 +302,7 @@ function EmployeeForm({ employee, employees, projects }: { employee: Employee | 
               )}
             </div>
 
-            <Field label="Vadovas" htmlFor="managerId" error={errors.managerId?.message} hint="Vadovas tvirtina šio darbuotojo išlaidas">
+            <Field label="Vadovas" htmlFor="managerId" error={errors.managerId?.message} hint="Tvirtina šio darbuotojo išlaidas. Trūksta žmogaus? Vadovo teisė suteikiama puslapyje „Paskyros“.">
               {(a11y) => (
                 <select {...a11y} className="input" {...register('managerId')}>
                   <option value="">Be vadovo</option>

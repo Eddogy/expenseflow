@@ -9,7 +9,7 @@ namespace ExpenseFlow.Tests.Services;
 // Dokumentų (čekių) failai: tipas pagal turinį, tas pats failas tik kartą, kas gali atsisiųsti (R5a, R9, R10).
 public class ReceiptServiceTests
 {
-    private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3, 4];
+    private static readonly byte[] Jpeg = TestPhoto.Jpeg();
 
     private static ReceiptUpload Upload(byte[] bytes, string name = "cekis.jpg") =>
         new(name, bytes.Length, new MemoryStream(bytes), null, null, null, RecognitionStatus.Neapdorota);

@@ -205,6 +205,9 @@ public sealed class FakeUserDirectory : IUserDirectory
 
     public Task<bool> IsInRoleAsync(string userId, string role, CancellationToken ct = default) =>
         Task.FromResult(Roles.Contains((userId, role)));
+
+    public Task<IReadOnlyList<string>> ListUserIdsInRoleAsync(string role, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<string>>([.. Roles.Where(r => r.Role == role).Select(r => r.UserId)]);
 }
 
 /// <summary>Netikra failų saugykla: saugo tik vardus, kad būtų galima patikrinti trynimą.</summary>
@@ -228,21 +231,42 @@ public sealed class MemoryReceiptStorage : IReceiptStorage
     }
 }
 
-/// <summary>Netikras bankas: duoda numerius TEST-1, TEST-2… ir atmeta IBAN iš RejectIbans.</summary>
+/// <summary>
+/// A bank under the test's control: numbers TEST-1, TEST-2…, refuses IBANs from RejectIbans, and can lose its answer.
+/// </summary>
 public sealed class FakeBankGateway : IBankGateway
 {
-    public List<BankTransfer> Sent { get; } = [];
+    private readonly Dictionary<string, TransferAnswer> _answers = [];
+
+    /// <summary>Orders the bank really carried out. A repeated order is not added again.</summary>
+    public List<TransferOrder> Sent { get; } = [];
     public HashSet<string> RejectIbans { get; } = [];
 
-    public Task<BankTransferResult> SendTransferAsync(BankTransfer transfer, CancellationToken ct = default)
+    /// <summary>The bank does the work, but the answer never reaches us.</summary>
+    public bool LoseAnswer { get; set; }
+
+    /// <summary>Runs while the order is at the bank, to look at the database in the middle of a payment.</summary>
+    public Action? DuringSend { get; set; }
+
+    public Task<TransferAnswer> SendAsync(TransferOrder order, CancellationToken ct = default)
     {
-        if (RejectIbans.Contains(transfer.BeneficiaryIban))
+        DuringSend?.Invoke();
+        if (!_answers.TryGetValue(order.EndToEndId, out var answer))
         {
-            return Task.FromResult(BankTransferResult.Rejected("Bankas atmetė: neteisinga gavėjo sąskaita."));
+            if (RejectIbans.Contains(order.BeneficiaryIban))
+            {
+                answer = TransferAnswer.Rejected("Bankas atmetė: neteisinga gavėjo sąskaita.");
+            }
+            else
+            {
+                Sent.Add(order);
+                answer = TransferAnswer.Ok($"TEST-{Sent.Count}");
+            }
+
+            _answers[order.EndToEndId] = answer;
         }
 
-        Sent.Add(transfer);
-        return Task.FromResult(BankTransferResult.Ok($"TEST-{Sent.Count}"));
+        return LoseAnswer ? throw new BankUnavailableException("No answer.") : Task.FromResult(answer);
     }
 }
 

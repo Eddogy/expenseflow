@@ -10,7 +10,7 @@ namespace ExpenseFlow.Api.Controllers;
 /// <summary>Naudotojai ir vaidmenys (P17): tik administratorius. Valdiklis plonas, taisyklės – AdminUserService.</summary>
 [Route("api/v1/admin/users")]
 [Authorize(Roles = AppRoles.Administratorius)]
-public sealed class AdminUsersController(AdminUserService admin) : ApiControllerBase
+public sealed class AdminUsersController(AdminUserService admin, PasswordService passwords) : ApiControllerBase
 {
     /// <summary>Visos paskyros su vaidmenimis ir susietu darbuotoju (P17).</summary>
     [HttpGet]
@@ -34,5 +34,15 @@ public sealed class AdminUsersController(AdminUserService admin) : ApiController
     {
         await admin.LinkEmployeeAsync(id, request.EmployeeId, ct);
         return NoContent();
+    }
+
+    /// <summary>One-time link for a new password. Ends the person's sessions; the administrator never learns the password.</summary>
+    [HttpPost("{id}/password-reset")]
+    [ProducesResponseType<PasswordResetLink>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<PasswordResetLink> CreatePasswordReset(string id, CancellationToken ct)
+    {
+        Response.Headers.CacheControl = "no-store"; // the token must not stay in any cache
+        return await passwords.CreateResetLinkAsync(id, ct);
     }
 }

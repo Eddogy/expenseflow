@@ -44,6 +44,7 @@ public sealed record PaymentItem(
     DateTime? ApprovedAt,
     bool CanPay,
     IReadOnlyList<WarningDto> Warnings,
+    DateTime? TransferSentAt, // set while the bank has not answered yet
     byte[] RowVersion);
 
 /// <summary>Kelių išlaidų apmokėjimas per banką: kiekvienai – jos numeris ir versija, kurią buhalteris matė (R17).</summary>

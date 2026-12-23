@@ -16,4 +16,7 @@ public interface IUserDirectory
 
     /// <summary>Ar paskyra turi vaidmenį (pvz., ar parinktas vadovas tikrai turi vadovo vaidmenį).</summary>
     Task<bool> IsInRoleAsync(string userId, string role, CancellationToken ct = default);
+
+    /// <summary>Accounts holding a role, for example to offer only real managers in a form.</summary>
+    Task<IReadOnlyList<string>> ListUserIdsInRoleAsync(string role, CancellationToken ct = default);
 }

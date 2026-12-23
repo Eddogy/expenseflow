@@ -109,6 +109,7 @@ public sealed class EmployeeService(
         var hasRelations =
             await db.Expenses.AnyAsync(e => e.EmployeeId == id || e.PaidById == id, ct) ||
             await db.Approvals.AnyAsync(a => a.ApproverId == id, ct) ||
+            await db.BankTransfers.AnyAsync(t => t.RequestedById == id, ct) ||
             await db.Projects.AnyAsync(p => p.ManagerId == id, ct) ||
             await db.Employees.AnyAsync(e => e.ManagerId == id, ct);
         if (hasRelations)
@@ -177,12 +178,12 @@ public sealed class EmployeeService(
         // Be vaidmens „Vadovas“ pavaldinių išlaidų niekas negalėtų tvirtinti
         if (managerChanged && manager.IdentityUserId is null)
         {
-            throw new BusinessRuleException("Pasirinktas darbuotojas neturi paskyros su vaidmeniu „Vadovas“.", "managerId");
+            throw new BusinessRuleException("Pasirinktas darbuotojas dar neturi paskyros. Vadovo teisė suteikiama puslapyje „Paskyros ir vaidmenys“.", "managerId");
         }
 
         if (managerChanged && !await directory.IsInRoleAsync(manager.IdentityUserId!, AppRoles.Vadovas, ct))
         {
-            throw new BusinessRuleException("Pasirinktas darbuotojas neturi vaidmens „Vadovas“.", "managerId");
+            throw new BusinessRuleException("Pasirinktas darbuotojas neturi vadovo teisės. Ji suteikiama puslapyje „Paskyros ir vaidmenys“.", "managerId");
         }
 
         if (managerChanged && !manager.IsActive)

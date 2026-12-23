@@ -12,6 +12,7 @@ public class Expense : AuditableEntity
     // Sąrašai keičiami tik per metodus (Approve, AddReceipt…), kad nebūtų apeitos taisyklės
     private readonly List<Approval> _approvals = [];
     private readonly List<Receipt> _receipts = [];
+    private readonly List<BankTransfer> _transfers = [];
 
     // Išlaida kuriama tik per Create, kuris patikrina laukus
     private Expense()
@@ -42,8 +43,15 @@ public class Expense : AuditableEntity
     public int? PaidById { get; private set; }
     public Employee? PaidBy { get; private set; }
 
+    /// <summary>
+    /// Set while a transfer waits for the bank's answer. Kept on the expense, not only on the transfer, because changing
+    /// it changes RowVersion: of two accountants who press "Pay" together only one gets through.
+    /// </summary>
+    public DateTime? TransferSentAt { get; private set; }
+
     public IReadOnlyCollection<Approval> Approvals => _approvals;
     public IReadOnlyCollection<Receipt> Receipts => _receipts;
+    public IReadOnlyCollection<BankTransfer> Transfers => _transfers;
 
     /// <summary>Nauja išlaida visada pradeda būsenoje „Pateikta“.</summary>
     public static Expense Create(int employeeId, ExpenseDetails details)
@@ -147,6 +155,7 @@ public class Expense : AuditableEntity
     public void MarkPaid(int payerEmployeeId, string paymentReference, DateTime utcNow, bool directorPaysAccountant = false)
     {
         EnsureCanBePaidBy(payerEmployeeId, directorPaysAccountant);
+        EnsureNoTransferInProgress();
 
         var reference = paymentReference?.Trim() ?? string.Empty;
         if (!Regex.IsMatch(reference, RegexPatterns.PaymentReference))
@@ -154,6 +163,57 @@ public class Expense : AuditableEntity
             throw new BusinessRuleException("Mokėjimo Nr.: 3–50 didžiųjų raidžių, skaitmenų, „-“ arba „/“.", "paymentReference");
         }
 
+        SetPaid(payerEmployeeId, reference, utcNow);
+    }
+
+    /// <summary>
+    /// Step one of a bank payment: reserve the expense. Save the result before calling the bank.
+    /// Load Employee and Approvals first.
+    /// </summary>
+    public BankTransfer StartTransfer(string endToEndId, int payerEmployeeId, DateTime utcNow, bool directorPaysAccountant = false)
+    {
+        EnsureCanBePaidBy(payerEmployeeId, directorPaysAccountant);
+        EnsureNoTransferInProgress();
+
+        var transfer = new BankTransfer(endToEndId, Employee.FullName, Employee.Iban, Amount, payerEmployeeId, utcNow);
+        _transfers.Add(transfer);
+        TransferSentAt = utcNow;
+        return transfer;
+    }
+
+    /// <summary>The transfer still waiting for an answer, if there is one. Load Transfers first.</summary>
+    public BankTransfer? OpenTransfer => _transfers.SingleOrDefault(t => t.Status == BankTransferStatus.Sent);
+
+    /// <summary>Step two, the bank said yes. The payer is whoever started the transfer, even if another person finishes it.</summary>
+    public void ConfirmTransfer(string reference, DateTime utcNow)
+    {
+        var transfer = RequireOpenTransfer();
+        transfer.Accept(reference, utcNow);
+        TransferSentAt = null;
+        SetPaid(transfer.RequestedById, reference, utcNow);
+    }
+
+    /// <summary>Step two, the bank said no. The expense stays approved and can be paid again.</summary>
+    public void RejectTransfer(string reason, DateTime utcNow)
+    {
+        RequireOpenTransfer().Reject(reason, utcNow);
+        TransferSentAt = null;
+    }
+
+    private BankTransfer RequireOpenTransfer() =>
+        OpenTransfer ?? throw new InvalidOperationException($"Expense {Id} has no transfer in progress.");
+
+    // Paying by hand while the bank is still thinking could pay the same expense twice
+    private void EnsureNoTransferInProgress()
+    {
+        if (TransferSentAt is not null)
+        {
+            throw new BusinessRuleException("Pavedimas už šią išlaidą jau išsiųstas į banką, laukiama atsakymo.");
+        }
+    }
+
+    private void SetPaid(int payerEmployeeId, string reference, DateTime utcNow)
+    {
         Status = ExpenseStatus.Apmoketa;
         PaidAt = utcNow;
         PaymentReference = reference;

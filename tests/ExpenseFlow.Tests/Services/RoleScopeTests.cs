@@ -48,7 +48,7 @@ public class RoleScopeTests
 
         var request = new ExpenseFlow.Application.Contracts.ProjectRequest(
             "PRJ-2026-777", "Naujas", "Klientas", 500m, new DateOnly(2026, 1, 1), null, true, world.Manager.Id);
-        await Assert.ThrowsAsync<ForbiddenException>(() => new ProjectService(world.Db, world.User).CreateAsync(request, Ct));
+        await Assert.ThrowsAsync<ForbiddenException>(() => new ProjectService(world.Db, world.User, world.Directory).CreateAsync(request, Ct));
     }
 
     [Fact]

@@ -75,4 +75,7 @@ public sealed class IdentityGateway(UserManager<IdentityUser> users, AppDbContex
         var user = await users.FindByIdAsync(userId);
         return user is not null && await users.IsInRoleAsync(user, role);
     }
+
+    public async Task<IReadOnlyList<string>> ListUserIdsInRoleAsync(string role, CancellationToken ct = default) =>
+        [.. (await users.GetUsersInRoleAsync(role)).Select(u => u.Id)];
 }

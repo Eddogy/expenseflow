@@ -62,10 +62,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         });
 
     /// <summary>Prisijungia slapuku ir prideda antiforgery žetoną prie visų užklausų, kaip svetainė.</summary>
-    public async Task<HttpClient> LoginBrowserAsync(string email)
+    public async Task<HttpClient> LoginBrowserAsync(string email, string password = DemoPassword)
     {
         var client = CreateBrowserClient();
-        var login = await client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest(email, DemoPassword));
+        var login = await client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest(email, password));
         login.EnsureSuccessStatusCode();
 
         // /auth/me išduoda XSRF-TOKEN slapuką, kaip svetainei po prisijungimo

@@ -12,6 +12,8 @@ public static class AuditActions
     public const string RolesChanged = "Vaidmenys pakeisti";
     public const string AccountLinked = "Paskyra susieta su darbuotoju";
     public const string IbanChanged = "IBAN pakeistas";
+    public const string PasswordChanged = "Slaptažodis pakeistas";
+    public const string PasswordResetStarted = "Pradėtas slaptažodžio keitimas";
     public const string ReceiptAdded = "Pridėtas dokumentas";
     public const string ReceiptDeleted = "Pašalintas dokumentas";
 }

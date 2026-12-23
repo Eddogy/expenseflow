@@ -16,7 +16,7 @@ public interface IVendorService
 /// • Lietuvos pardavėjo (PVM kodas LT…) kodai tikrinami griežtai, užsienio – laisviau;
 /// • PVM kodas unikalus (409, jei toks jau yra);
 /// • su išlaidomis susieto pardavėjo ištrinti negalima – tik deaktyvuoti (409), kad senos išlaidos neprarastų istorijos.
-/// Prieigos teisės pagal vaidmenį bus pridėtos saugumo etape.
+/// Only an accountant changes vendors; an administrator may look.
 /// </summary>
 public sealed class VendorService(IAppDbContext db, ICurrentUser currentUser) : IVendorService
 {

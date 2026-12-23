@@ -62,6 +62,13 @@ export function useRole(): Role {
   return useAuth().user?.role ?? 'Darbuotojas';
 }
 
+/** Every right the person has. A manager can also be an accountant, so menus and page guards look at all of them. */
+export function useRoles(): readonly Role[] {
+  const roles = useAuth().user?.roles ?? [];
+  const special = ROLE_PRIORITY.filter((r) => r !== 'Darbuotojas' && roles.includes(r));
+  return special.length > 0 ? special : ['Darbuotojas'];
+}
+
 /** Prisijungusio darbuotojo numeris (pagal jį rodomos „mano“ išlaidos). */
 export function usePersonId(): number {
   return useAuth().user?.employeeId ?? 0;

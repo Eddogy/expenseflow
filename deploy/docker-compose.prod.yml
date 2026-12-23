@@ -19,7 +19,7 @@ services:
       - "443:443"       # HTTPS
       - "443:443/udp"   # HTTP/3 (jei UDP uždarytas – naršyklė naudoja 443/tcp)
     environment:
-      DOMAIN: ${DOMAIN:?Nurodykite DOMAIN faile .env (pvz., expenseflow.example.com)}
+      DOMAIN: ${DOMAIN:?Nurodykite DOMAIN faile .env (pvz., expenses.example.com)}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data       # sertifikatai ir raktai – išsaugomi, kad nereikėtų prašyti naujų
