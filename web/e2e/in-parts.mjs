@@ -3,8 +3,8 @@ import { execFileSync, spawn } from 'node:child_process';
 // Runs the browser tests in two halves at once: about half the time, but two databases (4 GB of memory).
 // CI and a slower computer use "npm run e2e", which does the same one after another.
 const PARTS = [
-  ['01', '02', '03', '04', '05', '06', '07'],
-  ['08', '09'],
+  ['01', '02', '03', '04', '05', '06'],
+  ['07', '08', '09'],
 ];
 
 // One build for both: two "dotnet run" at once would write the same files

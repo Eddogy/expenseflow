@@ -231,7 +231,7 @@
 }
 
 .ledger-note {
-  color: var(--st-pending);
+  color: var(--muted);
   font-weight: 400;
 }
 

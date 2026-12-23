@@ -232,7 +232,7 @@ export function Layout() {
                   <NavLink key={item.to} to={item.to} end={item.to === '/' || item.to === '/expenses'} className="menu-link" onClick={close} viewTransition>
                     <span className="nav-mark" aria-hidden="true" />
                     <Icon name={item.icon} />
-                    <span className="menu-word">{t(item.label)}</span>
+                    <span>{t(item.label)}</span>
                     {/* Words for a screen reader, a pill for the eyes */}
                     {(counts[item.to] ?? 0) > 0 && (
                       <span className="nav-count">

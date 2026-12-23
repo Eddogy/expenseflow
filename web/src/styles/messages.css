@@ -43,7 +43,7 @@
   --tone-text: var(--text-strong);
 }
 
-/* ---- Warnings of an expense: amber words with a sign; a person decides, so they are not red ---- */
+/* ---- Warnings of an expense: a sign and words; a person decides, so they are not red and do not shout ---- */
 
 .warning-list {
   display: grid;
@@ -62,9 +62,9 @@
   display: flex;
   gap: 0.4rem;
   margin: 0;
-  color: var(--warning);
+  color: var(--text-strong);
   font-size: 0.96rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
 }
 

@@ -78,19 +78,22 @@ function AllExpensesView({ rows }: { rows: readonly AllExpenseRow[] }) {
 
   return (
     <>
-      <PageHeader title={t('All expenses')} />
-
-      <FilterPanel activeCount={activeFilters - (filters.status === '' ? 0 : 1)}>
-        <form className="filters" aria-label={t('Expense filters')} onSubmit={(e) => e.preventDefault()}>
-          <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder={t('No., vendor, employee, project')} />
-          <Combobox label={t('Employee')} value={filters.employeeId === null ? '' : String(filters.employeeId)} options={employeeOptions} onChange={(value) => update({ employeeId: parseId(value) })} />
-          <Combobox label={t('Vendor')} value={filters.vendorId === null ? '' : String(filters.vendorId)} options={vendorOptions} onChange={(value) => update({ vendorId: parseId(value) })} />
-          <Combobox label={t('Project')} value={filters.projectId === null ? '' : String(filters.projectId)} options={projectOptions} onChange={(value) => update({ projectId: parseId(value) })} />
-          {/* min / max are the days not available in the calendar; a range typed by hand is checked separately */}
-          <DateField label={t('From')} value={filters.from} max={filters.to} invalid={invalidRange} onChange={(value) => update({ from: value })} />
-          <DateField label={t('To')} value={filters.to} min={filters.from} invalid={invalidRange} onChange={(value) => update({ to: value })} />
-        </form>
-      </FilterPanel>
+      <PageHeader
+        title={t('All expenses')}
+        actions={
+          <FilterPanel activeCount={activeFilters - (filters.status === '' ? 0 : 1)}>
+            <form className="filters" aria-label={t('Expense filters')} onSubmit={(e) => e.preventDefault()}>
+              <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder={t('No., vendor, employee, project')} />
+              <Combobox label={t('Employee')} value={filters.employeeId === null ? '' : String(filters.employeeId)} options={employeeOptions} onChange={(value) => update({ employeeId: parseId(value) })} />
+              <Combobox label={t('Vendor')} value={filters.vendorId === null ? '' : String(filters.vendorId)} options={vendorOptions} onChange={(value) => update({ vendorId: parseId(value) })} />
+              <Combobox label={t('Project')} value={filters.projectId === null ? '' : String(filters.projectId)} options={projectOptions} onChange={(value) => update({ projectId: parseId(value) })} />
+              {/* min / max are the days not available in the calendar; a range typed by hand is checked separately */}
+              <DateField label={t('From')} value={filters.from} max={filters.to} invalid={invalidRange} onChange={(value) => update({ from: value })} />
+              <DateField label={t('To')} value={filters.to} min={filters.from} invalid={invalidRange} onChange={(value) => update({ to: value })} />
+            </form>
+          </FilterPanel>
+        }
+      />
 
       <ActiveFilters chips={chips} onClear={clear} />
 
