@@ -256,6 +256,34 @@ textarea.input {
   text-align: center;
 }
 
+/* Half a screen: full rows of three, so no field is left alone on the second row */
+@media (min-width: 641px) and (max-width: 900px) {
+  .filters:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .filters:has(> :nth-child(4)):not(:has(> :nth-child(6))) .filter-search {
+    grid-column: 1 / -1;
+  }
+
+  .filters:has(> :nth-child(4)):not(:has(.filter-search)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1080px) {
+  .filters:has(> :nth-child(6)) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .filters:has(> :nth-child(4)) :is(.input, .combo, .filter-search) {
+    min-width: 0;
+    max-width: none;
+  }
+}
+
 @media (max-width: 640px) {
   .filters {
     display: grid;

@@ -82,8 +82,8 @@ export function ProjectListPage() {
                     </td>
                     <td>{p.clientName}</td>
                     <td>{p.managerName ?? '–'}</td>
-                    <td className="nowrap">
-                      {formatDate(p.startDate)} – {p.endDate ? formatDate(p.endDate) : '…'}
+                    <td>
+                      <span className="nowrap">{formatDate(p.startDate)} –</span> <span className="nowrap">{p.endDate ? formatDate(p.endDate) : '…'}</span>
                     </td>
                     <td className="num card-value">{formatMoney(p.budgetLimit)}</td>
                     <td className="num">{formatMoney(p.budgetUsed)}</td>

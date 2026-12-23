@@ -95,10 +95,10 @@ function ByPerson({ report }: { report: MonthlyReport }) {
           <thead>
             <tr>
               <th scope="col">{t('Employee')}</th>
-              <th scope="col" className="hide-phone">{t('Department')}</th>
-              <th scope="col" className="num hide-phone">{t('Expenses')}</th>
+              <th scope="col" className="col-from-m">{t('Department')}</th>
+              <th scope="col" className="num col-from-m">{t('Expenses')}</th>
               <th scope="col" className="num">{t('Amount')}</th>
-              <th scope="col" className="num hide-phone">{t('VAT')}</th>
+              <th scope="col" className="num col-from-m">{t('VAT')}</th>
               <th scope="col" className="num">{t('Reclaimable VAT')}</th>
             </tr>
           </thead>
@@ -107,10 +107,10 @@ function ByPerson({ report }: { report: MonthlyReport }) {
               d.employees.map((e) => (
                 <tr key={e.employeeId}>
                   <th scope="row">{e.employeeName}</th>
-                  <td className="hide-phone">{d.department}</td>
-                  <td className="num hide-phone">{e.expenseCount}</td>
+                  <td className="col-from-m">{d.department}</td>
+                  <td className="num col-from-m">{e.expenseCount}</td>
                   <td className="num">{formatMoney(e.amount)}</td>
-                  <td className="num hide-phone">{formatMoney(e.vatAmount)}</td>
+                  <td className="num col-from-m">{formatMoney(e.vatAmount)}</td>
                   <td className="num">{formatMoney(e.deductibleVat)}</td>
                 </tr>
               )),
@@ -122,10 +122,10 @@ function ByPerson({ report }: { report: MonthlyReport }) {
               {shared.map((d) => (
                 <tr key={d.department}>
                   <th scope="row">{t('{{department}}, total', { department: d.department })}</th>
-                  <td className="hide-phone">&nbsp;</td>
-                  <td className="num hide-phone">{d.expenseCount}</td>
+                  <td className="col-from-m">&nbsp;</td>
+                  <td className="num col-from-m">{d.expenseCount}</td>
                   <td className="num">{formatMoney(d.amount)}</td>
-                  <td className="num hide-phone">{formatMoney(d.vatAmount)}</td>
+                  <td className="num col-from-m">{formatMoney(d.vatAmount)}</td>
                   <td className="num">{formatMoney(d.deductibleVat)}</td>
                 </tr>
               ))}
@@ -141,7 +141,7 @@ function Rows({ report }: { report: MonthlyReport }) {
   const { t } = useTranslation();
   const location = useLocation(); // the expense page will know where to return (lib/backTarget.ts)
   return (
-    <section aria-labelledby="month-rows">
+    <section className="month-rows" aria-labelledby="month-rows">
       <h2 id="month-rows">{t('Expenses')}</h2>
       <div className="table-wrap" role="region" aria-label={t("Table of the month's expenses")}>
         <table className="data table-cards">

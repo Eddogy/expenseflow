@@ -12,7 +12,7 @@
 }
 
 .desk h1 {
-  max-width: 12ch;
+  max-width: 13ch;
   color: #fff;
   font-size: clamp(2.3rem, 1.1rem + 2.9vw, 4.1rem);
   letter-spacing: -0.035em;
@@ -281,6 +281,19 @@
 
   .desk-pile {
     justify-content: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .desk-pile li + li {
+    margin-left: 0.25rem;
+  }
+}
+
+/* On a small phone two receipts: three would cover each other's amounts */
+@media (max-width: 420px) {
+  .desk-pile li:nth-child(n + 3) {
+    display: none;
   }
 }
 

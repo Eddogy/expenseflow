@@ -1,7 +1,12 @@
 /* Tables are strips of tickets: between the rows there is a dashed line with a notch at each end (the notches are in paper.css).
-   On a phone every row becomes a ticket of two lines. */
+   A table looks at its own width, not at the width of the screen: the same table can be on the whole page or next to a receipt.
+     up to 880 px  – every row is a ticket of two lines (.table-cards), the end of this file
+     up to 1120 px – columns closer together, headings may take two lines
+     wider         – everything
+   A column that is less important says from which width it is shown: .col-from-m (641 px), .col-from-l (881 px), .col-from-xl (1121 px). */
 
 .table-wrap {
+  container: sheet / inline-size;
   position: relative; /* keeps .visually-hidden inside, so it does not widen a phone page */
   overflow-x: auto;
   filter: var(--sheet-drop);
@@ -150,6 +155,22 @@ table.data th abbr {
   width: 2.6rem;
 }
 
+/* A narrow table: long headings take two lines, columns are closer together */
+@container sheet (max-width: 1120px) {
+  .col-from-xl {
+    display: none;
+  }
+
+  table.data :is(th, td) {
+    padding-inline: 0.6rem;
+  }
+
+  table.data thead th {
+    vertical-align: bottom;
+    white-space: normal;
+  }
+}
+
 .table-wrap + .field-hint {
   margin-top: 0.8rem;
 }
@@ -195,7 +216,7 @@ table.data th abbr {
   color: var(--primary);
 }
 
-@media (min-width: 641px) {
+@container sheet (min-width: 881px) {
   .card-icon .category-icon {
     display: none;
   }
@@ -376,7 +397,7 @@ html.has-selection .app-main {
 }
 
 /* ============================================================================
-   A TABLE ON A PHONE AND A TABLET (.table-cards): every row is two lines
+   A TABLE WITH LITTLE ROOM (.table-cards): every row is two lines
    Who or what and the amount, under them the details and the date or status.
    Only cells with a card-* class are shown: card-main (title), card-value (amount), card-side (date or status),
    card-note (its own line), card-tick, card-icon. The other columns are on the page of the record.
@@ -388,7 +409,7 @@ html.has-selection .app-main {
   display: none;
 }
 
-@media (max-width: 900px) {
+@container sheet (max-width: 880px) {
   /* Only hidden from the eyes, a screen reader still has the headings */
   .table-cards thead {
     position: absolute;
@@ -543,8 +564,7 @@ html.has-selection .app-main {
     min-width: 44rem;
   }
 
-  /* …but a short one fits: some columns are left for the computer */
-  .hide-phone {
+  .col-from-l {
     display: none;
   }
 
@@ -553,6 +573,53 @@ html.has-selection .app-main {
     white-space: normal;
   }
 
+  table.data.table-fit :is(th, td):first-child {
+    padding-left: 1.1rem;
+  }
+
+  table.data.table-fit :is(th, td):last-child {
+    padding-right: 1.1rem;
+  }
+
+}
+
+@container sheet (max-width: 640px) {
+  .col-from-m {
+    display: none;
+  }
+}
+
+/* Phones up to 400 px: the date makes room for the account number, it is on the page of the expense */
+@container sheet (max-width: 370px) {
+  table.data.table-cards.pay-table tbody td.card-side {
+    display: none;
+  }
+
+  table.data.table-fit :is(th, td),
+  table.data.table-fit :is(th, td):is(:first-child, :last-child) {
+    padding-inline: 0.45rem;
+    font-size: 0.94rem;
+  }
+}
+
+/* 320 px: the icon makes room for the name */
+@container sheet (max-width: 330px) {
+  table.data.table-cards .card-icon .category-icon {
+    display: none;
+  }
+
+  table.data.table-cards .card-icon {
+    min-width: 0;
+  }
+
+  table.data.table-fit :is(th, td),
+  table.data.table-fit :is(th, td):is(:first-child, :last-child) {
+    padding-inline: 0.3rem;
+    font-size: 0.86rem;
+  }
+}
+
+@media (max-width: 900px) {
   .pager-word {
     display: none;
   }

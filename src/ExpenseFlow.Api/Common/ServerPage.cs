@@ -26,8 +26,8 @@ public static class ServerPage
               <title>{{WebUtility.HtmlEncode(title)}}</title>
               <style>
                 * { box-sizing: border-box; }
-                body { margin: 0; min-height: 100vh; background: #08130f; color: #c9dad1; font: 17px/1.55 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; }
-                header { background: #030705; }
+                body { margin: 0; min-height: 100vh; background: #0a1712; color: #c9dad1; font: 17px/1.55 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; }
+                header { background: #040a07; }
                 .wrap { max-width: 1120px; margin: 0 auto; padding-inline: 24px; }
                 .brand { display: flex; align-items: center; gap: 10px; height: 60px; color: #fff; font-size: 20px; font-weight: 700; }
                 .brand b { color: #3ddc97; }

@@ -47,11 +47,11 @@ export function DepartmentReportPage() {
                   <tr>
                     <th scope="col">{t('Employee')}</th>
                     {statusColumns.map((s) => (
-                      <th key={s} scope="col" className="num hide-phone">
+                      <th key={s} scope="col" className="num col-from-l">
                         <StatusBadge status={s} />
                       </th>
                     ))}
-                    <th scope="col" className="num hide-phone">{t('Waiting for payment')}</th>
+                    <th scope="col" className="num col-from-l">{t('Waiting for payment')}</th>
                     <th scope="col" className="num">{t('Paid out')}</th>
                     <th scope="col" className="num">{t('Total')}</th>
                   </tr>
@@ -61,11 +61,11 @@ export function DepartmentReportPage() {
                     <tr key={row.employeeId}>
                       <th scope="row">{row.employeeName}</th>
                       {statusColumns.map((s) => (
-                        <td key={s} className={row.counts[s] === 0 ? 'num hide-phone muted' : 'num hide-phone'}>
+                        <td key={s} className={row.counts[s] === 0 ? 'num col-from-l muted' : 'num col-from-l'}>
                           {row.counts[s]}
                         </td>
                       ))}
-                      <td className="num hide-phone">{formatMoney(row.approvedAmount)}</td>
+                      <td className="num col-from-l">{formatMoney(row.approvedAmount)}</td>
                       <td className="num">{formatMoney(row.paidAmount)}</td>
                       <td className="num strong">{formatMoney(row.total)}</td>
                     </tr>
@@ -75,11 +75,11 @@ export function DepartmentReportPage() {
                   <tr>
                     <th scope="row">{t('Total')}</th>
                     {statusColumns.map((s) => (
-                      <td key={s} className="num hide-phone">
+                      <td key={s} className="num col-from-l">
                         {team.all.counts[s]}
                       </td>
                     ))}
-                    <td className="num hide-phone">{formatMoney(team.all.approvedAmount)}</td>
+                    <td className="num col-from-l">{formatMoney(team.all.approvedAmount)}</td>
                     <td className="num">{formatMoney(team.all.paidAmount)}</td>
                     <td className="num">{formatMoney(team.all.total)}</td>
                   </tr>

@@ -16,7 +16,7 @@ export function AuthLayout() {
         {/* The same background as in the headers of the app */}
         <FlowBackground />
         <Logo />
-        <div>
+        <div className="auth-words">
           <h2>{t('Receipt in your phone, money in your pocket')}</h2>
           <p className="auth-lead">
             {t('Expenses for small companies: take a photo of the receipt, your manager approves it, accounting pays it back.')}
@@ -73,7 +73,7 @@ export function AuthLayout() {
         {/* A message, e.g. "Registration received…" after returning to sign-in */}
         <ToastHost />
         <footer className="auth-footer">
-          <span>ExpenseFlow v{__APP_VERSION__}</span>
+          <span className="auth-version">ExpenseFlow v{__APP_VERSION__}</span>
           <Link to="/privacy">{t('Privacy notice')}</Link>
           <LanguageSwitch />
           <ThemeToggle compact />

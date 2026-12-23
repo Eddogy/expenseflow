@@ -24,12 +24,12 @@ export function AllExpensesTable({ items, sort, onSort, showStatus = true }: { i
             <th scope="col">{t('No.')}</th>
             <SortableTh label={t('Date')} direction={sortDirection(sort, 'date')} onSort={() => onSort(nextSort(sort, 'date'))} />
             <SortableTh label={t('Employee')} direction={sortDirection(sort, 'employee')} onSort={() => onSort(nextSort(sort, 'employee'))} />
-            <th scope="col">{t('Department')}</th>
+            <th scope="col" className="col-from-xl">{t('Department')}</th>
             <th scope="col">{t('Vendor')}</th>
             <th scope="col">{t('Project')}</th>
             <th scope="col">{t('Category')}</th>
             <SortableTh label={t('Amount')} className="num" direction={sortDirection(sort, 'amount')} onSort={() => onSort(nextSort(sort, 'amount'))} />
-            <th scope="col" className="num">
+            <th scope="col" className="num col-from-xl">
               {t('VAT')}
             </th>
             {showStatus && <th scope="col">{t('Status')}</th>}
@@ -48,12 +48,12 @@ export function AllExpensesTable({ items, sort, onSort, showStatus = true }: { i
                 {e.employeeName}
                 <span className="card-sub"><span className="nowrap">{formatDate(e.expenseDate)}</span> · {e.vendorName}</span>
               </td>
-              <td>{e.department}</td>
+              <td className="col-from-xl">{e.department}</td>
               <td>{e.vendorName}</td>
               <td className="nowrap">{e.projectCode}</td>
               <td>{categoryLabel(e.category)}</td>
               <td className="num card-value">{formatMoney(e.amount)}</td>
-              <td className="num">{formatMoney(e.vatAmount)}</td>
+              <td className="num col-from-xl">{formatMoney(e.vatAmount)}</td>
               {showStatus && (
                 <td className="card-side">
                   <StatusBadge status={e.status} />
