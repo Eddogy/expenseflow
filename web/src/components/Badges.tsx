@@ -1,23 +1,33 @@
 import { useTranslation } from 'react-i18next';
 import type { ExpenseStatus } from '../api/types.ts';
 import { statusLabel } from '../lib/labels.ts';
-import { Icon } from './Icon.tsx';
-import { StatusIcon } from './StatusIcon.tsx';
+import { Icon, type IconName } from './Icon.tsx';
 
 // A status is always a word too, so that people who do not see colours can tell it.
 
+const marks: Record<ExpenseStatus, IconName> = { Submitted: 'clock', Approved: 'tick', Rejected: 'close', Paid: 'euro' };
+
+/** Only the mark; the word must be next to it. */
+export function StatusMark({ status }: { status: ExpenseStatus }) {
+  return (
+    <span className={`status-mark status-${status.toLowerCase()}`}>
+      <Icon name={marks[status]} />
+    </span>
+  );
+}
+
 export function StatusBadge({ status }: { status: ExpenseStatus }) {
   return (
-    <span className={`status status-${status.toLowerCase()}`}>
-      <StatusIcon status={status} />
+    <span className="status">
+      <StatusMark status={status} />
       {statusLabel(status)}
     </span>
   );
 }
 
 /** The same status as a stamp on paper. */
-export function StatusStamp({ status, className = '' }: { status: ExpenseStatus; className?: string }) {
-  return <span className={`stamp status-${status.toLowerCase()} ${className}`}>{statusLabel(status)}</span>;
+export function StatusStamp({ status }: { status: ExpenseStatus }) {
+  return <span className={`stamp status-${status.toLowerCase()}`}>{statusLabel(status)}</span>;
 }
 
 /** An inactive item is not offered in new expenses. "Active" is the usual state, so nothing is said about it. */

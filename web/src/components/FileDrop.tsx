@@ -23,7 +23,7 @@ export function FileDrop({ id, label, hint, multiple = false, disabled = false, 
         {label}
       </label>
       <div className={over ? 'file-drop is-over' : 'file-drop'}>
-        <Icon name="receipt" className="file-drop-icon" />
+        <Icon name="camera" className="file-drop-icon" />
         <span>
           <b>{multiple ? t('Choose files') : t('Choose a file')}</b> {multiple ? t('or drop them here') : t('or drop it here')}
         </span>

@@ -1,5 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type BrowserContext } from '@playwright/test';
 import { people, signedInPage } from './helpers.ts';
 
 // Every main page is checked against WCAG 2.1 AA: contrast, labels, heading order, names of buttons.
@@ -15,27 +15,33 @@ const pages: Record<keyof typeof people, string[]> = {
   admin: ['/', '/employees', '/employees/3', '/employees/new', '/admin/users', '/admin/audit'],
 };
 
-for (const [who, paths] of Object.entries(pages) as [keyof typeof people, string[]][]) {
-  test(`accessibility: ${who}`, async ({ browser }) => {
-    const page = await signedInPage(browser, people[who]);
-    const problems: string[] = [];
-    for (const path of paths) {
+const AT_ONCE = 3; // tabs; one by one the accountant's ten pages take a minute
+
+/** Opens the pages in a few tabs and returns what is wrong with them. */
+async function problemsOf(context: BrowserContext, paths: string[]): Promise<string[]> {
+  const waiting = [...paths];
+  const problems: string[] = [];
+  const work = async () => {
+    const page = await context.newPage();
+    for (let path = waiting.shift(); path !== undefined; path = waiting.shift()) {
       await page.goto(path);
       await page.waitForLoadState('networkidle');
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       problems.push(...violations.map((v) => `${path}: ${v.id} – ${v.help} (${v.nodes.length}×, ${v.nodes[0]?.target.join(' ')})`));
     }
-    expect(problems).toEqual([]);
+    await page.close();
+  };
+  await Promise.all(Array.from({ length: AT_ONCE }, work));
+  return problems;
+}
+
+for (const [who, paths] of Object.entries(pages) as [keyof typeof people, string[]][]) {
+  test(`accessibility: ${who}`, async ({ browser }) => {
+    const page = await signedInPage(browser, people[who]);
+    expect(await problemsOf(page.context(), paths)).toEqual([]);
   });
 }
 
-test('accessibility: pages without signing in', async ({ page }) => {
-  const problems: string[] = [];
-  for (const path of ['/login', '/register', '/reset-password']) {
-    await page.goto(path);
-    await page.waitForLoadState('networkidle');
-    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-    problems.push(...violations.map((v) => `${path}: ${v.id} – ${v.help} (${v.nodes.length}×, ${v.nodes[0]?.target.join(' ')})`));
-  }
-  expect(problems).toEqual([]);
+test('accessibility: pages without signing in', async ({ context }) => {
+  expect(await problemsOf(context, ['/login', '/register', '/reset-password'])).toEqual([]);
 });

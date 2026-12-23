@@ -1,4 +1,4 @@
-/* Tables are strips of tickets: white paper, torn at the bottom, every row can be torn off (the notches are in paper.css).
+/* Tables are strips of tickets: between the rows there is a dashed line with a notch at each end (the notches are in paper.css).
    On a phone every row becomes a ticket of two lines. */
 
 .table-wrap {
@@ -58,26 +58,26 @@ table.data :is(th, td):last-child {
 }
 
 table.data thead th:first-child {
+  border-top-left-radius: var(--radius-l);
   -webkit-mask-image: var(--cut-bottom-left);
   mask-image: var(--cut-bottom-left);
 }
 
 table.data thead th:last-child {
+  border-top-right-radius: var(--radius-l);
   -webkit-mask-image: var(--cut-bottom-right);
   mask-image: var(--cut-bottom-right);
 }
 
-/* The last row ends with teeth, not with notches */
-table.data > :last-child > tr:last-child > :is(th, td) {
-  padding-bottom: 1.5rem;
-}
-
+/* The strip ends with round corners, not with notches */
 table.data > :last-child > tr:last-child > :first-child {
+  border-bottom-left-radius: var(--radius-l);
   -webkit-mask-image: var(--cut-top-left);
   mask-image: var(--cut-top-left);
 }
 
 table.data > :last-child > tr:last-child > :last-child {
+  border-bottom-right-radius: var(--radius-l);
   -webkit-mask-image: var(--cut-top-right);
   mask-image: var(--cut-top-right);
 }
@@ -418,6 +418,7 @@ html.has-selection .app-main {
 
   /* The first ticket is the top of the strip, unless something is above it (the total of a payment list) */
   .table-cards tbody tr:first-child {
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
     background: var(--ticket);
     -webkit-mask: var(--cut-bottom);
     -webkit-mask-composite: source-in;
@@ -426,7 +427,7 @@ html.has-selection .app-main {
   }
 
   .table-cards tbody tr:last-child {
-    padding-bottom: 1.6rem;
+    border-radius: 0 0 var(--radius-l) var(--radius-l);
     -webkit-mask: var(--cut-top);
     -webkit-mask-composite: source-in;
     mask: var(--cut-top);

@@ -38,7 +38,7 @@ export function Documents({ receipts, canOpen, onDelete }: DocumentsProps) {
       <ul className="file-list">
         {receipts.map((r) => (
           <li key={r.id} className={receipts.length > 1 && r.id === shown.id ? 'is-shown' : undefined}>
-            <Icon name={isPdf(r) ? 'report' : 'receipt'} className="file-list-icon" />
+            <Icon name={isPdf(r) ? 'document' : 'photo'} className="file-list-icon" />
             <span className="file-name">
               {canOpen ? (
                 <a href={receiptFileUrl(r.id)} target="_blank" rel="noreferrer">

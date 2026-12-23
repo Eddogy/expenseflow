@@ -225,7 +225,7 @@
 
 /* ============================================================================
    PAYMENTS: the waiting expenses on the left, the payment order that adds them up on the right.
-   Both come out of the black part of the page like paper from a till: a slot, and the paper begins inside it.
+   The order is the only receipt here: it comes out of a slot in the black part, like paper from a till.
    ============================================================================ */
 
 .page-head:has(+ .pay) {
@@ -236,9 +236,6 @@
 .pay {
   position: relative;
   margin-top: -2.6rem;
-
-  --slot: linear-gradient(#000, #0a1711);
-  --slot-light: inset 0 1px 2px #000, 0 1px 0 rgb(61 220 151 / 34%), 0 0 26px rgb(61 220 151 / 26%);
 }
 
 .pay-list {
@@ -251,30 +248,14 @@
   filter: none;
 }
 
-.pay-list::before,
-.pay::after {
-  content: '';
-  position: absolute;
-  inset: -6px -12px auto;
-  z-index: -1;
-  height: 12px;
-  border-radius: 6px;
-  background: var(--slot);
-  box-shadow: var(--slot-light);
-}
-
-.pay::after {
-  display: none;
-}
-
 /* The paper is darker where it leaves the slot */
-.pay-list .queue-head,
 .pay-side .slip {
   background-image: linear-gradient(rgb(5 13 9 / 42%), #0000 16px);
 }
 
 .pay-list .queue-head {
-  padding: 0.4rem 1.5rem 0;
+  padding: 0 1.5rem;
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
   -webkit-mask: var(--cut-bottom);
   -webkit-mask-composite: source-in;
   mask: var(--cut-bottom);
@@ -288,6 +269,7 @@
 
   /* The total is above the first ticket, so it has notches at the top too */
   .pay-table.table-cards tbody tr:first-child:not(:last-child) {
+    border-radius: 0;
     background: var(--dash), var(--ticket);
     -webkit-mask: var(--cut-top), var(--cut-bottom);
     -webkit-mask-composite: source-in;
@@ -304,12 +286,20 @@
     gap: 2.8rem;
   }
 
+  /* The slot */
   .pay::after {
+    content: '';
+    position: absolute;
+    top: -6px;
     right: -12px;
-    left: auto;
-    z-index: 0;
-    display: block;
     width: calc(24.5rem + 24px);
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(#000, #0a1711);
+    box-shadow:
+      inset 0 1px 2px #000,
+      0 1px 0 rgb(61 220 151 / 34%),
+      0 0 26px rgb(61 220 151 / 26%);
   }
 
   .pay-side {
@@ -328,7 +318,6 @@
 
 /* The paper is printed out of the slot when the page opens */
 @media (prefers-reduced-motion: no-preference) {
-  .pay-list > :not(.empty),
   .pay-side {
     animation: paper-out 0.45s steps(12) backwards;
   }

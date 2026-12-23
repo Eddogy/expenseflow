@@ -1,19 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { dashboardQuery } from '../api/queries.ts';
 import type { Dashboard, MonthTotal } from '../api/types.ts';
-import { StatusBadge } from '../components/Badges.tsx';
-import { ClickableRow } from '../components/ClickableRow.tsx';
 import { ErrorNotice, Loading } from '../components/Feedback.tsx';
-import { MonthTapes } from '../components/MonthTapes.tsx';
+import { MonthBars } from '../components/MonthBars.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
 import { AccountsDesk, ApprovalsDesk, OwnDesk, PaymentsDesk } from '../features/home/desks.tsx';
 import { OwnMoney } from '../features/home/OwnMoney.tsx';
 import { RecentChanges } from '../features/home/RecentChanges.tsx';
-import { cameFrom } from '../lib/backTarget.ts';
 import { useFirstVisit } from '../lib/firstVisit.ts';
-import { formatDate, formatMoney } from '../lib/format.ts';
 
 // Home answers one question: what do I do now? The desk at the top has the work, under it are only two quiet parts.
 // The server prepares the part of each role (the others are null), here it is only shown.
@@ -50,12 +45,11 @@ function HomeView({ dashboard }: { dashboard: Dashboard }) {
           <MonthsPart title={t('What the company spent')} months={accountant.months} link />
         ) : manager !== null ? (
           <MonthsPart title={t('What the team spent')} months={manager.months} />
-        ) : admin !== null ? (
-          <RecentChanges />
         ) : (
-          <LatestOwn dashboard={dashboard} />
+          admin !== null && <RecentChanges />
         )}
-        {(hasOwn || admin === null) && <OwnMoney totals={myExpenses} />}
+        {/* An employee has no list of the latest expenses here: they already lie on the desk */}
+        {hasOwn && <OwnMoney totals={myExpenses} />}
       </div>
     </div>
   );
@@ -66,7 +60,7 @@ function MonthsPart({ title, months, link = false }: { title: string; months: re
   return (
     <section aria-labelledby="home-months">
       <h2 id="home-months">{title}</h2>
-      <MonthTapes
+      <MonthBars
         label={title}
         months={months.map((m, i) => {
           const [year, month] = m.month.split('-').map(Number); // "2026-11"
@@ -79,58 +73,6 @@ function MonthsPart({ title, months, link = false }: { title: string; months: re
           };
         })}
       />
-    </section>
-  );
-}
-
-/** The last expenses of an employee. */
-function LatestOwn({ dashboard }: { dashboard: Dashboard }) {
-  const { t } = useTranslation();
-  const location = useLocation(); // the expense page will know where "back" leads
-  return (
-    <section aria-labelledby="home-recent">
-      <h2 id="home-recent">{t('Latest')}</h2>
-      {dashboard.recentExpenses.length === 0 ? (
-        <p className="home-more">{t('You have no expenses yet.')}</p>
-      ) : (
-        <>
-          <div className="table-wrap" role="region" aria-label={t('My latest expenses')}>
-            <table className="data table-cards">
-              <thead>
-                <tr>
-                  <th scope="col">{t('Date')}</th>
-                  <th scope="col">{t('Vendor')}</th>
-                  <th scope="col" className="num">
-                    {t('Amount')}
-                  </th>
-                  <th scope="col">{t('Status')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {dashboard.recentExpenses.map((d) => (
-                  <ClickableRow key={d.id} to={`/expenses/${d.id}`} state={cameFrom(location)}>
-                    <td className="nowrap">{formatDate(d.expenseDate)}</td>
-                    <td className="card-main">
-                      {/* The link is for the keyboard and screen readers; a click on the row works only with a mouse */}
-                      <Link to={`/expenses/${d.id}`} state={cameFrom(location)} aria-label={t('Expense #{{id}}, {{vendorName}}', { id: d.id, vendorName: d.vendorName })}>
-                        {d.vendorName}
-                      </Link>
-                      <span className="card-sub">{formatDate(d.expenseDate)}</span>
-                    </td>
-                    <td className="num card-value">{formatMoney(d.amount)}</td>
-                    <td className="card-side">
-                      <StatusBadge status={d.status} />
-                    </td>
-                  </ClickableRow>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="home-more">
-            <Link to="/expenses">{t('All my expenses')}</Link>
-          </p>
-        </>
-      )}
     </section>
   );
 }

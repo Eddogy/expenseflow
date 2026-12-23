@@ -115,11 +115,12 @@
   color: var(--muted);
 }
 
-.sheet-stamp {
+.sheet-status {
   position: absolute;
   top: 1.7rem;
   right: 1.6rem;
-  font-size: 1.7rem;
+  font-size: 1.15rem;
+  font-weight: 600;
 }
 
 /* Name on the left, value on the right, a dashed line between the rows: the same as on a receipt */

@@ -29,7 +29,7 @@ export function ConfirmButton({ label, question, confirmLabel = label, onConfirm
       </button>
       {/* Outside the place of the button: the window must not take the font and colours of a receipt, or be a form inside a form */}
       {createPortal(
-        <dialog ref={dialog} className="confirm-dialog torn" aria-label={label}>
+        <dialog ref={dialog} className="confirm-dialog" aria-label={label}>
           {/* method="dialog": any button closes the window */}
           <form method="dialog">
             <div>

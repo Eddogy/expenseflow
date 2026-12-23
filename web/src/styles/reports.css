@@ -1,25 +1,14 @@
 /* The monthly report of the accountant and the team report of a manager. */
 
-/* The strips of the months hang from the bar itself, next to the large year */
+/* The black top: a large year and its months. There is no flowing money here, it would disturb the reading of the bars. */
 .year-top {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 2.2rem;
-  align-items: start;
-  min-height: 13rem;
-  margin-top: -2.1rem;
-}
-
-.year-top .tapes {
-  border-top: 0;
-}
-
-.year-top .tape {
-  margin-top: 0;
-}
-
-.year-head {
-  padding-top: 1.7rem;
+  gap: 3rem;
+  align-items: end;
+  margin-top: calc(-1 * var(--page-top)); /* up to the bar: the tab and the top are one piece */
+  margin-bottom: 1.8rem;
+  padding-block: 1.8rem 1.4rem;
 }
 
 .year-head h1 {
@@ -121,8 +110,7 @@
 @media (max-width: 900px) {
   .year-top {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.1rem;
-    min-height: 0;
+    gap: 1.4rem;
   }
 
   .year-head {
@@ -130,27 +118,15 @@
     align-items: end;
     justify-content: space-between;
   }
-
-  .year-top .tapes {
-    border-top: 6px solid var(--rule);
-  }
-
-  .year-top .tape {
-    margin-top: -6px;
-  }
 }
 
-/* Twelve strips do not fit on a phone: they scroll sideways, the last months are seen first */
+/* Twelve bars do not fit on a phone: they scroll sideways, the last months are seen first */
 @media (max-width: 640px) {
-  .year-top {
-    margin-top: -1.4rem;
-  }
-
   .year-head h1 {
     font-size: 3.6rem;
   }
 
-  .year-top .tapes {
+  .year-top .months {
     grid-auto-columns: 4.1rem;
     margin-inline: calc(-1 * var(--gutter));
     padding-inline: var(--gutter);

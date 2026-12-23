@@ -10,7 +10,7 @@ import { StatusBadge } from '../../components/Badges.tsx';
 import { Empty, ErrorNotice, Loading } from '../../components/Feedback.tsx';
 import { MonthSlip } from '../../features/reports/MonthSlip.tsx';
 import { useReportPeriod } from '../../features/reports/useReportPeriod.ts';
-import { YearTapes } from '../../features/reports/YearTapes.tsx';
+import { YearMonths } from '../../features/reports/YearMonths.tsx';
 import { showToast } from '../../lib/toast.ts';
 import { cameFrom } from '../../lib/backTarget.ts';
 import { currentMonthLt, currentYearLt, formatDate, formatMoney, formatPercent } from '../../lib/format.ts';
@@ -40,7 +40,7 @@ export function MonthlyReportPage() {
 
   return (
     <>
-      <YearTapes title={t('Monthly report')} period={{ ...period, month }} totals={totals.map((m) => m.done)} linkOf={(m) => `?year=${period.year}&month=${m}`} />
+      <YearMonths title={t('Monthly report')} period={{ ...period, month }} totals={totals.map((m) => m.done)} linkOf={(m) => `?year=${period.year}&month=${m}`} />
       {query.isPending && <Loading />}
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
       {report !== undefined &&
@@ -88,9 +88,9 @@ function ByPerson({ report }: { report: MonthlyReport }) {
   const { t } = useTranslation();
   const shared = report.departments.filter((d) => d.employees.length > 1);
   return (
-    <section aria-labelledby="month-people">
+    <section>
       <h2 id="month-people">{t('By person')}</h2>
-      <div className="table-wrap" role="region" aria-label={t('By person')}>
+      <div className="table-wrap" role="region" aria-labelledby="month-people">
         <table className="data table-fit">
           <thead>
             <tr>

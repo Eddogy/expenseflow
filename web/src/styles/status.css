@@ -1,4 +1,4 @@
-/* A status is a small receipt with a mark and a word (StatusIcon.tsx): empty waits, a tick is approved, a cross came back, € is paid. */
+/* A status is a mark and a word: a clock waits, a tick is approved, a cross came back, € is paid (Badges.tsx). */
 
 .status-submitted {
   --ink: var(--st-pending);
@@ -25,10 +25,14 @@
   white-space: nowrap;
 }
 
-.status-icon {
-  width: 1.35rem;
-  height: 1.35rem;
+.status-mark {
+  display: grid;
   color: var(--ink);
+}
+
+.status-mark .icon {
+  width: 1.1rem;
+  height: 1.1rem;
 }
 
 /* ---- The tabs of a table: "Any 72 | Submitted 28 …" ----
@@ -72,6 +76,11 @@
   background: var(--surface);
   color: var(--text-strong);
   font-weight: 600;
+}
+
+/* The first tab continues the left edge of the table */
+.status-tabs + .table-wrap table.data thead th:first-child {
+  border-top-left-radius: 0;
 }
 
 .status-tab input:focus-visible + .status-tab-face {
