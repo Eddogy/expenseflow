@@ -12,6 +12,12 @@ export type Employee = Schemas['EmployeeDto'];
 export type EmployeeRequest = Schemas['EmployeeRequest'];
 export type AdminUser = Schemas['AdminUserDto'];
 export type ManagerOption = Schemas['ManagerOptionDto'];
+export type Company = Schemas['CompanyDto'];
+export type CompanyRequest = Schemas['CompanyRequest'];
+export type PerDiemBasis = Schemas['PerDiemBasis'];
+export type PeopleImport = Schemas['PeopleImportResult'];
+export type Invitation = Schemas['InvitationDto'];
+export type SetupSteps = Schemas['SetupSteps'];
 
 // Expenses
 export type ExpenseStatus = Schemas['ExpenseStatus'];

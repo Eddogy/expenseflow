@@ -26,7 +26,10 @@ public interface IBankGateway
 }
 
 /// <summary>What the bank needs to know. OrderId only tells it where to send the person back.</summary>
-public sealed record BankOrder(int OrderId, string Number, IReadOnlyList<BankOrderLine> Lines);
+public sealed record BankOrder(int OrderId, string Number, BankOrderPayer Payer, IReadOnlyList<BankOrderLine> Lines);
+
+/// <summary>Our company. Bic is often empty: most banks find themselves from the IBAN.</summary>
+public sealed record BankOrderPayer(string Name, string Iban, string Bic);
 
 /// <summary>EndToEndId is our number that comes back on the bank statement.</summary>
 public sealed record BankOrderLine(string EndToEndId, string Name, string Iban, decimal Amount, string Purpose);

@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text;
 using System.Xml;
 using ExpenseFlow.Application.Interfaces;
-using ExpenseFlow.Application.Options;
 
 namespace ExpenseFlow.Infrastructure.Bank;
 
@@ -24,8 +23,9 @@ public sealed class SepaPaymentFile : IPaymentFile
     public string ContentType => "application/xml";
     public string FileExtension => ".xml";
 
-    public byte[] Write(BankOrder order, CompanyOptions payFrom, DateTime createdAt)
+    public byte[] Write(BankOrder order, DateTime createdAt)
     {
+        var payFrom = order.Payer;
         var count = order.Lines.Count.ToString(CultureInfo.InvariantCulture);
         var total = Money(order.Lines.Sum(l => l.Amount));
         var settings = new XmlWriterSettings { Indent = true, Encoding = new UTF8Encoding(false) };

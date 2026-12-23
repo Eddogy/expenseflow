@@ -51,6 +51,7 @@ public sealed class AdminUserService(
                     rolesByUser.GetValueOrDefault(account.Id, []).Order().ToList(),
                     employee?.Id,
                     employee?.Name,
+                    account.PasswordHash is not null,
                     account.LockoutEnd > now);
             })
             .ToList();

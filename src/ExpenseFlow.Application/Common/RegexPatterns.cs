@@ -10,6 +10,10 @@ public static class RegexPatterns
     public const string Iban = @"^LT[0-9]{18}\z";
     public const string VatCode = @"^LT[0-9]{9}([0-9]{3})?\z";
     public const string CompanyCode = @"^[0-9]{9}\z";
+    public const string Bic = @"^[A-Za-z]{6}[A-Za-z0-9]{2}([A-Za-z0-9]{3})?\z";
+    // [EmailAddress] of .NET lets "name@company" through, and such a person would never get the invitation
+    public const string Email = @"^[^@\s]+@[^@\s]+\.[^@\s]+\z";
+    public const string EmailDomain = @"^([a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,24}\z";
     // Looser patterns for foreign (EU) vendors; Lithuanian codes are checked by the strict ones
     public const string VatCodeAny = @"^[A-Z]{2}[0-9A-Z]{2,12}\z";
     public const string CompanyCodeAny = @"^[0-9A-Z\-]{2,20}\z";

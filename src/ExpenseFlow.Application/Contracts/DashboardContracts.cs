@@ -26,8 +26,13 @@ public sealed record AccountantDashboard(
     decimal PaidAmount,
     IReadOnlyList<MonthTotalDto> Months);
 
-/// <summary>WithoutAccount – active people who have not registered yet, so they cannot sign in.</summary>
-public sealed record AdminDashboard(int ActiveEmployees, int WithoutAccount, int PendingAccounts);
+/// <summary>
+/// NotJoined – active people who cannot sign in yet. Setup – what is left before the company can work; null when everything is ready.
+/// </summary>
+public sealed record AdminDashboard(int ActiveEmployees, int NotJoined, int PendingAccounts, SetupSteps? Setup);
+
+/// <summary>The first steps in a new company, true for those already done.</summary>
+public sealed record SetupSteps(bool HasCompanyAccount, bool HasPeople, bool HasAccountant);
 
 /// <summary>The home page: each part is filled in only for those who have the role (null for the others).</summary>
 public sealed record DashboardDto(

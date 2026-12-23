@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Security.Cryptography;
-using Microsoft.Extensions.Options;
 
 namespace ExpenseFlow.Application.Services;
 
@@ -25,7 +24,7 @@ public sealed class PaymentOrderService(
     PaymentOrderUpdater updater,
     IBankGateway bank,
     IPaymentFile file,
-    IOptions<CompanyOptions> company,
+    ICompanyService companies,
     TimeProvider time) : IPaymentOrderService
 {
     // Checked here too, not only in the API: another caller may skip the request validation
@@ -43,7 +42,8 @@ public sealed class PaymentOrderService(
             .Where(o => o.Status == PaymentOrderStatus.Waiting || o.Status == PaymentOrderStatus.Processing)
             .OrderBy(o => o.RequestedAt)
             .ToListAsync(ct);
-        return new PaymentDesk(CanPayThroughBank, CanPayWithFile(payer), [.. open.Select(o => ToDto(o, payer))]);
+        var hasAccount = (await companies.CurrentAsync(ct)).HasAccount;
+        return new PaymentDesk(hasAccount && bank.IsConnected, hasAccount && payer.IsAccountant, [.. open.Select(o => ToDto(o, payer))]);
     }
 
     public async Task<PaymentOrderDto> GetAsync(int id, CancellationToken ct)
@@ -59,12 +59,13 @@ public sealed class PaymentOrderService(
     public async Task<PaymentOrderDto> StartAsync(StartPaymentRequest request, CancellationToken ct)
     {
         var payer = await payers.RequireAsync(ct);
-        EnsureChannel(request.Channel, payer);
+        var company = await companies.CurrentAsync(ct);
+        EnsureChannel(request.Channel, payer, company);
         var order = await SaveNewAsync(request, payer, ct);
 
         if (order.Channel == PaymentChannel.Bank)
         {
-            await HandOverAsync(order);
+            await HandOverAsync(order, company);
         }
 
         db.ChangeTracker.Clear();
@@ -133,17 +134,13 @@ public sealed class PaymentOrderService(
         }
 
         // Dated today: banks refuse a file with an old date, and it may be downloaded again a week later
-        var content = file.Write(ToBankOrder(order), company.Value, LtTime.ToLocal(LtTime.UtcNow(time)));
+        var content = file.Write(ToBankOrder(order, await companies.CurrentAsync(ct)), LtTime.ToLocal(LtTime.UtcNow(time)));
         return new FileDownload(new MemoryStream(content), file.ContentType, order.Number + file.FileExtension);
     }
 
-    private bool CanPayThroughBank => bank.IsConnected && company.Value.HasAccount;
-
-    private bool CanPayWithFile(Payer payer) => payer.IsAccountant && company.Value.HasAccount;
-
-    private void EnsureChannel(PaymentChannel channel, Payer payer)
+    private void EnsureChannel(PaymentChannel channel, Payer payer, Company company)
     {
-        if (!(channel == PaymentChannel.Bank ? CanPayThroughBank : CanPayWithFile(payer)))
+        if (!company.HasAccount || !(channel == PaymentChannel.Bank ? bank.IsConnected : payer.IsAccountant))
         {
             throw new BusinessRuleException("This way of paying is not set up.", "channel");
         }
@@ -173,6 +170,11 @@ public sealed class PaymentOrderService(
         foreach (var expense in expenses)
         {
             await payers.EnsureMayPayAsync(payer, expense, ct);
+            if (expense.Employee.Iban.Length == 0)
+            {
+                throw new BusinessRuleException(new("{0} has no bank account in the system. The administrator adds it on the page of the person.", expense.Employee.FullName), "items");
+            }
+
             db.UseClientRowVersion(expense, versions[expense.Id]);
             order.Add(expense, payer.PaysAccountant);
         }
@@ -194,11 +196,11 @@ public sealed class PaymentOrderService(
     /// <summary>
     /// No CancellationToken on purpose: the order is already saved, so it has to end either in the bank or cancelled.
     /// </summary>
-    private async Task HandOverAsync(PaymentOrder order)
+    private async Task HandOverAsync(PaymentOrder order, Company company)
     {
         try
         {
-            var taken = await bank.StartAsync(ToBankOrder(order), CancellationToken.None);
+            var taken = await bank.StartAsync(ToBankOrder(order, company), CancellationToken.None);
             order.TakenByBank(taken.Id, taken.ConfirmUrl);
             await db.SaveChangesAsync(CancellationToken.None);
         }
@@ -263,7 +265,8 @@ public sealed class PaymentOrderService(
         }
     }
 
-    private static BankOrder ToBankOrder(PaymentOrder order) => new(order.Id, order.Number,
+    private static BankOrder ToBankOrder(PaymentOrder order, Company payer) => new(order.Id, order.Number,
+        new BankOrderPayer(payer.Name, payer.Iban, payer.Bic),
         [.. order.Transfers.OrderBy(t => t.ExpenseId).Select(t => new BankOrderLine(
             t.EndToEndId, t.BeneficiaryName, t.BeneficiaryIban, t.Amount, Texts.Get("Expense no. {0}", t.ExpenseId)))]);
 

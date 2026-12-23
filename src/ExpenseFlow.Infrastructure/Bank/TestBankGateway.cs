@@ -16,7 +16,7 @@ namespace ExpenseFlow.Infrastructure.Bank;
 /// so a real bank that follows it would mostly need its own keys and certificates here.
 /// </summary>
 public sealed class TestBankGateway(
-    HttpClient http, IOptions<BankOptions> bank, IOptions<CompanyOptions> company, ILogger<TestBankGateway> logger) : IBankGateway
+    HttpClient http, IOptions<BankOptions> bank, ILogger<TestBankGateway> logger) : IBankGateway
 {
     private const string Payments = "v1/bulk-payments/sepa-credit-transfers";
 
@@ -24,7 +24,7 @@ public sealed class TestBankGateway(
 
     public async Task<BankPayment> StartAsync(BankOrder order, CancellationToken ct = default)
     {
-        var body = new NewPayment(order.Number, company.Value.Name, new Account(company.Value.Iban),
+        var body = new NewPayment(order.Number, order.Payer.Name, new Account(order.Payer.Iban),
             [.. order.Lines.Select(l => new NewTransfer(
                 // Amounts are text in the standard, so that no program rounds them on the way
                 l.EndToEndId, new Money("EUR", l.Amount.ToString("0.00", CultureInfo.InvariantCulture)), l.Name, new Account(l.Iban), l.Purpose))]);

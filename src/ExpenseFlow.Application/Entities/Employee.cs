@@ -9,9 +9,12 @@ public class Employee : AuditableEntity
     public string Phone { get; set; } = string.Empty;
     public string Position { get; set; } = string.Empty;
     public string Department { get; set; } = string.Empty;
+
+    /// <summary>May be empty until the first payment.</summary>
     public string Iban { get; set; } = string.Empty;
 
-    public DateOnly HireDate { get; set; }
+    /// <summary>Empty: not known, so the dates of expenses are not compared with it.</summary>
+    public DateOnly? HireDate { get; set; }
 
     public bool IsActive { get; set; } = true;
 

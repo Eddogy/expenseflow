@@ -8,7 +8,7 @@ public sealed class ExpenseDateRules(IAppDbContext db, TimeProvider time)
 
     /// <param name="checkMaxAge">False when correcting without a new date, otherwise an expense rejected long ago could not be corrected.</param>
     /// <param name="field">The field of the form that gets the message.</param>
-    public async Task CheckAsync(int projectId, DateOnly date, DateOnly hireDate, bool checkMaxAge, string field, CancellationToken ct)
+    public async Task CheckAsync(int projectId, DateOnly date, DateOnly? hireDate, bool checkMaxAge, string field, CancellationToken ct)
     {
         var project = await db.Projects.AsNoTracking().FirstOrDefaultAsync(p => p.Id == projectId && p.IsActive, ct)
             ?? throw new BusinessRuleException("Choose an active project.", "projectId");

@@ -11,6 +11,7 @@ import { ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { showToast } from '../../lib/toast.ts';
 import { ResetLinkButton } from '../account/ResetLinkButton.tsx';
 import { accountOf, isWaiting } from './accounts.ts';
+import { InviteButton } from './InviteButton.tsx';
 import { RightsFields } from './RightsFields.tsx';
 import { rightsLabel, rightsOf, rolesFor, sameRights, type Rights } from './rights.ts';
 
@@ -32,7 +33,10 @@ export function AccountSheet({ person, team }: { person: Employee; team: number 
       ) : !person.isActive ? (
         <p>{t('An inactive person cannot sign in.')}</p>
       ) : account === undefined ? (
-        <p>{t('There is no account yet. The person registers with {{email}}, then you choose the rights here.', { email: person.email })}</p>
+        <>
+          <p>{t('No account yet. With an invitation {{name}} creates a password and can sign in at once.', { name: person.firstName })}</p>
+          <InviteButton person={person} className="button button-main" />
+        </>
       ) : account.id === me?.userId ? (
         <>
           <p>{t('Your rights: {{rights}}. Another administrator changes them, so that nobody gives rights to themselves.', { rights: rightsLabel(account.roles) })}</p>
@@ -74,6 +78,7 @@ function AccountForm({ person, account, team }: { person: Employee; account: Adm
         </Notice>
       )}
       {waiting && <p>{t('A new account is waiting. Choose the rights and activate it.')}</p>}
+      {!account.hasJoined && <p>{t('Invited, but has not created a password yet. If the link is lost, create a new one.')}</p>}
       {account.isLockedOut && <p>{t('Locked for a short time after several wrong passwords.')}</p>}
       <form
         id="rights-form"
@@ -89,7 +94,11 @@ function AccountForm({ person, account, team }: { person: Employee; account: Adm
         <button type="submit" form="rights-form" className="button button-main" disabled={save.isPending || (!waiting && sameRights(rights, saved))}>
           {waiting ? t('Activate') : t('Save the rights')}
         </button>
-        {!waiting && <ResetLinkButton userId={account.id} person={`${person.firstName} ${person.lastName}`} />}
+        {!account.hasJoined ? (
+          <InviteButton person={person} className="button button-second" />
+        ) : (
+          !waiting && <ResetLinkButton userId={account.id} person={`${person.firstName} ${person.lastName}`} />
+        )}
       </div>
     </>
   );

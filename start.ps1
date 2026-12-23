@@ -1,7 +1,21 @@
 ﻿# Starts ExpenseFlow with one command (Windows): powershell -ExecutionPolicy Bypass -File .\start.ps1
-# Needs only Docker Desktop. The first time it creates .env with random passwords; later it does not change it (a new password would not open the database).
+# With made-up people to try it out. For your own company, empty: … -File .\start.ps1 -Company
+# Needs only Docker Desktop. The first time it creates .env (.env.company) with random passwords; later it does not change it (a new password would not open the database).
 # The file is UTF-8 with BOM: without it Windows PowerShell 5.1 would break dashes and Lithuanian letters.
+param([switch]$Company)
 Set-Location $PSScriptRoot
+
+# The demo and the company have their own passwords, data and address, so both can run on one computer
+if ($Company) {
+    $envName = '.env.company'
+    $url = 'http://localhost:8090'
+    $compose = @('compose', '-p', 'expenseflow-company', '--env-file', $envName, '-f', 'docker-compose.yml', '-f', 'deploy/docker-compose.company.yml')
+}
+else {
+    $envName = '.env'
+    $url = 'http://localhost:8080'
+    $compose = @('compose')
+}
 
 # A cryptographic generator: values of System.Random can be guessed
 function New-RandomBytes([int]$Count) {
@@ -24,17 +38,19 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-$envPath = Join-Path $PSScriptRoot '.env'
+$envPath = Join-Path $PSScriptRoot $envName
 if (-not (Test-Path $envPath)) {
     # SQL Server: capital, small letter, digit, symbol; JWT ≥ 32 bytes; demo: short but random.
     $lines = @(
         "SA_PASSWORD=Sa1-$(New-RandomHex 12)",
-        "JWT_KEY=$([Convert]::ToBase64String((New-RandomBytes 48)))",
-        "DEMO_PASSWORD=Ef1-$(New-RandomHex 4)"
+        "JWT_KEY=$([Convert]::ToBase64String((New-RandomBytes 48)))"
     )
+    # A company has no demo accounts and no test bank
+    if ($Company) { $lines += 'DEMO_PASSWORD=', 'BANK_KEY=', 'WEB_PORT=8090', 'DB_PORT=1434' }
+    else { $lines += "DEMO_PASSWORD=Ef1-$(New-RandomHex 4)" }
     # No BOM: docker compose would take it for a part of the first variable's name
     [IO.File]::WriteAllLines($envPath, $lines, (New-Object Text.UTF8Encoding $false))
-    Write-Host 'Created .env with new random passwords.'
+    Write-Host "Created $envName with new random passwords."
 }
 # .env made by an older version has no key of the test bank: it is added, everything else stays
 if (-not (Select-String -Path $envPath -Pattern '^BANK_KEY=' -Quiet)) {
@@ -42,7 +58,7 @@ if (-not (Select-String -Path $envPath -Pattern '^BANK_KEY=' -Quiet)) {
 }
 
 Write-Host 'Building and starting the containers (the first time takes 5–10 minutes, images are downloaded)...'
-docker compose up -d --build
+docker @compose up -d --build
 if ($LASTEXITCODE -ne 0) {
     Write-Host 'The containers did not start – the error is above.'
     exit 1
@@ -51,10 +67,21 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host 'Waiting for the system to answer...'
 for ($i = 0; $i -lt 90; $i++) {
     try {
-        $null = Invoke-WebRequest -Uri 'http://localhost:8080/api/v1/health' -UseBasicParsing -TimeoutSec 5
-        $demo = ((Get-Content $envPath | Where-Object { $_ -like 'DEMO_PASSWORD=*' }) -split '=', 2)[1]
+        $null = Invoke-WebRequest -Uri "$url/api/v1/health" -UseBasicParsing -TimeoutSec 5
         Write-Host ''
-        Write-Host 'ExpenseFlow is running: http://localhost:8080'
+        Write-Host "ExpenseFlow is running: $url"
+        if ($Company) {
+            # The server prints the setup code when somebody asks whether the system is empty: only who sees this window can open it
+            $setup = Invoke-RestMethod -Uri "$url/api/v1/setup" -TimeoutSec 30
+            if ($setup.isNeeded) {
+                $code = (docker @compose logs --no-log-prefix api | Select-String -Pattern 'Setup code: ([A-Z0-9-]{9})' | Select-Object -Last 1).Matches[0].Groups[1].Value
+                Write-Host "The setup code: $code. The page for entering your company opens now."
+                Start-Process "$url/setup#code=$code"
+            }
+            Write-Host 'To stop: docker compose -p expenseflow-company stop. How to put it on a server for everybody: deploy/README.md'
+            exit 0
+        }
+        $demo = ((Get-Content $envPath | Where-Object { $_ -like 'DEMO_PASSWORD=*' }) -split '=', 2)[1]
         Write-Host "Sign in as paulius.jankauskas@logitera.lt (employee). The password of all accounts: $demo"
         Write-Host 'Other accounts are in README.md. To stop: docker compose stop'
         exit 0
@@ -64,5 +91,5 @@ for ($i = 0; $i -lt 90; $i++) {
     }
 }
 
-Write-Host 'The system did not answer in 7 minutes. Status: docker compose ps   Errors: docker compose logs api'
+Write-Host "The system did not answer in 7 minutes. Status: docker $($compose -join ' ') ps   Errors: docker $($compose -join ' ') logs api"
 exit 1

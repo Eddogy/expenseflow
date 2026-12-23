@@ -133,6 +133,14 @@ const drawings = {
       <path d="M4.5 3.9h15" />
     </>
   ),
+  // Our own company: an office with windows
+  company: (
+    <>
+      <path {...pale} d="M4 2.8h11V21H4Z" />
+      <path d="M4 21V2.8h11V21M15 9.5h5.5V21M2 21h20" />
+      <path {...ink} d="M6.6 6h2.4v2.4H6.6ZM10.6 6H13v2.4h-2.4ZM6.6 10.8h2.4v2.4H6.6ZM10.6 10.8H13v2.4h-2.4ZM8.2 16h3v5h-3Z" />
+    </>
+  ),
   // Home: a house with an open door
   dashboard: (
     <>

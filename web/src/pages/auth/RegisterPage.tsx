@@ -1,14 +1,15 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { api, ensureOk } from '../../api/client.ts';
 import { ApiError, applyFieldErrors, errorMessage } from '../../api/errors.ts';
-import { Notice } from '../../components/Feedback.tsx';
+import { setupQuery } from '../../api/queries.ts';
+import { ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { Field } from '../../components/Field.tsx';
 import { PasswordInput } from '../../components/PasswordInput.tsx';
-import { PASSWORD, WORK_EMAIL, WORK_EMAIL_DOMAIN } from '../../lib/patterns.ts';
+import { isWorkEmail, PASSWORD } from '../../lib/patterns.ts';
 
 // Registration only with a work email; the administrator activates the account later.
 
@@ -19,6 +20,23 @@ interface RegisterValues {
 }
 
 export function RegisterPage() {
+  const { t } = useTranslation();
+  const setup = useQuery(setupQuery());
+  if (setup.isPending) return <Loading />;
+  if (setup.isError) return <ErrorNotice error={setup.error} onRetry={() => void setup.refetch()} />;
+  if (setup.data.emailDomain !== '') return <RegisterForm domain={setup.data.emailDomain} />;
+  return (
+    <>
+      <h1>{t('New account')}</h1>
+      <p className="auth-intro">{t('Only invited people can join. Ask your administrator for a link.')}</p>
+      <p className="auth-links">
+        <Link to="/login">{t('Back to sign in')}</Link>
+      </p>
+    </>
+  );
+}
+
+function RegisterForm({ domain }: { domain: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const {
@@ -55,7 +73,7 @@ export function RegisterPage() {
   return (
     <>
       <h1>{t('New account')}</h1>
-      <p className="auth-intro">{t('Use your work email (@{{workEmailDomain}}). An administrator activates the account.', { workEmailDomain: WORK_EMAIL_DOMAIN })}</p>
+      <p className="auth-intro">{t('Use your work email (@{{workEmailDomain}}). An administrator activates the account.', { workEmailDomain: domain })}</p>
       {formErrors.length > 0 && (
         <Notice kind="danger" title={t('Could not create the account')}>
           {formErrors.join(' ')}
@@ -69,10 +87,10 @@ export function RegisterPage() {
               type="email"
               className="input"
               autoComplete="username"
-              placeholder={`${t('name.surname')}@${WORK_EMAIL_DOMAIN}`}
+              placeholder={`${t('name.surname')}@${domain}`}
               {...register('email', {
                 required: t('Enter your email.'),
-                pattern: { value: WORK_EMAIL, message: t('Only a work email (@{{workEmailDomain}}) can be used.', { workEmailDomain: WORK_EMAIL_DOMAIN }) },
+                validate: (v) => isWorkEmail(v.trim(), domain) || t('Only a work email (@{{workEmailDomain}}) can be used.', { workEmailDomain: domain }),
               })}
             />
           )}

@@ -103,8 +103,8 @@ public sealed class TestWorld : IDisposable
     public PaymentService PaymentService() => new(Db, User, Payers, Audit, Time, Warnings);
     public PaymentOrderUpdater PaymentOrderUpdater() => new(Db, Bank, Audit, Time);
     public PaymentOrderService PaymentOrderService() => new(Db, Payers, PaymentOrderUpdater(), Bank,
-        new ExpenseFlow.Infrastructure.Bank.SepaPaymentFile(), Microsoft.Extensions.Options.Options.Create(Company), Time);
-    public DashboardService DashboardService() => new(Db, User, Directory, ApprovalService(), PaymentService(), Time);
+        new ExpenseFlow.Infrastructure.Bank.SepaPaymentFile(), CompanyService(), Time);
+    public DashboardService DashboardService() => new(Db, User, Directory, ApprovalService(), PaymentService(), CompanyService(), Time);
     public AuditQueryService AuditQueryService() => new(Db, User, Directory);
     public MyDataService MyDataService() => new(Db, User, Time);
     public ReportService ReportService() => new(Db, User, Time, new ExpenseFlow.Infrastructure.Reports.PdfReportGenerator(), [new ExpenseFlow.Infrastructure.Export.CsvExportFormat(), new ExpenseFlow.Infrastructure.Export.XmlExportFormat()]);
@@ -112,11 +112,14 @@ public sealed class TestWorld : IDisposable
     public FakeVatRegistry Registry { get; } = new();
     public VendorService VendorService() => new(Db, User, Registry, Time);
     public VendorRegistryService VendorRegistryService() => new(Db, User, Registry, VendorService(), Audit, Time);
-    public LookupService LookupService() => new(Db, User, Microsoft.Extensions.Options.Options.Create(Company));
+    public CompanyService CompanyService() => new(Db, User, Registry, Audit, Microsoft.Extensions.Options.Options.Create(Company));
+    public LookupService LookupService() => new(Db, User, CompanyService());
+    public FakeInvitedAccounts Accounts { get; } = new();
+    public PeopleImportService PeopleImportService() => new(Db, User, Accounts, Directory, Audit, Time);
 
     private ExpenseDateRules DateRules => new(Db, Time);
     public ExpenseService ExpenseService() => new(Db, User, Audit, Storage, DateRules, Time);
-    public TripService TripService() => new(Db, User, Audit, DateRules, ExpenseService(), Microsoft.Extensions.Options.Options.Create(Company));
+    public TripService TripService() => new(Db, User, Audit, DateRules, ExpenseService(), CompanyService());
     public ReceiptService ReceiptService() => new(Db, User, Storage, Audit, Time);
 
     /// <summary>A valid request to create an expense, as the website would send it.</summary>
@@ -172,6 +175,7 @@ public sealed class TestWorld : IDisposable
             Email = $"{first}.{last}@logitera.lt".ToLowerInvariant(),
             ManagerId = managerId,
             HireDate = new DateOnly(2020, 1, 1),
+            Iban = "LT717300010123456789",
         };
         Db.Employees.Add(employee);
         Db.SaveChanges();
@@ -217,6 +221,7 @@ public sealed class FakeUserDirectory : IUserDirectory
     public Task<IReadOnlyList<(string Id, string Email)>> ListPendingAccountsAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<(string Id, string Email)>>([]);
     public Task<int> CountAccountsAsync(CancellationToken ct = default) => Task.FromResult(Roles.Count);
+    public Task<int> CountNotJoinedAsync(CancellationToken ct = default) => Task.FromResult(0);
 
     public Task<IReadOnlyDictionary<string, string>> GetEmailsAsync(IEnumerable<string> userIds, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyDictionary<string, string>>(new Dictionary<string, string>());
@@ -226,6 +231,22 @@ public sealed class FakeUserDirectory : IUserDirectory
 
     public Task<IReadOnlyList<string>> ListUserIdsInRoleAsync(string role, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<string>>([.. Roles.Where(r => r.Role == role).Select(r => r.UserId)]);
+}
+
+/// <summary>Fake accounts of invited people: remembers who got which rights.</summary>
+public sealed class FakeInvitedAccounts : IInvitedAccounts
+{
+    public HashSet<string> Registered { get; } = [];
+    public Dictionary<string, IReadOnlyCollection<string>> Created { get; } = [];
+
+    public Task<IReadOnlySet<string>> WhichExistAsync(IReadOnlyCollection<string> emails, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlySet<string>>(emails.Where(Registered.Contains).ToHashSet());
+
+    public Task<string> CreateAsync(string email, IReadOnlyCollection<string> roles, CancellationToken ct = default)
+    {
+        Created[email] = roles;
+        return Task.FromResult("account of " + email);
+    }
 }
 
 /// <summary>A fake file store: keeps only the names, so that deleting can be checked.</summary>

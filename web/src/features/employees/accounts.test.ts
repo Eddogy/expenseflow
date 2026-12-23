@@ -1,9 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import type { AdminUser, Employee } from '../../api/types.ts';
-import { accountOf, isWaiting, personOf } from './accounts.ts';
+import { accountOf, isWaiting, notJoined, personOf } from './accounts.ts';
 
-const account = (part: Partial<AdminUser>): AdminUser => ({ id: 'a1', email: 'ona@logitera.lt', roles: [], employeeId: null, employeeName: null, isLockedOut: false, ...part });
+const account = (part: Partial<AdminUser>): AdminUser => ({ id: 'a1', email: 'ona@logitera.lt', roles: [], employeeId: null, employeeName: null, hasJoined: true, isLockedOut: false, ...part });
 const person = (part: Partial<Employee>) => ({ id: 1, email: 'Ona@logitera.lt', hasAccount: false, ...part }) as Employee;
+
+describe('people to invite', () => {
+  const ona = person({ isActive: true });
+  it.each([
+    ['without an account', ona, [], 1],
+    ['invited, but without a password', ona, [account({ employeeId: 1, roles: ['Employee'], hasJoined: false })], 1],
+    ['with a password', ona, [account({ employeeId: 1, roles: ['Employee'] })], 0],
+    ['registered and waiting for rights', ona, [account({})], 0], // they need rights and not an invitation
+    ['no longer working', person({ isActive: false }), [], 0],
+  ])('%s', (_, who, accounts, expected) => {
+    expect(notJoined([who], accounts)).toHaveLength(expected);
+  });
+});
 
 describe('a person and their account', () => {
   it('are brought together by the email, whatever the letters', () => {

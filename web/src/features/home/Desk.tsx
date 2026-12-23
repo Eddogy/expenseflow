@@ -25,6 +25,7 @@ interface DeskProps {
   action?: { to: string; label: string };
   also?: readonly { to: string; label: string }[]; // other work of a person with several roles
   slips?: readonly DeskSlip[];
+  aside?: ReactNode; // another paper instead of the receipts
 }
 
 const MOST = 5; // more receipts would cover each other
@@ -32,7 +33,7 @@ const MOST = 5; // more receipts would cover each other
 /** "Kelio degalai, UAB" → "Kelio degalai": a receipt has no room for the legal form. */
 const shortShop = (name: string) => name.replace(/,\s*\S{2,4}$/, '');
 
-export function Desk({ title, text, action, also = [], slips = [] }: DeskProps) {
+export function Desk({ title, text, action, also = [], slips = [], aside }: DeskProps) {
   const { t } = useTranslation();
   const location = useLocation(); // the opened page will know where "back" leads
   return (
@@ -57,6 +58,7 @@ export function Desk({ title, text, action, also = [], slips = [] }: DeskProps) 
           </div>
         )}
       </div>
+      {aside && <div className="desk-aside">{aside}</div>}
       {slips.length > 0 && (
         <ul className="desk-pile">
           {slips.slice(0, MOST).map((slip) => (

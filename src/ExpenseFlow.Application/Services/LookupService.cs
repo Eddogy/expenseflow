@@ -11,7 +11,7 @@ public interface ILookupService
 /// Lists for expense forms and filters. They are for all employees, so they have only the necessary fields
 /// (no budgets or clients); the full lists (/vendors, /projects) are for the accountant and the administrator.
 /// </summary>
-public sealed class LookupService(IAppDbContext db, ICurrentUser currentUser, IOptions<CompanyOptions> company) : ILookupService
+public sealed class LookupService(IAppDbContext db, ICurrentUser currentUser, ICompanyService companies) : ILookupService
 {
     public async Task<ExpenseFormLookups> GetExpenseFormAsync(CancellationToken ct)
     {
@@ -39,7 +39,7 @@ public sealed class LookupService(IAppDbContext db, ICurrentUser currentUser, IO
 
         var hireDate = await db.Employees.Where(e => e.Id == me.Id).Select(e => e.HireDate).FirstAsync(ct);
 
-        var us = company.Value;
+        var us = await companies.CurrentAsync(ct);
         return new ExpenseFormLookups(vendors, projects, VatCalculator.AllowedRates, categories,
             new CompanyCard(us.Name, us.Code, us.VatCode, us.Address), hireDate);
     }

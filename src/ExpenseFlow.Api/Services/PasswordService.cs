@@ -1,3 +1,4 @@
+using ExpenseFlow.Api.Auth;
 using ExpenseFlow.Application.Common;
 using ExpenseFlow.Application.Contracts;
 using ExpenseFlow.Application.Interfaces;
@@ -61,7 +62,12 @@ public sealed class PasswordService(
     public async Task ResetAsync(ResetPasswordRequest request, CancellationToken ct)
     {
         var user = await users.FindByIdAsync(request.UserId) ?? throw new BusinessRuleException(InvalidLink);
-        var result = await users.ResetPasswordAsync(user, request.Token, request.NewPassword);
+        // The first password: the person came with an invitation
+        var isInvitation = user.PasswordHash is null &&
+            await users.VerifyUserTokenAsync(user, InvitationTokenProvider.ProviderName, InvitationTokenProvider.Purpose, request.Token);
+        var result = isInvitation
+            ? await users.AddPasswordAsync(user, request.NewPassword)
+            : await users.ResetPasswordAsync(user, request.Token, request.NewPassword);
         if (result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken)))
         {
             throw new BusinessRuleException(InvalidLink);

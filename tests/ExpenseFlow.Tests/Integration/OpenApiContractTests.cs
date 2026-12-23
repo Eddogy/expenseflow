@@ -39,19 +39,19 @@ public sealed class OpenApiContractTests(ApiFactory factory)
     {
         var doc = await LoadDescriptionAsync();
 
-        // The sign-in actions (login/logout/register of the website and token/refresh/revoke of the app) are the only ones without a 401
+        // Signing in, the state of the server and the first start are the only actions without a 401
         var anonymous = new[] { "/api/v1/auth/login", "/api/v1/auth/logout", "/api/v1/auth/register", "/api/v1/auth/reset-password",
-            "/api/v1/auth/token", "/api/v1/auth/refresh", "/api/v1/auth/revoke", "/api/v1/health" };
+            "/api/v1/auth/token", "/api/v1/auth/refresh", "/api/v1/auth/revoke", "/api/v1/health", "/api/v1/setup", "/api/v1/setup/company" };
         foreach (var (path, method, op) in Operations(doc).Where(o => !anonymous.Contains(o.Path)))
         {
-            Assert.True(op.GetProperty("responses").TryGetProperty("401", out _), $"{method} {path} neturi 401");
+            Assert.True(op.GetProperty("responses").TryGetProperty("401", out _), $"{method} {path} has no 401");
         }
 
         // An example: only the accountant changes vendors (403), a missing record (404)
         var deleteVendor = doc.GetProperty("paths").GetProperty("/api/v1/vendors/{id}").GetProperty("delete").GetProperty("responses");
         foreach (var code in new[] { "204", "401", "403", "404", "409" })
         {
-            Assert.True(deleteVendor.TryGetProperty(code, out _), $"DELETE /vendors/{{id}} neturi {code}");
+            Assert.True(deleteVendor.TryGetProperty(code, out _), $"DELETE /vendors/{{id}} has no {code}");
         }
     }
 

@@ -44,7 +44,7 @@ public sealed record EmployeeDto(
     string Position,
     string Department,
     string Iban,
-    DateOnly HireDate,
+    DateOnly? HireDate,
     bool IsActive,
     int? ManagerId,
     string? ManagerName,
@@ -61,19 +61,17 @@ public sealed record EmployeeRequest(
     [StringLength(50, MinimumLength = 2, ErrorMessage = "The last name must be 2 to 50 characters long.")]
     [RegularExpression(RegexPatterns.SingleLineText, ErrorMessage = "The last name contains characters that are not allowed.")] string LastName,
     [Required(ErrorMessage = "Enter an email address.")]
-    [EmailAddress(ErrorMessage = "This email address is not valid.")]
+    [RegularExpression(RegexPatterns.Email, ErrorMessage = "This email address is not valid.")]
     [StringLength(100, ErrorMessage = "The email can be up to 100 characters long.")] string Email,
-    [Required(ErrorMessage = "Enter the phone number.")]
-    [RegularExpression(RegexPatterns.Phone, ErrorMessage = "Phone: +370 and 8 digits.")] string Phone,
+    [RegularExpression(RegexPatterns.Phone, ErrorMessage = "Phone: +370 and 8 digits.")] string? Phone,
     [Required(ErrorMessage = "Enter the position.")]
     [StringLength(60, MinimumLength = 2, ErrorMessage = "The position must be 2 to 60 characters long.")]
     [RegularExpression(RegexPatterns.SingleLineText, ErrorMessage = "The position contains characters that are not allowed.")] string Position,
     [Required(ErrorMessage = "Enter the department.")]
     [StringLength(60, MinimumLength = 2, ErrorMessage = "The department must be 2 to 60 characters long.")]
     [RegularExpression(RegexPatterns.SingleLineText, ErrorMessage = "The department contains characters that are not allowed.")] string Department,
-    [Required(ErrorMessage = "Enter the IBAN.")]
-    [RegularExpression(RegexPatterns.Iban, ErrorMessage = "IBAN: LT and 18 digits.")] string Iban,
-    DateOnly HireDate,
+    [RegularExpression(RegexPatterns.Iban, ErrorMessage = "IBAN: LT and 18 digits.")] string? Iban,
+    DateOnly? HireDate,
     bool IsActive,
     int? ManagerId);
 
@@ -140,4 +138,4 @@ public sealed record ExpenseFormLookups(
     IReadOnlyList<int> VatRates,
     IReadOnlyList<CategoryOption> Categories,
     CompanyCard Company,
-    DateOnly HireDate); // an expense cannot be earlier than the hire date
+    DateOnly? HireDate); // an expense cannot be earlier than the hire date

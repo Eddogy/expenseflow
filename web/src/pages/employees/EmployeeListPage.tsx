@@ -10,7 +10,7 @@ import { Icon } from '../../components/Icon.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { Pagination } from '../../components/Pagination.tsx';
 import { CatalogFilters } from '../../features/catalog/CatalogFilters.tsx';
-import { accountOf, isWaiting } from '../../features/employees/accounts.ts';
+import { accountOf, isWaiting, notJoined } from '../../features/employees/accounts.ts';
 import { NewAccounts } from '../../features/employees/NewAccounts.tsx';
 import { rightsLabel } from '../../features/employees/rights.ts';
 import { fold } from '../../lib/text.ts';
@@ -27,6 +27,7 @@ export function EmployeeListPage() {
   const accountsQuery = useQuery(adminUsersQuery());
   const list = useCatalogList(query.data ?? [], matches);
   const accounts = accountsQuery.data ?? [];
+  const toInvite = notJoined(query.data ?? [], accounts).length;
 
   return (
     <>
@@ -50,6 +51,11 @@ export function EmployeeListPage() {
       {query.isSuccess && accountsQuery.isSuccess && (
         <>
           <NewAccounts accounts={accounts.filter(isWaiting)} people={query.data} />
+          {toInvite > 0 && (
+            <p className="to-invite">
+              {t('{{count}} people have not joined yet.', { count: toInvite })} <Link to="/employees/invitations">{t('Invite them')}</Link>
+            </p>
+          )}
           {list.total === 0 ? (
             <Empty kind="search">{t('Nobody matches. Change the search or "Show".')}</Empty>
           ) : (
@@ -103,6 +109,7 @@ function RightsCell({ person, account }: { person: Employee; account: AdminUser 
   if (!person.isActive) return <span className="muted">–</span>;
   if (account === undefined) return <span className="muted">{t('No account')}</span>;
   if (isWaiting(account)) return <span className="tag tag-pending">{t('Waiting for activation')}</span>;
+  if (!account.hasJoined) return <span className="tag tag-pending">{t('Invited')}</span>;
   const special = account.roles.some((r) => r !== 'Employee');
   return (
     <>

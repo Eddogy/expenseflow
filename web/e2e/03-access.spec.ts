@@ -32,7 +32,7 @@ test.describe('Access by role', () => {
     }
 
     const accountant = await signedInPage(browser, people.accountant);
-    for (const path of ['/admin/audit', '/employees']) {
+    for (const path of ['/admin/audit', '/employees', '/employees/import', '/employees/invitations', '/company']) {
       await accountant.goto(path);
       await expect(accountant.getByRole('heading', { name: 'Access denied' })).toBeVisible();
     }

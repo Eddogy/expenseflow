@@ -15,6 +15,7 @@ public sealed class DashboardService(
     IUserDirectory users,
     IApprovalService approvals,
     IPaymentService payments,
+    ICompanyService companies,
     TimeProvider time) : IDashboardService
 {
     /// <summary>The longest list of "Needs your attention" (the menu numbers count everything).</summary>
@@ -146,10 +147,8 @@ public sealed class DashboardService(
                 : new AttentionItemDto($"u{p.Id}", "/employees", p.Email, Texts.Get("New account"), null,
                     Texts.Get("Create an employee record with this email, then activate"))));
 
-            admin = new AdminDashboard(
-                await db.Employees.CountAsync(e => e.IsActive, ct),
-                await db.Employees.CountAsync(e => e.IsActive && e.IdentityUserId == null, ct),
-                pendingCount);
+            var people = await db.Employees.CountAsync(e => e.IsActive, ct);
+            admin = new AdminDashboard(people, await users.CountNotJoinedAsync(ct), pendingCount, await SetupStepsAsync(people, ct));
         }
 
         return new DashboardDto(
@@ -161,6 +160,17 @@ public sealed class DashboardService(
             manager,
             accountant,
             admin);
+    }
+
+    /// <summary>Null when the company is ready: the list disappears by itself.</summary>
+    private async Task<SetupSteps?> SetupStepsAsync(int people, CancellationToken ct)
+    {
+        var accountants = await users.ListUserIdsInRoleAsync(AppRoles.Accountant, ct);
+        var steps = new SetupSteps(
+            (await companies.CurrentAsync(ct)).HasAccount,
+            people > 1,
+            await db.Employees.AnyAsync(e => e.IsActive && e.IdentityUserId != null && accountants.Contains(e.IdentityUserId), ct));
+        return steps is { HasCompanyAccount: true, HasPeople: true, HasAccountant: true } ? null : steps;
     }
 
     /// <summary>

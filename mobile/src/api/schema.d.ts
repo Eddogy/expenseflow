@@ -1685,6 +1685,252 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/company": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The company with its bank account. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanyDto"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        /** Changes all the data. 409 if another administrator has changed it in the meantime. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateCompanyRequest"];
+                    "text/json": components["schemas"]["UpdateCompanyRequest"];
+                    "application/*+json": components["schemas"]["UpdateCompanyRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanyDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/company/registry/{vatCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The name and the address by the VAT number, from the register of VAT payers. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    vatCode: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanyLookupDto"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/employees": {
         parameters: {
             query?: never;
@@ -2107,6 +2353,303 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/employees/import/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** How a list copied from Excel is understood and what has to be corrected. Saves nothing. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PeopleImportRequest"];
+                    "text/json": components["schemas"]["PeopleImportRequest"];
+                    "application/*+json": components["schemas"]["PeopleImportRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PeopleImportResult"];
+                    };
+                };
+                /** @description Wrong field values. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                            errors?: {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/employees/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds everybody from the list or nobody: with a mistake in any line nothing is saved and the answer says where it is. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PeopleImportRequest"];
+                    "text/json": components["schemas"]["PeopleImportRequest"];
+                    "application/*+json": components["schemas"]["PeopleImportRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PeopleImportResult"];
+                    };
+                };
+                /** @description Wrong field values. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                            errors?: {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/employees/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Links with which people create their passwords. For those who have not joined yet; valid for 14 days and for one use. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["InvitePeopleRequest"];
+                    "text/json": components["schemas"]["InvitePeopleRequest"];
+                    "application/*+json": components["schemas"]["InvitePeopleRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InvitationDto"][];
+                    };
+                };
+                /** @description Wrong field values. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                            errors?: {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5136,6 +5679,178 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Is the system still empty, and whose emails may register themselves? */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SetupStatus"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Saves the company and its first administrator and signs that person in. Works once. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetupRequest"];
+                    "text/json": components["schemas"]["SetupRequest"];
+                    "application/*+json": components["schemas"]["SetupRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/company": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Checks the setup code and finds the name and the address of the company by its VAT number, so that they do not have to be typed. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetupLookupRequest"];
+                    "text/json": components["schemas"]["SetupLookupRequest"];
+                    "application/*+json": components["schemas"]["SetupLookupRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanyLookupDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trips/form": {
         parameters: {
             query?: never;
@@ -6251,9 +6966,10 @@ export interface components {
             /** Format: int32 */
             activeEmployees: number;
             /** Format: int32 */
-            withoutAccount: number;
+            notJoined: number;
             /** Format: int32 */
             pendingAccounts: number;
+            setup: null | components["schemas"]["SetupSteps"];
         };
         AdminUserDto: {
             id: string;
@@ -6262,6 +6978,7 @@ export interface components {
             /** Format: int32 */
             employeeId: null | number;
             employeeName: null | string;
+            hasJoined: boolean;
             isLockedOut: boolean;
         };
         AllExpenseRow: {
@@ -6402,6 +7119,40 @@ export interface components {
             vatCode: string;
             address: string;
         };
+        CompanyDto: {
+            name: string;
+            code: string;
+            vatCode: string;
+            address: string;
+            iban: string;
+            bic: string;
+            emailDomain: string;
+            perDiemBasis: components["schemas"]["PerDiemBasis"];
+            /** Format: int32 */
+            perDiemPercent: number;
+            /** Format: byte */
+            rowVersion: string;
+        };
+        CompanyLookupDto: {
+            found: boolean;
+            name: null | string;
+            address: null | string;
+        };
+        CompanyRequest: {
+            name: string;
+            code: null | string;
+            vatCode: null | string;
+            address: null | string;
+            iban: null | string;
+            bic: null | string;
+            emailDomain: null | string;
+            perDiemBasis?: components["schemas"]["PerDiemBasis"];
+            /**
+             * Format: int32
+             * @default 100
+             */
+            perDiemPercent: number;
+        };
         DashboardDto: {
             displayName: string;
             myExpenses: components["schemas"]["StatusTotal"][];
@@ -6457,7 +7208,7 @@ export interface components {
             department: string;
             iban: string;
             /** Format: date */
-            hireDate: string;
+            hireDate: null | string;
             isActive: boolean;
             /** Format: int32 */
             managerId: null | number;
@@ -6472,12 +7223,12 @@ export interface components {
             firstName: string;
             lastName: string;
             email: string;
-            phone: string;
+            phone: null | string;
             position: string;
             department: string;
-            iban: string;
+            iban: null | string;
             /** Format: date */
-            hireDate: string;
+            hireDate: null | string;
             isActive: boolean;
             /** Format: int32 */
             managerId: null | number;
@@ -6543,7 +7294,7 @@ export interface components {
             categories: components["schemas"]["CategoryOption"][];
             company: components["schemas"]["CompanyCard"];
             /** Format: date */
-            hireDate: string;
+            hireDate: null | string;
         };
         ExpenseListItem: {
             /** Format: int32 */
@@ -6611,8 +7362,37 @@ export interface components {
         };
         /** @enum {unknown} */
         ExpenseStatus: "Submitted" | "Approved" | "Rejected" | "Paid";
+        FirstPersonRequest: {
+            firstName: string;
+            lastName: string;
+            position: string;
+            email: string;
+            password: string;
+        };
         /** Format: binary */
         IFormFile: string;
+        ImportedPersonDto: {
+            /** Format: int32 */
+            line: number;
+            name: string;
+            email: string;
+            position: string;
+            department: string;
+            manager: null | string;
+            isManager: boolean;
+            problems: string[];
+        };
+        InvitationDto: {
+            /** Format: int32 */
+            employeeId: number;
+            name: string;
+            email: string;
+            userId: string;
+            token: string;
+        };
+        InvitePeopleRequest: {
+            employeeIds: number[];
+        };
         LinkEmployeeRequest: {
             /** Format: int32 */
             employeeId: number;
@@ -6862,6 +7642,17 @@ export interface components {
             /** Format: byte */
             rowVersion: string;
         };
+        PeopleImportRequest: {
+            text: string;
+        };
+        PeopleImportResult: {
+            people: components["schemas"]["ImportedPersonDto"][];
+            problems: string[];
+            savedIds: number[];
+            isReady?: boolean;
+        };
+        /** @enum {unknown} */
+        PerDiemBasis: "Official" | "CollectiveAgreement" | "CompanyPolicy";
         PerDiemCountryOption: {
             code: string;
             name: string;
@@ -6989,6 +7780,24 @@ export interface components {
         SetRolesRequest: {
             roles: string[];
         };
+        SetupLookupRequest: {
+            setupCode: string;
+            vatCode: null | string;
+        };
+        SetupRequest: {
+            setupCode: string;
+            company: components["schemas"]["CompanyRequest"];
+            person: components["schemas"]["FirstPersonRequest"];
+        };
+        SetupStatus: {
+            isNeeded: boolean;
+            emailDomain: string;
+        };
+        SetupSteps: {
+            hasCompanyAccount: boolean;
+            hasPeople: boolean;
+            hasAccountant: boolean;
+        };
         StartPaymentRequest: {
             channel: components["schemas"]["PaymentChannel"];
             items: components["schemas"]["PaymentOrderItem"][];
@@ -7026,13 +7835,18 @@ export interface components {
             ratesUntil: string;
             ratesSource: string;
             /** Format: date */
-            hireDate: string;
+            hireDate: null | string;
         };
         TripRequest: {
             dates: components["schemas"]["TripDates"];
             /** Format: int32 */
             projectId: number;
             purpose: string;
+        };
+        UpdateCompanyRequest: {
+            company: components["schemas"]["CompanyRequest"];
+            /** Format: byte */
+            rowVersion: null | string;
         };
         UpdateExpenseRequest: {
             expense: components["schemas"]["ExpenseRequest"];

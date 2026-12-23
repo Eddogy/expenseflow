@@ -12,6 +12,11 @@ export function accountOf(person: Pick<Employee, 'id' | 'email'>, accounts: read
   return accounts.find((a) => a.employeeId === person.id) ?? accounts.find((a) => a.employeeId === null && sameEmail(a.email, person.email));
 }
 
+/** Active people who cannot sign in yet and have to be invited. Those who registered themselves are in another list. */
+export function notJoined(people: readonly Employee[], accounts: readonly AdminUser[]): Employee[] {
+  return people.filter((person) => person.isActive && (accountOf(person, accounts)?.hasJoined ?? false) === false);
+}
+
 /** Whose account this is: the linked person, or one with the same email who has no account yet. */
 export function personOf(account: AdminUser, people: readonly Employee[]): Employee | undefined {
   return account.employeeId === null

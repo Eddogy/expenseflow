@@ -64,6 +64,36 @@ export function PayeePreview({ firstName, lastName, iban }: { firstName: string;
   );
 }
 
+/** What a seller prints on an invoice: without these lines the VAT does not come back. */
+export function BuyerPreview({ name, code, vatCode, address }: { name: string; code: string; vatCode: string; address: string }) {
+  const { t } = useTranslation();
+  return (
+    <Preview hint={t('This is how the seller prints your company on an invoice. Employees see the same details in the expense form.')}>
+      <div className="slip torn preview-slip">
+        <p className="slip-shop">{t('VAT invoice')}</p>
+        <hr />
+        <p>{t('Buyer')}</p>
+        <p>
+          <b>{name.trim() || t('Name of the company')}</b>
+        </p>
+        <p>
+          {t('Company code')} {code.trim() || '…'}
+        </p>
+        {vatCode.trim() !== '' && (
+          <p>
+            {t('VAT no.')} {vatCode.trim().toUpperCase()}
+          </p>
+        )}
+        <p>{address.trim() || '…'}</p>
+        <hr />
+        <div className="preview-print" />
+        <hr />
+        <div className="slip-bars" />
+      </div>
+    </Preview>
+  );
+}
+
 /** The folder in which the expenses of a project are collected. */
 export function ProjectPreview({ code, name, client, budget, startDate, endDate }: { code: string; name: string; client: string; budget: string; startDate: string; endDate: string }) {
   const { t } = useTranslation();
@@ -79,7 +109,7 @@ export function ProjectPreview({ code, name, client, budget, startDate, endDate 
             <span>
               {startDate || '…'} – {endDate || '…'}
             </span>
-            <b>{amount === null ? '… €' : formatMoney(amount)}</b>
+            <b>{budget.trim() === '' ? t('No limit') : amount === null ? '… €' : formatMoney(amount)}</b>
           </p>
         </div>
       </div>

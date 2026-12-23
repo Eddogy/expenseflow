@@ -25,7 +25,7 @@ public sealed record MeDto(
 // Only the form of the website checks the repeated password; the password rules are checked by Identity.
 public sealed record RegisterRequest(
     [Required(ErrorMessage = "Enter an email address.")]
-    [EmailAddress(ErrorMessage = "This email address is not valid.")]
+    [RegularExpression(RegexPatterns.Email, ErrorMessage = "This email address is not valid.")]
     [StringLength(100, ErrorMessage = "The email can be up to 100 characters long.")] string Email,
     [Required(ErrorMessage = "Enter a password.")]
     [StringLength(100, MinimumLength = 8, ErrorMessage = "The password must be 8 to 100 characters long.")] string Password);
@@ -44,13 +44,14 @@ public sealed record ResetPasswordRequest(
     [Required(ErrorMessage = "Enter a new password.")]
     [StringLength(100, MinimumLength = 8, ErrorMessage = "The password must be 8 to 100 characters long.")] string NewPassword);
 
-/// <summary>An account in the administrator's list. IsLockedOut: locked after too many wrong passwords.</summary>
+/// <summary>An account in the administrator's list. HasJoined: false until an invited person creates a password. IsLockedOut: locked after too many wrong passwords.</summary>
 public sealed record AdminUserDto(
     string Id,
     string Email,
     IReadOnlyList<string> Roles,
     int? EmployeeId,
     string? EmployeeName,
+    bool HasJoined,
     bool IsLockedOut);
 
 public sealed record SetRolesRequest([Required(ErrorMessage = "Choose the roles.")] IReadOnlyList<string> Roles);

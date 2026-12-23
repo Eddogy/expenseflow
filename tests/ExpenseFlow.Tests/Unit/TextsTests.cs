@@ -44,6 +44,11 @@ public partial class TextsTests
         Assert.Empty(Lithuanian.Keys.Where(k => !all.Contains($"\"{k}\"", StringComparison.Ordinal)).Except(names));
     }
 
+    // .NET does not tell "Department" from "department" in a resource file and silently leaves one of them out
+    [Fact]
+    public void Translations_DifferByMoreThanACapitalLetter() =>
+        Assert.Empty(Lithuanian.Keys.GroupBy(k => k, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key));
+
     [Fact]
     public void Translations_KeepTheSameValues() =>
         Assert.Empty(Lithuanian.Where(t => !Values(t.Key).SequenceEqual(Values(t.Value))).Select(t => t.Key));
