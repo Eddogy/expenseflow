@@ -5,7 +5,9 @@
 Darbuotojų išlaidų apskaita ir tvirtinimas mažai įmonei (20–50 žmonių). Darbuotojas nufotografuoja čekį, vadovas patvirtina,
 buhalteris apmoka ir atsisiunčia mėnesio ataskaitą. Vienas serveris, svetainė ir „Android“ programėlė.
 
-**Tai trečio semestro kursinis projektas** (Programų sistemos, Kauno kolegija, 2026 m. ruduo).
+**2.0 versija, kurią čia matote, buvo mano trečio semestro kursinis** (Programų sistemos, Kauno kolegija, 2026 m. ruduo).
+Jis jau įvertintas. 3 versiją kuriu savo noru, nebe studijoms: noriu turėti savo projektą, kurį būtų malonu parodyti.
+
 **Didžiąją dalį kodo parašė DI** („Claude Code“). Aš planavau sistemą, sprendžiau, kaip ji turi elgtis,
 peržiūrėjau rezultatą ir išbandžiau ją kiekvieno naudotojo akimis.
 

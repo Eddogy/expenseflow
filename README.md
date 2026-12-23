@@ -5,7 +5,9 @@
 Expense tracking and approval for a small company (20–50 people). An employee photographs a receipt, a manager approves it,
 an accountant pays it back and downloads the monthly report. One API, a web app and an Android app.
 
-**This is a third-semester coursework project** (Software Systems, Kauno kolegija, autumn 2026).
+**Version 2.0, the one you see here, was my third-semester coursework** (Software Systems, Kauno kolegija, autumn 2026).
+It has been graded. I am building version 3 on my own, outside the course, because I want a project of my own that I would be happy to show.
+
 **Most of the code was written by AI** (Claude Code). My part was planning the system, deciding how it should behave,
 reviewing the results and testing it as each kind of user.
 
