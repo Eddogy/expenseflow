@@ -1,4 +1,4 @@
-/* A status is a mark of ink and a word: pencil waits, the blue stamp approves, the red one rejects, the green one is paid. */
+/* A status is a small receipt with a mark and a word (StatusIcon.tsx): empty waits, a tick is approved, a cross came back, € is paid. */
 
 .status-submitted {
   --ink: var(--st-pending);
@@ -20,25 +20,15 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--ink);
-  font-weight: 700;
+  color: var(--text);
+  vertical-align: middle;
   white-space: nowrap;
 }
 
-/* A tilted square, as if pressed by hand; still empty while nobody has decided */
-.status::before {
-  content: '';
-  flex-shrink: 0;
-  width: 0.68rem;
-  height: 0.68rem;
-  border: 2px solid var(--ink);
-  border-radius: 2px;
-  background: var(--ink);
-  transform: rotate(-9deg);
-}
-
-.status-submitted.status::before {
-  background: transparent;
+.status-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  color: var(--ink);
 }
 
 /* ---- The tabs of a table: "Any 72 | Submitted 28 …" ----
@@ -67,15 +57,10 @@
 .status-tab-face {
   display: inline-flex;
   gap: 0.45rem;
-  padding: 0.6rem 1.35rem 0.55rem;
+  padding: 0.65rem 1.2rem 0.6rem;
   color: var(--muted);
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
-}
-
-.status-tab:first-child .status-tab-face,
-.status-tab:nth-child(2) .status-tab-face {
-  padding-left: 1.1rem;
 }
 
 .status-tab:hover .status-tab-face {
@@ -83,14 +68,10 @@
 }
 
 .status-tab input:checked + .status-tab-face {
+  border-radius: 11px 11px 0 0;
   background: var(--surface);
-  clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 100%, 0 100%);
   color: var(--text-strong);
-}
-
-/* Between other tabs both sides are slanted */
-.status-tab:nth-child(n + 3) input:checked + .status-tab-face {
-  clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 100%, 0 100%);
+  font-weight: 600;
 }
 
 .status-tab input:focus-visible + .status-tab-face {
@@ -108,7 +89,7 @@
   margin-left: 0.6rem;
   padding: 0.05rem 0.45rem;
   border-radius: 3px;
-  background: var(--stripe-hover);
+  background: var(--hover-strong);
   color: var(--text-strong);
   font-size: 0.88rem;
   font-weight: 600;

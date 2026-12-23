@@ -39,7 +39,7 @@
 }
 
 .notice-success {
-  --tone: var(--stripe-hover);
+  --tone: var(--hover-strong);
   --tone-text: var(--text-strong);
 }
 
@@ -90,7 +90,7 @@
 }
 
 .skeleton-line:nth-of-type(even) {
-  background: var(--stripe);
+  background: var(--hover);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -145,7 +145,7 @@
 }
 
 .empty-paper {
-  fill: var(--stripe);
+  fill: var(--hover);
   stroke: none;
 }
 
@@ -159,7 +159,7 @@
 .state-title {
   margin: 0;
   color: var(--text-strong);
-  font: 800 1.9rem/1.05 var(--display);
+  font: 600 1.35rem/1.2 var(--font);
 }
 
 .empty .button,
@@ -220,7 +220,7 @@
   max-width: min(40rem, calc(100vw - 2rem));
   padding: 0.75rem 0.6rem 0.75rem 1.1rem;
   border-radius: var(--radius);
-  background: var(--desk-deep);
+  background: var(--night);
   box-shadow: var(--lift);
   color: #fff;
   font-weight: 600;
@@ -317,7 +317,7 @@
 .confirm-title {
   margin: 0;
   color: var(--text-strong);
-  font: 800 1.9rem/1.05 var(--display);
+  font: 600 1.35rem/1.2 var(--font);
   text-wrap: balance;
 }
 

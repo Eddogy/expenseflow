@@ -1,59 +1,100 @@
-/* Tables are green-striped accounting paper. On a phone every row becomes a line of two, still striped. */
+/* Tables are strips of tickets: white paper, torn at the bottom, every row can be torn off (the notches are in paper.css).
+   On a phone every row becomes a ticket of two lines. */
 
 .table-wrap {
   position: relative; /* keeps .visually-hidden inside, so it does not widen a phone page */
   overflow-x: auto;
-  background: var(--surface);
+  filter: drop-shadow(0 1px 1px rgb(6 26 18 / 16%)) drop-shadow(0 10px 18px rgb(6 26 18 / 7%));
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
 
 table.data {
   width: 100%;
-  border-collapse: collapse;
+  border-spacing: 0;
 }
 
 table.data :is(th, td) {
-  padding: 0.68rem 0.9rem;
+  padding: 0.85rem 0.9rem;
   text-align: left;
   vertical-align: middle;
 }
 
 table.data :is(th, td):first-child {
-  padding-left: 1.1rem;
+  padding-left: 1.5rem;
 }
 
 table.data :is(th, td):last-child {
-  padding-right: 1.1rem;
+  padding-right: 1.5rem;
 }
 
-/* The heading stands on a thick line, as in a ledger */
 table.data thead th {
-  padding-block: 0.75rem 0.6rem;
-  border-bottom: 2px solid var(--rule);
+  padding-block: 0.95rem 0.7rem;
+  background: var(--surface);
   color: var(--muted);
-  font-size: 0.92rem;
-  font-weight: 600;
+  font-size: 0.9rem;
+  font-weight: 500;
   white-space: nowrap;
+}
+
+/* Every row is a ticket: the line to tear along is above it, the first and the last cell have the notches */
+table.data :is(tbody, tfoot) :is(th, td) {
+  background: var(--dash), var(--ticket);
+}
+
+table.data :is(th, td):is(:first-child, :last-child) {
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+table.data :is(th, td):first-child {
+  -webkit-mask-image: var(--cut-top-left), var(--cut-bottom-left);
+  mask-image: var(--cut-top-left), var(--cut-bottom-left);
+}
+
+table.data :is(th, td):last-child {
+  -webkit-mask-image: var(--cut-top-right), var(--cut-bottom-right);
+  mask-image: var(--cut-top-right), var(--cut-bottom-right);
+}
+
+table.data thead th:first-child {
+  -webkit-mask-image: var(--cut-bottom-left);
+  mask-image: var(--cut-bottom-left);
+}
+
+table.data thead th:last-child {
+  -webkit-mask-image: var(--cut-bottom-right);
+  mask-image: var(--cut-bottom-right);
+}
+
+/* The last row ends with teeth, not with notches */
+table.data > :last-child > tr:last-child > :is(th, td) {
+  padding-bottom: 1.5rem;
+}
+
+table.data > :last-child > tr:last-child > :first-child {
+  -webkit-mask-image: var(--cut-top-left);
+  mask-image: var(--cut-top-left);
+}
+
+table.data > :last-child > tr:last-child > :last-child {
+  -webkit-mask-image: var(--cut-top-right);
+  mask-image: var(--cut-top-right);
 }
 
 table.data tbody th {
   color: var(--text-strong);
-  font-weight: 700;
-}
-
-table.data tbody tr:nth-child(odd) {
-  background: var(--stripe);
+  font-weight: 600;
 }
 
 table.data tbody tr.row-clickable:hover {
-  background: var(--stripe-hover);
+  --ticket: var(--hover);
 }
 
 /* Links in a table are dark: a green word in every row would shout */
 table.data a:not(.button) {
   color: var(--text-strong);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -62,12 +103,11 @@ table.data a:not(.button):hover {
 }
 
 table.data tfoot :is(th, td) {
-  border-top: 2px solid var(--rule);
   color: var(--text-strong);
   font-weight: 700;
 }
 
-/* Amounts on the right, one under the other */
+/* Amounts on the right, one under the other, printed as on a receipt */
 .num,
 table.data :is(th, td).num {
   text-align: right;
@@ -76,10 +116,13 @@ table.data :is(th, td).num {
 
 table.data td.num {
   color: var(--text-strong);
-  font-weight: 600;
+  font-family: var(--mono);
+  font-size: 1.06rem;
+  font-weight: 500;
 }
 
 table.data td.num .block {
+  font-family: var(--font);
   font-weight: 400;
 }
 
@@ -147,9 +190,8 @@ table.data th abbr {
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 4px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border);
+  border-radius: 9px;
+  background: var(--hover);
   color: var(--primary);
 }
 
@@ -248,7 +290,7 @@ table.data tr.is-leaving,
 }
 
 .pager-btn:hover {
-  background: var(--stripe-hover);
+  background: var(--hover-strong);
 }
 
 .pager-btn.is-current {
@@ -278,7 +320,7 @@ table.data tr.is-leaving,
   max-width: calc(100vw - 2rem);
   padding: 0.8rem 0.9rem 0.95rem 1.4rem;
   border-radius: var(--radius);
-  background: var(--desk-deep);
+  background: var(--night);
   box-shadow: var(--lift);
   color: #fff;
   transform: translateX(-50%);
@@ -295,8 +337,7 @@ table.data tr.is-leaving,
 .selection-bar .selection-bar-clear {
   --key: transparent;
 
-  box-shadow: none;
-  color: var(--desk-text);
+  color: var(--night-text);
 }
 
 .selection-bar .selection-bar-clear:hover {
@@ -362,21 +403,46 @@ html.has-selection .app-main {
     min-width: 0;
   }
 
-  .table-cards tbody {
-    border-top: 2px solid var(--rule);
-  }
-
   .table-cards tbody tr {
     position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-rows: auto 1fr; /* a long second line does not push the date down */
-    padding: 0.8rem 0.9rem;
+    padding: 0.95rem 1.1rem;
+    background: var(--dash), var(--ticket);
+    -webkit-mask: var(--cut-top), var(--cut-bottom);
+    -webkit-mask-composite: source-in;
+    mask: var(--cut-top), var(--cut-bottom);
+    mask-composite: intersect;
+  }
+
+  /* The first ticket is the top of the strip, unless something is above it (the total of a payment list) */
+  .table-cards tbody tr:first-child {
+    background: var(--ticket);
+    -webkit-mask: var(--cut-bottom);
+    -webkit-mask-composite: source-in;
+    mask: var(--cut-bottom);
+    mask-composite: intersect;
+  }
+
+  .table-cards tbody tr:last-child {
+    padding-bottom: 1.6rem;
+    -webkit-mask: var(--cut-top);
+    -webkit-mask-composite: source-in;
+    mask: var(--cut-top);
+    mask-composite: intersect;
+  }
+
+  table.data.table-cards tbody tr > :is(th, td) {
+    background: none;
+    -webkit-mask: none;
+    mask: none;
   }
 
   table.data.table-cards tbody td {
     display: none;
     padding: 0;
+    background: none;
     white-space: normal;
   }
 

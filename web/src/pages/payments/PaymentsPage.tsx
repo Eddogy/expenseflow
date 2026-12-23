@@ -17,7 +17,7 @@ import { filterQueue, totalAmount } from '../../features/queue/filterQueue.ts';
 import { QueueToolbar } from '../../features/queue/QueueToolbar.tsx';
 import { useQueueFilters } from '../../features/queue/useQueueFilters.ts';
 import { cameFrom } from '../../lib/backTarget.ts';
-import { formatDate, formatDateTime, formatIban, formatMoney } from '../../lib/format.ts';
+import { formatDate, formatDateTime, formatDay, formatIban, formatMoney } from '../../lib/format.ts';
 import { useMediaQuery } from '../../lib/useMediaQuery.ts';
 
 // Approved expenses that wait for money: ticked on the left, they add up in the payment order on the right.
@@ -44,7 +44,12 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
   const shown = filterQueue(items, filters);
   const payable = shown.filter((p) => p.canPay);
   const selected = payable.filter((p) => selectedIds.has(p.id));
-  const order = <PaymentOrder selected={selected} payable={payable} onSelect={setSelectedIds} wide={wide} />;
+  const payment = <PaymentOrder selected={selected} payable={payable} onSelect={setSelectedIds} wide={wide} />;
+  const order = wide ? <div className="pay-side">{payment}</div> : payment;
+
+  // The sentence under the title: everybody this person can pay, also when a filter hides them
+  const waiting = items.filter((p) => p.canPay);
+  const days = waiting.map((p) => formatDay(p.approvedAt)).sort();
 
   const toggle = (id: number, on: boolean) => {
     const next = new Set(selectedIds);
@@ -70,6 +75,7 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
     <>
       <PageHeader
         title={t('Payments')}
+        subtitle={waiting.length > 0 && t('{{count}} people wait for their money, the first since {{date}}.', { count: new Set(waiting.map((p) => p.employeeId)).size, date: days[0] ?? '' })}
         actions={<QueueToolbar label={t('Payment filters')} placeholder={t('No., employee, IBAN, vendor')} items={items} filters={filters} update={update} />}
       />
       <div className="pay">
@@ -94,10 +100,10 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
                 <thead className="visually-hidden">
                   <tr>
                     <th scope="col">{t('Select')}</th>
-                    <th scope="col">{t('No.')}</th>
-                    <th scope="col">{t('Date')}</th>
                     <th scope="col">{t('Employee and IBAN')}</th>
                     <th scope="col" className="pay-vendor">{t('Vendor')}</th>
+                    <th scope="col">{t('Date')}</th>
+                    <th scope="col">{t('No.')}</th>
                     <th scope="col">{t('Amount')}</th>
                   </tr>
                 </thead>
@@ -124,12 +130,6 @@ function PaymentRow({ item: p, state, selected, onToggle }: { item: PaymentItem;
     <ClickableRow to={to} state={state} className={selected ? 'is-selected' : undefined}>
       {/* A checkbox only for an expense this person may pay */}
       <td className="check-col card-tick">{p.canPay && <input type="checkbox" aria-label={t('Select expense #{{id}}', { id: p.id })} checked={selected} onChange={(e) => onToggle(e.target.checked)} />}</td>
-      <td>
-        <Link to={to} state={state} className="id-link row-link" aria-label={t('Expense #{{id}}', { id: p.id })}>
-          #{p.id}
-        </Link>
-      </td>
-      <td className="nowrap card-side">{formatDate(p.expenseDate)}</td>
       {/* The IBAN in groups of 4 is easier to compare with a bank transfer */}
       <td className="card-main">
         <strong>{p.employeeName}</strong>
@@ -146,6 +146,12 @@ function PaymentRow({ item: p, state, selected, onToggle }: { item: PaymentItem;
       <td className="pay-vendor">
         {p.vendorName}
         <span className="muted block">{t('Approved by {{name}}', { name: p.approverName ?? '–' })}</span>
+      </td>
+      <td className="nowrap card-side">{formatDate(p.expenseDate)}</td>
+      <td>
+        <Link to={to} state={state} className="id-link row-link" aria-label={t('Expense #{{id}}', { id: p.id })}>
+          #{p.id}
+        </Link>
       </td>
       <td className="num card-value">{formatMoney(p.amount)}</td>
     </ClickableRow>

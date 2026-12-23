@@ -1,19 +1,18 @@
-/* Fields are lines on a form: white, square, with a clear lower line. Also filters, the calendar, lists with a search, files, ticks. */
+/* Fields, and also filters, the calendar, lists with a search, files, ticks. */
 
 .input {
   width: 100%;
   min-height: 44px;
   padding: 0.5rem 0.8rem;
-  border: 1px solid var(--border);
-  border-bottom: 2px solid var(--input-border);
-  border-radius: 5px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
   background-color: var(--input-bg); /* not "background", otherwise the arrow of a list would disappear */
   color: var(--text-strong);
   font: 400 1rem/1.35 var(--font);
 }
 
 .input:hover:not(:disabled) {
-  border-color: var(--input-border);
+  border-color: var(--primary);
 }
 
 .input:focus-visible {
@@ -107,7 +106,7 @@ textarea.input {
 
 .form-page {
   padding: 1.6rem clamp(1rem, 3vw, 2.4rem) 0;
-  border-top: 2px solid var(--rule);
+  border-radius: var(--radius-l);
   background: var(--surface);
 }
 
@@ -195,6 +194,7 @@ textarea.input {
 .filters .filters-check {
   display: flex;
   align-items: center;
+  gap: 0.6rem;
   min-height: 44px;
   color: var(--text);
   font-size: 1rem;
@@ -212,9 +212,8 @@ textarea.input {
   gap: 0.6rem;
   min-height: 46px;
   padding: 0 0.9rem;
-  border: 1px solid var(--border);
-  border-bottom: 2px solid var(--input-border);
-  border-radius: 5px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
   background: var(--input-bg);
   color: var(--text-strong);
   font-weight: 600;
@@ -291,7 +290,7 @@ textarea.input {
   min-height: 34px;
   padding: 0 0.2rem 0 0.7rem;
   border-radius: 3px;
-  background: var(--stripe-hover);
+  background: var(--hover-strong);
   color: var(--text-strong);
   font-weight: 600;
 }
@@ -343,19 +342,14 @@ textarea.input {
    LISTS: our own arrow, a list with a search (Combobox), the list of <select>
    ============================================================================ */
 
-/* The arrow is an SVG file inside the rule and knows no variables, so the dark theme has its own */
 select.input {
   appearance: none;
   padding-right: 2.4rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a6055' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: var(--arrow);
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 17px;
   cursor: pointer;
-}
-
-:root[data-theme='dark'] select.input {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393ab9f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 select.input option {
@@ -389,6 +383,7 @@ select.input:has(> option[value='']:checked) {
       margin-top: 3px;
       padding: 0;
       border: 0;
+      border-radius: var(--radius);
       background: var(--surface);
       box-shadow: var(--lift);
       color: var(--text-strong);
@@ -409,7 +404,7 @@ select.input:has(> option[value='']:checked) {
     }
 
     select.input option:is(:hover, :focus-visible) {
-      background: var(--stripe-hover);
+      background: var(--hover-strong);
       outline: none;
     }
   }
@@ -448,6 +443,7 @@ select.input:has(> option[value='']:checked) {
   top: calc(100% + 3px);
   left: 0;
   z-index: 40;
+  border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--lift);
   color: var(--text-strong);
@@ -481,7 +477,7 @@ select.input:has(> option[value='']:checked) {
 }
 
 .combo-option.is-active {
-  background: var(--stripe-hover); /* under the mouse or reached with the arrow keys */
+  background: var(--hover-strong); /* under the mouse or reached with the arrow keys */
 }
 
 .combo-empty {
@@ -522,7 +518,7 @@ select.input:has(> option[value='']:checked) {
   align-items: center;
   margin-bottom: 0.5rem;
   padding-bottom: 0.4rem;
-  border-bottom: 2px solid var(--rule);
+  border-bottom: 1px dashed var(--border-strong);
 }
 
 .date-title {
@@ -569,7 +565,7 @@ select.input:has(> option[value='']:checked) {
 }
 
 :is(.date-day, .date-nav):hover {
-  background: var(--stripe-hover);
+  background: var(--hover-strong);
 }
 
 /* Today is underlined, the chosen day is filled */
@@ -652,8 +648,8 @@ input:is([type='checkbox'], [type='radio']) {
   width: 1.3rem;
   height: 1.3rem;
   margin: 0;
-  border: 2px solid var(--input-border);
-  border-radius: 3px;
+  border: 1.5px solid var(--input-border);
+  border-radius: 5px;
   background: var(--input-bg);
   vertical-align: middle;
   cursor: pointer;
@@ -677,14 +673,22 @@ input:is([type='checkbox'], [type='radio']):disabled {
   cursor: not-allowed;
 }
 
-/* The tick is drawn as with a pen: it goes a little over the box */
+/* A finger needs a larger box */
+@media (max-width: 900px) {
+  :is(input[type='checkbox'], input[type='radio']) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+/* The tick is a stroke of a pen, the same as in Icon.tsx */
 input[type='checkbox']:checked::after {
   content: '';
-  width: 1rem;
-  height: 1rem;
+  width: 1.05rem;
+  height: 1.05rem;
   background: var(--on-primary);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 13 5.5 5.5L20 6'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 13 5.5 5.5L20 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.9 13.1 5.7 11c1.3 1.2 2.4 2.7 3.3 4.4C11.6 10.5 15.4 6.3 20.6 3l.9 1.2C16.3 8.6 12.4 14.2 10 21H8.2C7 17.9 5.3 15.3 2.9 13.1Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.9 13.1 5.7 11c1.3 1.2 2.4 2.7 3.3 4.4C11.6 10.5 15.4 6.3 20.6 3l.9 1.2C16.3 8.6 12.4 14.2 10 21H8.2C7 17.9 5.3 15.3 2.9 13.1Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 input[type='radio']:checked::after {
@@ -715,7 +719,7 @@ input[type='radio']:checked::after {
   min-height: 6.5rem;
   padding: 1.2rem;
   border-radius: var(--radius);
-  background: var(--stripe);
+  background: var(--hover);
   color: var(--text);
   text-align: center;
 }
@@ -747,7 +751,7 @@ input[type='radio']:checked::after {
 
 .file-drop:hover,
 .file-drop.is-over {
-  background: var(--stripe-hover);
+  background: var(--hover-strong);
 }
 
 .file-drop:has(input:focus-visible) {

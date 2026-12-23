@@ -1,30 +1,75 @@
 import type { ReactNode } from 'react';
 import type { ExpenseCategory } from '../api/types.ts';
 
-// The icon of an expense category, on a 24×24 grid. Decoration: the word of the category is always somewhere near.
+// The icon of an expense category, cut out of paper like the others (Icon.tsx). The word is always somewhere near.
+const ink = { fill: 'currentColor', stroke: 'none' } as const;
+const pale = { fill: 'currentColor', stroke: 'none', fillOpacity: 0.2 } as const;
+
 const drawings: Record<ExpenseCategory, ReactNode> = {
   // A petrol pump
-  Fuel: <path d="M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M3.5 21h12M7.5 7h4v4h-4ZM14 12h1.5a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 3 0V9.5L17.5 6.5" />,
+  Fuel: (
+    <>
+      <path {...pale} d="M4 3h10v18H4Z" />
+      <path d="M4 21V3h10v18M2 21h14M14 12h2.5v5.5h3.800V8.5L17 5" />
+      <path {...ink} d="M6.5 5.800h5v4.400h-5Z" />
+    </>
+  ),
   // A fork and a knife
-  Meals: <path d="M7 3v18M4 3v4.5a3 3 0 0 0 6 0V3M17 21v-7M17 14h-2.5V7.5C14.5 5 15.5 3 17 3Z" />,
+  Meals: <path {...ink} d="M4 2h1.600v6h1.300V2h1.600v6h1.300V2h1.600v7.5L9 12l.5 10H6L6.5 12 4 9.5ZM15 2c3.5 1 5 5 5 11h-2.700L18 22h-3.5Z" />,
   // A car
-  Transport: <path d="M4 16.5v-4l2-5.5a2 2 0 0 1 1.9-1.3h8.2A2 2 0 0 1 18 7l2 5.5v4M4 12.5h16M3.5 16.5h17M6 16.5v2M18 16.5v2" />,
+  Transport: (
+    <>
+      <path {...pale} d="M2.5 12 5 5.5h14l2.5 6.5v5.5h-19Z" />
+      <path d="M2.5 12 5 5.5h14l2.5 6.5v5.5h-19ZM3 11.800h18" />
+      <path {...ink} d="M4 17.5h4.5V21H4ZM15.5 17.5H20V21h-4.5ZM5 13.700h3.5v2H5ZM15.5 13.700H19v2h-3.5Z" />
+    </>
+  ),
   // A bed
-  Accommodation: <path d="M3 19V5M3 16h18M21 19v-5a3 3 0 0 0-3-3h-7v5M7 12.8a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6Z" />,
+  Accommodation: (
+    <>
+      <path d="M2.5 4v17M2.5 17.5h19M21.5 21v-8l-3-2.5H11v7" />
+      <path {...pale} d="M11 10.5h7.5l3 2.5v4.5H11Z" />
+      <path {...ink} d="M4.700 11h4.5v4.5H4.700Z" />
+    </>
+  ),
   // A laptop
-  Equipment: <path d="M5.5 5h13A1.5 1.5 0 0 1 20 6.5V15H4V6.5A1.5 1.5 0 0 1 5.5 5ZM2.5 18.5h19" />,
+  Equipment: (
+    <>
+      <path {...pale} d="M4 4h16v11H4Z" />
+      <path d="M4 15V4h16v11" />
+      <path {...ink} d="M1.5 16.5h21L20.5 20h-17Z" />
+    </>
+  ),
   // A telephone
-  Communications: <path d="M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5ZM10.5 18.5h3" />,
+  Communications: (
+    <>
+      <path {...pale} d="M6 2.5h12v19H6Z" />
+      <path d="M6 2.5h12v19H6ZM6 17h12" />
+      <path {...ink} d="M9.5 2.5h5V5h-5Z" />
+    </>
+  ),
   // A cup of coffee: a meeting with a client
-  ClientEntertainment: <path d="M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5ZM17 11.5h1.5a2.25 2.25 0 0 1 0 4.5H17M8 3.5v3M12.5 3.5v3" />,
-  // A box
-  Other: <path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5ZM3.5 7.5 12 12l8.5-4.5M12 12v9" />,
+  ClientEntertainment: (
+    <>
+      <path {...pale} d="M3.5 9h13L15 18H5Z" />
+      <path d="M3.5 9h13L15 18H5ZM16.200 11h4.300l-1 5h-4.200M2 21h16" />
+      <path {...ink} d="M6.5 6.5 8 2l1 .5-.8 4ZM11 6.5 12.5 2l1 .5-.8 4Z" />
+    </>
+  ),
+  // A box tied with a ribbon
+  Other: (
+    <>
+      <path {...pale} d="M3 8h18v13H3Z" />
+      <path d="M3 8h18v13H3ZM3 8l3-5h12l3 5" />
+      <path {...ink} d="M10 3h4l.5 5v5L12 11.3 9.5 13V8Z" />
+    </>
+  ),
 };
 
 export function CategoryIcon({ category }: { category: ExpenseCategory }) {
   return (
     <span className="category-icon" aria-hidden="true">
-      <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+      <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeMiterlimit="10" focusable="false">
         {drawings[category]}
       </svg>
     </span>

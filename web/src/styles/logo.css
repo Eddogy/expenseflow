@@ -1,4 +1,4 @@
-/* The logo: a green tile with a receipt and the name. On the bar E turns into F from time to time and "Flow" lights up (Logo.tsx). */
+/* The logo: a tilted receipt on a green tile and the name. On the bar E turns into F from time to time and "Flow" lights up (Logo.tsx). */
 
 .logo {
   display: inline-flex;
@@ -8,18 +8,31 @@
 
 .logo-mark {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
 }
 
 .logo-paper {
   fill: #fff;
 }
 
+.logo-shadow {
+  fill: #064a31;
+  opacity: 0.42;
+}
+
+.logo-ink {
+  fill: #0b7f56;
+}
+
+.logo-line {
+  opacity: 0.45;
+}
+
 .logo-text {
   color: var(--text-strong);
   font-size: 1.25rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
@@ -28,13 +41,14 @@
   font-weight: inherit;
 }
 
-/* On the green bar */
+/* On black "Flow" is a light */
 :is(.app-header, .topbar, .public-bar, .auth-hero) .logo-text {
   color: #fff;
 }
 
 :is(.app-header, .topbar, .public-bar, .auth-hero) .logo-text b {
   color: var(--mint);
+  text-shadow: 0 0 16px rgb(61 220 151 / 45%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -54,6 +68,6 @@
   }
 
   .logo.is-lit .logo-text b {
-    text-shadow: 0 0 12px rgb(61 220 151 / 75%);
+    text-shadow: 0 0 14px rgb(61 220 151 / 95%), 0 0 34px rgb(61 220 151 / 60%);
   }
 }

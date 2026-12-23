@@ -149,7 +149,8 @@ export function OwnDesk({ dashboard, also }: RoleDeskProps) {
     date: e.expenseDate,
     line: categoryLabel(e.category),
     amount: e.amount,
-    stamp: fixIds.has(e.id) ? <span className="stamp status-rejected">{t('Correct')}</span> : <StatusStamp status={e.status} />,
+    // The stamp says what exactly is wrong, so it does not argue with the status of the expense
+    stamp: fixIds.has(e.id) ? <span className="stamp status-rejected">{e.receiptCount === 0 ? t('No document') : t('Correct')}</span> : <StatusStamp status={e.status} />,
   }));
 
   return (

@@ -176,7 +176,7 @@ export function Layout() {
         {t('Skip to content')}
       </a>
 
-      <div className="topbar" inert={navOpen}>
+      <header className="topbar" inert={navOpen}>
         <button
           ref={openButton}
           type="button"
@@ -200,7 +200,7 @@ export function Layout() {
             <span className="topbar-add-text">{t('New expense')}</span>
           </Link>
         )}
-      </div>
+      </header>
 
       {/* One line at the top on a computer, sliding out from the left on a phone */}
       <header className="app-header" id="main-menu">
@@ -232,7 +232,7 @@ export function Layout() {
                   <NavLink key={item.to} to={item.to} end={item.to === '/' || item.to === '/expenses'} className="menu-link" onClick={close} viewTransition>
                     <span className="nav-mark" aria-hidden="true" />
                     <Icon name={item.icon} />
-                    <span>{t(item.label)}</span>
+                    <span className="menu-word">{t(item.label)}</span>
                     {/* Words for a screen reader, a pill for the eyes */}
                     {(counts[item.to] ?? 0) > 0 && (
                       <span className="nav-count">
