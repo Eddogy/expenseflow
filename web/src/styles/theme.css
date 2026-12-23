@@ -2,9 +2,11 @@
    COLOURS AND SIZES (light theme)
    Everything on the screen is paper on a green desk: white sheets, green-striped accounting paper, stamps in ink.
    Contrast (WCAG AA): text ≥ 7:1, secondary text ≥ 4.5:1.
+   .slip – a receipt is white paper in the dark theme too, so everything on it keeps the light colours.
    ============================================================================ */
 
-:root {
+:root,
+.slip {
   color-scheme: light;
 
   /* --- The desk: the bar at the top and the first screen of the home page --- */
@@ -24,8 +26,6 @@
   --surface-2: #f2f8f4;
   --stripe: #e2f2e8; /* every second row of a table */
   --stripe-hover: #c9e9d6;
-  --slip: #fffefb; /* a receipt is paper in both themes */
-  --slip-ink: #1f2b25;
 
   /* --- Text and lines --- */
   --text: #1a2e24;
@@ -58,6 +58,11 @@
   --note: #fff0cc; /* a note stuck next to something that needs a look */
   --note-text: #5c3a00;
   --badge: #c2493e; /* the number on the bell; white digits on it 4.9:1 */
+}
+
+:root {
+  --slip: #fffefb; /* the paper of a receipt */
+  --slip-ink: #1f2b25;
 
   --content-w: 1520px; /* the largest width of the content */
   --gutter: 2.5rem; /* the gap at the sides of a page */

@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { api, ensureOk, unwrap } from '../../api/client.ts';
 import { vendorQuery } from '../../api/queries.ts';
 import { errorMessage } from '../../api/errors.ts';
-import { ActiveBadge } from '../../components/Badges.tsx';
+import { BackLink } from '../../components/BackLink.tsx';
+import { InactiveTag } from '../../components/Badges.tsx';
 import { ConfirmButton } from '../../components/ConfirmButton.tsx';
 import { ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
@@ -64,13 +65,11 @@ export function VendorDetailsPage() {
 
   return (
     <>
-      <Link to="/vendors" className="back-link">
-        <span aria-hidden="true">←</span> {t('All vendors')}
-      </Link>
+      <BackLink to="/vendors">{t('All vendors')}</BackLink>
 
       <PageHeader
         title={vendor.name}
-        subtitle={<ActiveBadge active={vendor.isActive} />}
+        subtitle={!vendor.isActive && <InactiveTag active={false} />}
         actions={
           canEdit && (
             <>
@@ -104,31 +103,34 @@ export function VendorDetailsPage() {
         </Notice>
       )}
 
-      <section className="facts">
-        <dl className="facts-list">
-          <div>
-            <dt>{t('VAT number')}</dt>
-            <dd className="mono">{vendor.vatCode}</dd>
-          </div>
-          <div>
-            <dt>{t('Company code')}</dt>
-            <dd className="mono">{vendor.companyCode}</dd>
-          </div>
-          <div>
-            <dt>{t('City')}</dt>
-            <dd>{vendor.city}</dd>
-          </div>
-          <div>
-            <dt>{t('Category')}</dt>
-            <dd>{categoryLabel(vendor.category)}</dd>
-          </div>
-        </dl>
-      </section>
-
-      <h2 className="section-title">
-        {t('Expenses')} <span className="section-count">{vendor.expenseCount}</span>
-      </h2>
-      <LinkedExpenses by="vendorId" id={vendor.id} context="vendor" />
+      <div className="record">
+        <section className="sheet record-sheet">
+          <dl className="lines">
+            <div>
+              <dt>{t('VAT number')}</dt>
+              <dd className="mono">{vendor.vatCode}</dd>
+            </div>
+            <div>
+              <dt>{t('Company code')}</dt>
+              <dd className="mono">{vendor.companyCode}</dd>
+            </div>
+            <div>
+              <dt>{t('City')}</dt>
+              <dd>{vendor.city}</dd>
+            </div>
+            <div>
+              <dt>{t('Category')}</dt>
+              <dd>{categoryLabel(vendor.category)}</dd>
+            </div>
+          </dl>
+        </section>
+        <section>
+          <h2 className="record-title">
+            {t('Expenses')} <span className="section-count">{vendor.expenseCount}</span>
+          </h2>
+          <LinkedExpenses by="vendorId" id={vendor.id} context="vendor" />
+        </section>
+      </div>
     </>
   );
 }

@@ -75,7 +75,7 @@ public partial class TextsTests
     private static IEnumerable<string> Values(string text) => Regex.Matches(text, @"\{\d\}").Select(m => m.Value).Order();
 
     // Places where a sentence becomes visible to a person: exceptions, form messages, audit details and Texts.Get
-    [GeneratedRegex("""(?:(?:BusinessRule|Conflict|NotFound|Forbidden|AuthenticationFailed)Exception\(\s*(?:new\()?|ErrorMessage = |Texts\.Get\(\s*|\bText\(|LocalizedText\(|\bnew\()"(?<text>(?:[^"\\]|\\.)+)"(?=[,)\]])""")]
+    [GeneratedRegex("""(?:(?:BusinessRule|Conflict|NotFound|Forbidden|AuthenticationFailed)Exception\(\s*(?:new\()?|ErrorMessage = |Texts\.Get\(\s*|\b(?:Text|Line)\(|LocalizedText\(|\bnew\()"(?<text>(?:[^"\\]|\\.)+)"(?=[,)\]])""")]
     private static partial Regex ShownSentence();
 
     private static string SourceFolder([CallerFilePath] string file = "") =>

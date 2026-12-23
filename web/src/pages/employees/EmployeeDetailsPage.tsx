@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { api, ensureOk, unwrap } from '../../api/client.ts';
 import { errorMessage } from '../../api/errors.ts';
 import { adminUsersQuery, employeesQuery } from '../../api/queries.ts';
-import { ActiveBadge } from '../../components/Badges.tsx';
+import { BackLink } from '../../components/BackLink.tsx';
+import { InactiveTag } from '../../components/Badges.tsx';
 import { ConfirmButton } from '../../components/ConfirmButton.tsx';
 import { ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
@@ -73,15 +74,13 @@ export function EmployeeDetailsPage() {
 
   return (
     <>
-      <Link to="/employees" className="back-link">
-        <span aria-hidden="true">←</span> {t('All employees')}
-      </Link>
+      <BackLink to="/employees">{t('All employees')}</BackLink>
 
       <PageHeader
         title={fullName}
         subtitle={
           <>
-            {employee.position} · <ActiveBadge active={employee.isActive} />
+            {employee.position} <InactiveTag active={employee.isActive} />
           </>
         }
         actions={
@@ -110,8 +109,8 @@ export function EmployeeDetailsPage() {
         </Notice>
       )}
 
-      <section className="facts">
-        <dl className="facts-list">
+      <section className="sheet record-sheet">
+        <dl className="lines">
           <div>
             <dt>{t('Email')}</dt>
             <dd>{employee.email}</dd>
@@ -131,7 +130,7 @@ export function EmployeeDetailsPage() {
               {employee.managerId === null ? (
                 '–'
               ) : (
-                <Link to={`/employees/${employee.managerId}`} className="id-link">
+                <Link to={`/employees/${employee.managerId}`}>
                   {employee.managerName}
                 </Link>
               )}
@@ -139,16 +138,13 @@ export function EmployeeDetailsPage() {
           </div>
           {/* Only for managers: for others an empty "–" would say nothing */}
           {subordinates.length > 0 && (
-            <div className="span-all">
+            <div>
               <dt>{t('Team')}</dt>
-              <dd>
-                {subordinates.map((s, i) => (
-                  <span key={s.id}>
-                    {i > 0 && ', '}
-                    <Link to={`/employees/${s.id}`}>
-                      {s.firstName} {s.lastName}
-                    </Link>
-                  </span>
+              <dd className="names">
+                {subordinates.map((s) => (
+                  <Link key={s.id} to={`/employees/${s.id}`}>
+                    {s.firstName} {s.lastName}
+                  </Link>
                 ))}
               </dd>
             </div>

@@ -5,7 +5,7 @@ import type { Project } from '../../api/types.ts';
 import { ClickableRow } from '../../components/ClickableRow.tsx';
 import { fold } from '../../lib/text.ts';
 import { Link } from 'react-router';
-import { ActiveBadge } from '../../components/Badges.tsx';
+import { InactiveTag } from '../../components/Badges.tsx';
 import { Empty, ErrorNotice, Loading } from '../../components/Feedback.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
@@ -32,24 +32,19 @@ export function ProjectListPage() {
     <>
       <PageHeader
         title={t('Projects')}
-        subtitle={list.total === list.all ? t('{{all}} in total', { all: list.all }) : t('{{all}} in total, {{total}} shown', { all: list.all, total: list.total })} /* "shown" only when filtering */
+        subtitle={list.total === list.all ? t('{{all}} in total', { all: list.all }) : t('{{all}} in total, {{total}} shown', { all: list.all, total: list.total })}
         actions={
-          canEdit && (
-            <Link to="/projects/new" className="button button-main">
+          <>
+            <CatalogFilters search={list.search} show={list.show} placeholder={t('Code, name, client or manager')} onSearch={list.setSearch} onShow={list.setShow} />
+            {canEdit && (
+              <Link to="/projects/new" className="button button-main">
               <Icon name="plus" /> {t('New project')}
             </Link>
-          )
+          )}
+          </>
         }
       />
 
-
-      <CatalogFilters
-        search={list.search}
-        show={list.show}
-        placeholder={t('Code, name, client or manager')}
-        onSearch={list.setSearch}
-        onShow={list.setShow}
-      />
 
       {query.isPending && <Loading />}
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
@@ -70,7 +65,6 @@ export function ProjectListPage() {
                     {t('Budget')}
                   </th>
                   <th scope="col">{t('Used')}</th>
-                  <th scope="col">{t('Status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -80,6 +74,7 @@ export function ProjectListPage() {
                       <Link to={`/projects/${p.id}`} className="id-link">
                         {p.code}
                       </Link>
+                      <InactiveTag active={p.isActive} />
                       <span className="card-sub">{p.clientName}</span>
                     </td>
                     <td>{p.clientName}</td>
@@ -90,9 +85,6 @@ export function ProjectListPage() {
                     <td className="num card-value">{formatMoney(p.budgetLimit)}</td>
                     <td className="card-note">
                       <BudgetMeter used={p.budgetUsed} limit={p.budgetLimit} />
-                    </td>
-                    <td className="card-side">
-                      <ActiveBadge active={p.isActive} />
                     </td>
                   </ClickableRow>
                 ))}

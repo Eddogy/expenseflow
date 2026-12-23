@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { ApprovalQueueItem } from '../../api/types.ts';
-import { countQueueFilters, emptyQueueFilters, filterQueue } from './filterQueue.ts';
+import type { ApprovalQueueItem, PaymentItem } from '../../api/types.ts';
+import { countQueueFilters, emptyQueueFilters, filterQueue, nextInQueue, totalAmount } from './filterQueue.ts';
 
-// Tests of the search, filters and sorting of the approval queue (no browser, only the function)
+// Tests of the search, filters and sorting of the queues (no browser, only the function)
 const item = (over: Partial<ApprovalQueueItem>): ApprovalQueueItem => ({
   id: 1,
   expenseDate: '2026-11-20',
@@ -39,10 +39,13 @@ describe('filterQueue', () => {
     expect(ids(filterQueue(items, { ...emptyQueueFilters, search: '#6' }))).toEqual([6]);
   });
 
-  it('employee, project, category and only with warnings', () => {
+  it('the search also knows the project and the category', () => {
+    expect(ids(filterQueue(items, { ...emptyQueueFilters, search: 'prj-02' }))).toEqual([78]);
+    expect(ids(filterQueue(items, { ...emptyQueueFilters, search: 'meals' }))).toEqual([6]);
+  });
+
+  it('employee and only with warnings', () => {
     expect(ids(filterQueue(items, { ...emptyQueueFilters, employeeId: 11 }))).toEqual([78, 6]);
-    expect(ids(filterQueue(items, { ...emptyQueueFilters, project: 'PRJ-02' }))).toEqual([78]);
-    expect(ids(filterQueue(items, { ...emptyQueueFilters, category: 'Meals' }))).toEqual([6]);
     expect(ids(filterQueue(items, { ...emptyQueueFilters, warningsOnly: true }))).toEqual([6]);
   });
 
@@ -54,5 +57,43 @@ describe('filterQueue', () => {
   it('counts only filters, not the sorting', () => {
     expect(countQueueFilters({ ...emptyQueueFilters, sort: 'newest' })).toBe(0);
     expect(countQueueFilters({ ...emptyQueueFilters, search: 'x', warningsOnly: true })).toBe(2);
+  });
+});
+
+describe('filterQueue of payments', () => {
+  const payment: PaymentItem = {
+    id: 32,
+    expenseDate: '2026-11-20',
+    employeeId: 11,
+    employeeName: 'Paulius Jankauskas',
+    iban: 'LT601010012345678901',
+    vendorName: 'Ibis Kaunas Centre',
+    projectCode: 'PRJ-01',
+    amount: 0.1,
+    approverName: 'Eglė Petrauskienė',
+    approvedAt: '2026-11-21T10:00:00Z',
+    canPay: true,
+    warnings: [],
+    transferSentAt: null,
+    rowVersion: 'AAAAAAAAB9E=',
+  };
+
+  it('the search knows a part of the IBAN, with spaces too, and who approved', () => {
+    for (const search of ['lt6010', 'LT60 1010', 'petrauskiene']) expect(filterQueue([payment], { ...emptyQueueFilters, search })).toHaveLength(1);
+    expect(filterQueue([payment], { ...emptyQueueFilters, search: 'lt99' })).toHaveLength(0);
+  });
+});
+
+describe('totalAmount', () => {
+  it('adds up in cents, without rounding errors', () => {
+    expect(totalAmount([{ amount: 0.1 }, { amount: 0.2 }])).toBe(0.3); // and not 0.30000000000000004
+  });
+});
+
+describe('nextInQueue', () => {
+  it('goes to the next expense, and from the last one back to the one before', () => {
+    expect(nextInQueue(items, 63)).toBe(78);
+    expect(nextInQueue(items, 6)).toBe(78);
+    expect(nextInQueue(items.slice(0, 1), 32)).toBeNull(); // the last one: the queue is empty
   });
 });

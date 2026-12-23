@@ -10,7 +10,7 @@ public interface IPaymentService
     Task<BatchPaymentResult> PayBatchAsync(BatchPaymentRequest request, CancellationToken ct);
 }
 
-/// <summary>Paying approved expenses. The accountant pays everyone, the director pays the accountant (R11).</summary>
+/// <summary>Paying approved expenses. The accountant pays everyone, the director pays the accountant.</summary>
 public sealed class PaymentService(
     IAppDbContext db,
     ICurrentUser currentUser,
@@ -126,14 +126,14 @@ public sealed class PaymentService(
                 r.ExpenseDate,
                 r.EmployeeId,
                 r.EmployeeName,
-                // The director does not see the full IBAN (NF22)
+                // The director does not see the full IBAN
                 payer.IsAccountant ? r.Iban : IbanMask.Mask(r.Iban),
                 r.VendorName,
                 r.ProjectCode,
                 r.Amount,
                 r.LastApproval?.ApproverName,
                 r.LastApproval?.DecidedAt,
-                // Four eyes: never the author, and the approver only when it is the director (R11)
+                // Four eyes: never the author, and the approver only when it is the director
                 CanPay: me.Id != r.EmployeeId && (payer.PaysAccountant || me.Id != r.LastApproval?.ApproverId),
                 warningMap.TryGetValue(r.Id, out var list) ? list : [],
                 r.TransferSentAt,
@@ -152,7 +152,7 @@ public sealed class PaymentService(
             .Include(e => e.Employee)
             .FirstOrDefaultAsync(e => e.Id == expenseId, ct)
             ?? throw new NotFoundException("Expense not found.");
-        db.UseClientRowVersion(expense, request.RowVersion); // R17
+        db.UseClientRowVersion(expense, request.RowVersion); // somebody else may have changed it in the meantime
 
         if (!await MayPayAsync(payer, expense.Employee.IdentityUserId, ct))
         {

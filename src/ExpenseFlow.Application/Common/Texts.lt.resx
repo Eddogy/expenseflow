@@ -45,6 +45,7 @@
   <data name="Choose the project manager." xml:space="preserve"><value>Pasirinkite projekto vadovą.</value></data>
   <data name="Choose the roles." xml:space="preserve"><value>Nurodykite vaidmenis.</value></data>
   <data name="Client entertainment" xml:space="preserve"><value>Reprezentacija</value></data>
+  <data name="Closed" xml:space="preserve"><value>Uždaryta</value></data>
   <data name="Company code: 2–20 digits, capital letters or &quot;-&quot;." xml:space="preserve"><value>Įmonės kodas: 2–20 skaitmenų, didžiųjų raidžių arba „-“.</value></data>
   <data name="Conflict" xml:space="preserve"><value>Konfliktas</value></data>
   <data name="Create an employee record with this email, then activate" xml:space="preserve"><value>Sukurkite darbuotojo kortelę su šiuo el. paštu, tada aktyvuokite</value></data>
@@ -80,10 +81,11 @@
   <data name="Enter the VAT number." xml:space="preserve"><value>Įveskite PVM kodą.</value></data>
   <data name="Enter your current password." xml:space="preserve"><value>Įveskite dabartinį slaptažodį.</value></data>
   <data name="Equipment and office supplies" xml:space="preserve"><value>Įranga ir biuro prekės</value></data>
-  <data name="Error code: {0}" xml:space="preserve"><value>Klaidos kodas: {0}</value></data>
+  <data name="Error code" xml:space="preserve"><value>Klaidos kodas</value></data>
   <data name="Every request with examples. You can try them in the browser." xml:space="preserve"><value>Visos užklausos su pavyzdžiais. Jas galima išbandyti naršyklėje.</value></data>
   <data name="Expense not found." xml:space="preserve"><value>Išlaida nerasta.</value></data>
   <data name="Expenses" xml:space="preserve"><value>Išlaidos</value></data>
+  <data name="Failed" xml:space="preserve"><value>Nepavyko</value></data>
   <data name="First link the account to an employee, then give it a role." xml:space="preserve"><value>Pirmiausia susiekite paskyrą su darbuotoju, tada suteikite vaidmenį.</value></data>
   <data name="For client entertainment, enter the participants and the purpose." xml:space="preserve"><value>Reprezentacijai nurodykite dalyvius ir tikslą.</value></data>
   <data name="Fuel" xml:space="preserve"><value>Degalai</value></data>
@@ -130,6 +132,7 @@
   <data name="Rejected" xml:space="preserve"><value>Atmesta</value></data>
   <data name="Rejected: &quot;{0}&quot;" xml:space="preserve"><value>Atmesta: „{0}“</value></data>
   <data name="Rejected: correct it and submit again" xml:space="preserve"><value>Atmesta: pataisykite ir pateikite iš naujo</value></data>
+  <data name="Running" xml:space="preserve"><value>Veikia</value></data>
   <data name="Select at least one expense." xml:space="preserve"><value>Pažymėkite bent vieną išlaidą.</value></data>
   <data name="Server error" xml:space="preserve"><value>Serverio klaida</value></data>
   <data name="Someone else has just changed this expense. Refresh the page." xml:space="preserve"><value>Išlaidą ką tik pakeitė kitas naudotojas. Atnaujinkite puslapį.</value></data>
@@ -236,6 +239,7 @@
   <data name="Till receipt" xml:space="preserve"><value>Kasos kvitas</value></data>
   <data name="Till receipt over {0}" xml:space="preserve"><value>Kvitas virš {0}</value></data>
   <data name="Till receipt over {0}: an invoice is needed" xml:space="preserve"><value>Kasos kvitas virš {0}: reikia sąskaitos faktūros</value></data>
+  <data name="Time" xml:space="preserve"><value>Laikas</value></data>
   <data name="Too many attempts. Try again in 15 minutes." xml:space="preserve"><value>Per daug bandymų. Pabandykite po 15 minučių.</value></data>
   <data name="Total" xml:space="preserve"><value>Iš viso</value></data>
   <data name="Transport" xml:space="preserve"><value>Transportas</value></data>
@@ -253,6 +257,7 @@
   <data name="Vendor not found." xml:space="preserve"><value>Pardavėjas nerastas.</value></data>
   <data name="Vendor VAT no." xml:space="preserve"><value>Pardavėjo PVM kodas</value></data>
   <data name="Vendor: {0} → {1}" xml:space="preserve"><value>Pardavėjas: {0} → {1}</value></data>
+  <data name="Version" xml:space="preserve"><value>Versija</value></data>
   <data name="Waiting for a decision since {0}" xml:space="preserve"><value>Laukia sprendimo nuo {0}</value></data>
   <data name="With a 0% rate, VAT must be 0." xml:space="preserve"><value>Kai PVM tarifas 0 %, PVM suma turi būti 0.</value></data>
   <data name="Wrong email or password." xml:space="preserve"><value>Neteisingas el. paštas arba slaptažodis.</value></data>

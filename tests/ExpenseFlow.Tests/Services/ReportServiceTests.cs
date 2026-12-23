@@ -73,6 +73,32 @@ public class ReportServiceTests
     }
 
     [Fact]
+    public async Task Year_HasTwelveMonths_AndMatchesTheMonthlyReport()
+    {
+        using var w = new TestWorld();
+        Approved(w, details: w.Details(amount: 10m, receipt: "CK-1"));
+        Approved(w, details: w.Details(amount: 20m, receipt: "CK-2"));
+        w.AddExpense(details: w.Details(amount: 40m, receipt: "CK-3")); // still with the manager
+        w.LoginAs(w.Accountant, AppRoles.Accountant);
+
+        var year = await w.ReportService().GetYearAsync(2026, CancellationToken.None);
+        var september = await w.ReportService().GetMonthlyAsync(2026, 9, CancellationToken.None);
+
+        Assert.Equal(12, year.Count);
+        Assert.Equal(("2026-09", 30m, 40m), (year[8].Month, year[8].Done, year[8].Waiting));
+        Assert.Equal(september.TotalAmount, year[8].Done);
+        Assert.Equal(0m, year[0].Done); // a month without expenses is there too
+    }
+
+    [Fact]
+    public async Task Year_Manager_Forbidden()
+    {
+        using var w = new TestWorld();
+        w.LoginAs(w.Manager, AppRoles.Manager);
+        await Assert.ThrowsAsync<ForbiddenException>(() => w.ReportService().GetYearAsync(2026, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task Monthly_DeductibleVat_OnlyForVatInvoices()
     {
         using var w = new TestWorld();

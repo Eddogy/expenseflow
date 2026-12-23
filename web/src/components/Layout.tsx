@@ -82,7 +82,7 @@ const MOBILE_MENU_QUERY = '(max-width: 1180px)';
 export function Layout() {
   const { t } = useTranslation();
   const roles = useRoles();
-  // The administrator does not submit expenses
+  // An account without a role is not activated yet, so it cannot submit anything
   const canSubmit = useCanSubmit();
   const counts = menuCounts(useQuery(dashboardQuery()).data?.counts);
   // A manager sees "Payments" only when there is something to pay (the director pays the accountant's expense)
@@ -194,7 +194,7 @@ export function Layout() {
         <AttentionBell />
         {/* "+" – a new expense in one tap on a phone */}
         {canSubmit && (
-          <Link to="/expenses/new" className="icon-button topbar-add" aria-label={t('New expense')} title={t('New expense')}>
+          <Link to="/expenses/new" className="icon-button topbar-add" aria-label={t('New expense')}>
             <Icon name="plus" />
             {/* On a narrow phone only the "+" is left */}
             <span className="topbar-add-text">{t('New expense')}</span>
@@ -248,7 +248,7 @@ export function Layout() {
         </nav>
 
         {canSubmit && (
-          <Link to="/expenses/new" className="button button-main menu-cta" title={t('New expense')} onClick={close}>
+          <Link to="/expenses/new" className="button button-main menu-cta" onClick={close}>
             <Icon name="plus" /> <span className="cta-text">{t('New expense')}</span>
           </Link>
         )}

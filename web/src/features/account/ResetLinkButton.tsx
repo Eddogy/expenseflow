@@ -44,7 +44,7 @@ export function ResetLinkButton({ userId, person }: { userId: string; person: st
       />
       <dialog ref={dialog} className="confirm-dialog" aria-label={t('One-time link')} onClose={() => setUrl('')}>
         <form method="dialog">
-          <div className="confirm-body">
+          <div>
             <p className="confirm-title">{t('One-time link')}</p>
             <p className="confirm-text">{t('{{person}} sets a new password with it. It works once, within 24 hours. After you close this window it is not shown again.', { person })}</p>
             <input className="input mono" readOnly value={url} aria-label={t('Link')} onFocus={(e) => e.target.select()} />

@@ -5,7 +5,7 @@ import type { Employee } from '../../api/types.ts';
 import { ClickableRow } from '../../components/ClickableRow.tsx';
 import { fold } from '../../lib/text.ts';
 import { Link } from 'react-router';
-import { ActiveBadge } from '../../components/Badges.tsx';
+import { InactiveTag } from '../../components/Badges.tsx';
 import { Empty, ErrorNotice, Loading } from '../../components/Feedback.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
@@ -27,22 +27,17 @@ export function EmployeeListPage() {
     <>
       <PageHeader
         title={t('Employees')}
-        subtitle={list.total === list.all ? t('{{all}} in total', { all: list.all }) : t('{{all}} in total, {{total}} shown', { all: list.all, total: list.total })} /* "shown" only when filtering */
+        subtitle={list.total === list.all ? t('{{all}} in total', { all: list.all }) : t('{{all}} in total, {{total}} shown', { all: list.all, total: list.total })}
         actions={
-          <Link to="/employees/new" className="button button-main">
-            <Icon name="plus" /> {t('New employee')}
-          </Link>
+          <>
+            <CatalogFilters search={list.search} show={list.show} placeholder={t('Name, email, department or position')} onSearch={list.setSearch} onShow={list.setShow} />
+            <Link to="/employees/new" className="button button-main">
+              <Icon name="plus" /> {t('New employee')}
+            </Link>
+          </>
         }
       />
 
-
-      <CatalogFilters
-        search={list.search}
-        show={list.show}
-        placeholder={t('Name, email, department or position')}
-        onSearch={list.setSearch}
-        onShow={list.setShow}
-      />
 
       {query.isPending && <Loading />}
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
@@ -61,7 +56,6 @@ export function EmployeeListPage() {
                   <th scope="col">{t('Position')}</th>
                   <th scope="col">{t('Department')}</th>
                   <th scope="col">{t('Manager')}</th>
-                  <th scope="col">{t('Status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -71,6 +65,7 @@ export function EmployeeListPage() {
                       <Link to={`/employees/${e.id}`} className="id-link">
                         {e.firstName} {e.lastName}
                       </Link>
+                      <InactiveTag active={e.isActive} />
                       <span className="card-sub">{e.position} · {e.department}</span>
                     </td>
                     <td data-copy>{e.email}</td>
@@ -78,9 +73,6 @@ export function EmployeeListPage() {
                     <td>{e.position}</td>
                     <td>{e.department}</td>
                     <td>{e.managerName ?? '–'}</td>
-                    <td className="card-side">
-                      <ActiveBadge active={e.isActive} />
-                    </td>
                   </ClickableRow>
                 ))}
               </tbody>

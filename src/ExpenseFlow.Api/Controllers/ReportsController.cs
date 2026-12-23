@@ -18,6 +18,12 @@ public sealed class ReportsController(IReportService reports) : ApiControllerBas
     public Task<DepartmentSummaryDto> Department([FromQuery] int year, CancellationToken ct) =>
         reports.GetDepartmentSummaryAsync(year, ct);
 
+    /// <summary>The amounts of the 12 months of a year, to choose a month from.</summary>
+    [HttpGet("reports/monthly/totals")]
+    [Authorize(Roles = AppRoles.Accountant)]
+    public Task<IReadOnlyList<MonthTotalDto>> MonthlyTotals([FromQuery] int year, CancellationToken ct) =>
+        reports.GetYearAsync(year, ct);
+
     /// <summary>The monthly report: a summary by department and employee, approved and paid expenses,
     /// and reclaimable VAT.</summary>
     [HttpGet("reports/monthly")]

@@ -14,8 +14,8 @@ test('the page and the server speak the same language, and the choice is remembe
 
   await page.getByRole('button', { name: 'English' }).click();
   await login(page, people.employee); // loads the page again and looks for the English labels
-  await expect(page.getByRole('heading', { name: 'Hello, Paulius' })).toBeVisible();
+  await expect(page.getByText(/^Hello, Paulius/)).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Hello, Paulius' })).toBeVisible();
+  await expect(page.getByText(/^Hello, Paulius/)).toBeVisible();
   expect(await page.evaluate('document.documentElement.lang')).toBe('en');
 });

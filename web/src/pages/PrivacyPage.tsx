@@ -19,7 +19,7 @@ export function PrivacyPage() {
     <>
       <PageHeader title={t('Privacy notice')} subtitle={t('Updated 2026-12-23')} />
 
-      <article className="prose privacy-short">
+      <article className="sheet privacy">
         <h2>{t('Who is responsible')}</h2>
         <p>{t('Your employer: it decides what data is kept here and why. Send questions to your administrator.')}</p>
 

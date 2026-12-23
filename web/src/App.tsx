@@ -8,7 +8,7 @@ import { PublicLayout } from './components/PublicLayout.tsx';
 import { Layout } from './components/Layout.tsx';
 import { ErrorPage } from './pages/ErrorPage.tsx';
 import { PendingPage } from './pages/PendingPage.tsx';
-import { ApprovalQueuePage } from './pages/approvals/ApprovalQueuePage.tsx';
+import { ApprovalsPage } from './pages/approvals/ApprovalsPage.tsx';
 import { ExpenseDetailsPage } from './pages/expenses/ExpenseDetailsPage.tsx';
 import { MyExpensesPage } from './pages/expenses/MyExpensesPage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
@@ -27,7 +27,6 @@ const AuditLogPage = lazy(() => import('./pages/admin/AuditLogPage.tsx').then((m
 const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage.tsx').then((m) => ({ default: m.ChangePasswordPage })));
 const MyDataPage = lazy(() => import('./pages/MyDataPage.tsx').then((m) => ({ default: m.MyDataPage })));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage.tsx').then((m) => ({ default: m.PrivacyPage })));
-const ApprovalDecisionPage = lazy(() => import('./pages/approvals/ApprovalDecisionPage.tsx').then((m) => ({ default: m.ApprovalDecisionPage })));
 const PaymentsPage = lazy(() => import('./pages/payments/PaymentsPage.tsx').then((m) => ({ default: m.PaymentsPage })));
 const DepartmentReportPage = lazy(() => import('./pages/reports/DepartmentReportPage.tsx').then((m) => ({ default: m.DepartmentReportPage })));
 const MonthlyReportPage = lazy(() => import('./pages/reports/MonthlyReportPage.tsx').then((m) => ({ default: m.MonthlyReportPage })));
@@ -44,12 +43,12 @@ const AllExpensesPage = lazy(() => import('./pages/expenses/AllExpensesPage.tsx'
 
 // Who may open which page: the same roles as in the menu (Layout.tsx). The real check is on the server.
 const SUBMITTERS: readonly Role[] = ['Employee', 'Manager', 'Accountant', 'Administrator']; // everyone submits their own expenses
-const MANAGER: readonly Role[] = ['Manager']; // P8, P9, P10
+const MANAGER: readonly Role[] = ['Manager']; // approvals and the team report
 const ACCOUNTANT: readonly Role[] = ['Accountant']; // the monthly report and the forms of vendors and projects
 const PAYERS: readonly Role[] = ['Accountant', 'Manager']; // the accountant pays, and the director pays the accountant's own expense; the server refuses an ordinary manager (403)
 const FINANCE_VIEW: readonly Role[] = ['Accountant', 'Administrator']; // the administrator can only look, the accountant can change
 const AUDIT: readonly Role[] = ['Accountant', 'Administrator']; // both are responsible for looking after the system
-const ADMIN: readonly Role[] = ['Administrator']; // P16, P17
+const ADMIN: readonly Role[] = ['Administrator']; // employees and accounts
 
 const router = createBrowserRouter([
   // Sign-in and registration have no menu, because the user is not signed in yet.
@@ -86,8 +85,7 @@ const router = createBrowserRouter([
       { path: 'expenses/:id/edit', element: <RequireRole roles={SUBMITTERS}><EditExpensePage /></RequireRole> },
 
       // Manager
-      { path: 'approvals', element: <RequireRole roles={MANAGER}><ApprovalQueuePage /></RequireRole> }, // the manager's approval queue
-      { path: 'approvals/:id', element: <RequireRole roles={MANAGER}><ApprovalDecisionPage /></RequireRole> }, // the decision on one expense
+      { path: 'approvals/:id?', element: <RequireRole roles={MANAGER}><ApprovalsPage /></RequireRole> }, // the queue and one expense next to it
       { path: 'reports/department', element: <RequireRole roles={MANAGER}><DepartmentReportPage /></RequireRole> }, // expenses of the manager's team by status and month
 
       // Accountant

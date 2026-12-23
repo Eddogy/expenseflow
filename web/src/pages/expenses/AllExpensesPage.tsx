@@ -80,8 +80,6 @@ function AllExpensesView({ rows }: { rows: readonly AllExpenseRow[] }) {
     <>
       <PageHeader title={t('All expenses')} />
 
-      <StatusTabs value={filters.status} counts={counts} total={total} onChange={(status) => update({ status })} />
-
       <FilterPanel activeCount={activeFilters - (filters.status === '' ? 0 : 1)}>
         <form className="filters" aria-label={t('Expense filters')} onSubmit={(e) => e.preventDefault()}>
           <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder={t('No., vendor, employee, project')} />
@@ -95,6 +93,9 @@ function AllExpensesView({ rows }: { rows: readonly AllExpenseRow[] }) {
       </FilterPanel>
 
       <ActiveFilters chips={chips} onClear={clear} />
+
+      {/* The tabs of a folder: the chosen one is a part of the table under it */}
+      <StatusTabs value={filters.status} counts={counts} total={total} onChange={(status) => update({ status })} />
 
       {invalidRange ? (
         <Empty kind="search">{t('"From" is later than "To". Change the period.')}</Empty>

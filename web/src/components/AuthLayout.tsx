@@ -24,56 +24,50 @@ export function AuthLayout() {
         </div>
 
         {/* The receipt with a stamp is only a picture, so it is hidden from screen readers */}
-        <div className="paper auth-receipt" aria-hidden="true">
-          <p className="rc rb">{t('Coffee Stop')}</p>
-          <p className="rc">{t('131 Laisvės Ave, Kaunas')}</p>
-          <p className="rc">{t('VAT no. LT100048014311')}</p>
+        <div className="slip torn auth-receipt" aria-hidden="true">
+          <p className="slip-shop">{t('Coffee Stop')}</p>
+          <p className="slip-center">{t('131 Laisvės Ave, Kaunas')}</p>
+          <p className="slip-center">{t('VAT no. LT100048014311')}</p>
           <hr />
-          <p className="row">
+          <p className="slip-line">
             <span>{t('Receipt no.')}</span>
             <span>190/098</span>
           </p>
-          <p className="row">
+          <p className="slip-line">
             <span>{t('Date')}</span>
             <span>2026-09-10 12:47</span>
           </p>
           <hr />
-          <p className="row">
+          <p className="slip-line">
             <span>{t('Latte 2 × 3.20')}</span>
             <span>{formatAmount(6.4)}</span>
           </p>
-          <p className="row">
+          <p className="slip-line">
             <span>{t('Sandwich')}</span>
             <span>{formatAmount(4.9)}</span>
           </p>
-          <p className="row">
+          <p className="slip-line">
             <span>{t('Water')}</span>
             <span>{formatAmount(1.1)}</span>
           </p>
           <hr />
-          <p className="row tot">
+          <p className="slip-line slip-total">
             <span>{t('TOTAL EUR')}</span>
             <span>{formatAmount(12.4)}</span>
           </p>
-          <p className="row">
+          <p className="slip-line">
             <span>{t('VAT 21%')}</span>
             <span>{formatAmount(2.15)}</span>
           </p>
           <hr />
-          <p className="rc">{t('Thank you for your visit')}</p>
-          <p className="paper-stamp auth-stamp">
-            {t('APPROVED')}
-            <small>2026-09-11</small>
-          </p>
+          <p className="slip-center">{t('Thank you for your visit')}</p>
+          <div className="slip-bars" />
+          <p className="stamp">{t('APPROVED')}</p>
         </div>
       </aside>
 
       <div className="auth-side">
         <main id="content" className="auth-card">
-          {/* Here the logo is only for phones; on a computer it is in the left panel */}
-          <div className="auth-brand">
-            <Logo />
-          </div>
           <Outlet />
         </main>
 

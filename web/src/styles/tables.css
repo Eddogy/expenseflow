@@ -1,81 +1,96 @@
-/* Tables, clickable rows, paging, ticking several rows, tables that become cards on a phone. */
+/* Tables are green-striped accounting paper. On a phone every row becomes a line of two, still striped. */
 
-/* ============================================================================
-   TABLES (ExpenseTable)
-   ============================================================================ */
-
-/* The box of a table: on a phone it scrolls sideways */
 .table-wrap {
-  /* Keeps .visually-hidden inside the table, so it does not widen the page on a phone */
-  position: relative;
-  margin-bottom: 1rem;
+  position: relative; /* keeps .visually-hidden inside, so it does not widen a phone page */
   overflow-x: auto;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 table.data {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
 }
 
-table.data th,
-table.data td {
-  padding: 0.7rem 0.85rem;
-  border-bottom: 1px solid var(--border);
+table.data :is(th, td) {
+  padding: 0.68rem 0.9rem;
   text-align: left;
   vertical-align: middle;
 }
 
-/* The heading row is muted: separate from the data, but not competing with it */
+table.data :is(th, td):first-child {
+  padding-left: 1.1rem;
+}
+
+table.data :is(th, td):last-child {
+  padding-right: 1.1rem;
+}
+
+/* The heading stands on a thick line, as in a ledger */
 table.data thead th {
-  background: transparent;
-  border-bottom: 1px solid var(--border-strong);
+  padding-block: 0.75rem 0.6rem;
+  border-bottom: 2px solid var(--rule);
   color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: 0.92rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-table.data tbody tr {
-  transition: background-color 0.12s;
+table.data tbody th {
+  color: var(--text-strong);
+  font-weight: 700;
 }
 
-table.data tbody tr:hover {
-  background: var(--row-hover);
+table.data tbody tr:nth-child(odd) {
+  background: var(--stripe);
 }
 
-/* The last row has no line, the border of the box is already there */
-table.data tbody tr:last-child > * {
-  border-bottom: none;
+table.data tbody tr.row-clickable:hover {
+  background: var(--stripe-hover);
 }
 
-/* Links in a table are dark and not underlined. :not(.button), because it would also change the text
-   colour of buttons (in the dark theme the contrast used to be 1.7:1). */
+/* Links in a table are dark: a green word in every row would shout */
 table.data a:not(.button) {
   color: var(--text-strong);
-  font-weight: 500;
+  font-weight: 700;
   text-decoration: none;
 }
 
 table.data a:not(.button):hover {
-  color: var(--link);
   text-decoration: underline;
 }
 
-/* The number is small but the area to press is larger: padding is balanced by a negative margin */
-.id-link {
-  display: inline-block;
-  padding: 0.55rem 0.6rem;
-  margin: -0.55rem -0.6rem;
+table.data tfoot :is(th, td) {
+  border-top: 2px solid var(--rule);
+  color: var(--text-strong);
+  font-weight: 700;
 }
 
-/* CLICKABLE ROW (ClickableRow): a click opens the record, but the text can still be selected.
-   Cells with data-copy (IBAN, codes, email) do not open the row, their cursor is for text. */
+/* Amounts on the right, one under the other */
+.num,
+table.data :is(th, td).num {
+  text-align: right;
+  white-space: nowrap;
+}
 
+table.data td.num {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+table.data td.num .block {
+  font-weight: 400;
+}
+
+/* Easy to press: the padding is larger than the number */
+.id-link {
+  display: inline-block;
+  margin: -0.55rem -0.6rem;
+  padding: 0.55rem 0.6rem;
+}
+
+/* A click anywhere opens the record; codes and account numbers can still be selected and copied */
 .row-clickable {
   cursor: pointer;
 }
@@ -84,71 +99,255 @@ table.data a:not(.button):hover {
   cursor: text;
 }
 
-/* A quiet action at the end of a row ("Decide →") */
-table.data a.row-action {
-  color: var(--link);
-  font-weight: 500;
-  white-space: nowrap;
+table.data th abbr {
+  text-decoration: none;
 }
 
-table.data tr:hover a.row-action {
-  color: var(--primary-hover);
-  text-decoration: underline;
+.check-col {
+  width: 2.6rem;
 }
 
-/* Numbers on the right with digits of equal width, so amounts line up */
-.num {
-  font-family: var(--mono);
-  font-size: 0.93em;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  white-space: nowrap;
+.table-wrap + .field-hint {
+  margin-top: 0.8rem;
 }
 
-table.data th.num,
-table.data td.num {
-  text-align: right;
+/* A heading that sorts is a real button; the arrow is pale until the column is used */
+.th-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: -0.4rem 0;
+  padding: 0.4rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
-/* A heading is a word, so it has the same font as the other headings */
-table.data thead th.num {
-  font-family: inherit;
-  font-size: 0.8rem;
+.th-sort-icon {
+  width: 15px;
+  height: 15px;
+  opacity: 0.5;
 }
 
-.nowrap {
-  white-space: nowrap;
+.th-sort:hover,
+.th-sort.is-active {
+  color: var(--text-strong);
 }
 
-.text-danger {
-  color: var(--danger); /* there is always a word next to it, not only a colour */
+.th-sort.is-active .th-sort-icon {
+  color: var(--primary);
+  opacity: 1;
 }
+
+/* The icon of a category; on a computer the category has its own column */
+.category-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--primary);
+}
+
+@media (min-width: 641px) {
+  .card-icon .category-icon {
+    display: none;
+  }
+}
+
+/* ---- An approved row leaves the table; it is removed when the animation ends (onAnimationEnd) ---- */
+
+table.data tr.is-leaving,
+.queue-item.is-leaving {
+  pointer-events: none;
+  animation: row-leave 0.55s ease-in forwards;
+}
+
+@keyframes row-leave {
+  0%,
+  45% {
+    background-color: color-mix(in srgb, var(--st-approved) 22%, var(--surface));
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  table.data tr.is-leaving,
+  .queue-item.is-leaving {
+    animation: toast-fade-out 0.01s forwards;
+  }
+}
+
+/* ============================================================================
+   PAGING: how many are shown, the choice of size, the numbers of pages
+   ============================================================================ */
 
 .pagination {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1rem;
   color: var(--muted);
-  font-size: 0.88rem;
+}
+
+.pagination-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.pager-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.pager-size .input {
+  width: auto;
+  min-height: 36px;
+  padding-block: 0.2rem;
+}
+
+.pager,
+.pager-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pager-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-strong);
+  font: 600 1rem/1 var(--font);
+  cursor: pointer;
+}
+
+.pager-btn:hover {
+  background: var(--stripe-hover);
+}
+
+.pager-btn.is-current {
+  background: var(--text-strong);
+  color: var(--bg);
+  cursor: default;
+}
+
+.pager-gap {
+  padding: 0 0.2rem;
 }
 
 /* ============================================================================
-   TABLE → CARDS ON A PHONE (.table-cards)
-   A row becomes a card of two lines: who or what and the amount, under them the details and the date or status.
-   Only the cells with a card-* class are shown, so the columns that a phone does not need stay hidden:
-   card-main (title), card-value (amount), card-side (date or status), card-note (its own line), card-tick, card-icon.
+   SEVERAL ROWS ARE TICKED (SelectionBar): a bar at the bottom with the amount and the action
    ============================================================================ */
 
-/* The second line of a card; on a computer the same data has its own columns */
+.selection-bar {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.8rem 0.9rem 0.95rem 1.4rem;
+  border-radius: var(--radius);
+  background: var(--desk-deep);
+  box-shadow: var(--lift);
+  color: #fff;
+  transform: translateX(-50%);
+  animation: toast-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.selection-bar-text {
+  margin-right: 0.4rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.selection-bar .selection-bar-clear {
+  --key: transparent;
+
+  box-shadow: none;
+  color: var(--desk-text);
+}
+
+.selection-bar .selection-bar-clear:hover {
+  --key: rgb(255 255 255 / 12%);
+
+  color: #fff;
+}
+
+/* Room for the bar, so it does not cover the last row */
+html.has-selection .app-main {
+  padding-bottom: 6.5rem;
+}
+
+@media (max-width: 640px) {
+  .selection-bar {
+    bottom: 0;
+    width: 100%;
+    max-width: none;
+    padding: 0.8rem 1rem calc(0.95rem + env(safe-area-inset-bottom));
+    border-radius: 0;
+  }
+
+  .selection-bar-text {
+    flex-basis: 100%;
+    margin: 0;
+    text-align: center;
+  }
+
+  .selection-bar .button {
+    flex: 1;
+  }
+
+  html.has-selection .app-main {
+    padding-bottom: 9rem;
+  }
+}
+
+/* ============================================================================
+   A TABLE ON A PHONE AND A TABLET (.table-cards): every row is two lines
+   Who or what and the amount, under them the details and the date or status.
+   Only cells with a card-* class are shown: card-main (title), card-value (amount), card-side (date or status),
+   card-note (its own line), card-tick, card-icon. The other columns are on the page of the record.
+   ============================================================================ */
+
+/* The second line; on a computer the same data has its own columns */
 .card-sub {
   display: none;
 }
 
-@media (max-width: 640px) {
-  /* The heading row is hidden only from the eyes, screen readers still have it */
+@media (max-width: 900px) {
+  /* Only hidden from the eyes, a screen reader still has the headings */
   .table-cards thead {
     position: absolute;
     width: 1px;
@@ -160,25 +359,24 @@ table.data thead th.num {
   table.data.table-cards,
   .table-cards tbody {
     display: block;
-    min-width: 0; /* a card is as wide as the screen */
+    min-width: 0;
+  }
+
+  .table-cards tbody {
+    border-top: 2px solid var(--rule);
   }
 
   .table-cards tbody tr {
+    position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-rows: auto 1fr; /* a long second line does not push the date down */
-    padding: 0.85rem 1rem;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .table-cards tbody tr:last-child {
-    border-bottom: none;
+    padding: 0.8rem 0.9rem;
   }
 
   table.data.table-cards tbody td {
     display: none;
     padding: 0;
-    border-bottom: none;
     white-space: normal;
   }
 
@@ -186,96 +384,72 @@ table.data thead th.num {
     display: block;
   }
 
-  /* An empty cell would only add a gap; the place of a checkbox stays, so all titles begin at the same line */
+  /* An empty cell would add a gap; the place of a checkbox stays, so all titles begin at the same line */
   table.data.table-cards tbody td:empty:not(.card-tick) {
     display: none;
   }
 
   table.data.table-cards .card-main {
-    grid-row: 1 / 3;
-    grid-column: 2;
+    grid-area: 1 / 2 / 3 / 3;
     color: var(--text-strong);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .table-cards .card-sub {
     display: block;
-    margin-top: 0.15rem;
+    margin-top: 0.1rem;
     color: var(--muted);
-    font-size: 0.85rem;
+    font-size: 0.94rem;
     font-weight: 400;
     overflow-wrap: anywhere;
   }
 
   table.data.table-cards .card-value {
-    grid-row: 1;
-    grid-column: 3;
+    grid-area: 1 / 3;
     padding-left: 0.75rem;
-    color: var(--text-strong);
-    font-weight: 600;
+    font-weight: 700;
     text-align: right;
   }
 
   table.data.table-cards .card-side {
-    grid-row: 2;
-    grid-column: 3;
-    margin-top: 0.15rem;
+    grid-area: 2 / 3;
+    margin-top: 0.1rem;
     padding-left: 0.75rem;
     color: var(--muted);
-    font-size: 0.85rem;
+    font-size: 0.94rem;
     text-align: right;
   }
 
   /* A warning, rights or an action: the whole width under the two lines */
   table.data.table-cards .card-note {
     grid-column: 2 / -1;
-    margin-top: 0.5rem;
+    margin-top: 0.4rem;
   }
 
-  table.data.table-cards .card-tick,
-  table.data.table-cards .card-icon {
-    grid-row: 1 / 3;
-    grid-column: 1;
+  table.data.table-cards :is(.card-tick, .card-icon) {
+    grid-area: 1 / 1 / 3 / 2;
     align-self: start;
     width: auto;
-    min-width: 2rem;
+    min-width: 2.1rem;
     padding-top: 0.1rem;
   }
 
   table.data.table-cards .card-icon {
-    min-width: 3.1rem;
-  }
-
-  /* "Active" is the usual state, so only "Inactive" is worth the place */
-  .card-side .active-badge.is-active {
-    display: none;
-  }
-
-  .card-main .muted {
-    font-weight: 400;
+    min-width: 3.2rem;
   }
 
   /* What a computer shows on the second line of a cell is already in .card-sub */
   .card-main:has(.card-sub) > .muted.block {
     display: none;
   }
-}
 
-/* On a phone the link of a row lies over the whole card, so a tap, the keyboard and a screen reader
-   all use the same real link. Its number is already in the second line, so here it is not visible.
-   Buttons, checkboxes and other links of the card are above it. */
-@media (max-width: 640px) {
-  .table-cards tr:has(.row-link) {
-    position: relative;
-  }
-
-  /* A cell with nothing but the link takes no place of its own */
+  /* The link of a row lies over the whole card, so a tap, the keyboard and a screen reader use the same real link.
+     Buttons, checkboxes and other links are above it. */
   table.data.table-cards tbody td:has(> .row-link:only-child) {
     position: absolute;
     inset: 0;
     display: block;
     padding: 0;
-    border: none;
   }
 
   table.data.table-cards .row-link {
@@ -290,329 +464,23 @@ table.data thead th.num {
     position: relative;
     z-index: 1;
   }
-}
 
-/* A column that a narrow screen can do without: the same number is on the page of the expense or in the PDF */
-@media (max-width: 640px) {
+  /* Tables with many columns keep their width and scroll sideways */
+  table.data:not(.table-cards, .table-fit) {
+    min-width: 44rem;
+  }
+
+  /* …but a short one fits: some columns are left for the computer */
   .hide-phone {
     display: none;
   }
 
-  /* …and the columns that are left fit without scrolling sideways */
-  table.data.table-fit {
-    min-width: 0;
-  }
-
   table.data.table-fit :is(th, td) {
-    padding-inline: 0.6rem;
+    padding-inline: 0.5rem;
     white-space: normal;
   }
 
-  table.data.table-fit .indent {
-    padding-left: 1.2rem;
-  }
-}
-
-/* The icon of a category on a soft tile; in a table it is only for the cards of a phone */
-.category-icon {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-  color: var(--primary);
-}
-
-@media (min-width: 641px) {
-  .card-icon .category-icon {
+  .pager-word {
     display: none;
-  }
-}
-
-/* ============================================================================
-   PAGING WITH NUMBERS (Pagination): « ‹ 1 … 9 10 11 … 20 › »
-   ============================================================================ */
-
-.pager {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.pager-pages {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pager-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  min-width: 34px;
-  height: 34px;
-  padding: 0 0.6rem;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.88rem;
-  font-variant-numeric: tabular-nums; /* the numbers do not jump */
-  cursor: pointer;
-  transition: background-color 0.12s;
-}
-
-.pager-btn:hover {
-  background: var(--row-hover);
-}
-
-/* The current page: mint with dark text; also marked with aria-current */
-.pager-btn.is-current {
-  background: var(--nav-accent);
-  color: #03140c;
-  font-weight: 600;
-  cursor: default;
-}
-
-/* The arrows are quiet, a touch of mint only on hover */
-.pager-btn:not(.is-current):hover {
-  background: color-mix(in srgb, var(--nav-accent) 18%, transparent);
-}
-
-.pager-gap {
-  padding: 0 0.3rem;
-  color: var(--muted);
-  line-height: 34px;
-}
-
-/* ============================================================================
-   TABLES ON A PHONE, SORTING, FILTER TAGS, SEARCHABLE LIST, SELECT, SCROLLBARS
-   ============================================================================ */
-
-/* On a phone a table keeps a minimum width and scrolls sideways instead of squeezing its columns */
-@media (max-width: 640px) {
-  table.data {
-    min-width: 40rem;
-  }
-
-  /* Text does not wrap: rows stay low and the table scrolls sideways */
-  table.data:not(.table-cards) td {
-    white-space: nowrap;
-  }
-}
-
-/* A heading that sorts is a real button */
-.th-sort {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.th-sort:hover {
-  color: var(--text-strong);
-}
-
-.th-sort-icon {
-  color: var(--border-strong); /* the arrow of a column that is not sorted is only a hint */
-  font-size: 0.8rem;
-}
-
-.th-sort:hover .th-sort-icon {
-  color: var(--muted);
-}
-
-.th-sort.is-active {
-  color: var(--text-strong);
-}
-
-.th-sort.is-active .th-sort-icon {
-  color: var(--primary);
-}
-
-/* Searchable list (Combobox) */
-.combo {
-  position: relative;
-  flex: 1 1 180px;
-  max-width: 260px;
-}
-
-.combo > label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.combo-icon {
-  position: absolute;
-  right: 0.8rem;
-  bottom: 12px; /* the field is 42 px high, the icon 18 px */
-  width: 18px;
-  height: 18px;
-  color: var(--muted);
-  pointer-events: none;
-}
-
-.combo-list {
-  position: absolute;
-  top: calc(100% + 0.35rem);
-  left: 0;
-  z-index: 40;
-  min-width: 100%;
-  width: max-content; /* long names fit in one line */
-  max-width: min(22rem, 90vw);
-  max-height: 17rem;
-  margin: 0;
-  padding: 0.3rem;
-  overflow-y: auto;
-  list-style: none;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  color: var(--text);
-  font-size: 0.9rem;
-  font-weight: 400; /* do not take over the small semi-bold label style of filters */
-}
-
-.combo-option {
-  padding: 0.45rem 0.6rem;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.combo-option.is-active {
-  background: var(--primary-ring); /* a fallback for older phones (iOS < 16.2 has no color-mix) */
-  background: color-mix(in srgb, var(--primary) 14%, transparent); /* highlighted by the mouse or the arrow keys */
-}
-
-.combo-empty {
-  padding: 0.6rem;
-  color: var(--muted);
-}
-
-/* "Show 25 / 50 / 100" in paging */
-.pagination-info {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.25rem;
-}
-
-.pager-size {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--muted);
-  font-size: 0.84rem;
-}
-
-/* Thin scrollbars */
-html,
-.table-wrap,
-.combo-list {
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-}
-
-@media (max-width: 640px) {
-  /* On a narrow screen searchable lists take the whole row */
-  .combo {
-    flex-basis: 100%;
-    max-width: none;
-  }
-
-  .combo-list {
-    width: 100%;
-  }
-}
-
-/* ============================================================================
-   SELECTION BAR (SelectionBar): appears when rows are ticked
-   ============================================================================ */
-
-.selection-bar {
-  position: fixed;
-  bottom: 1.25rem;
-  left: 50%;
-  z-index: 60;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  max-width: calc(100vw - 2rem);
-  padding: 0.55rem 0.6rem 0.55rem 1.1rem;
-  border: 1px solid var(--nav-divider);
-  border-radius: 14px;
-  background: var(--nav-pop);
-  box-shadow: var(--shadow-lg);
-  color: #fff;
-  transform: translateX(-50%);
-  animation: toast-in 0.3s cubic-bezier(0.22, 1.2, 0.36, 1);
-}
-
-.selection-bar-text {
-  margin-right: 0.4rem;
-  font-size: 0.92rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-/* "Clear selection" is a quiet button on a dark background */
-.selection-bar .selection-bar-clear {
-  border-color: transparent;
-  background: transparent;
-  color: var(--nav-text);
-}
-
-.selection-bar .selection-bar-clear:hover {
-  background: rgb(255 255 255 / 8%);
-  color: #fff;
-}
-
-/* While the bar is visible, there is room at the bottom. A class, not :has(), is cheaper for the browser. */
-html.has-selection .app-main {
-  padding-bottom: 5.5rem;
-}
-
-/* On a phone the bar has the full width and its buttons one row, otherwise it would cover half of the list */
-@media (max-width: 600px) {
-  .selection-bar {
-    width: calc(100vw - 1.5rem);
-    bottom: 0.75rem;
-    padding: 0.6rem;
-  }
-
-  .selection-bar-text {
-    flex-basis: 100%;
-    margin: 0;
-    text-align: center;
-  }
-
-  .selection-bar .button {
-    flex: 1;
-  }
-
-  html.has-selection .app-main {
-    padding-bottom: 8rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .selection-bar {
-    animation: none;
   }
 }

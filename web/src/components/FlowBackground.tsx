@@ -22,8 +22,6 @@ const signs = [
   { sign: '€', wave: 3, seconds: 64, start: 0.82 },
 ];
 
-const fewerSigns = signs.filter((_, i) => i % 2 === 0); // for working pages
-
 const STEPS = 24; // straight pieces of one trip: enough for the wave to look round
 
 /** The trip of a sign along its wave: it stands on the line (its bottom edge touches the wave) and stays upright. */
@@ -35,10 +33,8 @@ function trip(wave: SVGPathElement): Keyframe[] {
   });
 }
 
-/** quiet – for working pages: paler and fewer signs, so that it does not distract from tables and forms. */
-export function FlowBackground({ quiet = false }: { quiet?: boolean }) {
+export function FlowBackground() {
   const drawing = useRef<HTMLDivElement>(null);
-  const shown = quiet ? fewerSigns : signs;
 
   // Why not CSS offset-path: the browser would count every frame on the main thread, which took half of a slow phone's time.
   // A transform is moved by the graphics card, so the page itself does nothing.
@@ -47,7 +43,7 @@ export function FlowBackground({ quiet = false }: { quiet?: boolean }) {
     const paths = drawing.current.querySelectorAll('path');
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const elements = drawing.current.querySelectorAll('.flow-sign');
-    const trips = shown.flatMap(({ wave, seconds, start }, i) => {
+    const trips = signs.flatMap(({ wave, seconds, start }, i) => {
       const path = paths[wave];
       const element = elements[i];
       if (path === undefined || element === undefined) return [];
@@ -57,18 +53,18 @@ export function FlowBackground({ quiet = false }: { quiet?: boolean }) {
       return animation;
     });
     return () => trips.forEach((animation) => animation.cancel());
-  }, [shown]);
+  }, []);
 
   return (
     // Decoration only, so it is hidden from screen readers
-    <div className={quiet ? 'flow-bg is-quiet' : 'flow-bg'} aria-hidden="true">
+    <div className="flow-bg" aria-hidden="true">
       <div className="flow-drawing" ref={drawing}>
         <svg viewBox="0 0 980 240" focusable="false">
           {waves.map((d) => (
             <path key={d} className="flow-rail" d={d} />
           ))}
         </svg>
-        {shown.map(({ sign, wave, start }) => (
+        {signs.map(({ sign, wave, start }) => (
           <span key={`${wave} ${start}`} className="flow-sign">
             {sign}
           </span>

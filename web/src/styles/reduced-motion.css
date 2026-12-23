@@ -1,0 +1,9 @@
+/* The visitor asked for less motion: everything is switched off. !important, because it must win over every transition. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

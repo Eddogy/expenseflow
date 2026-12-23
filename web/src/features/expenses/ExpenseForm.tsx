@@ -21,7 +21,6 @@ import { toExpenseRequest, type ExpenseFormValues, type ExpenseRequest } from '.
 // The expense form. Its fields depend on each other: category → VAT rate, client entertainment →
 // participants, a till receipt over the limit → a warning. The checks are the same as on the server.
 
-
 // Fields that the server can return an error for (shown next to the field)
 const fieldNames = ['expenseDate', 'vendorId', 'projectId', 'category', 'amount', 'vatRate', 'vatAmount', 'documentType', 'description', 'participants', 'receiptNumber'] as const;
 
@@ -123,7 +122,7 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
   };
 
   return (
-    <section className="form-page">
+    <section className="sheet form-sheet">
       {/* noValidate: our own errors next to the fields, not the bubbles of the browser */}
       {/* With errors, scroll to the first one; otherwise it would stay off the screen */}
       <form noValidate onSubmit={handleSubmit(submit, () => scrollToFirstError())}>
@@ -132,40 +131,11 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
             {formErrors.join(' ')}
           </Notice>
         )}
-        <div className="form-section" role="group" aria-labelledby="sec-purchase">
-          <div className="form-section-head">
-            <h2 id="sec-purchase">{t('Purchase')}</h2>
-            <p>{t('When, where and for what the money was spent.')}</p>
-          </div>
+        {/* What is printed on the document, in the order it is usually read */}
+        <fieldset className="form-part">
+          <legend>{t('On the document')}</legend>
           <div className="form-grid">
-            <div className="field">
-              <Controller
-                name="expenseDate"
-                control={control}
-                rules={{
-                  validate: (value, values) => {
-                    const result = validateExpenseDate(value, today, originalDate, hireDate);
-                    if (result !== true) return result;
-                    // The date must be within the project's dates
-                    const project = projects.find((p) => String(p.id) === values.projectId);
-                    if (project && (value < project.startDate || (project.endDate !== null && value > project.endDate))) {
-                      return t('The date must be within the project period ({{startDate}} – {{endDate}}).', { startDate: project.startDate, endDate: project.endDate ?? '…' });
-                    }
-                    return true;
-                  },
-                }}
-                render={({ field }) => (
-                  <DateField label={t('Date')} required value={field.value} onChange={field.onChange} max={today} invalid={errors.expenseDate !== undefined} />
-                )}
-              />
-              {errors.expenseDate && (
-                <p className="field-error" role="alert">
-                  {errors.expenseDate.message}
-                </p>
-              )}
-            </div>
-
-            <div className="field">
+            <div className="field span-2">
               <Controller
                 name="vendorId"
                 control={control}
@@ -201,61 +171,31 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
 
             <div className="field">
               <Controller
-                name="projectId"
+                name="expenseDate"
                 control={control}
-                // A new project means checking the date again
-                rules={{ required: t('Choose a project.'), deps: ['expenseDate'] }}
+                rules={{
+                  validate: (value, values) => {
+                    const result = validateExpenseDate(value, today, originalDate, hireDate);
+                    if (result !== true) return result;
+                    // The date must be within the project's dates
+                    const project = projects.find((p) => String(p.id) === values.projectId);
+                    if (project && (value < project.startDate || (project.endDate !== null && value > project.endDate))) {
+                      return t('The date must be within the project period ({{startDate}} – {{endDate}}).', { startDate: project.startDate, endDate: project.endDate ?? '…' });
+                    }
+                    return true;
+                  },
+                }}
                 render={({ field }) => (
-                  <Combobox
-                    id="projectId"
-                    label={t('Project')}
-                    required
-                    allLabel={t('– choose –')}
-                    value={field.value}
-                    invalid={errors.projectId !== undefined}
-                    describedBy={errors.projectId ? 'projectId-error' : undefined}
-                    options={projects.map((pr) => ({ value: String(pr.id), label: `${pr.code} – ${pr.name}` }))}
-                    onChange={field.onChange}
-                  />
+                  <DateField label={t('Date')} required value={field.value} onChange={field.onChange} max={today} invalid={errors.expenseDate !== undefined} />
                 )}
               />
-              {errors.projectId && (
-                <p id="projectId-error" className="field-error" role="alert">
-                  {errors.projectId.message}
+              {errors.expenseDate && (
+                <p className="field-error" role="alert">
+                  {errors.expenseDate.message}
                 </p>
               )}
             </div>
 
-            <Field label={t('Category')} htmlFor="category" required error={errors.category?.message}>
-              {(a11y) => (
-                <select
-                  {...a11y}
-                  className="input"
-                  {...register('category', {
-                    required: t('Choose a category.'),
-                    deps: ['participants'],
-                    onChange: (event: { target: { value: string } }) => applyCategoryDefaults(event.target.value),
-                  })}
-                >
-                  <option value="">{t('– choose –')}</option>
-                  {categoryValues.map((value) => (
-                    <option key={value} value={value}>
-                      {categoryLabel(value)}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </Field>
-
-          </div>
-        </div>
-
-        <div className="form-section" role="group" aria-labelledby="sec-amount">
-          <div className="form-section-head">
-            <h2 id="sec-amount">{t('Amount and VAT')}</h2>
-            <p>{t('As written on the document.')}</p>
-          </div>
-          <div className="form-grid">
             <Field label={t('Amount incl. VAT, €')} htmlFor="amount" required error={errors.amount?.message} hint={t('E.g. 12.40')}>
               {(a11y) => (
                 <input
@@ -292,6 +232,23 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
                     </option>
                   ))}
                 </select>
+              )}
+            </Field>
+
+            <Field label={t('Document no.')} htmlFor="receiptNumber" required error={errors.receiptNumber?.message} hint={t('E.g. 190/098')}>
+              {(a11y) => (
+                <input
+                  {...a11y}
+                  className="input upper mono"
+                  autoComplete="off"
+                  spellCheck={false}
+                  autoCapitalize="characters" /* iPhone: capital letters without Shift */
+                  autoCorrect="off"
+                  {...register('receiptNumber', {
+                    validate: (value) =>
+                      RECEIPT_NUMBER.test(value.trim().toUpperCase()) || t('Document no.: 3–30 letters, digits, "-" or "/".'),
+                  })}
+                />
               )}
             </Field>
 
@@ -358,30 +315,59 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
               {t('A till receipt over {{limit}} is not enough for accounting. Ask the seller for an invoice.', { limit: formatMoney(cashReceiptLimit(category)) })}
             </Notice>
           )}
-        </div>
+        </fieldset>
 
-        <div className="form-section" role="group" aria-labelledby="sec-document">
-          <div className="form-section-head">
-            <h2 id="sec-document">{t('Document and description')}</h2>
-            <p>{t('Your manager and accounting check the expense against the number and the file.')}</p>
-          </div>
+        {/* What only the person who paid knows */}
+        <fieldset className="form-part">
+          <legend>{t('What it was for')}</legend>
           <div className="form-grid">
-            <Field label={t('Document no.')} htmlFor="receiptNumber" required error={errors.receiptNumber?.message} hint={t('E.g. 190/098')}>
+            <Field label={t('Category')} htmlFor="category" required error={errors.category?.message}>
               {(a11y) => (
-                <input
+                <select
                   {...a11y}
-                  className="input upper mono"
-                  autoComplete="off"
-                  spellCheck={false}
-                  autoCapitalize="characters" /* iPhone: capital letters without Shift */
-                  autoCorrect="off"
-                  {...register('receiptNumber', {
-                    validate: (value) =>
-                      RECEIPT_NUMBER.test(value.trim().toUpperCase()) || t('Document no.: 3–30 letters, digits, "-" or "/".'),
+                  className="input"
+                  {...register('category', {
+                    required: t('Choose a category.'),
+                    deps: ['participants'],
+                    onChange: (event: { target: { value: string } }) => applyCategoryDefaults(event.target.value),
                   })}
-                />
+                >
+                  <option value="">{t('– choose –')}</option>
+                  {categoryValues.map((value) => (
+                    <option key={value} value={value}>
+                      {categoryLabel(value)}
+                    </option>
+                  ))}
+                </select>
               )}
             </Field>
+
+            <div className="field">
+              <Controller
+                name="projectId"
+                control={control}
+                // A new project means checking the date again
+                rules={{ required: t('Choose a project.'), deps: ['expenseDate'] }}
+                render={({ field }) => (
+                  <Combobox
+                    id="projectId"
+                    label={t('Project')}
+                    required
+                    allLabel={t('– choose –')}
+                    value={field.value}
+                    invalid={errors.projectId !== undefined}
+                    describedBy={errors.projectId ? 'projectId-error' : undefined}
+                    options={projects.map((pr) => ({ value: String(pr.id), label: `${pr.code} – ${pr.name}` }))}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+              {errors.projectId && (
+                <p id="projectId-error" className="field-error" role="alert">
+                  {errors.projectId.message}
+                </p>
+              )}
+            </div>
 
             <div className="span-2">
               <Field label={t('Description')} htmlFor="description" required error={errors.description?.message} hint={t('For what and why, e.g. "Fuel for a trip to a client in Klaipėda"')}>
@@ -430,7 +416,7 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
           </div>
 
           {note}
-        </div>
+        </fieldset>
 
         <div className="form-actions">
           {/* "Cancel" leads to a fixed address, not "back" */}

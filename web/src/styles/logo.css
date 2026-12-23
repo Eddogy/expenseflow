@@ -1,6 +1,4 @@
-/* ============================================================================
-   LOGO (Logo)
-   ============================================================================ */
+/* The logo: a green tile with a receipt and the name. On the bar E turns into F from time to time and "Flow" lights up (Logo.tsx). */
 
 .logo {
   display: inline-flex;
@@ -9,35 +7,38 @@
 }
 
 .logo-mark {
+  flex-shrink: 0;
   width: 32px;
   height: 32px;
-  flex-shrink: 0;
 }
-
-/* The gradient of the tile and the colour of the receipt are in the section "Logo tile" below */
-.logo-text {
-  color: var(--text-strong);
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.logo-text b {
-  color: var(--primary);
-  font-weight: 700;
-}
-
-/* ============================================================================
-   LOGO TILE (Logo): a gradient, the receipt is always white
-   On the menu bar E turns into F and back about every 14 s, and "Flow" lights up for a moment (.is-lit, see Logo.tsx).
-   ============================================================================ */
 
 .logo-paper {
   fill: #fff;
 }
 
+.logo-text {
+  color: var(--text-strong);
+  font-size: 1.25rem;
+  font-weight: 760;
+  letter-spacing: -0.01em;
+}
+
+.logo-text b {
+  color: var(--primary);
+  font-weight: inherit;
+}
+
+/* On the green bar */
+:is(.app-header, .topbar, .public-bar, .auth-hero) .logo-text {
+  color: #fff;
+}
+
+:is(.app-header, .topbar, .public-bar, .auth-hero) .logo-text b {
+  color: var(--mint);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  /* transform-box: the bar shrinks from its own edge, not from the edge of the whole SVG */
+  /* transform-box: the bar shrinks from its own edge, not from the edge of the whole drawing */
   .logo-e-foot {
     transform-box: fill-box;
     transform-origin: left center;

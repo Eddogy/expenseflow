@@ -15,7 +15,7 @@ test("the accountant's expense is paid by the director, not by the accountant", 
   await accountant.getByRole('combobox', { name: 'Vendor' }).fill('Oktana');
   await accountant.getByRole('option', { name: 'Oktana, UAB' }).click();
   await accountant.getByRole('combobox', { name: 'Project' }).click();
-  await accountant.getByRole('option').nth(1).click(); // 0 is "– choose –"
+  await accountant.getByRole('listbox').getByRole('option').nth(1).click(); // 0 is "– choose –"
   await accountant.getByLabel('Category').selectOption({ label: 'Fuel' });
   await accountant.getByLabel('Amount incl. VAT, €').fill('33.30');
   await accountant.getByLabel('Document no.').fill('E2E-DIR-0001');
@@ -37,14 +37,15 @@ test("the accountant's expense is paid by the director, not by the accountant", 
   // 3. The accountant cannot pay it
   await accountant.goto('/payments');
   await expect(accountant.locator('tr', { hasText: `#${id}` }).getByText('Your own expense')).toBeVisible();
-  await expect(accountant.getByRole('button', { name: `Enter no. for expense #${id}`, exact: true })).toHaveCount(0);
+  await expect(accountant.getByLabel(`Select expense #${id}`, { exact: true })).toHaveCount(0);
 
   // 4. The director pays: the rule "who approved does not pay" does not apply to the director
   await director.goto('/');
   await director.getByRole('link', { name: /Payments/ }).first().click();
-  await director.getByRole('button', { name: `Enter no. for expense #${id}`, exact: true }).click();
+  await director.getByLabel(`Select expense #${id}`, { exact: true }).check();
+  await director.getByRole('button', { name: 'Paid another way? Enter the number' }).click(); // for example in cash
   await director.getByLabel(`Payment no. for expense #${id}`).fill('PAV-E2E-DIR-1');
-  await director.locator('form', { has: director.getByLabel(`Payment no. for expense #${id}`) }).getByRole('button', { name: 'Mark as paid' }).click();
+  await director.getByRole('button', { name: 'Mark as paid' }).click();
   await expect(director.getByLabel(`Payment no. for expense #${id}`)).toHaveCount(0);
   await accountant.goto(`/expenses/${id}`);
   await expect(accountant.getByText('Paid').first()).toBeVisible();

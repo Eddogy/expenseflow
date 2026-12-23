@@ -1,71 +1,110 @@
-/* Pages without the menu: sign-in, registration, new password, the privacy notice. */
+/* Pages without the menu: sign-in, registration, new password, the privacy notice, errors. */
 
 /* ============================================================================
-   SIGN-IN FRAME (AuthLayout): sign-in and registration, no menu.
-   A dark side with a receipt on the left, the form on the right; at ≤ 900 px only the form is left.
+   SIGN-IN (AuthLayout): the green desk with a stamped receipt on the left, the form on a white sheet on the right
    ============================================================================ */
 
 .auth-page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* minmax(0, …): long text does not stretch the column */
-  min-height: 100vh;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
   min-height: 100dvh; /* on a phone nothing jumps when the address bar disappears */
 }
 
-/* The same dark colour as the menu bar */
 .auth-hero {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  /* Gaps depend on the height of the screen, so a laptop needs no scrolling */
-  padding: clamp(1.5rem, 4vh, 3rem) clamp(2rem, 5vw, 4rem);
-  overflow: hidden; /* the tilted receipt stays inside the bar */
-  background: var(--nav-bg);
-  color: var(--nav-text);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(1.5rem, 7vh, 5rem);
+  padding: clamp(1.4rem, 4vh, 2.6rem) clamp(2rem, 5vw, 4.5rem) 0;
+  overflow: hidden; /* the receipt goes over the lower edge */
+  background: var(--desk);
+  color: var(--desk-text);
+}
+
+.auth-hero > :not(.flow-bg) {
+  position: relative;
+}
+
+/* The money floats behind the receipt and fades before it reaches the words */
+.auth-hero .flow-bg {
+  inset: 0;
+  -webkit-mask: linear-gradient(100deg, #0000 45%, #000 70%);
+  mask: linear-gradient(100deg, #0000 45%, #000 70%);
+}
+
+.auth-hero .flow-drawing {
+  top: 42%;
+}
+
+.auth-hero .logo-mark {
+  width: 38px;
+  height: 38px;
+}
+
+.auth-hero .logo-text {
+  font-size: 1.45rem;
 }
 
 .auth-hero h2 {
-  max-width: 16ch; /* the heading breaks into short lines */
-  margin: clamp(0.5rem, 4vh, 3rem) 0 0.8rem;
+  margin: 0;
   color: #fff;
-  /* The smaller of the width-based and height-based sizes: on a low screen the heading is not too tall */
-  font-size: clamp(1.7rem, min(1.2rem + 2vw, 5.4vh), 2.8rem);
-  line-height: 1.12;
+  font: 800 clamp(2.9rem, 5.9vw, 6.4rem) / 0.92 var(--display);
+  text-wrap: balance; /* two lines of the same length: the receipt and the money */
 }
 
 .auth-lead {
-  max-width: 46ch;
-  margin: 0;
-  color: var(--nav-muted);
-  font-size: 1.05rem;
+  max-width: 42%; /* the receipt lies to the right of it */
+  margin: 1.6rem 0 0;
+  font-size: 1.2rem;
 }
 
-/* The receipt (.paper in messages.css) stands at the bottom; its size follows the height of the screen, so the torn edge fits too */
+/* The receipt lies across the lower corner; the part with the stamp and the total stays in sight */
 .auth-receipt {
-  align-self: center;
-  margin-top: auto;
-  font-size: clamp(0.56rem, 1.45vh, 0.75rem);
+  position: absolute !important;
+  right: clamp(1rem, 4vw, 4rem);
+  bottom: -1.5rem;
+  width: 23em;
+  font-size: clamp(0.62rem, 1.55vh, 0.92rem);
+  transform: rotate(-4deg);
 }
 
-/* The right side: a card in the middle, a footer at the bottom */
+.auth-receipt .stamp {
+  position: absolute;
+  bottom: 21%;
+  left: 14%;
+  font-size: 2.9em;
+}
+
 .auth-side {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0 1rem;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  padding: 0 1.2rem;
 }
 
 .auth-card {
+  align-self: center;
   width: 100%;
-  max-width: 26rem;
-  margin-block: auto;
-  padding: clamp(1.25rem, 3.5vh, 2rem) 1.75rem;
+  max-width: 28rem;
+  margin-block: 2rem;
+  padding: 2.2rem clamp(1.2rem, 3vw, 2.2rem) 2.4rem;
+  border-top: 2px solid var(--rule);
+  background: var(--surface);
 }
 
-/* The logo in the card, only on a phone */
-.auth-brand {
-  display: none;
-  margin-bottom: 1.5rem;
+.auth-card h1 {
+  margin-bottom: 1.4rem;
+  font-size: 2.6rem;
+}
+
+.auth-card h1:has(+ .auth-intro) {
+  margin-bottom: 0.6rem;
+}
+
+.auth-card .button-wide {
+  min-height: 48px;
+  margin-top: 0.5rem;
+  font-size: 1.1rem;
 }
 
 .auth-intro {
@@ -73,145 +112,76 @@
   color: var(--muted);
 }
 
-/* The button is as wide as the form */
-.button-wide {
-  width: 100%;
-  margin-top: 0.4rem;
-}
-
 .auth-links {
-  margin: 1.4rem 0 0;
+  margin: 1.6rem 0 0;
   color: var(--muted);
-  font-size: 0.9rem;
   text-align: center;
 }
 
 .auth-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  justify-content: center;
+  gap: 0.4rem 1.1rem;
   padding: 1rem 0;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 0.94rem;
 }
 
-.auth-footer a {
-  color: var(--muted);
-}
-
-/* ≤ 900 px: only the form with the logo is left */
+/* On a phone the desk is only a strip with the slogan, and the form takes the rest */
 @media (max-width: 900px) {
   .auth-page {
-    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .auth-hero {
+    gap: 1.1rem;
+    padding: 1.1rem 1.2rem 1.3rem;
+  }
+
+  .auth-hero h2 {
+    font-size: clamp(2.1rem, 10vw, 3.4rem);
+  }
+
+  .auth-hero :is(.auth-lead, .auth-receipt, .flow-bg) {
     display: none;
   }
 
-  .auth-brand {
-    display: block;
+  .auth-side {
+    padding: 0;
   }
 
   .auth-card {
-    margin-block: 6vh auto; /* on a phone it is closer to the top, so the keyboard does not cover the fields */
+    align-self: start;
+    max-width: 34rem;
+    margin: 0;
+    padding-top: 1.7rem;
+    border-top: 0;
+  }
+
+  .auth-footer {
+    padding-inline: 1rem;
   }
 }
 
-/* ============================================================================
-   PRIVACY NOTICE (PrivacyPage)
-   ============================================================================ */
-
-.privacy-short {
-  max-width: 44rem;
-}
-
-.privacy-short > h2:first-child {
-  margin-top: 0;
-}
-
-/* What the website leaves in the browser: name, purpose, how long. A list, not a table: on a phone it needs no sideways scrolling */
-.prose .cookie-list {
-  padding: 0;
-  list-style: none;
-}
-
-.cookie-list li {
-  display: grid;
-  gap: 0.15rem;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--border);
-}
-
-.cookie-list code {
-  color: var(--text);
-  font-size: 0.85rem;
-  overflow-wrap: anywhere;
-}
-
-.cookie-list small {
-  color: var(--muted);
-}
-
-/* ============================================================================
-   SIGN-IN AND REGISTRATION: background flow, a form without a card, the animation of the receipt and stamp
-   ============================================================================ */
-
-.auth-hero {
-  position: relative; /* the flow is drawn inside this side */
-}
-
-/* The flow covers the whole dark side */
-.auth-hero .flow-bg {
-  inset: 0;
-  right: 0;
-  width: 100%;
-  height: 100%;
-  -webkit-mask: linear-gradient(90deg, transparent, #000 50%);
-  mask: linear-gradient(90deg, transparent, #000 50%);
-}
-
-/* The waves flow under the text, behind the receipt */
-.auth-hero .flow-drawing {
-  top: 46%;
-}
-
-/* Text and the receipt are above the flow */
-.auth-hero > :not(.flow-bg) {
-  position: relative;
-  z-index: 1;
-}
-
-/* The form is right on the background, its fields are white */
-.auth-card {
-  background: none;
-  border: none;
-  box-shadow: none;
-}
-
-.auth-card .input {
-  background-color: var(--input-bg);
-}
-
+/* The receipt is put on the desk, and then it is stamped */
 @media (prefers-reduced-motion: no-preference) {
-  .paper {
-    animation: receipt-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  .auth-receipt {
+    animation: receipt-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
-  /* The stamp "falls" onto the receipt with a small bounce */
-  .paper-stamp {
-    animation: stamp-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 0.55s both;
-  }
-
-  .auth-card {
-    animation: field-in 0.4s ease-out both;
+  .auth-receipt .stamp,
+  .error-slip .stamp,
+  .pay-stamp {
+    animation: stamp-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 0.45s backwards;
   }
 }
 
 @keyframes receipt-in {
   from {
-    opacity: 0;
-    transform: translateY(40px) rotate(-9deg);
+    transform: translateY(70%) rotate(3deg);
   }
 }
 
@@ -222,26 +192,182 @@
   }
 }
 
-/* On the large dark side the lines are brighter */
-.auth-hero .flow-rail {
-  stroke: rgb(61 220 151 / 14%);
+/* ============================================================================
+   ERRORS: what happened on the left, on the right a receipt with nothing to pay
+   ============================================================================ */
+
+.error-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 2.5rem clamp(2rem, 9vw, 9rem);
 }
 
-/* The gap after "Sign in" */
-.auth-card h1 {
-  font-size: 1.7rem;
-  margin-bottom: 1.3rem;
+.error-text {
+  flex: 0 1 30rem;
+  font-size: 1.15rem;
+}
+
+.error-text p {
+  margin: 0 0 1rem;
+}
+
+.error-text .button {
+  margin-top: 0.7rem;
+}
+
+.error-text h1 {
+  margin-bottom: 1.2rem;
+}
+
+.error-slip {
+  width: 21rem;
+  max-width: 100%;
+  margin: -1rem 0 2rem;
+  padding-bottom: 6.5rem; /* the place of the stamp */
+  font-size: 0.95rem;
+  transform: rotate(2.5deg);
+}
+
+.error-slip .stamp {
+  --ink: var(--st-rejected);
+
+  position: absolute;
+  right: 1.6rem;
+  bottom: 1.9rem;
+  font-size: 2.6rem;
+}
+
+/* An error of the whole app: the page has no menu */
+.error-page {
+  padding-top: 2rem;
+}
+
+.error-page .logo {
+  margin-bottom: clamp(2rem, 9vh, 6rem);
+}
+
+.error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.error-details {
+  margin-top: 2rem;
+  color: var(--muted);
+}
+
+.error-details pre {
+  padding: 1rem;
+  overflow-x: auto;
+  background: var(--surface);
+  font: 0.86rem/1.5 var(--mono);
 }
 
 /* ============================================================================
-   PUBLIC PAGES (the privacy notice)
+   THE PRIVACY NOTICE: the questions on the left, the answers on the right
    ============================================================================ */
 
-.public-bar .public-back {
-  color: var(--nav-text);
+.public-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: var(--bar-h);
+  padding: 0.4rem var(--gutter);
+  background: var(--desk-deep);
+  color: var(--desk-text);
 }
 
-.public-bar .public-back:hover:not(:disabled) {
-  background: rgb(255 255 255 / 8%);
+.public-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.public-back {
   color: #fff;
+}
+
+.public-back:hover:not(:disabled) {
+  --key: rgb(255 255 255 / 12%);
+
+  color: #fff;
+}
+
+.privacy {
+  max-width: 68rem;
+}
+
+.privacy p {
+  max-width: 68ch;
+  margin: 0;
+}
+
+.privacy h2 {
+  font-size: 1.55rem;
+}
+
+@media (min-width: 860px) {
+  .privacy {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    gap: 0.6rem 2.5rem;
+  }
+
+  .privacy > h2 {
+    grid-column: 1;
+    margin: 0;
+  }
+
+  .privacy > :not(h2) {
+    grid-column: 2;
+  }
+
+  .privacy > h2:not(:first-child),
+  .privacy > h2:not(:first-child) + p {
+    margin-top: 1.3rem;
+  }
+}
+
+.cookie-list {
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cookie-list li {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.7rem 0;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.cookie-list code {
+  color: var(--text-strong);
+  font: 500 0.9rem/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.cookie-list small {
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+@media (max-width: 640px) {
+  .public-bar {
+    padding-inline: 1rem;
+  }
+
+  /* The name of the app is enough on a narrow bar, the arrow says the rest */
+  .public-back {
+    padding-inline: 0.5rem;
+    font-size: 0;
+  }
+
+  .public-back .icon {
+    width: 22px;
+    height: 22px;
+  }
 }

@@ -307,7 +307,7 @@ public class PaymentTests
     }
 
     [Fact]
-    public async Task PayBatch_StaleRowVersion_IsReportedAsConflict() // R17
+    public async Task PayBatch_StaleRowVersion_IsReportedAsConflict()
     {
         using var world = new TestWorld();
         var expense = Approved(world);

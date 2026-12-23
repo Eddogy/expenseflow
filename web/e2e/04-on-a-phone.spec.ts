@@ -5,7 +5,7 @@ test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
 
 test('on a phone the home page and "My expenses" fit without scrolling sideways', async ({ page }) => {
   await login(page, people.employee);
-  await expect(page.getByRole('heading', { name: /^Hello/ })).toBeVisible(); // the user menu is hidden on a phone
+  await expect(page.getByText(/^Hello, Paulius/)).toBeVisible(); // the user menu is hidden on a phone
   await shot(page, '30_phone_home');
 
   await page.goto('/expenses');
@@ -23,7 +23,7 @@ test('on a phone the home page and "My expenses" fit without scrolling sideways'
 test('on a phone the bell panel opens and closes with a tap outside', async ({ page }) => {
   // Our own code opens it, because iOS 16 and older have no HTML popover.
   await login(page, people.employee);
-  await expect(page.getByRole('heading', { name: /^Hello/ })).toBeVisible();
+  await expect(page.getByText(/^Hello, Paulius/)).toBeVisible();
   const panel = page.locator('.topbar .bell-panel');
   await expect(panel).toBeHidden();
 
@@ -34,16 +34,26 @@ test('on a phone the bell panel opens and closes with a tap outside', async ({ p
   await expect(panel).toBeHidden();
 });
 
-test('on a phone the payment form fits without scrolling sideways', async ({ page }) => {
-  // On a phone the table turns into cards, so the field and the button have to fit.
+test('on a phone the payment bar and the payment form fit without scrolling sideways', async ({ page }) => {
   await login(page, people.accountant);
-  await expect(page.getByRole('heading', { name: /^Hello/ })).toBeVisible(); // wait until the sign-in is over
+  await expect(page.getByText(/^Hello, Gabija/)).toBeVisible(); // wait until the sign-in is over
   await page.goto('/payments');
   await expect(page.getByRole('heading', { name: 'Payments' })).toBeVisible();
-  await page.getByRole('button', { name: /^Enter no\./ }).first().click();
-  const button = page.getByRole('button', { name: 'Mark as paid' }).first();
-  await expect(button).toBeVisible();
-  const box = await button.boundingBox();
-  expect(box).not.toBeNull();
-  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(390); // width of the screen
+  const fits = async (name: RegExp) => {
+    const box = await page.getByRole('button', { name }).boundingBox();
+    expect(box).not.toBeNull();
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(390); // width of the screen
+  };
+
+  // A ticked expense: the button is in the bar at the bottom
+  const tick = page.getByLabel(/^Select expense #/).first();
+  const id = /#(\d+)/.exec((await tick.getAttribute('aria-label')) ?? '')?.[1] ?? '';
+  await tick.check();
+  await fits(/^Pay €/);
+
+  // A payment made another way is entered on the page of the expense
+  await page.goto(`/expenses/${id}`);
+  await page.getByRole('button', { name: 'Paid another way? Enter the number' }).click();
+  await expect(page.getByLabel(`Payment no. for expense #${id}`)).toBeFocused();
+  await fits(/^Mark as paid$/);
 });

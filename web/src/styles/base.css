@@ -1,8 +1,4 @@
-/* Basics that every page uses: focus, scrollbars, the card, helpers, touch screens. */
-
-/* ============================================================================
-   BASICS
-   ============================================================================ */
+/* Basics that every page uses: text, headings, focus, small helpers, touch screens. */
 
 *,
 *::before,
@@ -11,49 +7,60 @@
 }
 
 html {
-  /* The browser does not change the text size when the phone is turned */
-  -webkit-text-size-adjust: 100%;
-  /* A focused element must not end up under a sticky bar (WCAG 2.4.11) */
-  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%; /* the text does not grow when a phone is turned */
+  scroll-padding-top: calc(var(--bar-h) + 1rem); /* a focused element never hides under the bar (WCAG 2.4.11) */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 body {
   margin: 0;
-  font-family: var(--font);
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--text);
   background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums; /* digits of equal width, so amounts line up without a monospaced font */
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
 
+/* Selected text and the text cursor are green too, not the blue of the browser */
+::selection {
+  background: var(--mint);
+  color: var(--on-mint);
+}
+
+input,
+textarea {
+  caret-color: var(--primary);
+}
+
+/* Headings are narrow and heavy, like the name of a shop on a receipt */
 h1,
-h2,
-h3 {
-  margin: 0 0 0.5rem;
+h2 {
+  margin: 0;
   color: var(--text-strong);
-  line-height: 1.2;
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 0.98;
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-size: clamp(2.5rem, 1.9rem + 2.4vw, 3.5rem);
 }
 
 h2 {
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 2rem;
 }
 
 h3 {
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-.panel h2 {
-  margin-top: 0;
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
 p {
@@ -62,6 +69,8 @@ p {
 
 a {
   color: var(--link);
+  font-weight: 600;
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
@@ -71,51 +80,58 @@ a:hover {
 
 /* The focus ring is shown only when the keyboard is used */
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
-/* ============================================================================
-   HELPERS
-   ============================================================================ */
+/* ---- Helpers ---- */
 
 .muted {
   color: var(--muted);
 }
 
-/* An icon takes the size and colour of the text next to it (currentColor) */
+.strong {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.text-danger {
+  color: var(--danger); /* there is always a word next to it, not only a colour */
+  font-weight: 600;
+}
+
+/* A second line in the same cell */
+.block,
+.cell-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+/* Codes and account numbers are never broken, so they are easy to compare */
+.mono,
+.iban {
+  white-space: nowrap;
+}
+
+.upper {
+  text-transform: uppercase;
+}
+
+.upper::placeholder {
+  text-transform: none;
+}
+
+/* An icon takes the size and colour of the text next to it */
 .icon {
-  width: 1.15em;
-  height: 1.15em;
   flex-shrink: 0;
-}
-
-/* ============================================================================
-   SURFACES – the card
-   ============================================================================ */
-
-.panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-}
-
-/* Padding is separate, because a card can go without it (e.g. with a table up to its edges) */
-.panel-body {
-  padding: 1.3rem 1.45rem;
-}
-
-/* ============================================================================
-   PAGING (Pagination), SMALL BUTTON, HELPERS
-   ============================================================================ */
-
-/* Items in a row; what does not fit goes to the next one */
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
+  width: 1.2em;
+  height: 1.2em;
 }
 
 /* Only for screen readers; display: none would hide it from them too */
@@ -123,26 +139,40 @@ a:hover {
   position: absolute;
   width: 1px;
   height: 1px;
-  padding: 0;
   margin: -1px;
+  padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
-  white-space: nowrap;
   border: 0;
+  white-space: nowrap;
 }
 
-/* ============================================================================
-   TOUCH SCREENS
-   iOS zooms the page when a field has a font below 16 px, so fields have 16 px.
-   ============================================================================ */
+/* Things in a row; what does not fit goes to the next one */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.stack {
+  display: grid;
+  gap: 1.1rem;
+}
+
+/* A plain white sheet */
+.panel {
+  background: var(--surface);
+}
+
+/* ---- Touch screens: iOS zooms the page when a field has a font below 16 px ---- */
 
 @media (pointer: coarse) {
-  /* !important, because some fields have a smaller font; 16 px matters more here */
   .input {
-    font-size: 16px !important;
+    font-size: 16px !important; /* wins over the smaller fields of filters and paging */
   }
 
-  /* manipulation: a double tap does not zoom and a press does not wait 0.3 s (iOS) */
+  /* A double tap does not zoom and a press does not wait 0.3 s */
   a,
   button,
   input,
@@ -151,28 +181,5 @@ a:hover {
   summary,
   label {
     touch-action: manipulation;
-  }
-}
-
-/* Long words (emails, IBAN) do not widen the page */
-.app-main,
-.content {
-  min-width: 0;
-}
-
-/* On a phone the page does not scroll sideways (tables scroll in their boxes) */
-@media (max-width: 1180px) {
-  html,
-  body {
-    overflow-x: clip;
-  }
-
-  /* With the menu open the page behind it does not scroll (iOS) */
-  html:has(.nav-open) {
-    overflow: hidden;
-  }
-
-  .backdrop {
-    touch-action: none;
   }
 }

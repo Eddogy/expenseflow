@@ -20,7 +20,6 @@ export function PasswordInput({ className = 'input', ...rest }: Props) {
         // aria-pressed: a screen reader says whether the password is visible now
         aria-pressed={visible}
         aria-label={visible ? t('Hide password') : t('Show password')}
-        title={visible ? t('Hide password') : t('Show password')}
       >
         <Icon name={visible ? 'eyeOff' : 'eye'} />
       </button>

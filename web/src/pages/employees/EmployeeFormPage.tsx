@@ -1,16 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { Controller, useForm, type SubmitHandler } from 'react-hook-form';
+import { Controller, useForm, useWatch, type SubmitHandler } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client.ts';
 import { ApiError, applyFieldErrors, errorMessage } from '../../api/errors.ts';
 import { adminUsersQuery, employeesQuery, projectsQuery } from '../../api/queries.ts';
 import type { AdminUser, Employee, EmployeeRequest, Project } from '../../api/types.ts';
+import { BackLink } from '../../components/BackLink.tsx';
 import { DateField } from '../../components/DateField.tsx';
 import { Field } from '../../components/Field.tsx';
 import { ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
+import { PayeePreview } from '../../features/catalog/Previews.tsx';
 import { todayLt } from '../../lib/dates.ts';
 import { scrollToFirstError } from '../../lib/scrollToError.ts';
 import { parseId } from '../../lib/params.ts';
@@ -114,6 +116,7 @@ function EmployeeForm({ employee, employees, projects, accounts }: EmployeeFormP
     mode: 'onSubmit', reValidateMode: 'onChange',
   });
 
+  const [firstName, lastName, iban] = useWatch({ control, name: ['firstName', 'lastName', 'iban'] });
   const backTo = employee ? `/employees/${employee.id}` : '/employees';
 
   // useMutation sends the data to the server: creating (POST) or changing (PUT)
@@ -154,198 +157,199 @@ function EmployeeForm({ employee, employees, projects, accounts }: EmployeeFormP
   // The same rule for the name and the surname
   const nameRule = (what: string) => (v: string) => (v.trim().length >= 2 && v.trim().length <= 50) || t('{{what}}: 2 to 50 characters.', { what });
 
+
   return (
     <>
-      <Link to={backTo} className="back-link">
-        <span aria-hidden="true">←</span> {employee ? `${employee.firstName} ${employee.lastName}` : t('All employees')}
-      </Link>
+      <BackLink to={backTo}>{employee ? `${employee.firstName} ${employee.lastName}` : t('All employees')}</BackLink>
       <PageHeader title={employee ? t('Edit employee') : t('New employee')} subtitle={t('Fields marked * are required.')} />
 
-      {/* The form is the page itself and not a separate card (form-page); narrow, because there are few fields */}
-      <section className="form-page narrow">
-        <form noValidate onSubmit={handleSubmit(submit)}>
-          {formErrors.length > 0 && (
-            <Notice kind="danger" title={t('Could not save')}>
-              {formErrors.join(' ')}
-            </Notice>
-          )}
-          <div className="form-grid">
-            <Field label={t('First name')} htmlFor="firstName" required error={errors.firstName?.message}>
-              {(a11y) => <input {...a11y} className="input" autoComplete="off" {...register('firstName', { validate: nameRule(t('First name')) })} />}
-            </Field>
-            <Field label={t('Last name')} htmlFor="lastName" required error={errors.lastName?.message}>
-              {(a11y) => <input {...a11y} className="input" autoComplete="off" {...register('lastName', { validate: nameRule(t('Last name')) })} />}
-            </Field>
-          </div>
-
-          <Field
-            label={t('Email')}
-            htmlFor="email"
-            required
-            error={errors.email?.message}
-            hint={
-              emailLocked
-                ? t('This employee already has an account, so the email cannot be changed (the account is linked by it)')
-                : t("Work address @{{workEmailDomain}}: the employee's account will be linked to this record by it", { workEmailDomain: WORK_EMAIL_DOMAIN })
-            }
-          >
-            {(a11y) => (
-              <input
-                {...a11y}
-                className="input"
-                type="email"
-                autoComplete="off"
-                readOnly={emailLocked}
-                {...register('email', {
-                  validate: (v) => {
-                    if (emailLocked) return true; // the value is not changing, so there is nothing to check
-                    const email = v.trim();
-                    if (email === '') return t('Enter your email.');
-                    if (!WORK_EMAIL.test(email)) return t('The email must end with @{{workEmailDomain}}.', { workEmailDomain: WORK_EMAIL_DOMAIN });
-                    // The server checks whether the email is already used and shows the error next to this field
-                    return true;
-                  },
-                })}
-              />
+      <div className="form-cols">
+        <section className="form-page">
+          <form noValidate onSubmit={handleSubmit(submit)}>
+            {formErrors.length > 0 && (
+              <Notice kind="danger" title={t('Could not save')}>
+                {formErrors.join(' ')}
+              </Notice>
             )}
-          </Field>
+            <div className="form-grid">
+              <Field label={t('First name')} htmlFor="firstName" required error={errors.firstName?.message}>
+                {(a11y) => <input {...a11y} className="input" autoComplete="off" {...register('firstName', { validate: nameRule(t('First name')) })} />}
+              </Field>
+              <Field label={t('Last name')} htmlFor="lastName" required error={errors.lastName?.message}>
+                {(a11y) => <input {...a11y} className="input" autoComplete="off" {...register('lastName', { validate: nameRule(t('Last name')) })} />}
+              </Field>
+            </div>
 
-          <Field label={t('Phone')} htmlFor="phone" required error={errors.phone?.message} hint={t('International format: +370 and 8 digits, e.g. +37061234567')}>
-            {(a11y) => (
-              <input
-                {...a11y}
-                className="input mono"
-                type="tel"
-                autoComplete="off"
-                {...register('phone', {
-                  validate: (v) => v.trim() !== '' ? PHONE.test(v.replaceAll(' ', '')) || t('Phone: +370 and 8 digits.') : t('Enter the phone number.'),
-                })}
-              />
-            )}
-          </Field>
-
-          <div className="form-grid">
-            <Field label={t('Position')} htmlFor="position" required error={errors.position?.message}>
+            <Field
+              label={t('Email')}
+              htmlFor="email"
+              required
+              error={errors.email?.message}
+              hint={
+                emailLocked
+                  ? t('This employee already has an account, so the email cannot be changed (the account is linked by it)')
+                  : t("Work address @{{workEmailDomain}}: the employee's account will be linked to this record by it", { workEmailDomain: WORK_EMAIL_DOMAIN })
+              }
+            >
               {(a11y) => (
                 <input
                   {...a11y}
                   className="input"
+                  type="email"
                   autoComplete="off"
-                  {...register('position', { validate: (v) => (v.trim().length >= 2 && v.trim().length <= 60) || t('The position must be 2 to 60 characters long.') })}
+                  readOnly={emailLocked}
+                  {...register('email', {
+                    validate: (v) => {
+                      if (emailLocked) return true; // the value is not changing, so there is nothing to check
+                      const email = v.trim();
+                      if (email === '') return t('Enter your email.');
+                      if (!WORK_EMAIL.test(email)) return t('The email must end with @{{workEmailDomain}}.', { workEmailDomain: WORK_EMAIL_DOMAIN });
+                      // The server checks whether the email is already used and shows the error next to this field
+                      return true;
+                    },
+                  })}
                 />
               )}
             </Field>
-            <Field label={t('Department')} htmlFor="department" required error={errors.department?.message}>
+
+            <Field label={t('Phone')} htmlFor="phone" required error={errors.phone?.message} hint={t('International format: +370 and 8 digits, e.g. +37061234567')}>
               {(a11y) => (
-                <>
-                  {/* datalist: the browser suggests the existing departments but lets the user type a new one */}
+                <input
+                  {...a11y}
+                  className="input mono"
+                  type="tel"
+                  autoComplete="off"
+                  {...register('phone', {
+                    validate: (v) => v.trim() !== '' ? PHONE.test(v.replaceAll(' ', '')) || t('Phone: +370 and 8 digits.') : t('Enter the phone number.'),
+                  })}
+                />
+              )}
+            </Field>
+
+            <div className="form-grid">
+              <Field label={t('Position')} htmlFor="position" required error={errors.position?.message}>
+                {(a11y) => (
                   <input
                     {...a11y}
                     className="input"
-                    list="department-options"
                     autoComplete="off"
-                    {...register('department', { validate: (v) => (v.trim().length >= 2 && v.trim().length <= 60) || t('The department must be 2 to 60 characters long.') })}
+                    {...register('position', { validate: (v) => (v.trim().length >= 2 && v.trim().length <= 60) || t('The position must be 2 to 60 characters long.') })}
                   />
-                  <datalist id="department-options">
-                    {departments.map((d) => (
-                      <option key={d} value={d}>
-                        {d}
-                      </option>
-                    ))}
-                  </datalist>
-                </>
-              )}
-            </Field>
-          </div>
-
-          <Field
-            label="IBAN"
-            htmlFor="iban"
-            required
-            error={errors.iban?.message}
-            hint={employee ? t('Bank account for reimbursements. Changes are recorded in the audit log.') : t('Bank account for reimbursements: LT and 18 digits')}
-          >
-            {(a11y) => (
-              <input
-                {...a11y}
-                className="input upper mono"
-                autoComplete="off"
-                spellCheck={false}
-                autoCapitalize="characters" /* iPhone: capital letters without Shift */
-                autoCorrect="off"
-                {...register('iban', {
-                  // Spaces are ignored: people write an IBAN in groups of 4 (LT83 8139 …)
-                  // Check digits: the mistake is noticed here and not when the bank refuses the transfer
-                  validate: (v) => {
-                    const iban = v.replaceAll(' ', '').toUpperCase();
-                    if (v.trim() === '') return t('Enter the IBAN.');
-                    if (!IBAN.test(iban)) return t('IBAN: LT and 18 digits.');
-                    return hasValidIbanChecksum(iban) || t('This IBAN is not valid: the check digits do not match. Check that it was copied correctly.');
-                  },
-                })}
-              />
-            )}
-          </Field>
-
-          <div className="form-grid">
-            <div className="field">
-              <Controller
-                name="hireDate"
-                control={control}
-                rules={{
-                  validate: (v) => (v === '' ? t('Enter the hire date (yyyy-mm-dd).') : v <= today || t('The hire date cannot be in the future.')),
-                }}
-                render={({ field }) => <DateField label={t('Hired')} required value={field.value} onChange={field.onChange} max={today} invalid={errors.hireDate !== undefined} />}
-              />
-              {errors.hireDate && (
-                <p className="field-error" role="alert">
-                  {errors.hireDate.message}
-                </p>
-              )}
+                )}
+              </Field>
+              <Field label={t('Department')} htmlFor="department" required error={errors.department?.message}>
+                {(a11y) => (
+                  <>
+                    {/* datalist: the browser suggests the existing departments but lets the user type a new one */}
+                    <input
+                      {...a11y}
+                      className="input"
+                      list="department-options"
+                      autoComplete="off"
+                      {...register('department', { validate: (v) => (v.trim().length >= 2 && v.trim().length <= 60) || t('The department must be 2 to 60 characters long.') })}
+                    />
+                    <datalist id="department-options">
+                      {departments.map((d) => (
+                        <option key={d} value={d}>
+                          {d}
+                        </option>
+                      ))}
+                    </datalist>
+                  </>
+                )}
+              </Field>
             </div>
 
-            <Field label={t('Manager')} htmlFor="managerId" error={errors.managerId?.message} hint={t('Approves this employee\'s expenses. Someone missing? The manager right is given on the "Accounts" page.')}>
+            <Field
+              label="IBAN"
+              htmlFor="iban"
+              required
+              error={errors.iban?.message}
+              hint={employee ? t('Bank account for reimbursements. Changes are recorded in the audit log.') : t('Bank account for reimbursements: LT and 18 digits')}
+            >
               {(a11y) => (
-                <select {...a11y} className="input" {...register('managerId')}>
-                  <option value="">{t('No manager')}</option>
-                  {managerOptions.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.firstName} {m.lastName} – {m.position}
-                    </option>
-                  ))}
-                </select>
+                <input
+                  {...a11y}
+                  className="input upper mono"
+                  autoComplete="off"
+                  spellCheck={false}
+                  autoCapitalize="characters" /* iPhone: capital letters without Shift */
+                  autoCorrect="off"
+                  {...register('iban', {
+                    // Spaces are ignored: people write an IBAN in groups of 4 (LT83 8139 …)
+                    // Check digits: the mistake is noticed here and not when the bank refuses the transfer
+                    validate: (v) => {
+                      const iban = v.replaceAll(' ', '').toUpperCase();
+                      if (v.trim() === '') return t('Enter the IBAN.');
+                      if (!IBAN.test(iban)) return t('IBAN: LT and 18 digits.');
+                      return hasValidIbanChecksum(iban) || t('This IBAN is not valid: the check digits do not match. Check that it was copied correctly.');
+                    },
+                  })}
+                />
               )}
             </Field>
-          </div>
 
-          {/* An inactive employee can neither sign in nor submit expenses */}
-          <label className="checkbox">
-            <input
-              type="checkbox"
-              {...register('isActive', {
-                validate: (active) =>
-                  active ||
-                  (activeSubordinates === 0 && activeProjects === 0) ||
-                  t('Cannot be deactivated: this person is a manager (active team members: {{activeSubordinates}}, projects: {{activeProjects}}). First assign another manager.', { activeSubordinates, activeProjects }),
-              })}
-            /> {t('Active (can sign in and submit expenses)')}
-          </label>
-          {errors.isActive && (
-            <p className="field-error" role="alert">
-              {errors.isActive.message}
-            </p>
-          )}
+            <div className="form-grid">
+              <div className="field">
+                <Controller
+                  name="hireDate"
+                  control={control}
+                  rules={{
+                    validate: (v) => (v === '' ? t('Enter the hire date (yyyy-mm-dd).') : v <= today || t('The hire date cannot be in the future.')),
+                  }}
+                  render={({ field }) => <DateField label={t('Hired')} required value={field.value} onChange={field.onChange} max={today} invalid={errors.hireDate !== undefined} />}
+                />
+                {errors.hireDate && (
+                  <p className="field-error" role="alert">
+                    {errors.hireDate.message}
+                  </p>
+                )}
+              </div>
 
-          <div className="form-actions">
-            <Link to={backTo} className="button button-quiet">
-              {t('Cancel')}
-            </Link>
-            <button type="submit" className="button button-main" disabled={save.isPending}>
-              {save.isPending ? t('Saving…') : t('Save')}
-            </button>
-          </div>
-        </form>
-      </section>
+              <Field label={t('Manager')} htmlFor="managerId" error={errors.managerId?.message} hint={t('Approves this employee\'s expenses. Someone missing? The manager right is given on the "Accounts" page.')}>
+                {(a11y) => (
+                  <select {...a11y} className="input" {...register('managerId')}>
+                    <option value="">{t('No manager')}</option>
+                    {managerOptions.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.firstName} {m.lastName} – {m.position}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+            </div>
+
+            {/* An inactive employee can neither sign in nor submit expenses */}
+            <label className="checkbox">
+              <input
+                type="checkbox"
+                {...register('isActive', {
+                  validate: (active) =>
+                    active ||
+                    (activeSubordinates === 0 && activeProjects === 0) ||
+                    t('Cannot be deactivated: this person is a manager (active team members: {{activeSubordinates}}, projects: {{activeProjects}}). First assign another manager.', { activeSubordinates, activeProjects }),
+                })}
+              /> {t('Active (can sign in and submit expenses)')}
+            </label>
+            {errors.isActive && (
+              <p className="field-error" role="alert">
+                {errors.isActive.message}
+              </p>
+            )}
+
+            <div className="form-actions">
+              <Link to={backTo} className="button button-quiet">
+                {t('Cancel')}
+              </Link>
+              <button type="submit" className="button button-main" disabled={save.isPending}>
+                {save.isPending ? t('Saving…') : t('Save')}
+              </button>
+            </div>
+          </form>
+        </section>
+        <PayeePreview firstName={firstName} lastName={lastName} iban={iban} />
+      </div>
     </>
   );
 }

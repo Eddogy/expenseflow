@@ -3,6 +3,7 @@
 @import './fonts.css';
 @import './theme.css';
 @import './base.css';
+@import './paper.css';
 @import './logo.css';
 @import './buttons.css';
 @import './layout.css';
@@ -17,5 +18,5 @@
 @import './reports.css';
 @import './records.css';
 @import './public.css';
-@import './responsive.css';
+@import './reduced-motion.css';
 @import './print.css';

@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { Icon } from './Icon.tsx';
 import { pageItems, pageRange, pageSizeOptions } from '../lib/pagination.ts';
 
-// Paging: « ‹ 1 … 9 10 11 … 20 › » and the choice of page size.
+// Paging: the first and last page, one step back or forward, the numbers, and the choice of page size.
 interface PaginationProps {
   page: number;
   pageSize: number;
@@ -44,10 +45,10 @@ export function Pagination({ page, pageSize, total, onPage, onPageSize, defaultP
           {current > 1 && (
             <>
               <button type="button" className="pager-btn" aria-label={t('First page')} onClick={() => onPage(1)}>
-                «
+                <Icon name="chevronsLeft" />
               </button>
               <button type="button" className="pager-btn" aria-label={t('Previous page')} onClick={() => onPage(current - 1)}>
-                <span aria-hidden="true">‹</span>
+                <Icon name="chevronLeft" />
                 <span className="pager-word">{t('Previous')}</span>
               </button>
             </>
@@ -80,10 +81,10 @@ export function Pagination({ page, pageSize, total, onPage, onPageSize, defaultP
             <>
               <button type="button" className="pager-btn" aria-label={t('Next page')} onClick={() => onPage(current + 1)}>
                 <span className="pager-word">{t('Next')}</span>
-                <span aria-hidden="true">›</span>
+                <Icon name="chevronRight" />
               </button>
               <button type="button" className="pager-btn" aria-label={t('Last page')} onClick={() => onPage(lastPage)}>
-                »
+                <Icon name="chevronsRight" />
               </button>
             </>
           )}

@@ -82,7 +82,7 @@ export function Combobox({ label, value, onChange, options, allLabel, id, requir
         if (!(event.relatedTarget instanceof Node && wrapRef.current?.contains(event.relatedTarget))) setOpen(false);
       }}
     >
-      <label className={required || id ? 'field-label combo-label' : undefined}>
+      <label className={required || id ? 'field-label' : undefined}>
         <span>
           {label}
           {/* aria-required tells a screen reader that the field is required */}

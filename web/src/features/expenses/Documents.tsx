@@ -25,7 +25,12 @@ export function Documents({ receipts, canOpen, onDelete }: DocumentsProps) {
   const shown = receipts.find((r) => r.id === shownId) ?? receipts[0];
 
   if (shown === undefined) {
-    return <p className="expense-doc-missing">{t('There is no file yet, and without one the manager cannot approve the expense. A receipt, an invoice or a screenshot of the bank transaction will do.')}</p>;
+    return (
+      <p className="doc-missing">
+        <strong>{t('No document yet')}</strong>
+        <span>{t('Without one the manager cannot approve the expense. A receipt, an invoice or a screenshot of the bank transaction will do.')}</span>
+      </p>
+    );
   }
   return (
     <>
@@ -75,9 +80,9 @@ function Preview({ receipt }: { receipt: ReceiptView }) {
     );
   }
   return (
-    <a className={state === 'loading' ? 'doc-preview is-loading' : 'doc-preview'} href={url} target="_blank" rel="noreferrer" title={t('Open the file')}>
+    <a className={state === 'loading' ? 'doc-preview is-loading' : 'doc-preview'} href={url} target="_blank" rel="noreferrer">
       {isPdf(receipt) ? (
-        <PdfPicture url={url} label={label} onReady={(count) => { setPages(count); setState('ready'); }} onError={() => setState('failed')} />
+        <PdfPicture source={url} label={label} onReady={(count) => { setPages(count); setState('ready'); }} onError={() => setState('failed')} />
       ) : (
         <img src={url} alt={label} onLoad={() => setState('ready')} onError={() => setState('failed')} />
       )}

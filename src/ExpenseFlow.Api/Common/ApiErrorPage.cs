@@ -24,21 +24,24 @@ public static class ApiErrorPage
     private static string Html(int status)
     {
         // The address itself is not repeated on the page: text from the address must never become part of the HTML
-        var (heading, text) = status switch
+        var (heading, text, stamp) = status switch
         {
             StatusCodes.Status401Unauthorized or StatusCodes.Status403Forbidden =>
-                (Texts.Get("This address is closed"), Texts.Get("Only the website and the mobile app can open it, after signing in.")),
+                (Texts.Get("This address is closed"), Texts.Get("Only the website and the mobile app can open it, after signing in."), Texts.Get("Closed")),
             StatusCodes.Status404NotFound =>
-                (Texts.Get("There is nothing at this address"), Texts.Get("The address may be mistyped.")),
-            _ => (Texts.Get("The server could not answer"), Texts.Get("Try again in a minute.")),
+                (Texts.Get("There is nothing at this address"), Texts.Get("The address may be mistyped."), Texts.Get("Not found")),
+            _ => (Texts.Get("The server could not answer"), Texts.Get("Try again in a minute."), Texts.Get("Failed")),
         };
         return ServerPage.Html(
             title: $"{status} – ExpenseFlow API",
             heading: heading,
-            underHeading: $"""<div class="status">{WebUtility.HtmlEncode(Texts.Get("Error code: {0}", status))}</div>""",
             body: $"""
                 <p>{WebUtility.HtmlEncode(text)}</p>
-                <p><a href="/">{WebUtility.HtmlEncode(Texts.Get("Go to the start page of the server"))}</a></p>
+                <p class="links"><a href="/">{ServerPage.Text("Go to the start page of the server")}</a></p>
+                """,
+            slip: $"""
+                {ServerPage.Line("Error code", $"{status}")}
+                <p class="stamp">{WebUtility.HtmlEncode(stamp)}</p>
                 """);
     }
 }

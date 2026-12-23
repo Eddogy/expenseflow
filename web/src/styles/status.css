@@ -1,235 +1,130 @@
-/* Badges, stamps, the path of an expense and marks of activity. */
-
-/* ============================================================================
-   STATUSES (StatusBadge, StatusStamp, StatusSteps)
-   The path: Submitted → Approved → Paid (or Rejected). A status is never shown by colour alone:
-   the shape of the dot differs too and there is always a word. The colour comes in the variable --c.
-   ============================================================================ */
+/* A status is a mark of ink and a word: pencil waits, the blue stamp approves, the red one rejects, the green one is paid. */
 
 .status-submitted {
-  --c: var(--st-pending);
+  --ink: var(--st-pending);
 }
 
 .status-approved {
-  --c: var(--st-approved);
+  --ink: var(--st-approved);
 }
 
 .status-rejected {
-  --c: var(--st-rejected);
+  --ink: var(--st-rejected);
 }
 
 .status-paid {
-  --c: var(--st-paid);
+  --ink: var(--st-paid);
 }
 
-/* A compact badge: the path and a word; only the path has the colour */
 .status {
   display: inline-flex;
   align-items: center;
-  font-size: 0.88rem;
+  gap: 0.5rem;
+  color: var(--ink);
+  font-weight: 700;
   white-space: nowrap;
 }
 
-.status-track {
-  display: inline-flex;
-  align-items: center;
-}
-
-/* A dot of the path: the step is done */
-.status-node {
-  box-sizing: border-box;
+/* A tilted square, as if pressed by hand; still empty while nobody has decided */
+.status::before {
+  content: '';
   flex-shrink: 0;
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--c);
-  border-radius: 50%;
-  background: var(--c);
+  width: 0.68rem;
+  height: 0.68rem;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  background: var(--ink);
+  transform: rotate(-9deg);
 }
 
-/* The current step: a ring */
-.status-node.is-now {
-  width: 13px;
-  height: 13px;
-  border-width: 3px;
+.status-submitted.status::before {
   background: transparent;
 }
 
-/* A step not reached yet */
-.status-node.is-todo {
-  border-color: var(--st-todo);
-  background: transparent;
-}
+/* ---- The tabs of a table: "Any 72 | Submitted 28 …" ----
+   Radio buttons; the <input> is hidden, .status-tab-face is what people see. The chosen tab is one piece with the table. */
 
-/* The line between the dots */
-.status-link {
-  width: 9px;
-  height: 2px;
-  background: var(--st-todo-line);
-}
-
-/* Status tabs (StatusTabs) are a group of radio buttons; the <input> is hidden, .status-tab-face is what people see */
 .status-tabs {
   display: flex;
-  gap: 0.2rem;
-  min-width: 0; /* a fieldset does not shrink by default and would stretch the page on a phone */
-  margin: 0 0 0.9rem;
+  min-width: 0; /* a fieldset does not shrink by itself and would widen a phone page */
+  margin: 0;
   padding: 0;
-  overflow-x: auto;
-  overflow-y: hidden; /* otherwise -1px brings up a vertical scrollbar */
-  scrollbar-width: none; /* a half-visible last tab tells that there are more */
+  overflow: auto hidden;
+  scrollbar-width: none; /* the half-visible last tab tells that there are more */
   border: 0;
-  border-bottom: 1px solid var(--border);
 }
 
 .status-tabs::-webkit-scrollbar {
-  display: none; /* the same for Chrome and Safari */
+  display: none;
 }
 
 .status-tab {
-  position: relative; /* keeps .visually-hidden inside the tab */
+  position: relative;
   flex-shrink: 0;
   cursor: pointer;
 }
 
 .status-tab-face {
   display: inline-flex;
-  align-items: center;
   gap: 0.45rem;
-  margin-bottom: -1px; /* the bottom line covers the common line of the group */
-  padding: 0.6rem 0.85rem 0.65rem;
-  border-bottom: 2px solid transparent;
+  padding: 0.6rem 1.35rem 0.55rem;
   color: var(--muted);
-  font-size: 0.92rem;
   font-weight: 600;
   white-space: nowrap;
-  transition:
-    color 0.12s,
-    border-color 0.12s;
+}
+
+.status-tab:first-child .status-tab-face,
+.status-tab:nth-child(2) .status-tab-face {
+  padding-left: 1.1rem;
 }
 
 .status-tab:hover .status-tab-face {
   color: var(--text-strong);
 }
 
-/* The chosen tab */
 .status-tab input:checked + .status-tab-face {
-  border-bottom-color: var(--primary);
+  background: var(--surface);
+  clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 100%, 0 100%);
   color: var(--text-strong);
 }
 
-/* Keyboard focus (the arrow keys switch the tabs) */
+/* Between other tabs both sides are slanted */
+.status-tab:nth-child(n + 3) input:checked + .status-tab-face {
+  clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 100%, 0 100%);
+}
+
 .status-tab input:focus-visible + .status-tab-face {
-  border-radius: 6px;
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
 }
 
 .status-tab-count {
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.status-tab input:checked + .status-tab-face .status-tab-count {
-  color: var(--text-strong);
-}
-
-/* "Active / Inactive": a word and the shape of a dot, not only a colour */
-.active-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--muted);
-  font-size: 0.86rem;
-  white-space: nowrap;
-}
-
-.active-badge::before {
-  content: '';
-  width: 0.55rem;
-  height: 0.55rem;
-  border: 2px solid var(--st-todo);
-  border-radius: 50%;
-  box-sizing: border-box;
-}
-
-.active-badge.is-active::before {
-  background: var(--st-approved);
-  border-color: var(--st-approved);
-}
-
-/* ============================================================================
-   STATUS MARK (StatusBadge): a circle with a sign, filled when paid
-   The text is dark, only the mark has the colour (--c).
-   ============================================================================ */
-
-.status {
-  gap: 0.5rem;
-  vertical-align: top; /* on the same line as the text of the row */
-  color: var(--text-strong);
   font-weight: 500;
 }
 
-.status-icon {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  color: var(--c); /* currentColor in the drawing = the colour of the status */
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.85;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* A small word next to a name: "You", "Locked", "Inactive", "Waiting for activation" */
+.tag {
+  display: inline-block;
+  margin-left: 0.6rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 3px;
+  background: var(--stripe-hover);
+  color: var(--text-strong);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-/* Paid: a filled circle with a contrasting tick */
-.status-icon .status-fill {
-  fill: currentColor;
-  stroke: none;
+.tag:first-child {
+  margin-left: 0;
 }
 
-.status-icon .status-on-fill {
-  stroke: var(--st-on);
-  stroke-width: 2;
+:is(.tag-pending, .tag-inactive) {
+  background: var(--note);
+  color: var(--note-text);
 }
 
-/* ============================================================================
-   MARKS OF ACTIVITY AND WARNINGS
-   ============================================================================ */
-
-/* Active has no dot (most records are active) */
-.active-badge::before {
-  display: none;
-}
-
-.active-badge.is-active {
-  color: var(--muted);
-}
-
-/* Inactive is a grey pill with a dashed border */
-.active-badge:not(.is-active) {
-  padding: 0.1rem 0.6rem;
-  border: 1px dashed var(--border-strong);
-  border-radius: 999px;
-  background: var(--surface-3);
-  color: var(--text);
-}
-
-.app-main .page-head .active-badge.is-active {
-  color: var(--nav-text);
-}
-
-.app-main .page-head .active-badge:not(.is-active) {
-  border-color: rgb(255 255 255 / 30%);
-  background: rgb(255 255 255 / 8%);
-  color: #fff;
-}
-
-/* A warning is a small amber triangle */
-.warning-icon {
-  flex-shrink: 0;
-  width: 15px;
-  height: 15px;
-  color: var(--st-pending);
+.tag-locked {
+  background: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  color: var(--danger);
 }

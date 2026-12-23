@@ -1,100 +1,359 @@
-/* Work that waits: the approval queue and payments. */
+/* Work that waits: the manager's desk (approvals) and the payments of the accountant. */
 
 /* ============================================================================
-   PAYMENTS (PaymentsPage)
+   THE MANAGER'S DESK: the pile on the left, the document in the middle, the sheet on the right.
+   The page scrolls the pile; the document and the sheet stay in front of the eyes.
    ============================================================================ */
 
-/* A second line in the same cell (e.g. a date under a name) */
-.block {
-  display: block;
-  font-size: 0.82rem;
-  white-space: nowrap;
+.approve {
+  outline: none; /* it gets the focus after a decision, but is not a control */
 }
 
-/* IBAN in mono font and never broken, so it is easy to compare with the transfer */
-.iban {
-  font-family: var(--mono);
-  font-size: 0.86em;
-  white-space: nowrap;
+@media (min-width: 1081px) {
+  .approve {
+    display: grid;
+    grid-template-columns: minmax(19rem, 26rem) minmax(0, 1fr);
+    align-items: start;
+  }
 }
 
-/* The field of the payment number and its button in one row; on a narrow screen the button goes below */
-.pay-form {
+.queue {
+  border-top: 2px solid var(--rule);
+}
+
+.queue-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
-}
-
-.pay-form .input {
-  width: 10.5rem; /* 14–20 characters are enough for the number */
-}
-
-/* The payment number in capitals, the server keeps it that way too */
-.upper {
-  text-transform: uppercase;
-}
-
-.table-wrap + .field-hint {
-  margin-top: 0.7rem;
-}
-
-/* ---- Approval queue: a shorter table ---- */
-
-/* The second line in a cell is smaller and paler */
-.cell-sub {
-  display: block;
+  gap: 0.7rem;
+  min-height: 2.9rem;
+  padding: 0 1rem 0 0.8rem;
+  background: var(--surface);
   color: var(--muted);
-  font-size: 0.82rem;
 }
 
-/* "Doc." is an abbreviation with an explanation; without the dotted underline */
-table.data th abbr {
+.queue-head b {
+  margin-left: auto;
+  color: var(--text-strong);
+}
+
+.queue-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.queue-item {
+  position: relative;
+  background: var(--surface);
+}
+
+.queue-item:nth-child(odd) {
+  background: var(--stripe);
+}
+
+.queue-item > input {
+  position: absolute;
+  top: 1.05rem;
+  left: 0.8rem;
+  z-index: 1;
+}
+
+.queue-item > a {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.85rem 1rem 0.9rem 2.7rem;
+  color: var(--muted);
+  font-weight: 400;
   text-decoration: none;
-  cursor: help;
 }
 
-/* "Decide →" and "Enter no." on a computer appear when the row is hovered or focused; opacity, so rows do not jump.
-   On a phone (no hover) it is always visible. */
-@media (hover: hover) and (min-width: 721px) {
-  table.data td.row-action-cell :is(a.row-action, .pay-open) {
-    opacity: 0;
-    transition: opacity 0.15s ease;
+.queue-item > a:focus-visible {
+  outline-offset: -3px;
+}
+
+.queue-item:hover {
+  background: var(--stripe-hover);
+}
+
+.queue-what,
+.queue-who {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.queue-what {
+  color: var(--text-strong);
+  font-size: 1.06rem;
+}
+
+.queue-what > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.queue-who > :last-child {
+  white-space: nowrap;
+}
+
+.queue-note {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+/* The open expense: the row turns dark, as if the paper was taken from the pile and the desk is seen */
+.queue-item.is-active {
+  background: var(--desk-deep);
+  box-shadow: inset 5px 0 0 var(--mint);
+}
+
+.is-active > a {
+  color: var(--desk-text);
+}
+
+.is-active .queue-what {
+  color: #fff;
+}
+
+.is-active .queue-note {
+  color: #f6c274;
+}
+
+/* ---- The document and the sheet ---- */
+
+.decision {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 1081px) {
+  .decision {
+    position: sticky;
+    top: calc(var(--bar-h) + 1rem);
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+    gap: 0;
+    align-items: start;
+    background: color-mix(in srgb, var(--border) 45%, var(--bg));
   }
-  table.data tr:is(:hover, :focus-within) td.row-action-cell :is(a.row-action, .pay-open) {
-    opacity: 1;
+
+  .decision-doc {
+    align-self: center;
+    padding: 1rem;
+  }
+
+  .decision-doc .doc-preview {
+    background: none;
+  }
+
+  .decision-doc .doc-preview :is(img, canvas) {
+    max-height: calc(100dvh - 16.5rem);
+    box-shadow: 0 12px 28px -8px rgb(0 20 12 / 45%);
+  }
+
+  .decision-sheet {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 12rem); /* down to the bottom of the screen; a long sheet scrolls inside */
+    min-height: 26rem;
+    overflow-y: auto;
+    padding-bottom: 0;
+  }
+
+  /* The buttons are always in the same place: at the bottom of the sheet */
+  .decision-sheet > .decision-actions {
+    margin-top: auto;
   }
 }
 
-/* ============================================================================
-   AN APPROVED ROW DISAPPEARS (approval queue)
-   The animation is needed: the row is removed when it ends (onAnimationEnd).
-   ============================================================================ */
+.decision-doc .file-list {
+  margin-top: 0.8rem;
+}
 
-table.data tr.is-leaving {
+.decision-sheet :is(.warning-list, .history, .notice) {
+  margin: 1.1rem 0 0;
+}
+
+.decision-sheet .field {
+  margin: 1.1rem 0;
+}
+
+.decision-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 0.7rem;
+  margin-inline: calc(-1 * clamp(1.1rem, 2.2vw, 1.8rem));
+  padding: 0.8rem clamp(1.1rem, 2.2vw, 1.8rem) 1.1rem;
+  background: var(--surface);
+}
+
+@media (max-width: 1080px) {
+  .decision-sheet {
+    padding-bottom: 0;
+  }
+
+  .decision-actions {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+    border-top: 1px dashed var(--border-strong);
+  }
+}
+
+/* ---- A decided expense slides away from the pile ---- */
+
+.queue-item.is-leaving {
   pointer-events: none;
-  animation: row-leave 0.6s ease-in forwards;
 }
 
-@keyframes row-leave {
-  0% {
-    background-color: color-mix(in srgb, var(--st-approved) 16%, var(--surface));
+@media (prefers-reduced-motion: no-preference) {
+  .queue-item.is-leaving {
+    animation: leave-pile 0.55s ease-in forwards;
   }
+}
 
-  45% {
+@keyframes leave-pile {
+  35% {
     opacity: 1;
-    background-color: color-mix(in srgb, var(--st-approved) 16%, var(--surface));
     transform: none;
   }
 
   100% {
     opacity: 0;
-    transform: translateX(24px);
+    transform: translateX(-2.5rem) rotate(-1.5deg);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  table.data tr.is-leaving {
-    animation: toast-fade-out 0.01s forwards;
+/* ============================================================================
+   PAYMENTS: the waiting expenses on the left, the payment order that adds them up on the right
+   ============================================================================ */
+
+@media (min-width: 1081px) {
+  .pay {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: start;
+    gap: 2.5rem;
   }
+
+  .slip.pay-order {
+    position: sticky;
+    top: calc(var(--bar-h) + 1.2rem);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--bar-h) - 2.4rem);
+  }
+}
+
+.pay-list {
+  border-top: 2px solid var(--rule);
+}
+
+.pay-list .queue-head {
+  padding: 0 1.1rem;
+}
+
+table.data.pay-table td {
+  vertical-align: top;
+}
+
+table.data.pay-table .card-main > :is(p, .warning-list) {
+  margin: 0.35rem 0 0;
+}
+
+/* A ticked row is on the order: marked with the same mint as the current menu item of a list */
+table.data tbody tr.is-selected {
+  background: color-mix(in srgb, var(--mint) 24%, var(--surface));
+}
+
+table.data tbody tr.is-selected:nth-child(odd) {
+  background: color-mix(in srgb, var(--mint) 36%, var(--surface));
+}
+
+/* Next to the order there is room for the vendor only on a wide screen */
+@media (min-width: 1081px) and (max-width: 1299px) {
+  .pay-vendor {
+    display: none;
+  }
+}
+
+@media (min-width: 1300px) {
+  .pay-vendor .block {
+    white-space: nowrap;
+  }
+}
+
+/* An IBAN is never broken, so it is easy to compare with the one in the bank */
+.iban {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.86em;
+  white-space: nowrap;
+}
+
+.slip.pay-order {
+  padding: 1.8rem 1.6rem 2.4rem;
+  font-size: 0.9rem;
+}
+
+.pay-order-empty {
+  padding: 2.2rem 0.6rem;
+}
+
+.pay-people {
+  min-height: 4rem;
+  overflow-y: auto; /* a long order scrolls inside: the total and the button stay in sight */
+  scrollbar-width: thin;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pay-people li {
+  display: grid;
+  padding: 0.35rem 0;
+}
+
+.pay-people b {
+  overflow-wrap: anywhere;
+}
+
+.pay-people .is-refused {
+  color: var(--danger);
+}
+
+.pay-order-actions {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.3rem;
+  font-family: var(--font);
+  font-size: 1rem;
+}
+
+.pay-stamp {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  margin-left: -3.2rem;
+  font-size: 2.6rem;
+
+  --ink: var(--st-paid);
+}
+
+/* The number of a payment made another way */
+.pay-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.pay-form > :is(.field-label, .field-hint, .field-error) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.upper {
+  text-transform: uppercase; /* the server keeps the number in capitals too */
 }

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Icon } from './Icon.tsx';
 // Tags of the active filters above a table; each can be removed separately.
 export interface FilterChip {
   key: string;
@@ -15,9 +16,9 @@ export function ActiveFilters({ chips, onClear }: { chips: readonly FilterChip[]
       {chips.map((chip) => (
         <li key={chip.key} className="chip">
           <span className="chip-label">{chip.label}:</span> {chip.value}
-          {/* A screen reader says which filter it removes, not only "✕" */}
+          {/* A screen reader says which filter it removes, not only "remove" */}
           <button type="button" className="chip-remove" aria-label={t('Remove filter: {{label}} {{value}}', { label: chip.label, value: chip.value })} onClick={chip.onRemove}>
-            <span aria-hidden="true">✕</span>
+            <Icon name="close" />
           </button>
         </li>
       ))}

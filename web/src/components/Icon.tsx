@@ -7,6 +7,16 @@ import type { ReactNode } from 'react';
 const paths = {
   plus: <path d="M12 5v14M5 12h14" />,
   arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
+  arrowLeft: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  // Order of a column: down, up, not sorted yet
+  sortDown: <path d="M12 4v16M6 14l6 6 6-6" />,
+  sortUp: <path d="M12 20V4M6 10l6-6 6 6" />,
+  sortBoth: <path d="m7 9 5-5 5 5M7 15l5 5 5-5" />,
+  // Paging and the calendar: one step, and to the end
+  chevronLeft: <path d="m15 6-6 6 6 6" />,
+  chevronRight: <path d="m9 6 6 6-6 6" />,
+  chevronsLeft: <path d="m12 6-6 6 6 6M19 6l-6 6 6 6" />,
+  chevronsRight: <path d="m5 6 6 6-6 6M12 6l6 6-6 6" />,
   receipt: (
     <>
       <path d="M5 2v20l2.3-1.5L9.7 22l2.3-1.5 2.3 1.5 2.4-1.5L19 22V2l-2.3 1.5L14.3 2 12 3.5 9.7 2 7.3 3.5Z" />

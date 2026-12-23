@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { api, ensureOk, unwrap } from '../../api/client.ts';
 import { ApiError, errorMessage } from '../../api/errors.ts';
 import { projectQuery } from '../../api/queries.ts';
-import { ActiveBadge } from '../../components/Badges.tsx';
+import { BackLink } from '../../components/BackLink.tsx';
+import { InactiveTag } from '../../components/Badges.tsx';
 import { ConfirmButton } from '../../components/ConfirmButton.tsx';
 import { ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
@@ -66,15 +67,13 @@ export function ProjectDetailsPage() {
 
   return (
     <>
-      <Link to="/projects" className="back-link">
-        <span aria-hidden="true">←</span> {t('All projects')}
-      </Link>
+      <BackLink to="/projects">{t('All projects')}</BackLink>
 
       <PageHeader
-        title={`${project.code}`}
+        title={project.code}
         subtitle={
           <>
-            {project.name} · <ActiveBadge active={project.isActive} />
+            {project.name} <InactiveTag active={project.isActive} />
           </>
         }
         actions={
@@ -105,41 +104,43 @@ export function ProjectDetailsPage() {
         </Notice>
       )}
 
-      <section className="facts">
-        <dl className="facts-list">
-          <div>
-            <dt>{t('Client')}</dt>
-            <dd>{project.clientName}</dd>
-          </div>
-          <div>
-            <dt>{t('Project manager')}</dt>
-            <dd>{project.managerName ?? '–'}</dd>
-          </div>
-          <div>
-            <dt>{t('Period')}</dt>
-            <dd>
-              {formatDate(project.startDate)} – {project.endDate ? formatDate(project.endDate) : t('no end date')}
-            </dd>
-          </div>
-          <div>
-            <dt>{t('Budget')}</dt>
-            <dd>{formatMoney(project.budgetLimit)}</dd>
-          </div>
-          <div>
-            <dt>{t('Used')}</dt>
-            <dd>
-              <BudgetMeter used={project.budgetUsed} limit={project.budgetLimit} />
-            </dd>
-          </div>
-        </dl>
-      </section>
-      <p className="field-hint">{t('Used means approved and paid expenses. Submitted and rejected ones are not counted.')}</p>
-
-      {/* The number of expenses is next to the title (it used to be in the data and in the table too) */}
-      <h2 className="section-title">
-        {t('Expenses')} <span className="section-count">{project.expenseCount}</span>
-      </h2>
-      <LinkedExpenses by="projectId" id={project.id} context="project" />
+      <div className="record">
+        <section className="sheet record-sheet">
+          <dl className="lines">
+            <div>
+              <dt>{t('Client')}</dt>
+              <dd>{project.clientName}</dd>
+            </div>
+            <div>
+              <dt>{t('Project manager')}</dt>
+              <dd>{project.managerName ?? '–'}</dd>
+            </div>
+            <div>
+              <dt>{t('Period')}</dt>
+              <dd>
+                {formatDate(project.startDate)} – {project.endDate ? formatDate(project.endDate) : t('no end date')}
+              </dd>
+            </div>
+            <div>
+              <dt>{t('Budget')}</dt>
+              <dd>{formatMoney(project.budgetLimit)}</dd>
+            </div>
+            <div>
+              <dt>{t('Used')}</dt>
+              <dd>
+                <BudgetMeter used={project.budgetUsed} limit={project.budgetLimit} />
+              </dd>
+            </div>
+          </dl>
+          <p className="field-hint">{t('Used means approved and paid expenses. Submitted and rejected ones are not counted.')}</p>
+        </section>
+        <section>
+          <h2 className="record-title">
+            {t('Expenses')} <span className="section-count">{project.expenseCount}</span>
+          </h2>
+          <LinkedExpenses by="projectId" id={project.id} context="project" />
+        </section>
+      </div>
     </>
   );
 }

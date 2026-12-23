@@ -1,227 +1,27 @@
-/* One expense: its details, documents, progress and the decision of the manager. */
+/* One expense: the document, a white sheet with its data, the history. The manager's desk uses the same parts. */
 
-/* ============================================================================
-   EXPENSE DETAILS (ExpenseDetailsPage)
-   ============================================================================ */
-
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-}
-
-/* Pairs of name and value (<dl>) */
-.details {
-  display: grid;
-  grid-template-columns: minmax(140px, max-content) 1fr;
-  gap: 0.6rem 1.25rem;
-  margin: 0;
-}
-
-.details dt {
-  color: var(--muted);
-  font-size: 0.86rem;
-}
-
-.details dd {
-  margin: 0;
-  color: var(--text-strong);
-}
-
-.amount {
-  color: var(--text-strong);
-  font-family: var(--mono);
-  font-size: 1.35rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
-/* ============================================================================
-   DECISION BAR (approval page): sticks to the bottom of the screen
-   On the left what is being decided, on the right the buttons.
-   ============================================================================ */
-
-/* On the dark band secondary buttons stay see-through (the more specific rules win) */
-.action-bar {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.6rem;
-  margin-top: 1rem;
-  padding: 0.8rem 0;
-  border-top: 1px solid var(--border);
-  background: var(--bg);
-  box-shadow: 0 0 0 100vmax var(--bg);
-  clip-path: inset(0 -100vmax);
-}
-
-/* The summary takes the free space, so the buttons stay on the right */
-.action-bar-summary {
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.9rem;
-  margin: 0;
-  color: var(--text);
-  font-size: 0.92rem;
-}
-
-.action-bar-summary .text-danger {
-  font-size: 0.86rem;
-}
-
-/* On a phone the summary is a separate row above the buttons */
-@media (max-width: 640px) {
-  .action-bar-summary {
-    flex-basis: 100%;
-  }
-}
-
-/* When the page opens, the bar rises from the bottom */
-@media (prefers-reduced-motion: no-preference) {
-  .action-bar {
-    animation: bar-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.15s backwards;
-  }
-}
-
-@keyframes bar-up {
-  from {
-    transform: translateY(100%);
-  }
-}
-
-/* ============================================================================
-   EXPENSE DETAILS (ExpenseOverview): no cards
-   On a computer the data is on the left and the document next to it, so the two can be compared; one column on a phone.
-   ============================================================================ */
-
-.expense-view {
-  display: grid;
-  grid-template-areas: 'data' 'doc' 'extra' 'flow';
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.expense-data {
-  grid-area: data;
-}
-
-.expense-doc {
-  grid-area: doc;
-}
-
-.expense-extra {
-  grid-area: extra;
-}
-
-.expense-flow {
-  grid-area: flow;
-}
-
-/* A section has a line on top (except the first one) */
-.expense-part {
-  padding: 1.4rem 0;
-  border-top: 1px solid var(--border);
-}
-
-.expense-data {
-  padding-top: 0.4rem;
-  border-top: none;
-}
-
-.expense-part > h2 {
-  margin: 0 0 1rem;
-  font-size: 1.02rem;
-}
-
-@media (min-width: 1000px) {
-  .expense-view {
-    grid-template-areas:
-      'data doc'
-      'extra doc'
-      'flow doc';
-    grid-template-columns: minmax(0, 1fr) 25rem;
-    grid-template-rows: auto auto 1fr; /* a tall document does not stretch the sections on the left */
-    column-gap: 2.5rem;
-  }
-
-  .expense-doc {
-    padding: 0.4rem 0 1.4rem 2.5rem;
-    border-top: none;
-    border-left: 1px solid var(--border);
-  }
-}
-
-/* Fields: two columns (one on a phone), the label above the value */
-.expense-fields {
+.expense {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.1rem 2rem;
-  margin: 0;
+  gap: 1.6rem;
+  align-items: start;
 }
 
-.expense-fields .span-2 {
-  grid-column: 1 / -1;
+@media (min-width: 900px) {
+  .expense {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2.5rem;
+  }
 }
 
-.expense-fields dt {
-  margin-bottom: 0.2rem;
-  color: var(--muted);
-  font-size: 0.82rem;
-}
+/* ---- The document lies on the desk as it was photographed ---- */
 
-.expense-fields dd {
-  margin: 0;
-  color: var(--text-strong);
-}
-
-/* The amount is the largest; VAT is small under it */
-.expense-amount {
-  font-family: var(--mono);
-  font-size: 2rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
-.expense-amount span {
-  display: block;
-  margin-top: 0.2rem;
-  color: var(--muted);
-  font-family: var(--font, inherit);
-  font-size: 0.86rem;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-/* Document: type and number, the files under them */
-.expense-doc-name {
-  margin: 0 0 0.8rem;
-  color: var(--text-strong);
-}
-
-.expense-doc-missing {
-  margin: 0;
-  color: var(--danger);
-  font-size: 0.92rem;
-}
-
-/* The picture of the document: the whole of it fits on the screen, and a click opens the full size */
 .doc-preview {
   position: relative;
   display: grid;
   place-items: center;
   min-height: 12rem;
-  margin-bottom: 0.7rem;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-3);
+  background: color-mix(in srgb, var(--border) 45%, var(--bg));
   color: var(--text-strong);
   text-decoration: none;
 }
@@ -229,30 +29,23 @@
 .doc-preview :is(img, canvas) {
   display: block;
   max-width: 100%;
-  max-height: min(33rem, 68vh);
-  transition: opacity 0.25s;
+  max-height: calc(100dvh - 15rem); /* the whole document is on the screen; a click opens the full size */
+  min-height: 0;
+  transition: opacity 0.2s;
 }
 
 .doc-preview.is-loading :is(img, canvas) {
   opacity: 0;
 }
 
-/* "Page 1 of 3" at the bottom of the picture */
 .doc-pages {
-  justify-self: stretch;
-  padding: 0.4rem;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 0.82rem;
-  text-align: center;
+  position: absolute;
+  bottom: 0.8rem;
+  padding: 0.35rem 0.8rem;
+  background: var(--desk-deep);
+  color: #fff;
 }
 
-.doc-preview:hover {
-  border-color: var(--border-strong);
-}
-
-/* A file that is not drawn (PDF): a sign and what to do */
 .doc-preview.is-file {
   align-content: center;
   gap: 0.2rem;
@@ -260,164 +53,269 @@
 }
 
 .doc-preview.is-file .icon {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   margin-bottom: 0.4rem;
-  color: var(--primary);
-  stroke-width: 1.4;
 }
 
 .doc-preview.is-file span {
   color: var(--muted);
-  font-size: 0.88rem;
+  font-weight: 400;
 }
 
-/* With several files: which one is in the picture */
-.file-list li.is-shown {
-  border-color: var(--primary);
+/* No document: an empty outline of a receipt, so it is clear what is missing */
+.doc-missing {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 17rem;
+  margin: 0;
+  padding: 2rem;
+  border: 2px dashed var(--border-strong);
+  color: var(--text);
+  text-align: center;
+}
+
+.doc-missing strong {
+  margin-bottom: 0.4rem;
+  color: var(--text-strong);
+  font: 800 1.9rem/1 var(--display);
+}
+
+.doc-missing span {
+  max-width: 34ch;
 }
 
 .expense-upload {
   margin-top: 1rem;
 }
 
-/* A row of a file: icon, name, "Remove" on the right */
-.file-list-icon {
-  width: 20px;
-  height: 20px;
-  color: var(--primary);
+/* ---- The sheet ---- */
+
+.sheet {
+  position: relative;
+  padding: 1.6rem clamp(1.1rem, 2.2vw, 1.8rem) 1.8rem;
+  border-top: 2px solid var(--rule);
+  background: var(--surface);
 }
 
-.file-list .file-name {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
+.sheet h2 {
+  margin: 1.9rem 0 0.7rem;
+  font-size: 1.5rem;
 }
 
-.file-list .file-name small {
+.sheet-amount {
+  margin: 0;
+  color: var(--text-strong);
+  font: 800 clamp(2.9rem, 2rem + 2vw, 3.9rem) / 0.95 var(--display);
+}
+
+.sheet-vat {
+  margin: 0.35rem 0 1.1rem;
   color: var(--muted);
-  font-size: 0.8rem;
 }
 
-/* ---- Progress: a vertical timeline ---- */
+.sheet-stamp {
+  position: absolute;
+  top: 1.7rem;
+  right: 1.6rem;
+  font-size: 1.7rem;
+}
 
-.flow {
+/* Name on the left, value on the right, a dashed line between the rows: the same as on a receipt */
+.lines {
+  margin: 0;
+}
+
+.lines > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.lines dt {
+  flex-shrink: 0;
+  max-width: 45%;
+  color: var(--muted);
+}
+
+.lines dd {
+  margin: 0;
+  color: var(--text-strong);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* ---- The history: a line for each step, the coming ones are pale ---- */
+
+.history {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.flow-step {
+.history li {
   position: relative;
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  column-gap: 0.8rem;
-  padding-bottom: 1.2rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.1rem 1rem;
+  padding-bottom: 1.05rem;
 }
 
-.flow-step:last-child {
+.history li:last-child {
   padding-bottom: 0;
 }
 
-.flow-step .status-icon {
-  width: 20px;
-  height: 20px;
-}
-
-/* The line between marks: solid for what has happened, dashed for what has not */
-.flow-step::before {
+/* The thread between the marks */
+.history li:not(:last-child)::after {
   content: '';
   position: absolute;
-  top: 25px;
-  bottom: 4px;
-  left: 9.25px;
-  width: 1.5px;
-  background: var(--border-strong);
+  top: 1.45rem;
+  bottom: 0.05rem;
+  left: 0.36rem;
+  border-left: 2px solid var(--border);
 }
 
-.flow-step:last-child::before {
-  display: none;
+.history .status {
+  white-space: normal;
 }
 
-.flow-step:has(+ .is-todo)::before,
-.flow-step.is-todo::before {
-  width: 0;
-  background: none;
-  border-left: 1.5px dashed var(--border-strong);
+.history time {
+  color: var(--muted);
 }
 
-/* A step that has not happened: a dashed circle */
-.flow-todo {
-  box-sizing: border-box;
-  width: 20px;
-  height: 20px;
-  border: 1.5px dashed var(--border-strong);
-  border-radius: 50%;
+.history :is(p, q) {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-left: 1.18rem;
+  color: var(--muted);
 }
 
-.flow-text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-
-.flow-text strong {
+.history q {
   color: var(--text-strong);
-  font-size: 0.94rem;
-  font-weight: 600;
 }
 
-.flow-text span {
+.history .is-todo .status {
+  --ink: var(--border-strong);
+
   color: var(--muted);
-  font-size: 0.84rem;
+  font-weight: 400;
 }
 
-.is-todo .flow-text strong {
-  color: var(--muted);
-  font-weight: 500;
+.history .is-todo .status::before {
+  border-style: dashed;
+  background: none;
 }
 
-/* The manager's comment; for a rejection on a pinkish background */
-.flow-comment {
-  display: block;
-  margin-top: 0.45rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 8px;
-  background: var(--surface-3);
-  color: var(--text);
-  font-size: 0.88rem;
-}
-
-.is-rejected .flow-comment {
-  background: color-mix(in srgb, var(--st-rejected) 12%, var(--surface));
-}
-
-/* The step being waited for: amber, turning slowly, shows where the expense is now */
-.flow-step:not(.is-todo) + .is-todo .flow-todo {
-  border-color: var(--st-pending);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .flow-step:not(.is-todo) + .is-todo .flow-todo {
-    animation: todo-spin 9s linear infinite;
+@media (max-width: 899px) {
+  .doc-preview :is(img, canvas) {
+    max-height: 56dvh;
   }
 }
 
-@keyframes todo-spin {
-  to {
-    transform: rotate(1turn);
+/* ============================================================================
+   FILLING IN AN EXPENSE: the document stays next to the form while the form scrolls
+   ============================================================================ */
+
+@media (min-width: 900px) {
+  .expense-edit {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .expense-edit > .expense-doc {
+    position: sticky;
+    top: calc(var(--bar-h) + 1.2rem);
+  }
+
+  .expense-edit .doc-preview :is(img, canvas) {
+    max-height: calc(100dvh - 21rem);
   }
 }
 
-/* The manager's comment on the decision page has no card */
-.expense-extra .decision h2 {
-  margin: 0 0 0.9rem;
-  font-size: 1.02rem;
+/* Before a file is chosen its place is an empty receipt */
+.slip-drop {
+  max-width: 27rem;
+  margin-inline: auto;
+  padding: 1.9rem 1.7rem 2.6rem;
+  font-size: 0.9rem;
 }
 
-@media (min-width: 560px) {
-  .expense-fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.slip-drop .slip-shop {
+  margin-bottom: 1.1rem;
+}
+
+.slip-drop .field-label {
+  color: inherit;
+  font: 700 1.05rem/1.3 var(--mono);
+  text-align: center;
+}
+
+.slip-drop .field-hint {
+  color: inherit;
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+/* The lines that will be printed on it */
+.slip-drop .file-drop {
+  min-height: clamp(11rem, 34dvh, 20rem);
+  margin: 0.8rem 0;
+  border-radius: 0;
+  background: repeating-linear-gradient(#0000 0 1.15rem, #cfd8d2 1.15rem calc(1.15rem + 1px));
+  color: var(--slip-ink);
+  font-family: var(--font);
+  font-size: 1.1rem;
+}
+
+.slip-drop .file-drop > :is(span, .icon) {
+  box-sizing: content-box;
+  padding: 0.3rem 0.9rem;
+  background: var(--slip);
+}
+
+.slip-drop .file-drop:is(:hover, .is-over) {
+  background: repeating-linear-gradient(#0000 0 1.15rem, #8fcfae 1.15rem calc(1.15rem + 1px));
+}
+
+/* ---- The form is a sheet with two parts ---- */
+
+.form-part {
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 0.6rem;
+  border: 0;
+}
+
+.form-part + .form-part {
+  padding-top: 1.6rem;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.form-part legend {
+  float: left; /* a legend is not a usual block: floated, it leaves room for the dashed line above */
+  width: 100%;
+  margin-bottom: 1rem;
+  padding: 0;
+  color: var(--text-strong);
+  font: 800 1.7rem/1 var(--display);
+}
+
+.form-part legend + * {
+  clear: both;
+}
+
+.form-sheet {
+  padding-bottom: 0;
+}
+
+.form-sheet .form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin-inline: calc(-1 * clamp(1.1rem, 2.2vw, 1.8rem));
+  padding: 0.85rem clamp(1.1rem, 2.2vw, 1.8rem) 1.1rem;
+  border-top: 1px dashed var(--border-strong);
+  background: var(--surface);
 }
