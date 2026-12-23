@@ -1,8 +1,21 @@
 #!/usr/bin/env bash
 # Starts ExpenseFlow with one command (macOS, Linux): bash start.sh. Needs only Docker Desktop.
-# The first time it creates .env with random passwords; later it does not change it (a new password would not open the database).
+# With made-up people to try it out. For your own company, empty: bash start.sh --company
+# The first time it creates .env (.env.company) with random passwords; later it does not change it (a new password would not open the database).
 set -euo pipefail
 cd "$(dirname "$0")"
+
+# The demo and the company have their own passwords, data and address, so both can run on one computer
+COMPANY=false
+ENV_FILE=.env
+URL=http://localhost:8080
+COMPOSE=(docker compose)
+if [ "${1:-}" = "--company" ]; then
+  COMPANY=true
+  ENV_FILE=.env.company
+  URL=http://localhost:8090
+  COMPOSE=(docker compose -p expenseflow-company --env-file "$ENV_FILE" -f docker-compose.yml -f deploy/docker-compose.company.yml)
+fi
 
 if ! command -v docker >/dev/null 2>&1; then
   echo "Docker was not found. Install Docker Desktop: https://www.docker.com/products/docker-desktop/"
@@ -13,30 +26,43 @@ if ! docker info >/dev/null 2>&1; then
   exit 1
 fi
 
-if [ ! -f .env ]; then
+if [ ! -f "$ENV_FILE" ]; then
   # SQL Server: capital, small letter, digit, symbol; JWT ≥ 32 bytes; demo: short but random.
-  umask 177 # only the owner can read .env
-  cat > .env <<EOF
+  umask 177 # only the owner can read the file
+  cat > "$ENV_FILE" <<EOF
 SA_PASSWORD=Sa1-$(openssl rand -hex 12)
 JWT_KEY=$(openssl rand -base64 48 | tr -d '\n')
-DEMO_PASSWORD=Ef1-$(openssl rand -hex 4)
 EOF
-  echo "Created .env with new random passwords."
+  if $COMPANY; then # no demo accounts and no test bank
+    printf 'DEMO_PASSWORD=\nBANK_KEY=\nWEB_PORT=8090\nDB_PORT=1434\n' >> "$ENV_FILE"
+  else
+    printf 'DEMO_PASSWORD=Ef1-%s\n' "$(openssl rand -hex 4)" >> "$ENV_FILE"
+  fi
+  echo "Created $ENV_FILE with new random passwords."
 fi
 # .env made by an older version has no key of the test bank: it is added, everything else stays
-if ! grep -q '^BANK_KEY=' .env; then
-  printf '\nBANK_KEY=%s\n' "$(openssl rand -hex 24)" >> .env
+if ! grep -q '^BANK_KEY=' "$ENV_FILE"; then
+  printf '\nBANK_KEY=%s\n' "$(openssl rand -hex 24)" >> "$ENV_FILE"
 fi
 
 echo "Building and starting the containers (the first time takes 5–10 minutes, images are downloaded)..."
-docker compose up -d --build
+"${COMPOSE[@]}" up -d --build
 
 echo "Waiting for the system to answer..."
 for _ in $(seq 1 90); do
-  if curl -fs http://localhost:8080/api/v1/health >/dev/null 2>&1; then
-    DEMO=$(grep '^DEMO_PASSWORD=' .env | cut -d= -f2-)
+  if curl -fs "$URL/api/v1/health" >/dev/null 2>&1; then
     echo ""
-    echo "ExpenseFlow is running: http://localhost:8080"
+    echo "ExpenseFlow is running: $URL"
+    if $COMPANY; then
+      # The server prints the setup code when somebody asks whether the system is empty: only who sees this window can open it
+      if curl -fs "$URL/api/v1/setup" | grep -q '"isNeeded":true'; then
+        CODE=$("${COMPOSE[@]}" logs --no-log-prefix api | grep -oE 'Setup code: [A-Z0-9-]{9}' | tail -1 | cut -d' ' -f3)
+        echo "The setup code: $CODE. Enter your company here: $URL/setup#code=$CODE"
+      fi
+      echo "To stop: docker compose -p expenseflow-company stop. How to put it on a server for everybody: deploy/README.md"
+      exit 0
+    fi
+    DEMO=$(grep '^DEMO_PASSWORD=' "$ENV_FILE" | cut -d= -f2-)
     echo "Sign in as paulius.jankauskas@logitera.lt (employee). The password of all accounts: $DEMO"
     echo "Other accounts are in README.md. To stop: docker compose stop"
     exit 0
@@ -44,5 +70,5 @@ for _ in $(seq 1 90); do
   sleep 5
 done
 
-echo "The system did not answer in 7 minutes. Status: docker compose ps   Errors: docker compose logs api"
+echo "The system did not answer in 7 minutes. Status: ${COMPOSE[*]} ps   Errors: ${COMPOSE[*]} logs api"
 exit 1

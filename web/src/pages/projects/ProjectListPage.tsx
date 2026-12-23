@@ -85,7 +85,7 @@ export function ProjectListPage() {
                     <td>
                       <span className="nowrap">{formatDate(p.startDate)} –</span> <span className="nowrap">{p.endDate ? formatDate(p.endDate) : '…'}</span>
                     </td>
-                    <td className="num card-value">{formatMoney(p.budgetLimit)}</td>
+                    <td className="num card-value">{p.budgetLimit === 0 ? t('No limit') : formatMoney(p.budgetLimit)}</td>
                     <td className="num">{formatMoney(p.budgetUsed)}</td>
                     <td className="num card-side">
                       <span className="card-only">{t('Left')} </span>

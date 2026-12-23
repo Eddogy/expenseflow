@@ -13,7 +13,7 @@
 
 @media (min-width: 1000px) {
   .record {
-    grid-template-columns: clamp(19rem, 28vw, 26rem) minmax(0, 1fr);
+    grid-template-columns: clamp(24.5rem, 28vw, 26rem) minmax(0, 1fr);
     gap: 2rem;
   }
 
@@ -272,4 +272,92 @@
 
 .audit-details {
   overflow-wrap: anywhere;
+}
+
+/* ============================================================================
+   A NEW COMPANY: its people from a list and their invitations
+   ============================================================================ */
+
+.people-text {
+  min-height: 12rem;
+  overflow: auto;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.people-text::placeholder {
+  white-space: pre; /* two lines, as in a table */
+}
+
+.people-lines .tag {
+  margin-left: 0.6rem;
+}
+
+.columns-help h2 {
+  margin: 0;
+}
+
+.found-people h2 {
+  margin-bottom: 0;
+  font-size: 1.35rem;
+}
+
+.people-lines {
+  margin: 0.8rem 0 1.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.people-lines li {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  padding: 0.7rem 0;
+  border-top: 1px dashed var(--border-strong);
+  overflow-wrap: anywhere;
+}
+
+/* The same number as at the left of the line in Excel */
+.people-line-no {
+  color: var(--muted);
+  font: 400 0.9rem/1.7 var(--mono);
+}
+
+.people-lines small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.people-lines .field-error {
+  margin-top: 0.15rem;
+}
+
+.to-invite {
+  margin: 0 0 1.4rem;
+}
+
+.invitations {
+  max-width: 52rem;
+}
+
+.invitations-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.8rem 1.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.sheet .invitations-head h2 {
+  margin: 0;
+}
+
+.invitations .account-rows {
+  padding: 0;
+}
+
+.invitation-actions {
+  display: flex;
+  gap: 0.6rem;
 }

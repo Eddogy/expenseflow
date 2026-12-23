@@ -95,7 +95,7 @@ public sealed partial class VendorRegistryService(
     }
 
     /// <summary>People copy the number from a receipt with spaces, or without the letters of the country.</summary>
-    private static string Normalize(string text)
+    internal static string Normalize(string text)
     {
         var code = Separators().Replace(text, string.Empty).ToUpperInvariant();
         if (code.Length is 9 or 12 && code.All(char.IsAsciiDigit))

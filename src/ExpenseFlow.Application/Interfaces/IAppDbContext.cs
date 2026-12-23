@@ -10,6 +10,7 @@ namespace ExpenseFlow.Application.Interfaces;
 /// </summary>
 public interface IAppDbContext
 {
+    DbSet<Company> Companies { get; }
     DbSet<Employee> Employees { get; }
     DbSet<Vendor> Vendors { get; }
     DbSet<Project> Projects { get; }

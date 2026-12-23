@@ -20,8 +20,9 @@ const px = (x: number) => (x * (WIDTH + 2 * EDGE) - EDGE).toFixed(1);
 
 const waves = Array.from({ length: WAVES }, (_, wave) => `M${steps(120).map((x) => `${px(x)} ${waveY(wave, x).toFixed(1)}`).join('L')}`);
 
+// Only signs that everybody takes for money at a glance: "Kč" or "kr" would look like stray letters.
 // Different speeds and sizes, so the movement does not look mechanical
-const signs = ['€', '$', 'zł', '£', 'kr', '¥', 'Kč', '€', '₣', '₴', '€', '₺'].map((sign, i) => ({
+const signs = ['€', '$', '£', '€', '¥', '$', '€', '€', '¥', '€', '£', '€'].map((sign, i) => ({
   sign,
   size: (['near', 'far', 'middle', 'far'] as const)[i % 4] ?? 'far',
   wave: (i * 2) % WAVES,

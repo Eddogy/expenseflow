@@ -102,7 +102,7 @@ public class DashboardAndAuditTests
 
         Assert.NotNull(dashboard.Admin);
         Assert.True(dashboard.Admin.ActiveEmployees >= 7);
-        Assert.InRange(dashboard.Admin.WithoutAccount, 0, dashboard.Admin.ActiveEmployees);
+        Assert.InRange(dashboard.Admin.NotJoined, 0, dashboard.Admin.ActiveEmployees);
         Assert.Null(dashboard.Manager);
     }
 

@@ -76,7 +76,7 @@ public sealed class ExpenseWarningCalculator(IAppDbContext db)
             if (item.Status == ExpenseStatus.Submitted && budgets.TryGetValue(item.ProjectId, out var project))
             {
                 var total = used.GetValueOrDefault(item.ProjectId) + item.Amount;
-                if (total > project.BudgetLimit)
+                if (project.BudgetLimit > 0m && total > project.BudgetLimit) // zero: no limit
                 {
                     list.Add(new WarningDto(WarningCode.BudgetExceeded,
                         Texts.Get("Over the budget of project {0}: {1} of {2}", project.Code, total, project.BudgetLimit)));

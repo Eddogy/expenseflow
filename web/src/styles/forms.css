@@ -83,6 +83,16 @@ textarea.input {
   font-weight: 600;
 }
 
+/* A long form in parts: a title over each */
+.form-chapter {
+  margin: 2rem 0 1rem;
+  font-size: 1.35rem;
+}
+
+.input.percent {
+  max-width: 7rem;
+}
+
 /* Two columns from 720 px; a long field takes both */
 .form-grid {
   display: grid;
@@ -777,12 +787,12 @@ dd .link-button {
 
 /* ---- A vendor by its VAT number: a field with a button ---- */
 
-.new-vendor-row {
+.with-button {
   display: flex;
   gap: 0.6rem;
 }
 
-.new-vendor-row .input {
+.with-button .input {
   flex: 1;
   min-width: 0;
 }
@@ -801,15 +811,15 @@ dd .link-button {
 }
 
 @media (max-width: 480px) {
-  .new-vendor-row:has(.button) {
+  .with-button:has(.button) {
     flex-wrap: wrap;
   }
 
-  .new-vendor-row .input {
+  .with-button .input {
     flex-basis: 12rem;
   }
 
-  .new-vendor-row .button {
+  .with-button .button {
     flex: 1 0 auto;
   }
 }

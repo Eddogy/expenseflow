@@ -7,6 +7,7 @@ public class Project : AuditableEntity
     public string Name { get; set; } = string.Empty;
     public string ClientName { get; set; } = string.Empty;
 
+    /// <summary>Zero: no limit, so nobody is warned about it.</summary>
     public decimal BudgetLimit { get; set; }
     public DateOnly StartDate { get; set; }
     public DateOnly? EndDate { get; set; } // null: the project has no end date

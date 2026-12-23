@@ -10,9 +10,9 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: "Developer"
-      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?Nurodykite SA_PASSWORD faile .env}
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?set SA_PASSWORD in .env}
       MSSQL_MEMORY_LIMIT_MB: "2048" # without a limit SQL Server would eat all the memory of WSL2
-    ports: ["127.0.0.1:1433:1433"] # only for a local SSMS: 127.0.0.1 cannot be reached from the network
+    ports: ["127.0.0.1:${DB_PORT:-1433}:1433"] # only for a local SSMS: 127.0.0.1 cannot be reached from the network
     volumes: ["sqldata:/var/opt/mssql"]
     healthcheck:
       test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
@@ -28,9 +28,9 @@ services:
       db: { condition: service_healthy }
     environment:
       ConnectionStrings__DefaultConnection: "Server=db;Database=ExpenseFlowDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
-      Jwt__Key: ${JWT_KEY:?Nurodykite JWT_KEY faile .env}
+      Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env}
       Seed__Enabled: "true"
-      Seed__DemoPassword: ${DEMO_PASSWORD:?Nurodykite DEMO_PASSWORD faile .env}
+      Seed__DemoPassword: ${DEMO_PASSWORD?set DEMO_PASSWORD in .env} # without ":", because a real company leaves it empty
       Database__MigrateOnStartup: "true"
       OpenApi__Enabled: "true"
       Storage__ReceiptsPath: "/app/data/receipts"
@@ -40,10 +40,11 @@ services:
       Company__VatCode: ${COMPANY_VAT_CODE:-LT100058225816}
       Company__Address: ${COMPANY_ADDRESS:-Sandėlių g. 52, Kaunas}
       Company__Iban: ${COMPANY_IBAN:-LT781000022202000300} # made up, as the company itself
+      Company__EmailDomain: ${COMPANY_EMAIL_DOMAIN:-logitera.lt} # people with such an email may register themselves
       VatRegistry__Url: ${VAT_REGISTRY_URL-https://ec.europa.eu/taxation_customs/vies/rest-api} # empty: no internet, vendors are typed in by hand
       Bank__BaseUrl: "http://bank:8080" # how the server finds the bank inside Docker
-      Bank__ApiKey: ${BANK_KEY:?Nurodykite BANK_KEY faile .env}
-      Bank__ReturnUrl: "http://localhost:8080/payments/orders" # where the bank sends the person back
+      Bank__ApiKey: ${BANK_KEY?set BANK_KEY in .env}
+      Bank__ReturnUrl: "http://localhost:${WEB_PORT:-8080}/payments/orders" # where the bank sends the person back
       Proxy__ForwardedHeaders: "true" # the API can be reached only through nginx: the visitor's IP comes from X-Forwarded-For
     volumes:
       - receipts:/app/data/receipts
@@ -64,7 +65,7 @@ services:
     depends_on:
       # nginx reads the address of "api" only at start: when api is rebuilt, web restarts (otherwise a 502).
       api: { condition: service_started, restart: true }
-    ports: ["127.0.0.1:8080:8080"] # the only entrance: the website and /api
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"] # the only entrance: the website and /api
     healthcheck:
       # Checks the whole chain: nginx → api → db.
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/health"]

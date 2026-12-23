@@ -104,8 +104,8 @@ public sealed class PaymentService(
                 r.Amount,
                 r.LastApproval?.ApproverName,
                 r.LastApproval?.DecidedAt,
-                // Four eyes: never the author, and the approver only when it is the director
-                CanPay: me.Id != r.EmployeeId && (payer.PaysAccountant || me.Id != r.LastApproval?.ApproverId),
+                // Four eyes: never the author, and the approver only when it is the director. And the money needs somewhere to go
+                CanPay: r.Iban.Length > 0 && me.Id != r.EmployeeId && (payer.PaysAccountant || me.Id != r.LastApproval?.ApproverId),
                 warningMap.TryGetValue(r.Id, out var list) ? list : [],
                 r.LastRefusal is null ? null : Texts.Get(r.LastRefusal),
                 r.RowVersion))

@@ -136,7 +136,7 @@ function PaymentRow({ item: p, state, selected, onToggle }: { item: PaymentItem;
       <td className="card-main">
         <strong>{p.employeeName}</strong>
         <span className="iban block">{formatIban(p.iban)}</span>
-        {!p.canPay && <span className="muted block">{isOwn ? t('Your own expense – someone else has to mark it as paid.') : t('You approved this expense, so you cannot pay it.')}</span>}
+        {!p.canPay && <span className="muted block">{isOwn ? t('Your own expense – someone else has to mark it as paid.') : p.iban === '' ? t('No bank account yet. The administrator adds it on the page of this person.') : t('You approved this expense, so you cannot pay it.')}</span>}
         {/* It came back from the bank: without the reason somebody would send it again and get the same answer */}
         <WarningList warnings={p.lastRefusal === null ? p.warnings : [{ code: 'refused', message: t('Not paid: {{reason}}', { reason: p.lastRefusal }) }, ...p.warnings]} />
       </td>

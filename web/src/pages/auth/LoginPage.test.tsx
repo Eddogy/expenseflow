@@ -6,14 +6,23 @@ import { ApiError } from '../../api/errors.ts';
 import { renderPage } from '../../test/renderPage.tsx';
 
 // The API client is replaced by a fake one, so that the test checks only the form and not the server.
-vi.mock('../../api/client.ts', () => ({ api: { POST: vi.fn<() => void>(), GET: vi.fn<() => void>() }, ensureOk: vi.fn<() => Promise<void>>() }));
+vi.mock('../../api/client.ts', () => ({ api: { POST: vi.fn<() => void>(), GET: vi.fn<() => void>() }, ensureOk: vi.fn<() => Promise<void>>(), unwrap: vi.fn<() => Promise<unknown>>() }));
 
-const { ensureOk } = await import('../../api/client.ts');
+const { ensureOk, unwrap } = await import('../../api/client.ts');
 const { LoginPage } = await import('./LoginPage.tsx');
 
 describe('LoginPage', () => {
   beforeEach(() => {
     vi.mocked(ensureOk).mockReset();
+    vi.mocked(unwrap).mockResolvedValue({ isNeeded: false, emailDomain: 'logitera.lt' });
+  });
+
+  it('a company without open registration does not offer it', async () => {
+    vi.mocked(unwrap).mockResolvedValue({ isNeeded: false, emailDomain: '' });
+    renderPage(<LoginPage />);
+
+    expect(await screen.findByText('No account yet? Ask your administrator for an invitation.')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Create an account' })).toBeNull();
   });
 
   it('empty form: errors at both fields and nothing is sent', async () => {

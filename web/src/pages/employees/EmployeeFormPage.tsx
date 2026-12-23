@@ -16,7 +16,7 @@ import { PayeePreview } from '../../features/catalog/Previews.tsx';
 import { todayLt } from '../../lib/dates.ts';
 import { scrollToFirstError } from '../../lib/scrollToError.ts';
 import { parseId } from '../../lib/params.ts';
-import { hasValidIbanChecksum, IBAN, PHONE, WORK_EMAIL, WORK_EMAIL_DOMAIN } from '../../lib/patterns.ts';
+import { EMAIL, ibanProblem, PHONE } from '../../lib/patterns.ts';
 import { wouldCreateCycle } from '../../features/employees/managerCycle.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
 
@@ -109,7 +109,7 @@ function EmployeeForm({ employee, employees, accounts }: EmployeeFormProps) {
           position: employee.position,
           department: employee.department,
           iban: employee.iban,
-          hireDate: employee.hireDate,
+          hireDate: employee.hireDate ?? '',
           managerId: employee.managerId == null ? '' : String(employee.managerId),
           isActive: employee.isActive,
         }
@@ -144,11 +144,11 @@ function EmployeeForm({ employee, employees, accounts }: EmployeeFormProps) {
       firstName: values.firstName.trim(),
       lastName: values.lastName.trim(),
       email: values.email.trim().toLowerCase(),
-      phone: values.phone.replaceAll(' ', ''),
+      phone: values.phone.replaceAll(' ', '') || null,
       position: values.position.trim(),
       department: values.department.trim(),
-      iban: values.iban.replaceAll(' ', '').toUpperCase(), // The IBAN is saved without spaces; the groups are only on the screen
-      hireDate: values.hireDate,
+      iban: values.iban.replaceAll(' ', '').toUpperCase() || null, // The IBAN is saved without spaces; the groups are only on the screen
+      hireDate: values.hireDate || null,
       managerId: values.managerId === '' ? null : Number(values.managerId),
       isActive: values.isActive,
     });
@@ -160,7 +160,7 @@ function EmployeeForm({ employee, employees, accounts }: EmployeeFormProps) {
   return (
     <>
       <BackLink to={backTo}>{employee ? `${employee.firstName} ${employee.lastName}` : t('All people')}</BackLink>
-      <PageHeader title={employee ? t('Edit employee') : t('New employee')} subtitle={t('Fields marked * are required.')} />
+      <PageHeader title={employee ? t('Edit employee') : t('New employee')} subtitle={t('Fields marked * are required.')} actions={!employee && <Link to="/employees/import" className="button button-second">{t('Several people? Add a list')}</Link>} />
 
       <div className="form-cols">
         <section className="form-page">
@@ -187,7 +187,7 @@ function EmployeeForm({ employee, employees, accounts }: EmployeeFormProps) {
               hint={
                 emailLocked
                   ? t('This employee already has an account, so the email cannot be changed (the account is linked by it)')
-                  : t("Work address @{{workEmailDomain}}: the employee's account will be linked to this record by it", { workEmailDomain: WORK_EMAIL_DOMAIN })
+                  : t('The person signs in with it. After saving you can send an invitation.')
               }
             >
               {(a11y) => (
@@ -202,7 +202,7 @@ function EmployeeForm({ employee, employees, accounts }: EmployeeFormProps) {
                       if (emailLocked) return true; // the value is not changing, so there is nothing to check
                       const email = v.trim();
                       if (email === '') return t('Enter your email.');
-                      if (!WORK_EMAIL.test(email)) return t('The email must end with @{{workEmailDomain}}.', { workEmailDomain: WORK_EMAIL_DOMAIN });
+                      if (!EMAIL.test(email)) return t('This email address is not valid.');
                       // The server checks whether the email is already used and shows the error next to this field
                       return true;
                     },
@@ -211,7 +211,7 @@ function EmployeeForm({ employee, employees, accounts }: EmployeeFormProps) {
               )}
             </Field>
 
-            <Field label={t('Phone')} htmlFor="phone" required error={errors.phone?.message} hint={t('International format: +370 and 8 digits, e.g. +37061234567')}>
+            <Field label={t('Phone')} htmlFor="phone" error={errors.phone?.message} hint={t('International format: +370 and 8 digits, e.g. +37061234567')}>
               {(a11y) => (
                 <input
                   {...a11y}
@@ -219,7 +219,7 @@ function EmployeeForm({ employee, employees, accounts }: EmployeeFormProps) {
                   type="tel"
                   autoComplete="off"
                   {...register('phone', {
-                    validate: (v) => v.trim() !== '' ? PHONE.test(v.replaceAll(' ', '')) || t('Phone: +370 and 8 digits.') : t('Enter the phone number.'),
+                    validate: (v) => v.trim() === '' || PHONE.test(v.replaceAll(' ', '')) || t('Phone: +370 and 8 digits.'),
                   })}
                 />
               )}
@@ -262,9 +262,8 @@ function EmployeeForm({ employee, employees, accounts }: EmployeeFormProps) {
             <Field
               label="IBAN"
               htmlFor="iban"
-              required
               error={errors.iban?.message}
-              hint={employee ? t('Bank account for reimbursements. Changes are recorded in the audit log.') : t('Bank account for reimbursements: LT and 18 digits')}
+              hint={employee ? t('Bank account for reimbursements. Changes are recorded in the audit log.') : t('Bank account for reimbursements: LT and 18 digits. Needed before the first payment.')}
             >
               {(a11y) => (
                 <input
@@ -274,16 +273,7 @@ function EmployeeForm({ employee, employees, accounts }: EmployeeFormProps) {
                   spellCheck={false}
                   autoCapitalize="characters" /* iPhone: capital letters without Shift */
                   autoCorrect="off"
-                  {...register('iban', {
-                    // Spaces are ignored: people write an IBAN in groups of 4 (LT83 8139 …)
-                    // Check digits: the mistake is noticed here and not when the bank refuses the transfer
-                    validate: (v) => {
-                      const iban = v.replaceAll(' ', '').toUpperCase();
-                      if (v.trim() === '') return t('Enter the IBAN.');
-                      if (!IBAN.test(iban)) return t('IBAN: LT and 18 digits.');
-                      return hasValidIbanChecksum(iban) || t('This IBAN is not valid: the check digits do not match. Check that it was copied correctly.');
-                    },
-                  })}
+                  {...register('iban', { validate: (v) => ibanProblem(v) ?? true })}
                 />
               )}
             </Field>
@@ -294,9 +284,9 @@ function EmployeeForm({ employee, employees, accounts }: EmployeeFormProps) {
                   name="hireDate"
                   control={control}
                   rules={{
-                    validate: (v) => (v === '' ? t('Enter the hire date (yyyy-mm-dd).') : v <= today || t('The hire date cannot be in the future.')),
+                    validate: (v) => v === '' || v <= today || t('The hire date cannot be in the future.'),
                   }}
-                  render={({ field }) => <DateField label={t('Hired')} required value={field.value} onChange={field.onChange} max={today} invalid={errors.hireDate !== undefined} />}
+                  render={({ field }) => <DateField label={t('Hired')} value={field.value} onChange={field.onChange} max={today} invalid={errors.hireDate !== undefined} />}
                 />
                 {errors.hireDate && (
                   <p className="field-error" role="alert">

@@ -12,7 +12,7 @@ const pages: Record<keyof typeof people, string[]> = {
   employee: ['/', '/expenses', '/expenses/70', '/expenses/70/edit', '/expenses/new', '/expenses/new/trip', '/expenses/78', '/password', '/my-data', '/privacy', '/no-such-page'],
   manager: ['/', '/approvals', '/approvals/70', '/reports/department'],
   accountant: ['/', '/all-expenses', '/payments', '/vendors', '/vendors/1', '/vendors/new', '/projects', '/projects/4', '/projects/new', '/reports/monthly'],
-  admin: ['/', '/employees', '/employees/3', '/employees/new', '/admin/audit'],
+  admin: ['/', '/employees', '/employees/3', '/employees/new', '/employees/import', '/employees/invitations', '/company', '/admin/audit'],
 };
 
 const AT_ONCE = 3; // tabs; one by one the accountant's ten pages take a minute
@@ -43,5 +43,5 @@ for (const [who, paths] of Object.entries(pages) as [keyof typeof people, string
 }
 
 test('accessibility: pages without signing in', async ({ context }) => {
-  expect(await problemsOf(context, ['/login', '/register', '/reset-password'])).toEqual([]);
+  expect(await problemsOf(context, ['/login', '/register', '/reset-password', '/welcome'])).toEqual([]);
 });

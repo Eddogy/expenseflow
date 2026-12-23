@@ -114,7 +114,7 @@ export function EmployeeDetailsPage() {
             </div>
             <div>
               <dt>{t('Phone')}</dt>
-              <dd>{employee.phone}</dd>
+              <dd>{employee.phone || '–'}</dd>
             </div>
             {/* The position is already in the header */}
             <div>
@@ -148,11 +148,11 @@ export function EmployeeDetailsPage() {
             )}
             <div>
               <dt>{t('IBAN')}</dt>
-              <dd className="mono">{formatIban(employee.iban)}</dd>
+              <dd className="mono">{formatIban(employee.iban) || '–'}</dd>
             </div>
             <div>
               <dt>{t('Hired')}</dt>
-              <dd>{formatDate(employee.hireDate)}</dd>
+              <dd>{employee.hireDate ? formatDate(employee.hireDate) : '–'}</dd>
             </div>
             <div>
               <dt>{t('Number of expenses')}</dt>

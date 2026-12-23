@@ -49,7 +49,7 @@ function MyDataView({ data }: { data: MyData }) {
               <>
                 <div>
                   <dt>{t('Phone')}</dt>
-                  <dd>{employee.phone}</dd>
+                  <dd>{employee.phone || '–'}</dd>
                 </div>
                 <div>
                   <dt>{t('Position, department')}</dt>
@@ -60,11 +60,11 @@ function MyDataView({ data }: { data: MyData }) {
                 {/* People see their own IBAN in full; others' IBANs are seen only by the accountant and the administrator */}
                 <div>
                   <dt>{t('IBAN')}</dt>
-                  <dd className="mono">{formatIban(employee.iban)}</dd>
+                  <dd className="mono">{formatIban(employee.iban) || '–'}</dd>
                 </div>
                 <div>
                   <dt>{t('Hired')}</dt>
-                  <dd>{formatDate(employee.hireDate)}</dd>
+                  <dd>{employee.hireDate ? formatDate(employee.hireDate) : '–'}</dd>
                 </div>
               </>
             )}

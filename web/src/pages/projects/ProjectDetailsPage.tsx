@@ -118,7 +118,7 @@ export function ProjectDetailsPage() {
             </div>
             <div>
               <dt>{t('Budget')}</dt>
-              <dd>{formatMoney(project.budgetLimit)}</dd>
+              <dd>{project.budgetLimit === 0 ? t('No limit') : formatMoney(project.budgetLimit)}</dd>
             </div>
             <div>
               <dt>{t('Used')}</dt>

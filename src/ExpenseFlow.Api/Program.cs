@@ -114,6 +114,7 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(o =>
     })
     .AddEntityFrameworkStores<AppDbContext>()           // accounts are kept in our own database (AspNetUsers and others)
     .AddDefaultTokenProviders()
+    .AddTokenProvider<InvitationTokenProvider>(InvitationTokenProvider.ProviderName)
     .AddErrorDescriber<LocalizedIdentityErrorDescriber>();
 
 // HttpOnly: JavaScript cannot reach it; SameSite=Strict: it is not sent from other websites (CSRF)
@@ -231,7 +232,6 @@ if (builder.Configuration.GetValue<bool>("Proxy:ForwardedHeaders"))
 builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
-builder.Services.Configure<RegistrationOptions>(builder.Configuration.GetSection(RegistrationOptions.Section));
 
 // After a change of roles or a deactivated account the session ends within about 1 minute
 builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(1));
@@ -242,7 +242,11 @@ builder.Services.AddScoped<SignInGuard>();
 builder.Services.AddScoped<IdentityGateway>();
 builder.Services.AddScoped<IAccountSessions>(p => p.GetRequiredService<IdentityGateway>());
 builder.Services.AddScoped<IUserDirectory>(p => p.GetRequiredService<IdentityGateway>());
+builder.Services.AddScoped<IInvitedAccounts>(p => p.GetRequiredService<IdentityGateway>());
 builder.Services.AddScoped<AdminUserService>();
+builder.Services.AddScoped<InvitationService>();
+builder.Services.AddSingleton<SetupCode>();
+builder.Services.AddScoped<SetupService>();
 builder.Services.AddScoped<PasswordService>();
 
 // /api/v1/health checks the database too

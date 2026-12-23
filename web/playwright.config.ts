@@ -18,6 +18,8 @@ export default defineConfig({
     locale: 'en-GB', // one test switches to Lithuanian itself
     timezoneId: 'Europe/Vilnius',
     viewport: { width: 1280, height: 800 },
+    // The money flowing behind the pages stands still: a test browser draws on the processor, and it took half of it
+    contextOptions: { reducedMotion: 'reduce' },
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
     actionTimeout: 15_000, // a missing button should fail in seconds, not when the whole test runs out of time

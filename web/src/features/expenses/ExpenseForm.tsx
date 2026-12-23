@@ -43,7 +43,7 @@ interface ExpenseFormProps {
   company: CompanyCard;
   /** "Today" in Lithuanian time and the hire date, for checking the date. */
   today: string;
-  hireDate: string;
+  hireDate: string | null;
   /** When correcting: the original date, because the 90-day limit does not apply to an unchanged date. null for a new expense. */
   originalDate: string | null;
   submitLabel: string;

@@ -11,7 +11,7 @@ public sealed record TripFormLookups(
     DateOnly RatesFrom,
     DateOnly RatesUntil,
     string RatesSource,
-    DateOnly HireDate);
+    DateOnly? HireDate);
 
 /// <summary>Where and when. The times decide whether the first and the last day are paid in full.</summary>
 public sealed record TripDates(

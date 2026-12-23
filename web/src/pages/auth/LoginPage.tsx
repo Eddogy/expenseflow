@@ -1,14 +1,15 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm, type SubmitHandler } from 'react-hook-form';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { api, ensureOk } from '../../api/client.ts';
 import { errorMessage } from '../../api/errors.ts';
+import { setupQuery } from '../../api/queries.ts';
 import { fetchMe, ME_KEY } from '../../auth/useAuth.ts';
 import { Notice } from '../../components/Feedback.tsx';
 import { Field } from '../../components/Field.tsx';
 import { PasswordInput } from '../../components/PasswordInput.tsx';
-import { EMAIL, WORK_EMAIL_DOMAIN } from '../../lib/patterns.ts';
+import { EMAIL } from '../../lib/patterns.ts';
 
 // Sign-in. The server sets an HttpOnly cookie, so the website keeps no tokens.
 
@@ -42,8 +43,14 @@ export function LoginPage() {
     },
   });
 
+  const setup = useQuery(setupQuery());
+  const domain = setup.data?.emailDomain;
+
   // The password rules are not checked: only the server knows whether the password is right
   const submit: SubmitHandler<LoginValues> = (values) => login.mutate(values);
+
+  // An empty system: there is nobody who could sign in
+  if (setup.data?.isNeeded) return <Navigate to="/setup" replace />;
 
   return (
     <>
@@ -62,7 +69,7 @@ export function LoginPage() {
               type="email"
               className="input"
               autoComplete="username"
-              placeholder={`${t('name.surname')}@${WORK_EMAIL_DOMAIN}`}
+              placeholder={domain ? `${t('name.surname')}@${domain}` : undefined}
               {...register('email', {
                 required: t('Enter your email.'),
                 pattern: { value: EMAIL, message: t('This email address is not valid.') },
@@ -80,7 +87,8 @@ export function LoginPage() {
         </button>
       </form>
       <p className="auth-links">
-        {t('No account yet?')} <Link to="/register">{t('Create an account')}</Link>
+        {/* Without a domain of the company nobody registers: people come with invitations */}
+        {domain === '' ? t('No account yet? Ask your administrator for an invitation.') : <>{t('No account yet?')} <Link to="/register">{t('Create an account')}</Link></>}
       </p>
     </>
   );

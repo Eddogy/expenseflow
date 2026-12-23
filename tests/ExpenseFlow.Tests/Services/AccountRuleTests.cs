@@ -99,7 +99,8 @@ public class IbanRuleTests
     public void Mask_ShowsOnlyCountryAndLastFourDigits()
     {
         Assert.Equal("LT•• •••• •••• •••• 5678", IbanMask.Mask("LT123456789012345678"));
-        Assert.Equal("••••", IbanMask.Mask(""));
+        Assert.Equal("••••", IbanMask.Mask("LT12"));
+        Assert.Equal("", IbanMask.Mask("")); // not hidden: there is nothing yet
     }
 
     [Fact]

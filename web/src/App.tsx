@@ -16,6 +16,7 @@ import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { LoginPage } from './pages/auth/LoginPage.tsx';
 import { RegisterPage } from './pages/auth/RegisterPage.tsx';
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage.tsx';
+import { WelcomePage } from './pages/auth/WelcomePage.tsx';
 import { RequireRole } from './components/RequireRole.tsx';
 import type { Role } from './api/types.ts';
 
@@ -23,6 +24,10 @@ import type { Role } from './api/types.ts';
 const NewExpensePage = lazy(() => import('./pages/expenses/NewExpensePage.tsx').then((m) => ({ default: m.NewExpensePage })));
 const NewTripPage = lazy(() => import('./pages/expenses/NewTripPage.tsx').then((m) => ({ default: m.NewTripPage })));
 const EditExpensePage = lazy(() => import('./pages/expenses/EditExpensePage.tsx').then((m) => ({ default: m.EditExpensePage })));
+const SetupPage = lazy(() => import('./pages/auth/SetupPage.tsx').then((m) => ({ default: m.SetupPage })));
+const CompanyPage = lazy(() => import('./pages/admin/CompanyPage.tsx').then((m) => ({ default: m.CompanyPage })));
+const ImportPeoplePage = lazy(() => import('./pages/employees/ImportPeoplePage.tsx').then((m) => ({ default: m.ImportPeoplePage })));
+const InvitationsPage = lazy(() => import('./pages/employees/InvitationsPage.tsx').then((m) => ({ default: m.InvitationsPage })));
 const AuditLogPage = lazy(() => import('./pages/admin/AuditLogPage.tsx').then((m) => ({ default: m.AuditLogPage })));
 const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage.tsx').then((m) => ({ default: m.ChangePasswordPage })));
 const MyDataPage = lazy(() => import('./pages/MyDataPage.tsx').then((m) => ({ default: m.MyDataPage })));
@@ -58,6 +63,8 @@ const router = createBrowserRouter([
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
       { path: '/reset-password', element: <ResetPasswordPage /> }, // one-time link from an administrator
+      { path: '/welcome', element: <WelcomePage /> }, // an invitation: the first password
+      { path: '/setup', element: <SetupPage /> }, // the first start, only while the system is empty
       // the account has no role yet, so there is no menu
       { path: '/pending', element: <PendingPage /> },
     ],
@@ -105,6 +112,9 @@ const router = createBrowserRouter([
       // Administrator
       { path: 'employees', element: <RequireRole roles={ADMIN}><EmployeeListPage /></RequireRole> }, // people: their records, accounts and rights
       { path: 'employees/new', element: <RequireRole roles={ADMIN}><EmployeeFormPage /></RequireRole> },
+      { path: 'employees/import', element: <RequireRole roles={ADMIN}><ImportPeoplePage /></RequireRole> },
+      { path: 'employees/invitations', element: <RequireRole roles={ADMIN}><InvitationsPage /></RequireRole> },
+      { path: 'company', element: <RequireRole roles={ADMIN}><CompanyPage /></RequireRole> }, // our own company
       { path: 'employees/:id', element: <RequireRole roles={ADMIN}><EmployeeDetailsPage /></RequireRole> },
       { path: 'employees/:id/edit', element: <RequireRole roles={ADMIN}><EmployeeFormPage /></RequireRole> },
       { path: 'admin/audit', element: <RequireRole roles={ADMIN}><AuditLogPage /></RequireRole> }, // audit log

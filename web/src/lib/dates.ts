@@ -74,12 +74,12 @@ export const EXPENSE_MAX_AGE_DAYS = 90;
  * The date of an expense: not in the future, not older than 90 days and not before the hire date.
  * The 90-day limit does not apply to an unchanged date, or an old rejected expense could never be corrected.
  */
-export function validateExpenseDate(value: string, today: string, original: string | null, hireDate?: string): true | string {
+export function validateExpenseDate(value: string, today: string, original: string | null, hireDate: string | null = null): true | string {
   if (parseIso(value) === null) return t('Enter a date (yyyy-mm-dd).');
   // "yyyy-MM-dd" dates compare correctly as text: "2026-11-20" > "2026-09-30"
   if (value > today) return t('The date cannot be in the future.');
   if (value !== original && value < addDays(today, -EXPENSE_MAX_AGE_DAYS)) return t('The date cannot be more than {{expenseMaxAgeDays}} days ago.', { expenseMaxAgeDays: EXPENSE_MAX_AGE_DAYS });
-  if (hireDate !== undefined && value < hireDate) return t('The date cannot be before the hire date ({{hireDate}}).', { hireDate });
+  if (hireDate !== null && value < hireDate) return t('The date cannot be before the hire date ({{hireDate}}).', { hireDate });
   return true;
 }
 

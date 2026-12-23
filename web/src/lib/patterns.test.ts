@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AMOUNT, COMPANY_CODE, EMAIL, EU_VAT_CODE, FOREIGN_COMPANY_CODE, hasValidIbanChecksum, IBAN, isLithuanianVat, PASSWORD, PAYMENT_REFERENCE, PHONE, PROJECT_CODE, RECEIPT_NUMBER, VAT_CODE, WORK_EMAIL } from './patterns.ts';
+import { AMOUNT, COMPANY_CODE, EMAIL, EU_VAT_CODE, FOREIGN_COMPANY_CODE, hasValidIbanChecksum, IBAN, isLithuanianVat, PASSWORD, PAYMENT_REFERENCE, PHONE, PROJECT_CODE, RECEIPT_NUMBER, VAT_CODE, isWorkEmail } from './patterns.ts';
 
 // Valid and invalid values for each expression: [expression, value, should it match].
 describe('regular expressions', () => {
@@ -75,13 +75,21 @@ describe('regular expressions', () => {
     [FOREIGN_COMPANY_CODE, 'A', false], // too short
     [FOREIGN_COMPANY_CODE, '123 456', false], // a space
 
-    // Work email: only logitera.lt
-    [WORK_EMAIL, 'vardas.pavarde@logitera.lt', true],
-    [WORK_EMAIL, 'vardas@gmail.com', false],
-    [WORK_EMAIL, 'vardas@logitera.lt.evil.com', false], // a foreign domain attached at the end
-    [WORK_EMAIL, 'vardas@expenseflowXlt', false], // the dot must be a real dot
   ])('%s: "%s" → %s', (pattern, value, expected) => {
     expect(pattern.test(value)).toBe(expected);
+  });
+});
+
+describe('isWorkEmail', () => {
+  it.each([
+    ['vardas.pavarde@logitera.lt', true],
+    ['Vardas@LOGITERA.lt', true],
+    ['vardas@gmail.com', false],
+    ['vardas@logitera.lt.evil.com', false], // a foreign domain attached at the end
+    ['vardas@kitalogitera.lt', false], // or at the start
+    ['@logitera.lt', false],
+  ])('%s → %s', (email, expected) => {
+    expect(isWorkEmail(email, 'logitera.lt')).toBe(expected);
   });
 });
 

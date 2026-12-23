@@ -5,12 +5,12 @@ using ExpenseFlow.Api.Common;
 using ExpenseFlow.Api.Services;
 using ExpenseFlow.Application.Contracts;
 using ExpenseFlow.Application.Interfaces;
+using ExpenseFlow.Application.Services;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.Extensions.Options;
 
 namespace ExpenseFlow.Api.Controllers;
 
@@ -24,7 +24,7 @@ public sealed class AuthController(
     ICurrentUser currentUser,
     IAntiforgery antiforgery,
     UserManager<IdentityUser> users,
-    IOptions<RegistrationOptions> registration,
+    ICompanyService companies,
     ILogger<AuthController> logger) : ApiControllerBase
 {
     /// <summary>Sign in: with the right email and password the server sets a cookie (valid for 30 minutes without activity).</summary>
@@ -93,10 +93,15 @@ public sealed class AuthController(
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> Register(RegisterRequest request)
+    public async Task<IActionResult> Register(RegisterRequest request, CancellationToken ct)
     {
         var email = request.Email.Trim().ToLowerInvariant();
-        var domain = registration.Value.AllowedEmailDomain;
+        var domain = (await companies.CurrentAsync(ct)).EmailDomain;
+        if (domain.Length == 0)
+        {
+            throw new ForbiddenException("Only invited people can join. Ask your administrator for a link.");
+        }
+
         // Regex.Escape, so that the dot of the domain does not mean "any character"
         if (!Regex.IsMatch(email, $@"^[^@\s]+@{Regex.Escape(domain)}$"))
         {

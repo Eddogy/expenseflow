@@ -207,7 +207,7 @@ public sealed class ExpenseService(
     }
 
     /// <summary>The final check on the server: VAT rate, active vendor and project, date. checkMaxAge = false when correcting without a new date.</summary>
-    private async Task ValidateDetailsAsync(ExpenseDetails d, DateOnly hireDate, bool checkMaxAge, CancellationToken ct)
+    private async Task ValidateDetailsAsync(ExpenseDetails d, DateOnly? hireDate, bool checkMaxAge, CancellationToken ct)
     {
         if (!VatCalculator.AllowedRates.Contains(d.VatRate))
         {

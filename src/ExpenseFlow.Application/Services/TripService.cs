@@ -21,7 +21,7 @@ public sealed class TripService(
     IAuditLog audit,
     ExpenseDateRules dateRules,
     IExpenseService expenses,
-    IOptions<CompanyOptions> company) : ITripService
+    ICompanyService companies) : ITripService
 {
     public async Task<TripFormLookups> GetFormAsync(CancellationToken ct)
     {
@@ -42,20 +42,20 @@ public sealed class TripService(
     public async Task<PerDiemDto> CalculateAsync(TripDates dates, CancellationToken ct)
     {
         await currentUser.EnsureRoleAsync(ct, AppRoles.All);
-        return Describe(ToTrip(dates));
+        return Describe(await ToTripAsync(dates, ct));
     }
 
     public async Task<ExpenseDetailsDto> CreateAsync(TripRequest request, CancellationToken ct)
     {
         var me = await currentUser.EnsureRoleAsync(ct, AppRoles.All);
-        var trip = ToTrip(request.Dates);
+        var trip = await ToTripAsync(request.Dates, ct);
         await CheckDatesAsync(trip, request.ProjectId, me.Id, checkMaxAge: true, ct);
         _ = Expense.CreateTrip(me.Id, request.ProjectId, request.Purpose, trip); // the rules of the entity fail before the transaction starts
 
         var id = await db.InSerializableTransactionAsync(async () =>
         {
             await EnsureDaysAreFreeAsync(trip, expenseId: null, me.Id, ct);
-            var expense = Expense.CreateTrip(me.Id, request.ProjectId, request.Purpose, ToTrip(request.Dates));
+            var expense = Expense.CreateTrip(me.Id, request.ProjectId, request.Purpose, await ToTripAsync(request.Dates, ct));
             db.Expenses.Add(expense);
             await db.SaveChangesAsync(ct); // gives the Id for the audit entry
             audit.Add(AuditActions.ExpenseCreated, nameof(Expense), expense.Id.ToString(), new("{0}", expense.Amount));
@@ -76,7 +76,7 @@ public sealed class TripService(
         db.UseClientRowVersion(expense, request.RowVersion); // compare with the version the person saw
 
         var before = expense.Trip!;
-        var trip = ToTrip(request.Trip.Dates);
+        var trip = await ToTripAsync(request.Trip.Dates, ct);
         await CheckDatesAsync(trip, request.Trip.ProjectId, me.Id, checkMaxAge: trip.To != before.To, ct);
         await EnsureDaysAreFreeAsync(trip, expense.Id, me.Id, ct);
 
@@ -94,11 +94,12 @@ public sealed class TripService(
         t.CountryCode, PerDiemRates.NameOf(t.CountryCode), t.From, t.LeftAt, t.To, t.BackAt, t.Days, t.OfficialRate, t.Percent,
         [.. t.Lines.Select(l => new PerDiemLineDto(l.Days, l.PerDay, l.Amount, l.IsShort))], t.Total);
 
-    private BusinessTrip ToTrip(TripDates d)
+    private async Task<BusinessTrip> ToTripAsync(TripDates d, CancellationToken ct)
     {
         var country = PerDiemRates.Find(d.CountryCode) ?? throw new BusinessRuleException("Choose a country.", "countryCode");
         var days = Math.Max(1, d.To.DayNumber - d.From.DayNumber + 1);
-        return new BusinessTrip(country.Code, d.From, d.LeftAt, d.To, d.BackAt, country.Rate, company.Value.PerDiem.PercentFor(days));
+        var policy = (await companies.CurrentAsync(ct)).PerDiem;
+        return new BusinessTrip(country.Code, d.From, d.LeftAt, d.To, d.BackAt, country.Rate, policy.PercentFor(days));
     }
 
     private async Task CheckDatesAsync(BusinessTrip trip, int projectId, int employeeId, bool checkMaxAge, CancellationToken ct)
@@ -126,6 +127,6 @@ public sealed class TripService(
         }
     }
 
-    private Task<DateOnly> HireDateAsync(int employeeId, CancellationToken ct) =>
+    private Task<DateOnly?> HireDateAsync(int employeeId, CancellationToken ct) =>
         db.Employees.Where(e => e.Id == employeeId).Select(e => e.HireDate).FirstAsync(ct);
 }

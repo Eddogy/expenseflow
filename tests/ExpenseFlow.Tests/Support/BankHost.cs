@@ -35,7 +35,6 @@ public sealed partial class BankHost : WebApplicationFactory<BankProgram>
         http.DefaultRequestHeaders.Authorization = new("Bearer", apiKey);
         return new TestBankGateway(http,
             Options.Create(new ExpenseFlow.Infrastructure.Bank.BankOptions { BaseUrl = "http://bank.test", ReturnUrl = ReturnUrl }),
-            Options.Create(new CompanyOptions { Name = "Logitera, UAB", Iban = "LT781000022202000300" }),
             NullLogger<TestBankGateway>.Instance);
     }
 

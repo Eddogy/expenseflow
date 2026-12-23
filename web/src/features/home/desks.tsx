@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { approvalQueueQuery, myExpensesQuery, paymentsQuery } from '../../api/queries.ts';
 import type { Dashboard, ExpenseListRow, PaymentItem } from '../../api/types.ts';
 import { StatusStamp } from '../../components/Badges.tsx';
+import { Icon } from '../../components/Icon.tsx';
 import { formatDay, formatMoney } from '../../lib/format.ts';
 import { categoryLabel } from '../../lib/labels.ts';
 import { greetingName } from '../../lib/text.ts';
@@ -114,23 +116,68 @@ export function AccountsDesk({ dashboard, also }: RoleDeskProps) {
   );
 }
 
+/** The first days of a new company: three things, and people can start. The list disappears when all are done. */
+export function SetupDesk({ dashboard, also }: RoleDeskProps) {
+  const { t } = useTranslation();
+  const setup = dashboard.admin?.setup;
+  if (!setup) return null;
+  const steps = [
+    { done: setup.hasCompanyAccount, to: '/company', label: t('Bank account of the company') },
+    { done: setup.hasPeople, to: '/employees/import', label: t('List of people') },
+    { done: setup.hasAccountant, to: '/employees', label: t('Who is the accountant') },
+  ];
+  const next = steps.find((s) => !s.done);
+  return (
+    <Desk
+      title={t('Almost ready to work')}
+      text={
+        <>
+          {t('Hello, {{name}}.', { name: greetingName(dashboard.displayName) })}{' '}
+          {next?.to === '/company'
+            ? t('Add the account from which people are paid back.')
+            : next?.to === '/employees/import'
+              ? t('Copy the list of people from Excel, and each gets an invitation.')
+              : t('Open the person who pays the money back and give the right of an accountant. It cannot be you: whoever gives rights does not pay.')}
+        </>
+      }
+      action={next && { to: next.to, label: next.to === '/company' ? t('Add the account') : next.to === '/employees/import' ? t('Add people') : t('Choose the accountant') }}
+      also={also}
+      aside={
+        <div className="slip torn setup-slip">
+          <p className="slip-shop">{t('To start')}</p>
+          <hr />
+          <ul>
+            {steps.map((s) => (
+              <li key={s.to} className={s.done ? 'is-done' : undefined}>
+                <Link to={s.to}>{s.label}</Link>
+                {s.done ? <Icon name="tick" /> : <span className="setup-box" />}
+                <span className="visually-hidden">{s.done ? t('done') : t('not done yet')}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      }
+    />
+  );
+}
+
 /** The administrator when no account waits: can everybody sign in? */
 export function PeopleDesk({ dashboard, also }: RoleDeskProps) {
   const { t } = useTranslation();
   const people = dashboard.admin?.activeEmployees ?? 0;
-  const missing = dashboard.admin?.withoutAccount ?? 0;
+  const missing = dashboard.admin?.notJoined ?? 0;
   return (
     <Desk
-      title={missing > 0 ? t('{{count}} people have no account yet', { count: missing }) : t('Everyone can sign in')}
+      title={missing > 0 ? t('{{count}} people have not joined yet', { count: missing }) : t('Everyone can sign in')}
       text={
         <>
           {t('Hello, {{name}}.', { name: greetingName(dashboard.displayName) })}{' '}
           {missing > 0
-            ? t('They register with their work email, and then you give them their rights.')
+            ? t('Send them invitations: each person creates a password and can start.')
             : t('{{count}} people work here, and no new account is waiting.', { count: people })}
         </>
       }
-      action={{ to: '/employees', label: t('Open the list of people') }}
+      action={missing > 0 ? { to: '/employees/invitations', label: t('Invite them') } : { to: '/employees', label: t('Open the list of people') }}
       also={also}
     />
   );

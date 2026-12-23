@@ -80,7 +80,7 @@ public sealed class EmployeeService(
         }
 
         var wasActive = employee.IsActive;
-        var ibanChanged = !string.Equals(employee.Iban, request.Iban.Trim(), StringComparison.OrdinalIgnoreCase);
+        var ibanChanged = !string.Equals(employee.Iban, request.Iban?.Trim() ?? string.Empty, StringComparison.OrdinalIgnoreCase);
         Apply(employee, request);
 
         // A changed IBAN is sensitive (a payment could go elsewhere), so it is audited; the IBAN itself is not written
@@ -141,7 +141,7 @@ public sealed class EmployeeService(
         var id = existing?.Id;
 
         // The regex has already checked the format; here are the check digits
-        if (!IbanValidator.IsValid(r.Iban))
+        if (!string.IsNullOrWhiteSpace(r.Iban) && !IbanValidator.IsValid(r.Iban))
         {
             throw new BusinessRuleException("This IBAN is not valid: the check digits do not match. Check that it was copied correctly.", "iban");
         }
@@ -211,15 +211,15 @@ public sealed class EmployeeService(
         return false;
     }
 
-    private static void Apply(Employee employee, EmployeeRequest r)
+    internal static void Apply(Employee employee, EmployeeRequest r)
     {
         employee.FirstName = r.FirstName.Trim();
         employee.LastName = r.LastName.Trim();
         employee.Email = r.Email.Trim().ToLowerInvariant();
-        employee.Phone = r.Phone.Trim();
+        employee.Phone = r.Phone?.Trim() ?? string.Empty;
         employee.Position = r.Position.Trim();
         employee.Department = r.Department.Trim();
-        employee.Iban = r.Iban.Trim().ToUpperInvariant();
+        employee.Iban = r.Iban?.Trim().ToUpperInvariant() ?? string.Empty;
         employee.HireDate = r.HireDate;
         employee.IsActive = r.IsActive;
         employee.ManagerId = r.ManagerId;

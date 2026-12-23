@@ -1,3 +1,4 @@
+using ExpenseFlow.Application.Common;
 using ExpenseFlow.Application.Interfaces;
 using ExpenseFlow.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -7,7 +8,7 @@ namespace ExpenseFlow.Api.Services;
 
 /// <summary>Interfaces of Application that need Identity; they are here, because Application knows nothing about Identity.</summary>
 public sealed class IdentityGateway(UserManager<IdentityUser> users, AppDbContext db, TimeProvider time)
-    : IAccountSessions, IUserDirectory
+    : IAccountSessions, IUserDirectory, IInvitedAccounts
 {
     /// <summary>Ends the sessions: a new SecurityStamp (cookies stop working within about 1 minute), refresh tokens are revoked.</summary>
     public async Task InvalidateAsync(string userId, CancellationToken ct = default)
@@ -43,6 +44,32 @@ public sealed class IdentityGateway(UserManager<IdentityUser> users, AppDbContex
 
         await InvalidateAsync(userId, ct);
     }
+
+    public async Task<IReadOnlySet<string>> WhichExistAsync(IReadOnlyCollection<string> emails, CancellationToken ct = default)
+    {
+        var names = emails.Select(e => e.ToUpperInvariant()).ToList();
+        return (await users.Users.Where(u => names.Contains(u.NormalizedEmail!)).Select(u => u.Email!).ToListAsync(ct))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
+
+    public async Task<string> CreateAsync(string email, IReadOnlyCollection<string> roles, CancellationToken ct = default)
+    {
+        var user = new IdentityUser { UserName = email, Email = email };
+        var result = await users.CreateAsync(user); // without a password: nobody can sign in yet
+        if (result.Succeeded)
+        {
+            result = await users.AddToRolesAsync(user, roles);
+        }
+
+        return result.Succeeded
+            ? user.Id
+            : throw new BusinessRuleException(new("{0}: {1}", email, string.Join(" ", result.Errors.Select(e => e.Description).Distinct())));
+    }
+
+    /// <summary>Active people who cannot sign in yet: without an account, or invited and still without a password.</summary>
+    public Task<int> CountNotJoinedAsync(CancellationToken ct = default) =>
+        db.Employees.CountAsync(e => e.IsActive &&
+            (e.IdentityUserId == null || db.Users.Any(u => u.Id == e.IdentityUserId && u.PasswordHash == null)), ct);
 
     public Task<int> CountAccountsAsync(CancellationToken ct = default) => users.Users.CountAsync(ct);
 

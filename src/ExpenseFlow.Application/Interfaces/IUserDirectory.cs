@@ -9,6 +9,9 @@ public interface IUserDirectory
     /// <summary>The same waiting accounts (Id and email), for the list of "Needs your attention".</summary>
     Task<IReadOnlyList<(string Id, string Email)>> ListPendingAccountsAsync(CancellationToken ct = default);
 
+    /// <summary>Active people who cannot sign in yet: without an account, or invited and still without a password.</summary>
+    Task<int> CountNotJoinedAsync(CancellationToken ct = default);
+
     Task<int> CountAccountsAsync(CancellationToken ct = default);
 
     /// <summary>Account Id → email (so that people can read the audit log).</summary>

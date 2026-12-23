@@ -13,7 +13,7 @@ public class SepaPaymentFileTests
     private static readonly XNamespace Ns = "urn:iso:std:iso:20022:tech:xsd:pain.001.001.09";
     private static readonly DateTime Created = new(2026, 12, 23, 14, 5, 9);
 
-    private static readonly BankOrder Order = new(7, "EF-20261223-K7P2QX",
+    private static readonly BankOrder Order = new(7, "EF-20261223-K7P2QX", new BankOrderPayer("Logitera, UAB", "LT781000022202000300", ""),
     [
         new BankOrderLine("EF-20261223-K7P2QX-12", "Paulius Jankauskas", "LT12 1000 0111 0100 1000", 1234.5m, "Išlaida nr. 12"),
         new BankOrderLine("EF-20261223-K7P2QX-13", "Eglė Žukauskienė", "LT781000022202000300", 0.05m, "Išlaida nr. 13"),
@@ -21,7 +21,7 @@ public class SepaPaymentFileTests
 
     private static XDocument Write(BankOrder order, string company = "Logitera, UAB", string bic = "")
     {
-        var bytes = new SepaPaymentFile().Write(order, new CompanyOptions { Name = company, Iban = "LT781000022202000300", Bic = bic }, Created);
+        var bytes = new SepaPaymentFile().Write(order with { Payer = new BankOrderPayer(company, "LT781000022202000300", bic) }, Created);
         return XDocument.Load(new MemoryStream(bytes));
     }
 

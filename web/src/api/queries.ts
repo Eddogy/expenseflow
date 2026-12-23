@@ -5,6 +5,12 @@ import type { TripDates } from './types.ts';
 
 // All GET requests and their cache keys (TanStack Query).
 
+/** Is the system still empty, and whose emails may register themselves? Asked before anybody signs in. */
+export const setupQuery = () => queryOptions({ queryKey: ['setup'], queryFn: () => unwrap(api.GET('/api/v1/setup')), staleTime: 60_000 });
+
+/** Our own company with its bank account (administrator only). */
+export const companyQuery = () => queryOptions({ queryKey: ['company'], queryFn: () => unwrap(api.GET('/api/v1/company')) });
+
 /** All vendors; search and filter work in the browser. */
 export const vendorsQuery = () => queryOptions({ queryKey: ['vendors'], queryFn: () => unwrap(api.GET('/api/v1/vendors')) });
 

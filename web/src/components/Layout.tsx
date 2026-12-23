@@ -66,6 +66,7 @@ const menu: readonly MenuGroup[] = [
     title: 'Administration',
     items: [
       { to: '/employees', label: 'People', icon: 'users', roles: ['Administrator'] },
+      { to: '/company', label: 'Company', icon: 'company', roles: ['Administrator'] },
       { to: '/admin/audit', label: 'Audit', icon: 'history', roles: ['Administrator'] },
     ],
   },

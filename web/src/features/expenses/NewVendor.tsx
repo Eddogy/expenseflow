@@ -59,7 +59,7 @@ export function NewVendor({ initialCode, onChosen, onCancel }: { initialCode: st
       <label htmlFor="newVendorCode" className="field-label">
         {t("Seller's VAT number")}
       </label>
-      <div className="new-vendor-row">
+      <div className="with-button">
         <input
           id="newVendorCode"
           ref={field}

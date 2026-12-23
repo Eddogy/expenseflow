@@ -78,7 +78,7 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
           code: project.code,
           name: project.name,
           clientName: project.clientName,
-          budget: amountToInput(project.budgetLimit),
+          budget: project.budgetLimit === 0 ? '' : amountToInput(project.budgetLimit),
           startDate: project.startDate,
           endDate: project.endDate ?? '',
           managerId: String(project.managerId),
@@ -114,7 +114,7 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
       code: values.code.trim().toUpperCase(),
       name: values.name.trim(),
       clientName: values.clientName.trim(),
-      budgetLimit: parseAmount(values.budget) ?? 0, // the check has already passed, so 0 cannot happen here
+      budgetLimit: parseAmount(values.budget) ?? 0, // empty: no limit, the server keeps it as zero
       startDate: values.startDate,
       endDate: values.endDate === '' ? null : values.endDate,
       isActive: values.isActive,
@@ -181,7 +181,7 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
               )}
             </Field>
 
-            <Field label={t('Budget, €')} htmlFor="budget" required error={errors.budget?.message} hint={t('With a comma or a dot, e.g. 12000 or 3500.50')}>
+            <Field label={t('Budget, €')} htmlFor="budget" error={errors.budget?.message} hint={t('E.g. 12000 or 3500.50. Leave it empty if there is no limit.')}>
               {(a11y) => (
                 <input
                   {...a11y}
@@ -190,6 +190,7 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
                   autoComplete="off"
                   {...register('budget', {
                     validate: (v) => {
+                      if (v.trim() === '') return true;
                       const amount = parseAmount(v);
                       if (amount === null) return t('Enter an amount in euros with up to 2 decimals.');
                       return amount <= MAX_BUDGET || t('The budget cannot be more than €1,000,000.');

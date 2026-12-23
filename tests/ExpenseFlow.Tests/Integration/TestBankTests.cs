@@ -11,7 +11,7 @@ public sealed class TestBankTests(BankHost bank) : IClassFixture<BankHost>
     private static BankOrder NewOrder(params string[] ibans)
     {
         var number = "EF-" + Guid.NewGuid().ToString("N")[..12];
-        return new BankOrder(7, number, [.. (ibans is [] ? ["LT121000011101001000", "LT781000022202000300"] : ibans)
+        return new BankOrder(7, number, new BankOrderPayer("Logitera, UAB", "LT781000022202000300", ""), [.. (ibans is [] ? ["LT121000011101001000", "LT781000022202000300"] : ibans)
             .Select((iban, i) => new BankOrderLine($"{number}-{i + 1}", "Eglė Žukauskienė", iban, 12.40m + i, "Išlaida nr. 5"))]);
     }
 

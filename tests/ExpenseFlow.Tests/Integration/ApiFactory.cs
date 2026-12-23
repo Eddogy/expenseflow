@@ -62,6 +62,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         builder.UseSetting("Company:Name", "Logitera, UAB");
         builder.UseSetting("Company:Iban", "LT781000022202000300");
+        builder.UseSetting("Company:EmailDomain", "logitera.lt");
         builder.UseSetting("VatRegistry:Url", ""); // tests never ask the real register
         builder.UseSetting("Bank:BaseUrl", "http://bank.test");
         builder.UseSetting("Bank:ApiKey", BankHost.ApiKey);
@@ -86,15 +87,19 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         var client = CreateBrowserClient();
         var login = await client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest(email, password));
         login.EnsureSuccessStatusCode();
+        await AddAntiforgeryAsync(client);
+        return client;
+    }
 
-        // /auth/me issues the XSRF-TOKEN cookie, as it does for the website after signing in
+    /// <summary>/auth/me issues the XSRF-TOKEN cookie, as it does for the website after signing in.</summary>
+    internal static async Task AddAntiforgeryAsync(HttpClient client)
+    {
         var me = await client.GetAsync("/api/v1/auth/me");
         me.EnsureSuccessStatusCode();
         var xsrf = me.Headers.GetValues("Set-Cookie")
             .Select(c => c.Split(';')[0])
             .First(c => c.StartsWith("XSRF-TOKEN=", StringComparison.Ordinal))["XSRF-TOKEN=".Length..];
         client.DefaultRequestHeaders.Add("X-XSRF-TOKEN", Uri.UnescapeDataString(xsrf));
-        return client;
     }
 }
 

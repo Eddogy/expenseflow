@@ -28,6 +28,7 @@ public sealed class Texts
         DateOnly date => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
         ExpenseStatus status => Labels.Of(status),
         IEnumerable<string> list => string.Join(", ", list),
+        IEnumerable<LocalizedText> list => string.Join(", ", list),
         _ => Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty,
     };
 }

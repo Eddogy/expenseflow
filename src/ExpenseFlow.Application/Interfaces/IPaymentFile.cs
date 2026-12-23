@@ -6,7 +6,7 @@ public interface IPaymentFile
     string ContentType { get; }
     string FileExtension { get; }
 
-    /// <param name="payFrom">The company and its account.</param>
+    /// <param name="order">Who pays, to whom and how much.</param>
     /// <param name="createdAt">Lithuanian time.</param>
-    byte[] Write(BankOrder order, CompanyOptions payFrom, DateTime createdAt);
+    byte[] Write(BankOrder order, DateTime createdAt);
 }

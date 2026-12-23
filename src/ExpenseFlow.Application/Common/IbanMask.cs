@@ -8,7 +8,12 @@ public static class IbanMask
 {
     public static string Mask(string iban)
     {
-        if (string.IsNullOrEmpty(iban) || iban.Length < 8)
+        if (iban.Length == 0)
+        {
+            return ""; // there is no account yet, and the page has to say so
+        }
+
+        if (iban.Length < 8)
         {
             return "••••";
         }

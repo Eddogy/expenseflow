@@ -149,7 +149,7 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
               <label htmlFor="vatCode" className="field-label">
                 {t('VAT number')}
               </label>
-              <div className="new-vendor-row">
+              <div className="with-button">
                 <input
                   id="vatCode"
                   className="input upper mono"

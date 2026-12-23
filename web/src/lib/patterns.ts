@@ -1,3 +1,5 @@
+import { t } from '../i18n/index.ts';
+
 // Input patterns (regex), the same as on the server; the server has the last word.
 
 // Digits are written as [0-9] and not \d: \d in .NET also accepts digits of other scripts, in a browser it does not.
@@ -21,8 +23,20 @@ export function hasValidIbanChecksum(iban: string): boolean {
   return remainder === 1;
 }
 
+/** What is wrong with a typed IBAN; undefined – nothing, or the field is empty. Spaces do not matter: people write it in groups of 4. */
+export function ibanProblem(typed: string): string | undefined {
+  const iban = typed.replaceAll(' ', '').toUpperCase();
+  if (iban === '') return undefined;
+  if (!IBAN.test(iban)) return t('IBAN: LT and 18 digits.');
+  // The mistake is noticed here and not when the bank refuses the transfer
+  return hasValidIbanChecksum(iban) ? undefined : t('This IBAN is not valid: the check digits do not match. Check that it was copied correctly.');
+}
+
 /** VAT code: "LT" and 9 digits (a company) or 12 (a person). */
 export const VAT_CODE = /^LT[0-9]{9}([0-9]{3})?$/;
+
+/** Bank code: 6 letters, 2 letters or digits and sometimes 3 more for the branch. */
+export const BIC = /^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/;
 
 /** Company code: exactly 9 digits. */
 export const COMPANY_CODE = /^[0-9]{9}$/;
@@ -54,7 +68,8 @@ export const PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8
 /** Email: something, "@", something, a dot, something (no spaces). A simple check: only a letter can confirm a real address. */
 export const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-/** Only a work email can register. Must match the server setting. */
-export const WORK_EMAIL_DOMAIN = 'logitera.lt';
-// The dot of the domain is escaped, otherwise in a regex it would mean any character.
-export const WORK_EMAIL = new RegExp(`^[^@\\s]+@${WORK_EMAIL_DOMAIN.replaceAll('.', '\\.')}$`, 'i');
+/** The part after "@" of the emails that may register: company.lt. */
+export const EMAIL_DOMAIN = /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}$/i;
+
+/** Only a work email can register. Each company has its own domain, the server tells it. */
+export const isWorkEmail = (email: string, domain: string): boolean => EMAIL.test(email) && email.toLowerCase().endsWith(`@${domain.toLowerCase()}`);

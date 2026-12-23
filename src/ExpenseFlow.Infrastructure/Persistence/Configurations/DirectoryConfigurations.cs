@@ -5,8 +5,28 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ExpenseFlow.Infrastructure.Persistence.Configurations;
 
-// Rules of the employee, vendor and project tables: lengths, uniqueness, relations.
+// Rules of the company, employee, vendor and project tables: lengths, uniqueness, relations.
 // The main one: those with expenses are NOT DELETED (Restrict), only made inactive, so that old expenses keep their history.
+
+public sealed class CompanyConfiguration : IEntityTypeConfiguration<Company>
+{
+    public void Configure(EntityTypeBuilder<Company> b)
+    {
+        // The key is always 1 and the database checks it too: one system, one company
+        b.Property(c => c.Id).ValueGeneratedNever();
+        b.ToTable("Company", t => t.HasCheckConstraint("CK_Company_OnlyOne", $"[Id] = {Company.OnlyId}"));
+        b.Property(c => c.Name).HasMaxLength(100).IsRequired();
+        b.Property(c => c.Code).HasMaxLength(20);
+        b.Property(c => c.VatCode).HasMaxLength(14);
+        b.Property(c => c.Address).HasMaxLength(150);
+        b.Property(c => c.Iban).HasMaxLength(34);
+        b.Property(c => c.Bic).HasMaxLength(11);
+        b.Property(c => c.EmailDomain).HasMaxLength(100);
+        b.Property(c => c.RowVersion).IsRowVersion();
+        b.Ignore(c => c.PerDiem);
+        b.Ignore(c => c.HasAccount);
+    }
+}
 
 public sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 {

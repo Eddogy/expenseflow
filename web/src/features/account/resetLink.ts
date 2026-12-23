@@ -6,9 +6,12 @@ export interface ResetLink {
   token: string;
 }
 
-export function buildResetUrl(origin: string, link: ResetLink): string {
-  return `${origin}/reset-password#${new URLSearchParams({ user: link.userId, token: link.token }).toString()}`;
-}
+const build = (address: string, link: ResetLink) => `${address}#${new URLSearchParams({ user: link.userId, token: link.token }).toString()}`;
+
+export const buildResetUrl = (origin: string, link: ResetLink): string => build(`${origin}/reset-password`, link);
+
+/** The same kind of link for a new person, with kinder words on the page. */
+export const buildWelcomeUrl = (origin: string, link: ResetLink): string => build(`${origin}/welcome`, link);
 
 export function readResetLink(hash: string): ResetLink | null {
   const params = new URLSearchParams(hash.replace(/^#/, ''));

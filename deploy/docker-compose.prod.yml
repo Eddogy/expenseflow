@@ -19,7 +19,7 @@ services:
       - "443:443"       # HTTPS
       - "443:443/udp"   # HTTP/3 (if UDP is closed, browsers use 443/tcp)
     environment:
-      DOMAIN: ${DOMAIN:?Nurodykite DOMAIN faile .env (pvz., expenses.example.com)}
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env, for example expenses.example.com}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data       # certificates and keys are kept, so that new ones do not have to be requested
