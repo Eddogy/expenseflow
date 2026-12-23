@@ -30,6 +30,18 @@ public sealed class PaymentsController(IPaymentService payments, IPaymentOrderSe
         return NoContent();
     }
 
+    /// <summary>The accountant found a mistake: the approved expense goes back to its author to be corrected and approved again.</summary>
+    [HttpPost("{expenseId:int}/send-back")]
+    [Authorize(Roles = AppRoles.Accountant)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> SendBack(int expenseId, RejectRequest request, CancellationToken ct)
+    {
+        await payments.SendBackAsync(expenseId, request, ct);
+        return NoContent();
+    }
+
     /// <summary>How this person can pay (through the bank, with a file) and the payment orders that are not finished yet.</summary>
     [HttpGet("orders")]
     public async Task<PaymentDesk> GetDesk(CancellationToken ct) => await orders.GetDeskAsync(ct);

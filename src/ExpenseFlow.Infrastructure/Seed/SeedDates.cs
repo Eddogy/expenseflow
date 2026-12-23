@@ -52,6 +52,7 @@ public static class SeedDates
             Expenses = expenses,
             Receipts = [.. data.Receipts.Select(r => r with { UploadedAt = r.UploadedAt.AddDays(days) })],
             Approvals = [.. data.Approvals.Select(a => a with { DecidedAt = a.DecidedAt.AddDays(days) })],
+            Messages = [.. data.Messages.Select(m => m with { SentAt = m.SentAt.AddDays(days) })],
         };
     }
 }

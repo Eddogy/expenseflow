@@ -4,11 +4,13 @@ import { receiptFileUrl } from '../../api/files.ts';
 import { ConfirmButton } from '../../components/ConfirmButton.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { formatDateTime, formatFileSize } from '../../lib/format.ts';
-import type { ReceiptView } from './ExpenseParts.tsx';
+import type { ExpenseDetailsDto } from '../../api/types.ts';
 import { PdfPicture } from './PdfPicture.tsx';
 
 // The documents of an expense: a picture of the chosen one, next to the data it proves, and the list of files under it.
 // On the screen it is a "document" and not a "receipt", because the proof can also be an invoice. In the code it stays Receipt.
+
+type ReceiptView = Pick<ExpenseDetailsDto['receipts'][number], 'id' | 'fileName' | 'fileSize' | 'uploadedAt'>;
 
 const isPdf = (r: ReceiptView) => r.fileName.toLowerCase().endsWith('.pdf');
 

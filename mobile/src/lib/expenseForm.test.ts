@@ -31,7 +31,12 @@ const rejected: ExpenseDetails = {
   receipts: [],
   approvals: [],
   rowVersion: 'AAAAAAAAB9E=',
-  permissions: { canEdit: true, canDelete: true, canApprove: false, canPay: false, canViewReceipts: true },
+  messages: [],
+  waitsForAnswer: false,
+  submittedAt: '2026-10-01T08:00:00Z',
+  remindedAt: null,
+  openPaymentOrderId: null,
+  permissions: { canEdit: true, canDelete: true, canApprove: false, canAnswer: false, canRemind: false, canPay: false, canSendBack: false, canViewReceipts: true },
 };
 
 describe('expenseFormFromDetails', () => {

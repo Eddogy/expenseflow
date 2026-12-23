@@ -36,4 +36,15 @@ public sealed class ApprovalsController(IApprovalService approvals) : ApiControl
         await approvals.RejectAsync(expenseId, request, ct);
         return NoContent();
     }
+
+    /// <summary>Ask the author something without rejecting: until the answer the expense waits for the author.</summary>
+    [HttpPost("{expenseId:int}/ask")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Ask(int expenseId, AskRequest request, CancellationToken ct)
+    {
+        await approvals.AskAsync(expenseId, request, ct);
+        return NoContent();
+    }
 }

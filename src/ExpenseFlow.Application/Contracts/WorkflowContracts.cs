@@ -17,7 +17,22 @@ public sealed record ApprovalQueueItem(
     decimal Amount,
     int ReceiptCount,
     IReadOnlyList<WarningDto> Warnings,
+    DateTime WaitingSince,
+    bool Reminded, // the author has asked to hurry
+    bool WaitsForAnswer, // the manager has asked something, so the author has the turn
+    string? Answer, // the last answer of this wait
     byte[] RowVersion);
+
+/// <summary>A question to the author; the expense is not rejected.</summary>
+public sealed record AskRequest(
+    [Required(ErrorMessage = "Write the question.")]
+    [StringLength(300, MinimumLength = 5, ErrorMessage = "The question must be 5 to 300 characters long.")] string Text,
+    [Required(ErrorMessage = "The record version is missing. Refresh the page.")] byte[] RowVersion);
+
+/// <summary>The author's answer.</summary>
+public sealed record AnswerRequest(
+    [Required(ErrorMessage = "Write the answer.")]
+    [StringLength(300, MinimumLength = 2, ErrorMessage = "The answer must be 2 to 300 characters long.")] string Text);
 
 /// <summary>Approval: the comment is optional. RowVersion is the version the manager saw (409 if somebody has changed the expense).</summary>
 public sealed record ApproveRequest(

@@ -968,6 +968,116 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/approvals/{expenseId}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the author something without rejecting: until the answer the expense waits for the author. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    expenseId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AskRequest"];
+                    "text/json": components["schemas"]["AskRequest"];
+                    "application/*+json": components["schemas"]["AskRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -2519,6 +2629,202 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/expenses/{id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answers the manager's question about the user's own expense. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AnswerRequest"];
+                    "text/json": components["schemas"]["AnswerRequest"];
+                    "application/*+json": components["schemas"]["AnswerRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/expenses/{id}/remind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Moves the user's own expense to the top of the manager's list. Possible after three days of waiting, then once in three days. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/lookups/expense-form": {
         parameters: {
             query?: never;
@@ -2747,6 +3053,116 @@ export interface paths {
                     "application/json": components["schemas"]["PaymentRequest"];
                     "text/json": components["schemas"]["PaymentRequest"];
                     "application/*+json": components["schemas"]["PaymentRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{expenseId}/send-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The accountant found a mistake: the approved expense goes back to its author to be corrected and approved again. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    expenseId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RejectRequest"];
+                    "text/json": components["schemas"]["RejectRequest"];
+                    "application/*+json": components["schemas"]["RejectRequest"];
                 };
             };
             responses: {
@@ -5234,6 +5650,9 @@ export interface components {
             /** Format: int32 */
             pageSize: number;
         };
+        AnswerRequest: {
+            text: string;
+        };
         /** @enum {unknown} */
         ApprovalDecision: "Approved" | "Rejected";
         ApprovalDto: {
@@ -5261,11 +5680,21 @@ export interface components {
             /** Format: int32 */
             receiptCount: number;
             warnings: components["schemas"]["WarningDto"][];
+            /** Format: date-time */
+            waitingSince: string;
+            reminded: boolean;
+            waitsForAnswer: boolean;
+            answer: null | string;
             /** Format: byte */
             rowVersion: string;
         };
         ApproveRequest: {
             comment: null | string;
+            /** Format: byte */
+            rowVersion: string;
+        };
+        AskRequest: {
+            text: string;
             /** Format: byte */
             rowVersion: string;
         };
@@ -5436,6 +5865,12 @@ export interface components {
             paidByName: null | string;
             receipts: components["schemas"]["ReceiptDto"][];
             approvals: components["schemas"]["ApprovalDto"][];
+            messages: components["schemas"]["MessageDto"][];
+            waitsForAnswer: boolean;
+            /** Format: date-time */
+            submittedAt: string;
+            /** Format: date-time */
+            remindedAt: null | string;
             /** Format: int32 */
             openPaymentOrderId: null | number;
             /** Format: byte */
@@ -5472,6 +5907,7 @@ export interface components {
             receiptCount: number;
             description: string;
             receiptNumber: string;
+            waitsForAnswer: boolean;
         };
         ExpensePage: {
             items: components["schemas"]["ExpenseListItem"][];
@@ -5486,7 +5922,10 @@ export interface components {
             canEdit: boolean;
             canDelete: boolean;
             canApprove: boolean;
+            canAnswer: boolean;
+            canRemind: boolean;
             canPay: boolean;
+            canSendBack: boolean;
             canViewReceipts: boolean;
         };
         ExpenseRequest: {
@@ -5553,6 +5992,17 @@ export interface components {
             /** Format: int32 */
             pendingAccounts: number;
         };
+        MessageDto: {
+            /** Format: int32 */
+            id: number;
+            authorName: string;
+            kind: components["schemas"]["MessageKind"];
+            text: string;
+            /** Format: date-time */
+            sentAt: string;
+        };
+        /** @enum {unknown} */
+        MessageKind: "Question" | "Answer" | "Reminder";
         MonthlyDepartmentSummary: {
             department: string;
             employees: components["schemas"]["MonthlyEmployeeSummary"][];
@@ -5631,8 +6081,17 @@ export interface components {
             roles: string[];
             employee: null | components["schemas"]["EmployeeDto"];
             expenses: components["schemas"]["ExpenseListItem"][];
+            messages: components["schemas"]["MyMessageDto"][];
             /** Format: date-time */
             exportedAt: string;
+        };
+        MyMessageDto: {
+            /** Format: int32 */
+            expenseId: number;
+            kind: components["schemas"]["MessageKind"];
+            text: string;
+            /** Format: date-time */
+            sentAt: string;
         };
         PasswordResetLink: {
             userId: string;

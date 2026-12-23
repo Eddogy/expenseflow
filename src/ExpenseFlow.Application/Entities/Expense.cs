@@ -9,10 +9,14 @@ public class Expense : AuditableEntity
 {
     public const int MaxReceipts = 5;
 
+    /// <summary>Days an expense has to wait before its author may remind the manager, and the same again before the next reminder.</summary>
+    public const int ReminderAfterDays = 3;
+
     // The lists change only through methods (Approve, AddReceipt…), so that the rules are not bypassed
     private readonly List<Approval> _approvals = [];
     private readonly List<Receipt> _receipts = [];
     private readonly List<BankTransfer> _transfers = [];
+    private readonly List<ExpenseMessage> _messages = [];
 
     // An expense is created only by Create, which checks the fields
     private Expense()
@@ -49,6 +53,22 @@ public class Expense : AuditableEntity
     /// </summary>
     public DateTime? TransferSentAt { get; private set; }
 
+    /// <summary>
+    /// When it was last handed to the manager: the waiting is counted from here. Empty until it is saved, because the database
+    /// context writes the time, the same as CreatedAt.
+    /// </summary>
+    public DateTime? SubmittedAt { get; private set; }
+
+    /// <summary>Set while the manager's question waits for an answer: meanwhile the employee has the turn.</summary>
+    public DateTime? QuestionAskedAt { get; private set; }
+
+    /// <summary>
+    /// The last reminder of this wait. It is a message and not a column: a reminder does not change the expense, so the page
+    /// the manager has open stays valid. Load Messages first.
+    /// </summary>
+    public DateTime? RemindedAt => _messages.Where(m => m.Kind == MessageKind.Reminder && m.SentAt >= SubmittedAt).Max(m => (DateTime?)m.SentAt);
+
+    public IReadOnlyCollection<ExpenseMessage> Messages => _messages;
     public IReadOnlyCollection<Approval> Approvals => _approvals;
     public IReadOnlyCollection<Receipt> Receipts => _receipts;
     public IReadOnlyCollection<BankTransfer> Transfers => _transfers;
@@ -73,10 +93,85 @@ public class Expense : AuditableEntity
     {
         EnsureCanBeModifiedBy(editorEmployeeId);
         Apply(details);
+        HandBackToManager();
+    }
+
+    /// <summary>A correction puts a rejected expense back into the manager's queue and answers an open question.</summary>
+    private void HandBackToManager()
+    {
+        QuestionAskedAt = null;
         if (Status == ExpenseStatus.Rejected)
         {
             Status = ExpenseStatus.Submitted;
+            SubmittedAt = null; // a new wait begins
         }
+    }
+
+    /// <summary>Called on every save: writes the time only if the expense has just been submitted.</summary>
+    public void StampSubmission(DateTime utcNow) => SubmittedAt ??= utcNow;
+
+    /// <summary>The manager asks without rejecting: the expense stays where it is and waits for the author's answer.</summary>
+    public void Ask(int managerEmployeeId, string question, DateTime utcNow)
+    {
+        EnsureStatus("You can ask only about a submitted expense.", ExpenseStatus.Submitted);
+        if (managerEmployeeId == EmployeeId)
+        {
+            throw new BusinessRuleException("This is your own expense.");
+        }
+
+        AddMessage(managerEmployeeId, MessageKind.Question, question, "The question must be 5 to 300 characters long.", 5, utcNow);
+        QuestionAskedAt = utcNow;
+    }
+
+    /// <summary>Only the author answers, and only while a question is open.</summary>
+    public void Answer(int employeeId, string answer, DateTime utcNow)
+    {
+        if (employeeId != EmployeeId)
+        {
+            throw new ForbiddenException("Only the person who submitted the expense can answer.");
+        }
+
+        if (!CanBeAnsweredBy(employeeId))
+        {
+            throw new BusinessRuleException("There is no question to answer.");
+        }
+
+        AddMessage(employeeId, MessageKind.Answer, answer, "The answer must be 2 to 300 characters long.", 2, utcNow);
+        QuestionAskedAt = null;
+    }
+
+    public bool CanBeAnsweredBy(int employeeId) =>
+        EmployeeId == employeeId && Status == ExpenseStatus.Submitted && QuestionAskedAt is not null;
+
+    /// <summary>The author's nudge. Once in three days at most, so that it stays polite.</summary>
+    public void Remind(int employeeId, DateTime utcNow)
+    {
+        if (employeeId != EmployeeId)
+        {
+            throw new ForbiddenException("Only the person who submitted the expense can remind about it.");
+        }
+
+        if (!CanBeRemindedBy(employeeId, utcNow))
+        {
+            throw new BusinessRuleException(new("You can remind only about an expense that has waited for {0} days, and once in {0} days.", ReminderAfterDays));
+        }
+
+        _messages.Add(new ExpenseMessage { AuthorId = employeeId, Kind = MessageKind.Reminder, SentAt = utcNow });
+    }
+
+    public bool CanBeRemindedBy(int employeeId, DateTime utcNow) =>
+        EmployeeId == employeeId && Status == ExpenseStatus.Submitted && QuestionAskedAt is null &&
+        (RemindedAt ?? SubmittedAt) <= utcNow.AddDays(-ReminderAfterDays);
+
+    private void AddMessage(int authorId, MessageKind kind, string text, string lengthMessage, int minLength, DateTime utcNow)
+    {
+        var trimmed = text?.Trim() ?? string.Empty;
+        if (trimmed.Length < minLength || trimmed.Length > ExpenseMessage.MaxLength)
+        {
+            throw new BusinessRuleException(lengthMessage, "text");
+        }
+
+        _messages.Add(new ExpenseMessage { AuthorId = authorId, Kind = kind, Text = trimmed, SentAt = utcNow });
     }
 
     /// <summary>
@@ -96,6 +191,7 @@ public class Expense : AuditableEntity
         }
 
         Status = ExpenseStatus.Approved;
+        QuestionAskedAt = null;
         _approvals.Add(new Approval
         {
             ApproverId = approverEmployeeId,
@@ -114,6 +210,27 @@ public class Expense : AuditableEntity
             throw new BusinessRuleException("You cannot reject your own expense.");
         }
 
+        ReturnToAuthor(approverEmployeeId, comment, utcNow);
+    }
+
+    /// <summary>
+    /// The accountant sees a mistake the manager has missed: the approved expense goes back to its author, and after the
+    /// correction the manager decides again. Not while its money is on the way.
+    /// </summary>
+    public void SendBack(int accountantEmployeeId, string reason, DateTime utcNow)
+    {
+        EnsureStatus("Only an approved expense that is not paid yet can be sent back.", ExpenseStatus.Approved);
+        EnsureNoTransferInProgress();
+        if (accountantEmployeeId == EmployeeId)
+        {
+            throw new BusinessRuleException("This is your own expense.");
+        }
+
+        ReturnToAuthor(accountantEmployeeId, reason, utcNow);
+    }
+
+    private void ReturnToAuthor(int decidedById, string comment, DateTime utcNow)
+    {
         var text = comment?.Trim() ?? string.Empty;
         if (text.Length is < 5 or > 300)
         {
@@ -121,9 +238,10 @@ public class Expense : AuditableEntity
         }
 
         Status = ExpenseStatus.Rejected;
+        QuestionAskedAt = null;
         _approvals.Add(new Approval
         {
-            ApproverId = approverEmployeeId,
+            ApproverId = decidedById,
             Decision = ApprovalDecision.Rejected,
             Comment = text,
             DecidedAt = utcNow,
@@ -240,10 +358,7 @@ public class Expense : AuditableEntity
         }
 
         _receipts.Add(receipt);
-        if (Status == ExpenseStatus.Rejected)
-        {
-            Status = ExpenseStatus.Submitted;
-        }
+        HandBackToManager();
     }
 
     /// <summary>Returns the removed record, because the service deletes the file itself from the disk.</summary>
@@ -256,8 +371,20 @@ public class Expense : AuditableEntity
         return receipt;
     }
 
-    /// <summary>Only one's own "Submitted" or "Rejected" expense can be deleted; approved and paid ones are kept for accounting.</summary>
-    public void EnsureCanBeDeletedBy(int employeeId) => EnsureCanBeModifiedBy(employeeId);
+    /// <summary>
+    /// Only one's own "Submitted" or "Rejected" expense can be deleted. One that has ever been approved is kept for accounting,
+    /// even if it was sent back later: it may have a refused bank transfer. Load Approvals first.
+    /// </summary>
+    public void EnsureCanBeDeletedBy(int employeeId)
+    {
+        EnsureCanBeModifiedBy(employeeId);
+        if (LastApproverId is not null)
+        {
+            throw new BusinessRuleException("This expense was already approved once, so it stays in the records. Correct it instead.");
+        }
+    }
+
+    public bool CanBeDeletedBy(int employeeId) => CanBeModifiedBy(employeeId) && LastApproverId is null;
 
     /// <summary>The Id of the manager who approved it last, for the four eyes rule.</summary>
     public int? LastApproverId => _approvals

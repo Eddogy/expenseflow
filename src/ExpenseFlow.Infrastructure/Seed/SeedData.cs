@@ -24,6 +24,7 @@ public sealed class SeedData
     public List<SeedExpense> Expenses { get; init; } = [];
     public List<SeedReceipt> Receipts { get; init; } = [];
     public List<SeedApproval> Approvals { get; init; } = [];
+    public List<SeedMessage> Messages { get; init; } = [];
 
     // The file is embedded in the assembly, so it does not have to be found on disk
     public static async Task<SeedData> LoadAsync(CancellationToken ct = default)
@@ -62,3 +63,5 @@ public sealed record SeedExpense(
 public sealed record SeedReceipt(int Id, int ExpenseId, DateTime UploadedAt, RecognitionStatus RecognitionStatus);
 
 public sealed record SeedApproval(int Id, int ExpenseId, int ApproverId, ApprovalDecision Decision, string? Comment, DateTime DecidedAt);
+
+public sealed record SeedMessage(int Id, int ExpenseId, int AuthorId, MessageKind Kind, string Text, DateTime SentAt);

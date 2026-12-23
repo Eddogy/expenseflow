@@ -24,7 +24,7 @@ const oldest = (days: readonly string[]) => days.reduce((first, day) => (day < f
 /** The manager: expenses of the team that wait for a decision. */
 export function ApprovalsDesk({ dashboard, also }: RoleDeskProps) {
   const { t } = useTranslation();
-  const queue = useQuery(approvalQueueQuery()).data ?? [];
+  const queue = (useQuery(approvalQueueQuery()).data ?? []).filter((q) => !q.waitsForAnswer); // the same ones the server counts
   const first = queue[0];
   return (
     <Desk
@@ -156,7 +156,7 @@ export function OwnDesk({ dashboard, also }: RoleDeskProps) {
         : t('Nothing waits for you');
   const text =
     toFix.length > 0
-      ? t('{{count}} expenses need a correction, and only then the money moves on.', { count: toFix.length })
+      ? t('{{count}} expenses wait for you, and only then the money moves on.', { count: toFix.length })
       : owed > 0
         ? t('Waiting for your manager: {{waiting}}. Waiting for accounting: {{approved}}.', { waiting: formatMoney(total('Submitted')?.sum ?? 0), approved: formatMoney(total('Approved')?.sum ?? 0) })
         : t('Paid for something at work? Add the document and get the money back.');
@@ -164,6 +164,7 @@ export function OwnDesk({ dashboard, also }: RoleDeskProps) {
   // First what came back, then what is on its way; when nothing is open, the last paid ones
   const fixIds = new Set(toFix.map((item) => Number(item.label.slice(1))));
   const open = mine.filter(isOpen);
+  const firstIsQuestion = mine.some((e) => e.waitsForAnswer && `#${e.id}` === firstToFix?.label);
   const shown = open.length > 0 ? [...open.filter((e) => fixIds.has(e.id)), ...open.filter((e) => !fixIds.has(e.id))] : mine;
   const slips: DeskSlip[] = shown.map((e) => ({
     key: `e${e.id}`,
@@ -173,7 +174,7 @@ export function OwnDesk({ dashboard, also }: RoleDeskProps) {
     line: categoryLabel(e.category),
     amount: e.amount,
     // The stamp says what exactly is wrong, so it does not argue with the status of the expense
-    stamp: fixIds.has(e.id) ? <span className="stamp status-rejected">{e.receiptCount === 0 ? t('No document') : t('Correct')}</span> : <StatusStamp status={e.status} />,
+    stamp: fixIds.has(e.id) ? <span className="stamp status-rejected">{e.waitsForAnswer ? t('Question') : e.receiptCount === 0 ? t('No document') : t('Correct')}</span> : <StatusStamp status={e.status} />,
   }));
 
   return (
@@ -184,7 +185,7 @@ export function OwnDesk({ dashboard, also }: RoleDeskProps) {
           {t('Hello, {{name}}.', { name: greetingName(dashboard.displayName) })} {text}
         </>
       }
-      action={firstToFix ? { to: firstToFix.to, label: t('Correct expense {{number}}', { number: firstToFix.label }) } : { to: '/expenses/new', label: t('New expense') }}
+      action={firstToFix ? { to: firstToFix.to, label: firstIsQuestion ? t('Answer about expense {{number}}', { number: firstToFix.label }) : t('Correct expense {{number}}', { number: firstToFix.label }) } : { to: '/expenses/new', label: t('New expense') }}
       also={also}
       slips={slips}
     />

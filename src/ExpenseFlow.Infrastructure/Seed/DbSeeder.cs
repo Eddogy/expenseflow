@@ -47,6 +47,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
             await SeedExpensesAsync(data, ct);
             await SeedReceiptsAsync(data, ct);
             await SeedApprovalsAsync(data, ct);
+            await SeedMessagesAsync(data, ct);
             if (transaction is not null)
             {
                 await transaction.CommitAsync(ct);
@@ -133,11 +134,18 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
             var expense = WithId(Expense.Create(s.EmployeeId, details), s.Id);
             expense.CreatedAt = Utc(s.CreatedAt);
             expense.UpdatedAt = s.UpdatedAt is { } updatedAt ? Utc(updatedAt) : null;
+            // Corrected after a rejection: it waits again from that moment
+            expense.StampSubmission(Utc(s.Status == ExpenseStatus.Submitted && s.UpdatedAt is { } corrected ? corrected : s.CreatedAt));
             db.Expenses.Add(expense);
 
             // The only exception to "only the methods of Expense change the status": the JSON has the final statuses of the past
             var entry = db.Entry(expense);
             entry.Property(e => e.Status).CurrentValue = s.Status;
+            if (data.Messages.LastOrDefault(m => m.ExpenseId == s.Id && m.Kind != MessageKind.Reminder) is { Kind: MessageKind.Question } open)
+            {
+                entry.Property(e => e.QuestionAskedAt).CurrentValue = Utc(open.SentAt);
+            }
+
             if (s.PaidAt is { } paidAt)
             {
                 entry.Property(e => e.PaidAt).CurrentValue = Utc(paidAt);
@@ -191,6 +199,23 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
         }
 
         await SaveWithExplicitIdsAsync<Approval>(ct);
+    }
+
+    private async Task SeedMessagesAsync(SeedData data, CancellationToken ct)
+    {
+        foreach (var s in data.Messages)
+        {
+            db.ExpenseMessages.Add(WithId(new ExpenseMessage
+            {
+                ExpenseId = s.ExpenseId,
+                AuthorId = s.AuthorId,
+                Kind = s.Kind,
+                Text = s.Text,
+                SentAt = Utc(s.SentAt),
+            }, s.Id));
+        }
+
+        await SaveWithExplicitIdsAsync<ExpenseMessage>(ct);
     }
 
     /// <summary>

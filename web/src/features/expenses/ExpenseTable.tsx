@@ -22,6 +22,7 @@ export interface ExpenseTableRow {
   amount: number;
   vatAmount: number;
   receiptCount: number;
+  waitsForAnswer: boolean;
   status: ExpenseStatus;
 }
 
@@ -84,6 +85,7 @@ export function ExpenseTable({ items, empty, sort, onSort, showStatus = true }: 
                 <span className="card-sub"><span className="nowrap">{formatDate(e.expenseDate)}</span> · #{e.id}</span>
                 {/* Shown only when the document is missing */}
                 {e.receiptCount === 0 && <span className="cell-sub text-danger">{t('no document')}</span>}
+                {e.waitsForAnswer && <span className="cell-sub">{t('your manager asks')}</span>}
               </td>
               <td className="nowrap">{e.projectCode}</td>
               <td>{categoryLabel(e.category)}</td>

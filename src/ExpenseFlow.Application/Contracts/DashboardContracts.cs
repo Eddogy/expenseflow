@@ -65,4 +65,8 @@ public sealed record MyDataDto(
     IReadOnlyList<string> Roles,
     EmployeeDto? Employee,
     IReadOnlyList<ExpenseListItem> Expenses,
+    IReadOnlyList<MyMessageDto> Messages,
     DateTime ExportedAt);
+
+/// <summary>A question, an answer or a reminder of this person.</summary>
+public sealed record MyMessageDto(int ExpenseId, MessageKind Kind, string Text, DateTime SentAt);

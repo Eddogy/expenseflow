@@ -269,7 +269,7 @@ public class FreshContextTests
         world.LoginAs(world.Manager, AppRoles.Accountant); // the manager who approved it tries to pay it
         await using var fresh = world.FreshDb();
         var service = new Application.Services.PaymentService(
-            fresh, new Application.Services.PayerRules(fresh, world.User, world.Directory), world.Audit, world.Time, new Application.Services.ExpenseWarningCalculator(fresh));
+            fresh, world.User, new Application.Services.PayerRules(fresh, world.User, world.Directory), world.Audit, world.Time, new Application.Services.ExpenseWarningCalculator(fresh));
 
         // Without .Include(e => e.Approvals) the system would not know who approved it and would let them pay (four eyes bypassed)
         await Assert.ThrowsAsync<BusinessRuleException>(() => service.MarkPaidAsync(expense.Id, new PaymentRequest("PAV-2026-1", []), CancellationToken.None));

@@ -50,6 +50,7 @@ public sealed class ExpensesController(IExpenseService expenses, IExpenseQuerySe
         var created = await expenses.CreateAsync(request, ct);
         return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
     }
+
     /// <summary>Corrects an expense. If another user has just changed it, the answer is a 409.</summary>
     [HttpPut("{id:int}")]
     [Authorize(Roles = AppRoles.Staff)]
@@ -66,6 +67,28 @@ public sealed class ExpensesController(IExpenseService expenses, IExpenseQuerySe
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         await expenses.DeleteAsync(id, ct);
+        return NoContent();
+    }
+
+    /// <summary>Answers the manager's question about the user's own expense.</summary>
+    [HttpPost("{id:int}/answer")]
+    [Authorize(Roles = AppRoles.Staff)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Answer(int id, AnswerRequest request, CancellationToken ct)
+    {
+        await expenses.AnswerAsync(id, request, ct);
+        return NoContent();
+    }
+
+    /// <summary>Moves the user's own expense to the top of the manager's list. Possible after three days of waiting, then once in three days.</summary>
+    [HttpPost("{id:int}/remind")]
+    [Authorize(Roles = AppRoles.Staff)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Remind(int id, CancellationToken ct)
+    {
+        await expenses.RemindAsync(id, ct);
         return NoContent();
     }
 }

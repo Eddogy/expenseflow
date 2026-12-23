@@ -53,6 +53,13 @@ const drawings = {
       <path {...ink} transform="translate(5.2 .6) scale(.8)" d={TICK} />
     </>
   ),
+  // A question or an answer: a slip of paper with a tail
+  talk: (
+    <>
+      <path {...pale} d="M2.5 3.5h19v13H12L7 21v-4.5H2.5Z" />
+      <path d="M2.5 3.5h19v13H12L7 21v-4.5H2.5ZM7 8.3h10M7 12h6.5" />
+    </>
+  ),
   // All expenses: a list
   table: (
     <>

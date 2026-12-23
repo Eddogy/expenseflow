@@ -153,6 +153,61 @@
   overflow-wrap: anywhere;
 }
 
+/* ---- The manager's question: the words on the left, the answer on the right ---- */
+
+.question {
+  display: grid;
+  gap: 1rem 2.5rem;
+  margin-bottom: 1.6rem;
+  padding: 1.4rem clamp(1.1rem, 2.2vw, 1.8rem) 1.5rem;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--sheet-shadow);
+}
+
+@media (min-width: 900px) {
+  .question {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+.question-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.8rem;
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+}
+
+.question q {
+  color: var(--text-strong);
+  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* A field and a button for a few words to another person */
+.short-text {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.sheet .short-text {
+  margin-top: 1rem;
+}
+
+.short-text .field-error {
+  margin: 0;
+}
+
+.short-text-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+}
+
 /* ---- The history: a line for each step, the coming ones are pale ---- */
 
 .history {
@@ -200,6 +255,17 @@
 
 .history q {
   color: var(--text-strong);
+}
+
+/* A question, an answer, a reminder: the expense itself has not moved */
+.history .is-talk .status {
+  --ink: var(--border-strong);
+}
+
+.history .button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin: 0.45rem 0 0 1.18rem;
 }
 
 .history .is-todo .status {

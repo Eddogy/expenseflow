@@ -16,6 +16,7 @@ public interface IAppDbContext
     DbSet<Expense> Expenses { get; }
     DbSet<Receipt> Receipts { get; }
     DbSet<Approval> Approvals { get; }
+    DbSet<ExpenseMessage> ExpenseMessages { get; }
     DbSet<PaymentOrder> PaymentOrders { get; }
     DbSet<BankTransfer> BankTransfers { get; }
     DbSet<AuditLog> AuditLogs { get; }
