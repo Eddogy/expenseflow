@@ -1,4 +1,4 @@
-/* A status is a mark and a word: a clock waits, a tick is approved, a cross came back, € is paid (Badges.tsx). */
+/* A status is a mark and a word: a grey clock waits, a tick is approved, a cross came back, € is paid (Badges.tsx). */
 
 .status-submitted {
   --ink: var(--st-pending);
@@ -83,6 +83,16 @@
   border-top-left-radius: 0;
 }
 
+.status-tabs + .empty {
+  border-top-left-radius: 0;
+}
+
+@media (max-width: 900px) {
+  .status-tabs + .table-wrap .table-cards tbody tr:first-child {
+    border-top-left-radius: 0;
+  }
+}
+
 .status-tab input:focus-visible + .status-tab-face {
   outline: 3px solid var(--focus);
   outline-offset: -3px;
@@ -110,8 +120,8 @@
 }
 
 :is(.tag-pending, .tag-inactive) {
-  background: var(--note);
-  color: var(--note-text);
+  background: var(--surface-2);
+  color: var(--muted);
 }
 
 .tag-locked {

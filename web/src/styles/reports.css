@@ -24,7 +24,7 @@
   letter-spacing: 0;
 }
 
-/* The months are a menu, so the chosen one has the same light under it as the tab of the main menu */
+/* The months are a menu: the chosen one is a lighter field with a mint amount */
 .year-months {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -54,31 +54,18 @@
   font-weight: 400;
 }
 
-.year-months a::after {
-  content: '';
-  justify-self: center;
-  width: 2.6rem;
-  height: 3px;
-  margin-top: 0.3rem;
-  border-radius: 2px;
-}
-
 .year-months a:hover {
   background: rgb(255 255 255 / 6%);
   color: #fff;
 }
 
 .year-months a[aria-current] {
+  background: rgb(61 220 151 / 12%);
   color: #fff;
 }
 
 .year-months a[aria-current] b {
   color: var(--mint);
-}
-
-.year-months a[aria-current]::after {
-  background: var(--mint);
-  box-shadow: 0 0 14px 1px var(--mint-glow);
 }
 
 .year-switch {

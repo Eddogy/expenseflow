@@ -124,27 +124,23 @@
   white-space: nowrap;
 }
 
+/* A warning is told by its sign and words: in a long list a colour on every second row only disturbs */
 .queue-note {
-  color: var(--warning);
-  font-weight: 600;
+  display: flex;
+  gap: 0.4rem;
+  color: var(--text);
+  font-weight: 500;
 }
 
-/* The open expense: the row turns dark, as if the paper was taken from the pile and the desk is seen */
-.queue-item.is-active {
-  background: var(--night);
-  box-shadow: inset 5px 0 0 var(--mint);
+.queue-note .icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 0.12em;
 }
 
-.is-active > a {
-  color: var(--night-text);
-}
-
-.is-active .queue-what {
-  color: #fff;
-}
-
-.is-active .queue-note {
-  color: #f6c274;
+.queue-item.is-active,
+.queue-item.is-active:hover {
+  --ticket: var(--picked);
 }
 
 /* ---- The document and the sheet ---- */
@@ -376,13 +372,7 @@ table.data.pay-table .card-main > :is(p, .warning-list) {
 /* A ticked ticket is on the order */
 table.data tbody tr.is-selected,
 table.data tbody tr.is-selected:hover {
-  --ticket: color-mix(in srgb, var(--mint) 13%, var(--surface));
-}
-
-@media (min-width: 901px) {
-  table.data tbody tr.is-selected > td:first-child {
-    box-shadow: inset 4px 0 0 var(--mint);
-  }
+  --ticket: var(--picked);
 }
 
 /* Next to the order there is room for the vendor only on a wide screen */

@@ -190,7 +190,7 @@
   "Employee record": "Darbuotojo kortelė",
   "Employee table": "Darbuotojų lentelė",
   "Employees": "Darbuotojai",
-  "Employees choose the project by its code and name. Once 80% of the budget is used, the amount left turns amber.": "Darbuotojai projektą renkasi pagal kodą ir pavadinimą. Išnaudojus 80 % biudžeto, likusi suma pagelsta.",
+  "Employees choose the project by its code and name. When more is spent than the budget, the amount left turns red.": "Darbuotojai projektą renkasi pagal kodą ir pavadinimą. Viršijus biudžetą, likusi suma parausta.",
   "End": "Pabaiga",
   "Enter a date (yyyy-mm-dd).": "Įveskite datą (yyyy-mm-dd).",
   "Enter a new password.": "Įveskite naują slaptažodį.",

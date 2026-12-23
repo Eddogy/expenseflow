@@ -59,27 +59,30 @@ function MyExpensesView({ myExpenses }: { myExpenses: readonly ExpenseListRow[] 
   return (
     <>
       {/* "New expense" is not repeated here, it is already in the menu bar */}
-      <PageHeader title={t('My expenses')} />
-
-      <FilterPanel activeCount={activeFilters - (filters.status === '' ? 0 : 1)}>
-        {/* preventDefault: Enter does not reload the page */}
-        <form className="filters" aria-label={t('Expense filters')} onSubmit={(e) => e.preventDefault()}>
-          <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder={t('No., vendor, description')} />
-          <label>
-            {t('Project')}
-            <select className="input" value={filters.projectId ?? ''} onChange={(e) => update({ projectId: parseId(e.target.value) })}>
-              <option value="">{t('All')}</option>
-              {projectOptions.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.code}
-                </option>
-              ))}
-            </select>
-          </label>
-          <DateField label={t('From')} value={filters.from} max={filters.to} invalid={invalidRange} onChange={(value) => update({ from: value })} />
-          <DateField label={t('To')} value={filters.to} min={filters.from} invalid={invalidRange} onChange={(value) => update({ to: value })} />
-        </form>
-      </FilterPanel>
+      <PageHeader
+        title={t('My expenses')}
+        actions={
+          <FilterPanel activeCount={activeFilters - (filters.status === '' ? 0 : 1)}>
+            {/* preventDefault: Enter does not reload the page */}
+            <form className="filters" aria-label={t('Expense filters')} onSubmit={(e) => e.preventDefault()}>
+              <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder={t('No., vendor, description')} />
+              <label>
+                {t('Project')}
+                <select className="input" value={filters.projectId ?? ''} onChange={(e) => update({ projectId: parseId(e.target.value) })}>
+                  <option value="">{t('All')}</option>
+                  {projectOptions.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.code}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <DateField label={t('From')} value={filters.from} max={filters.to} invalid={invalidRange} onChange={(value) => update({ from: value })} />
+              <DateField label={t('To')} value={filters.to} min={filters.from} invalid={invalidRange} onChange={(value) => update({ to: value })} />
+            </form>
+          </FilterPanel>
+        }
+      />
 
       <ActiveFilters chips={chips} onClear={clear} />
 

@@ -5,6 +5,7 @@ import type { ApprovalQueueItem } from '../../api/types.ts';
 import { formatDate, formatMoney } from '../../lib/format.ts';
 import { totalAmount } from '../queue/filterQueue.ts';
 import { canBulkApprove } from './canBulkApprove.ts';
+import { Icon } from '../../components/Icon.tsx';
 
 interface QueueListProps {
   items: readonly ApprovalQueueItem[];
@@ -70,6 +71,7 @@ export function QueueList({ items, activeId, leavingIds, selectedIds, onSelect }
                 </span>
                 {notes.map((note) => (
                   <span key={note} className="queue-note">
+                    <Icon name="alert" />
                     {note}
                   </span>
                 ))}

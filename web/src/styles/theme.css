@@ -15,6 +15,7 @@
   --surface: #ffffff;
   --surface-2: #f8faf9;
   --hover: #f1f5f3; /* a row under the mouse */
+  --picked: color-mix(in srgb, var(--mint) 13%, var(--surface)); /* the open or the ticked row */
   --hover-strong: #e3ebe7;
 
   /* --- Text and lines --- */
@@ -23,7 +24,6 @@
   --muted: #51635a;
   --border: #dde4e0;
   --border-strong: #b7c4bd;
-  --rule: #0b1a14; /* the rail that paper hangs from */
 
   /* --- Green as ink: links, focus, ticks --- */
   --primary: #0b7f56;
@@ -39,23 +39,22 @@
   --second-bg: #ffffff; /* the secondary button */
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2351635a'%3E%3Cpath d='M3.9 8.3 6.7 6.2 12 12.7l5.3-6.5 2.8 2.1L12 18.3Z'/%3E%3C/svg%3E"); /* the arrow of a list, as in Icon.tsx */
 
-  /* --- Statuses: amber waits, light green is approved, red came back, dark green is paid --- */
-  --st-pending: #9a5b00;
+  /* --- Statuses: grey waits (nothing is wrong yet), light green is approved, red came back, dark green is paid --- */
+  --st-pending: var(--muted);
   --st-approved: #128a5c;
   --st-rejected: #b5342a;
   --st-paid: #075a3c;
   --danger: #b5342a;
-  --warning: #9a5b00;
   --note: #fff4d9; /* a note next to something that needs a look */
   --note-text: #5c3a00;
 }
 
 :root {
   /* --- Night: the bar, the top of a page, the sign-in. The same in both themes --- */
-  --bar: #050d09; /* the menu bar */
-  --night-top: #10281e; /* the tab of the current page and the top edge of the black part under it */
-  --night: #0b1a14;
-  --night-line: #1b2f26;
+  --bar: #030705; /* the menu bar */
+  --night-top: #0d1f18; /* the tab of the current page and the top edge of the black part under it */
+  --night: #08130f;
+  --night-line: #1a2a23;
   --night-text: #c9dad1;
   --night-muted: #8fa99c;
 
@@ -104,7 +103,6 @@
   --muted: #92aa9e;
   --border: #1f3028;
   --border-strong: #35493f;
-  --rule: #35493f;
 
   --primary: #3ddc97;
   --primary-hover: #7cecba;
@@ -118,18 +116,16 @@
   --second-bg: #17281f;
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2392aa9e'%3E%3Cpath d='M3.9 8.3 6.7 6.2 12 12.7l5.3-6.5 2.8 2.1L12 18.3Z'/%3E%3C/svg%3E");
 
-  --st-pending: #f0b45c;
   --st-approved: #a6efcf;
   --st-rejected: #ff9c90;
   --st-paid: #3ddc97;
   --danger: #ff9c90;
-  --warning: #f0b45c;
   --note: #2e2510;
   --note-text: #ffdf9e;
 }
 
 :root[data-theme='dark'] {
-  --night: #0c1c16; /* a little lighter than the page, so its edge is seen */
+  --night: #0a1612; /* a little lighter than the page, so its edge is seen */
   --slip: #e9ece6;
   --lift: 0 24px 60px -18px rgb(0 0 0 / 85%);
 }
@@ -153,8 +149,8 @@
   inset: 0 var(--side);
   z-index: -1;
   background:
-    radial-gradient(38rem 20rem at 76% 78%, rgb(61 220 151 / 20%), #0000 72%),
-    linear-gradient(var(--night-top), var(--night) 62%, #08130e);
+    radial-gradient(38rem 20rem at 76% 78%, rgb(61 220 151 / 11%), #0000 72%),
+    linear-gradient(var(--night-top), var(--night) 62%, #050d0a);
   pointer-events: none;
 }
 

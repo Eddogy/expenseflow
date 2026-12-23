@@ -69,7 +69,7 @@ export function ProjectPreview({ code, name, client, budget, startDate, endDate 
   const { t } = useTranslation();
   const amount = parseAmount(budget);
   return (
-    <Preview hint={t('Employees choose the project by its code and name. Once 80% of the budget is used, the amount left turns amber.')}>
+    <Preview hint={t('Employees choose the project by its code and name. When more is spent than the budget, the amount left turns red.')}>
       <div className="folder">
         <p className="folder-tab">{code.trim().toUpperCase() || 'PRJ-…'}</p>
         <div className="folder-body">

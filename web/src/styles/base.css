@@ -111,11 +111,6 @@ a:hover {
   white-space: nowrap;
 }
 
-.text-warning {
-  color: var(--warning);
-  font-weight: 600;
-}
-
 .text-danger {
   color: var(--danger); /* there is always a word next to it, not only a colour */
   font-weight: 600;

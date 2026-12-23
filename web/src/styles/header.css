@@ -58,6 +58,10 @@
   .page-actions > .filters {
     flex-basis: 100%;
   }
+
+  .page-actions .filter-panel {
+    margin: 0;
+  }
 }
 
 @media (min-width: 1081px) {
