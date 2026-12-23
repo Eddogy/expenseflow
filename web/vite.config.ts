@@ -9,7 +9,15 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
 export default defineConfig({
   plugins: [react()],
   // So that iOS 15 works too (the default target of Vite is Safari 16).
-  build: { target: ['es2020', 'safari15'] },
+  build: {
+    target: ['es2020', 'safari15'],
+    rolldownOptions: {
+      output: {
+        // Libraries change rarely, so they are in their own file: after an update of the site the browser takes them from its cache.
+        codeSplitting: { groups: [{ name: 'libraries', test: /node_modules[\\/](react|react-dom|react-router|scheduler|@tanstack|i18next|react-i18next|react-hook-form|openapi-fetch)[\\/]/ }] },
+      },
+    },
+  },
   define: {
     __APP_VERSION__: JSON.stringify(version),
   },

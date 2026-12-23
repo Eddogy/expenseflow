@@ -29,12 +29,12 @@ export function AllExpensesTable({ items, sort, onSort, showStatus = true }: { i
             <th scope="col">{t('No.')}</th>
             <SortableTh label={t('Date')} direction={sortDirection(sort, 'date')} onSort={() => onSort(nextSort(sort, 'date'))} />
             <SortableTh label={t('Employee')} direction={sortDirection(sort, 'employee')} onSort={() => onSort(nextSort(sort, 'employee'))} />
-            <th scope="col" className="hide-sm">{t('Department')}</th>
+            <th scope="col">{t('Department')}</th>
             <th scope="col">{t('Vendor')}</th>
             <th scope="col">{t('Project')}</th>
-            <th scope="col" className="hide-sm">{t('Category')}</th>
+            <th scope="col">{t('Category')}</th>
             <SortableTh label={t('Amount')} className="num" direction={sortDirection(sort, 'amount')} onSort={() => onSort(nextSort(sort, 'amount'))} />
-            <th scope="col" className="num hide-sm">
+            <th scope="col" className="num">
               {t('VAT')}
             </th>
             {showStatus && <th scope="col">{t('Status')}</th>}
@@ -43,25 +43,28 @@ export function AllExpensesTable({ items, sort, onSort, showStatus = true }: { i
         <tbody>
           {items.map((e) => (
             <Row key={e.id} to={`/expenses/${e.id}`} state={cameFrom(location)}>
-              <td data-label={t('No.')}>
+              <td>
                 {canOpen ? (
-                  <Link to={`/expenses/${e.id}`} state={cameFrom(location)} className="id-link" aria-label={t('Expense #{{id}}', { id: e.id })}>
+                  <Link to={`/expenses/${e.id}`} state={cameFrom(location)} className="id-link row-link" aria-label={t('Expense #{{id}}', { id: e.id })}>
                   #{e.id}
                 </Link>
                 ) : (
                   <span>#{e.id}</span>
                 )}
               </td>
-              <td className="nowrap" data-label={t('Date')}>{formatDate(e.expenseDate)}</td>
-              <td data-label={t('Employee')}>{e.employeeName}</td>
-              <td className="hide-sm">{e.department}</td>
-              <td data-label={t('Vendor')}>{e.vendorName}</td>
-              <td className="nowrap" data-label={t('Project')}>{e.projectCode}</td>
-              <td className="hide-sm">{categoryLabel(e.category)}</td>
-              <td className="num" data-label={t('Amount')}>{formatMoney(e.amount)}</td>
-              <td className="num hide-sm">{formatMoney(e.vatAmount)}</td>
+              <td className="nowrap">{formatDate(e.expenseDate)}</td>
+              <td className="card-main">
+                {e.employeeName}
+                <span className="card-sub"><span className="nowrap">{formatDate(e.expenseDate)}</span> · {e.vendorName}</span>
+              </td>
+              <td>{e.department}</td>
+              <td>{e.vendorName}</td>
+              <td className="nowrap">{e.projectCode}</td>
+              <td>{categoryLabel(e.category)}</td>
+              <td className="num card-value">{formatMoney(e.amount)}</td>
+              <td className="num">{formatMoney(e.vatAmount)}</td>
               {showStatus && (
-                <td data-label={t('Status')}>
+                <td className="card-side">
                   <StatusBadge status={e.status} />
                 </td>
               )}

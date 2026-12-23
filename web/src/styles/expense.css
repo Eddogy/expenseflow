@@ -97,12 +97,12 @@
 
 /* ============================================================================
    EXPENSE DETAILS (ExpenseOverview): no cards
-   On a computer the data and the document are on the left, the progress on the right; one column on a phone.
+   On a computer the data is on the left and the document next to it, so the two can be compared; one column on a phone.
    ============================================================================ */
 
 .expense-view {
   display: grid;
-  grid-template-areas: 'data' 'flow' 'doc' 'extra';
+  grid-template-areas: 'data' 'doc' 'extra' 'flow';
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -141,17 +141,16 @@
 @media (min-width: 1000px) {
   .expense-view {
     grid-template-areas:
-      'data flow'
-      'doc flow'
-      'extra flow'
-      '. flow';
-    grid-template-columns: minmax(0, 1fr) 20rem;
-    grid-template-rows: auto auto auto 1fr; /* a taller progress does not stretch the sections on the left */
-    column-gap: 3rem;
+      'data doc'
+      'extra doc'
+      'flow doc';
+    grid-template-columns: minmax(0, 1fr) 25rem;
+    grid-template-rows: auto auto 1fr; /* a tall document does not stretch the sections on the left */
+    column-gap: 2.5rem;
   }
 
-  .expense-flow {
-    padding: 0.4rem 0 1.4rem 2rem;
+  .expense-doc {
+    padding: 0.4rem 0 1.4rem 2.5rem;
     border-top: none;
     border-left: 1px solid var(--border);
   }
@@ -210,6 +209,72 @@
   margin: 0;
   color: var(--danger);
   font-size: 0.92rem;
+}
+
+/* The picture of the document: the whole of it fits on the screen, and a click opens the full size */
+.doc-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+  margin-bottom: 0.7rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-3);
+  color: var(--text-strong);
+  text-decoration: none;
+}
+
+.doc-preview :is(img, canvas) {
+  display: block;
+  max-width: 100%;
+  max-height: min(33rem, 68vh);
+  transition: opacity 0.25s;
+}
+
+.doc-preview.is-loading :is(img, canvas) {
+  opacity: 0;
+}
+
+/* "Page 1 of 3" at the bottom of the picture */
+.doc-pages {
+  justify-self: stretch;
+  padding: 0.4rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.doc-preview:hover {
+  border-color: var(--border-strong);
+}
+
+/* A file that is not drawn (PDF): a sign and what to do */
+.doc-preview.is-file {
+  align-content: center;
+  gap: 0.2rem;
+  padding: 1.5rem;
+}
+
+.doc-preview.is-file .icon {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 0.4rem;
+  color: var(--primary);
+  stroke-width: 1.4;
+}
+
+.doc-preview.is-file span {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* With several files: which one is in the picture */
+.file-list li.is-shown {
+  border-color: var(--primary);
 }
 
 .expense-upload {

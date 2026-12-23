@@ -273,7 +273,7 @@ app.Use(async (context, next) =>
 
 app.UseRequestLocalization(); // before the error handler, so that errors are translated too
 app.UseExceptionHandler();
-app.UseStatusCodePages();
+app.UseStatusCodePages(ApiErrorPage.WriteAsync); // a page for a person, ProblemDetails for a program
 
 // The API description only with OpenApi:Enabled: a public server does not give away its addresses
 if (app.Configuration.GetValue<bool>("OpenApi:Enabled"))

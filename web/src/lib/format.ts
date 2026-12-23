@@ -21,6 +21,8 @@ const money = perLocale((locale) => new Intl.NumberFormat(locale, { style: 'curr
 const roundMoney = perLocale((locale) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }));
 const number = perLocale((locale) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }));
 
+const amount = perLocale((locale) => new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+
 const percent = perLocale((locale) => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 2 }));
 
 // Always the Lithuanian order, 2026-11-19 14:05: it reads the same way in every language
@@ -43,6 +45,11 @@ const day = new Intl.DateTimeFormat('lt-LT', {
 /** 12.4 → "12,40 €" in Lithuanian, "€12.40" in English. */
 export function formatMoney(value: number): string {
   return money().format(value);
+}
+
+/** 12.4 → "12,40" or "12.40": an amount without the euro sign, as it is printed on a receipt. */
+export function formatAmount(value: number): string {
+  return amount().format(value);
 }
 
 /** 21 → "21 %" in Lithuanian, "21%" in English. */

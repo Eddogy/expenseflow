@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -86,19 +87,22 @@ function MyExpensesView({ myExpenses }: { myExpenses: readonly ExpenseListRow[] 
 
       {/* The text of an empty list depends on the reason: a wrong period, no expenses, or a filter that finds nothing */}
       {invalidRange ? (
-        <Empty>{t('"From" is later than "To". Change the period.')}</Empty>
-      ) : (
-        <ExpenseTable
-          items={pageItems}
-          sort={filters.sort}
-          onSort={(sort) => update({ sort })}
-          showStatus={filters.status === ''}
-          empty={
-            myExpenses.length === 0
-              ? t('No expenses yet. Choose "New expense" to add the first one.')
-              : t('No expenses match these filters. Change or clear them.')
+        <Empty kind="search">{t('"From" is later than "To". Change the period.')}</Empty>
+      ) : myExpenses.length === 0 ? (
+        <Empty
+          title={t('You have no expenses yet.')}
+          action={
+            <Link to="/expenses/new" className="button button-main">
+              {t('Add the first expense')}
+            </Link>
           }
-        />
+        >
+          {t('Add the receipt before it goes through the washing machine.')}
+        </Empty>
+      ) : filtered.length === 0 ? (
+        <Empty kind="search">{t('No expenses match these filters. Change or clear them.')}</Empty>
+      ) : (
+        <ExpenseTable items={pageItems} sort={filters.sort} onSort={(sort) => update({ sort })} showStatus={filters.status === ''} />
       )}
       <Pagination page={current} pageSize={pageSize} total={filtered.length} onPage={setPage} onPageSize={setPageSize} defaultPageSize={EXPENSE_PAGE_SIZE} />
     </>

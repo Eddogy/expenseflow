@@ -21,11 +21,24 @@ export function Notice({ kind, title, children }: { kind: 'warning' | 'danger' |
 
 // Messages after an action are in Toast.tsx
 
-/** An empty view: there is nothing to show (e.g. a filter finds nothing). It explains what happened instead of leaving blank space. */
-export function Empty({ children }: { children: ReactNode }) {
+// The drawing says at a glance why there is nothing: no data yet, a filter found nothing, or everything is done
+const emptyDrawings = {
+  none: <path d="M24 26h16M24 34h16M24 42h9" />,
+  search: <path d="M24 25h13M24 33h6M50.5 50.5 57 57M44 52a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17Z" />,
+  done: <path d="m24.5 34.5 5.5 5.5 10.5-12" />,
+};
+
+/** An empty view explains what happened instead of leaving blank space: a small receipt, a sentence and sometimes what to do next. */
+export function Empty({ kind = 'none', title, action, children }: { kind?: keyof typeof emptyDrawings; title?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <div className="empty" role="status">
-      {children}
+      <svg className="empty-drawing" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <path className="empty-paper" d="M15 8h34v46l-4.25-4-4.25 4-4.25-4L32 54l-4.25-4-4.25 4-4.25-4L15 54Z" />
+        {emptyDrawings[kind]}
+      </svg>
+      {title && <p className="state-title">{title}</p>}
+      <p className="empty-text">{children}</p>
+      {action}
     </div>
   );
 }

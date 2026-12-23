@@ -1,8 +1,10 @@
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 // The logo: a green tile with a white receipt and a cut-out letter E.
-// In the menu bar the lowest bar of the E shrinks every ~14 s (E → F, "Flow"), so it is drawn separately.
+// In the menu bar the lowest bar of the E shrinks every 14 s (E → F, "Flow"), so it is drawn separately.
 
+const REST_MS = 14_000;
+const LIT_MS = 1_500;
 
 // 1) The outline of the receipt with torn edges at the top and bottom
 const receiptOutline =
@@ -16,12 +18,28 @@ const letterF = 'M21 15H42V21H27V24H37V30H27V39H21Z';
 const barcode =
   'M21 44h2v7h-2z M24 44h1v7h-1z M26 44h3v7h-3z M31 44h1v7h-1z M33 44h2v7h-2z M37 44h1v7h-1z M39 44h3v7h-3z';
 
-export function Logo({ withText = true }: { withText?: boolean }) {
+/** live – on the menu bar: from time to time E turns into F and "Flow" lights up. */
+export function Logo({ live = false }: { live?: boolean }) {
+  const [lit, setLit] = useState(false);
+  // Why not an endless CSS animation: the browser would redo its work on every frame, also while nothing changes
+  useEffect(() => {
+    if (!live) return;
+    let off: number | undefined;
+    const on = window.setInterval(() => {
+      setLit(true);
+      off = window.setTimeout(() => setLit(false), LIT_MS);
+    }, REST_MS);
+    return () => {
+      window.clearInterval(on);
+      window.clearTimeout(off);
+    };
+  }, [live]);
+
   // Unique gradient ids: a page can have several logos
   const id = useId();
   const fill = `${id}-fill`;
   return (
-    <span className="logo">
+    <span className={lit ? 'logo is-lit' : 'logo'}>
       <svg className="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
         <defs>
           {/* userSpaceOnUse: the bar of the E gets the same colour as the tile at that place */}
@@ -37,11 +55,9 @@ export function Logo({ withText = true }: { withText?: boolean }) {
         {/* 4) The lowest bar of the E is a separate rectangle, so that it can be animated */}
         <rect className="logo-e-foot" x="27" y="33" width="15" height="6" fill={`url(#${fill})`} />
       </svg>
-      {withText && (
-        <span className="logo-text">
-          Expense<b>Flow</b>
-        </span>
-      )}
+      <span className="logo-text">
+        Expense<b>Flow</b>
+      </span>
     </span>
   );
 }

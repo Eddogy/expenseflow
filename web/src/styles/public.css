@@ -40,72 +40,11 @@
   font-size: 1.05rem;
 }
 
-/* A paper receipt: warm white, mono font, slightly tilted */
+/* The receipt (.paper in messages.css) stands at the bottom; its size follows the height of the screen, so the torn edge fits too */
 .auth-receipt {
-  position: relative;
   align-self: center;
-  width: 22em; /* sizes in em: the receipt scales together with its font */
   margin-top: auto;
-  padding: 1.4em 1.6em 1.9em;
-  background: #fffefa;
-  color: #2b2b2b;
-  font-family: 'IBM Plex Mono', monospace;
-  /* The size of the receipt follows the screen height, so its torn edge fits too */
   font-size: clamp(0.56rem, 1.45vh, 0.75rem);
-  line-height: 1.55;
-  transform: rotate(-5deg);
-  /* The torn bottom edge */
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
-}
-
-.auth-receipt p {
-  margin: 0;
-}
-
-.auth-receipt .rc {
-  text-align: center;
-}
-
-.auth-receipt .rb,
-.auth-receipt .tot {
-  font-weight: 600;
-}
-
-.auth-receipt .row {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
-
-.auth-receipt hr {
-  margin: 0.6em 0;
-  border: none;
-  border-top: 1px dashed #b9b4a8;
-}
-
-/* The stamp "APPROVED" */
-.auth-stamp {
-  position: absolute;
-  top: 13em;
-  right: 1.1em;
-  padding: 0.35em 0.9em 0.3em;
-  border: 3px solid #23683a;
-  border-radius: 8px;
-  color: #23683a;
-  font-family: inherit;
-  font-size: 1.15em;
-  font-weight: 700;
-  letter-spacing: 1px;
-  line-height: 1.1;
-  text-align: center;
-  opacity: 0.88;
-  transform: rotate(-12deg);
-}
-
-.auth-stamp small {
-  display: block;
-  font-size: 0.72em;
-  letter-spacing: 0.5px;
 }
 
 /* The right side: a card in the middle, a footer at the bottom */
@@ -228,8 +167,13 @@
   right: 0;
   width: 100%;
   height: 100%;
-  -webkit-mask: linear-gradient(160deg, transparent 15%, #000 60%);
-  mask: linear-gradient(160deg, transparent 15%, #000 60%);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 50%);
+  mask: linear-gradient(90deg, transparent, #000 50%);
+}
+
+/* The waves flow under the text, behind the receipt */
+.auth-hero .flow-drawing {
+  top: 46%;
 }
 
 /* Text and the receipt are above the flow */
@@ -250,12 +194,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .auth-receipt {
+  .paper {
     animation: receipt-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   /* The stamp "falls" onto the receipt with a small bounce */
-  .auth-stamp {
+  .paper-stamp {
     animation: stamp-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 0.55s both;
   }
 

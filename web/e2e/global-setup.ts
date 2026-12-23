@@ -90,7 +90,13 @@ export default async function globalSetup(): Promise<() => void> {
     '-p', `127.0.0.1:${DB_PORT}:1433`,
     'mcr.microsoft.com/mssql/server:2025-latest',
   );
-  await waitUntil('SQL Server is ready', () => docker('logs', '--tail', '60', CONTAINER).includes('ready for client connections'), 120);
+  try {
+    // The whole log: many lines follow the one we wait for, so its end would not be enough
+    await waitUntil('SQL Server is ready', () => docker('logs', CONTAINER).includes('ready for client connections'), 120);
+  } catch (error) {
+    log(`The last lines of SQL Server:\n${docker('logs', '--tail', '15', CONTAINER)}`);
+    throw error;
+  }
 
   log('Starting the API (it applies the migrations and the demo data itself)…');
   const api = spawn('dotnet', ['run', '--project', '../src/ExpenseFlow.Api', '--no-launch-profile'], {

@@ -1,5 +1,5 @@
-<!-- Naršyklės kortelės ikona: tas pats ženklas kaip Logo.tsx (mėtinės → tamsiai žalios gradiento plytelė,
-     baltas čekis su iškirpta E ir brūkšniniu kodu). Spalvos įrašytos tiesiogiai, nes šis failas yra už React ir site.css ribų. -->
+<!-- The icon of the browser tab: the same mark as in Logo.tsx (a white receipt with a cut-out E and a barcode on a green tile).
+     The colours are written here because this file does not see the styles of the website. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
     <linearGradient id="f" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="64">

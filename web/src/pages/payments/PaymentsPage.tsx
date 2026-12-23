@@ -84,6 +84,8 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
   }, [items]);
 
   const shown = filterPayments(items, filters);
+  // Without anything to say the "Notes" column would be empty, so it is not drawn
+  const hasNotes = shown.some((p) => p.warnings.length > 0 || !p.canPay || p.transferSentAt);
   // The header counts only those this person may pay (like the number in the menu)
   const toPay = items.filter((p) => p.canPay);
 
@@ -126,7 +128,7 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
       />
 
       {items.length === 0 ? (
-        <Empty>{t('All approved expenses are paid. New ones will appear here once managers approve them.')}</Empty>
+        <Empty kind="done">{t('All approved expenses are paid. New ones will appear here once managers approve them.')}</Empty>
       ) : (
         <>
           <FilterPanel activeCount={countPaymentFilters(filters)}>
@@ -163,7 +165,7 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
           <BankPayBar selected={selected} onClear={() => setSelectedIds(new Set())} onDone={() => setSelectedIds(new Set())} />
 
           {shown.length === 0 ? (
-            <Empty>{t('No expenses match these filters. Change or clear them.')}</Empty>
+            <Empty kind="search">{t('No expenses match these filters. Change or clear them.')}</Empty>
           ) : (
           <div className="table-wrap" role="region" aria-label={t('Payment table')}>
             <table className="data table-cards">
@@ -186,55 +188,57 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
                   <th scope="col" className="num">
                     {t('Amount')}
                   </th>
-                  <th scope="col">{t('Warnings')}</th>
-                  <th scope="col">{t('By hand')}</th>
+                  {hasNotes && <th scope="col">{t('Notes')}</th>}
+                  <th scope="col">
+                    <span className="visually-hidden">{t('By hand')}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {shown.map((d) => (
                   <ClickableRow key={d.id} to={`/expenses/${d.id}`} state={cameFrom(location)}>
                     {/* A checkbox only for an expense this person may pay */}
-                    <td className="check-col" data-label={t('Through the bank')}>
+                    <td className="check-col card-tick">
                       {d.canPay && (
                         <input type="checkbox" aria-label={t('Select expense #{{id}} to pay through the bank', { id: d.id })} checked={selectedIds.has(d.id)} onChange={(e) => toggle(d.id, e.target.checked)} />
                       )}
                     </td>
-                    <td data-label={t('No.')}>
-                      <Link to={`/expenses/${d.id}`} state={cameFrom(location)} className="id-link" aria-label={t('Expense #{{id}}', { id: d.id })}>
+                    <td>
+                      <Link to={`/expenses/${d.id}`} state={cameFrom(location)} className="id-link row-link" aria-label={t('Expense #{{id}}', { id: d.id })}>
                         #{d.id}
                       </Link>
                     </td>
-                    <td className="nowrap" data-label={t('Date')}>{formatDate(d.expenseDate)}</td>
-                    <td data-label={t('Employee')}>{d.employeeName}</td>
+                    <td className="nowrap card-side">{formatDate(d.expenseDate)}</td>
+                    <td className="card-main nowrap">
+                      {d.employeeName}
+                      <span className="card-sub iban">{formatIban(d.iban)}</span>
+                    </td>
                     {/* The IBAN in groups of 4 is easier to compare with a bank transfer */}
-                    <td className="iban" data-copy data-label="IBAN">{formatIban(d.iban)}</td>
-                    <td data-label={t('Approved by')}>
+                    <td className="iban" data-copy>{formatIban(d.iban)}</td>
+                    <td className="nowrap">
                       <div>
                         {d.approverName ?? '–'}
                         <span className="muted block">{d.approvedAt ? formatDateTime(d.approvedAt) : ''}</span>
                       </div>
                     </td>
-                    <td className="num" data-label={t('Amount')}>{formatMoney(d.amount)}</td>
-                    <td data-label={t('Warnings')}>
-                      {d.transferSentAt && (
-                        <p className="transfer-open">
-                          <Icon name="history" />
-                          {t('The bank has not answered yet (sent {{transferSentAt}})', { transferSentAt: formatDateTime(d.transferSentAt) })}
-                        </p>
-                      )}
-                      <WarningList warnings={d.warnings} />
-                    </td>
-                    <td data-label={t('By hand')}>
-                      {d.canPay && d.transferSentAt ? (
-                        <span className="muted">{t('Select it and send again: the bank will confirm the same payment and will not pay twice.')}</span>
-                      ) : d.canPay ? (
-                        <PayForm item={d} />
-                      ) : (
-                        <span className="muted">
-                          {d.employeeId === personId ? t('Your own expense – someone else has to mark it as paid.') : t('You approved this expense, so you cannot pay it.')}
-                        </span>
-                      )}
-                    </td>
+                    <td className="num card-value">{formatMoney(d.amount)}</td>
+                    {hasNotes && (
+                      <td className="card-note">
+                        {d.transferSentAt && (
+                          <p className="transfer-open">
+                            <Icon name="history" />
+                            {t('The bank has not answered yet (sent {{transferSentAt}}). Select it and send again: the bank will not pay twice.', { transferSentAt: formatDateTime(d.transferSentAt) })}
+                          </p>
+                        )}
+                        {!d.canPay && (
+                          <span className="muted">
+                            {d.employeeId === personId ? t('Your own expense – someone else has to mark it as paid.') : t('You approved this expense, so you cannot pay it.')}
+                          </span>
+                        )}
+                        <WarningList warnings={d.warnings} />
+                      </td>
+                    )}
+                    <td className="row-action-cell card-note">{d.canPay && !d.transferSentAt && <PayForm item={d} />}</td>
                   </ClickableRow>
                 ))}
               </tbody>

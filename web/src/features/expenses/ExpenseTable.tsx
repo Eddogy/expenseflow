@@ -3,6 +3,7 @@ import { ClickableRow } from '../../components/ClickableRow.tsx';
 import { Link, useLocation } from 'react-router';
 import { SortableTh } from '../../components/SortableTh.tsx';
 import { StatusBadge } from '../../components/Badges.tsx';
+import { CategoryIcon } from '../../components/CategoryIcon.tsx';
 import { Empty } from '../../components/Feedback.tsx';
 import { cameFrom } from '../../lib/backTarget.ts';
 import { formatDate, formatMoney } from '../../lib/format.ts';
@@ -26,7 +27,7 @@ export interface ExpenseTableRow {
 
 interface ExpenseTableProps {
   items: readonly ExpenseTableRow[];
-  empty: string;
+  empty?: string; // the text when there are no expenses
   sort?: ExpenseSort;
   onSort?: (sort: ExpenseSort) => void;
   showStatus?: boolean; // false – when the status is already chosen in a tab (every row would have the same word)
@@ -40,7 +41,7 @@ export function ExpenseTable({ items, empty, sort, onSort, showStatus = true }: 
   if (items.length === 0) return <Empty>{empty}</Empty>;
 
   return (
-    // On a phone the table turns into cards (data-label), and less important columns are hidden
+    // On a phone every row becomes a card of two lines: only the cells with a card-* class are shown (styles/tables.css)
     <div className="table-wrap" role="region" aria-label={t('Expense table')}>
       <table className="data table-cards">
         <thead>
@@ -52,8 +53,8 @@ export function ExpenseTable({ items, empty, sort, onSort, showStatus = true }: 
               <th scope="col">{t('Date')}</th>
             )}
             <th scope="col">{t('Vendor')}</th>
-            <th scope="col" className="hide-sm">{t('Project')}</th>
-            <th scope="col" className="hide-sm">{t('Category')}</th>
+            <th scope="col">{t('Project')}</th>
+            <th scope="col">{t('Category')}</th>
             {sort && onSort ? (
               <SortableTh label={t('Amount')} className="num" direction={sortDirection(sort, 'amount')} onSort={() => onSort(nextSort(sort, 'amount'))} />
             ) : (
@@ -61,7 +62,7 @@ export function ExpenseTable({ items, empty, sort, onSort, showStatus = true }: 
                 {t('Amount')}
               </th>
             )}
-            <th scope="col" className="num hide-sm">
+            <th scope="col" className="num">
               {t('VAT')}
             </th>
             {showStatus && <th scope="col">{t('Status')}</th>}
@@ -70,24 +71,26 @@ export function ExpenseTable({ items, empty, sort, onSort, showStatus = true }: 
         <tbody>
           {items.map((e) => (
             <ClickableRow key={e.id} to={`/expenses/${e.id}`} state={cameFrom(location)}>
-              <td data-label={t('No.')}>
+              <td className="card-icon">
+                <CategoryIcon category={e.category} />
                 {/* A screen reader hears "Expense #71", not only "#71" */}
-                <Link to={`/expenses/${e.id}`} state={cameFrom(location)} className="id-link" aria-label={t('Expense #{{id}}', { id: e.id })}>
+                <Link to={`/expenses/${e.id}`} state={cameFrom(location)} className="id-link row-link" aria-label={t('Expense #{{id}}', { id: e.id })}>
                   #{e.id}
                 </Link>
               </td>
-              <td className="nowrap" data-label={t('Date')}>{formatDate(e.expenseDate)}</td>
-              <td data-label={t('Vendor')}>
+              <td className="nowrap">{formatDate(e.expenseDate)}</td>
+              <td className="card-main">
                 {e.vendorName}
+                <span className="card-sub"><span className="nowrap">{formatDate(e.expenseDate)}</span> · #{e.id}</span>
                 {/* Shown only when the document is missing */}
                 {e.receiptCount === 0 && <span className="cell-sub text-danger">{t('no document')}</span>}
               </td>
-              <td className="nowrap hide-sm">{e.projectCode}</td>
-              <td className="hide-sm">{categoryLabel(e.category)}</td>
-              <td className="num" data-label={t('Amount')}>{formatMoney(e.amount)}</td>
-              <td className="num hide-sm">{formatMoney(e.vatAmount)}</td>
+              <td className="nowrap">{e.projectCode}</td>
+              <td>{categoryLabel(e.category)}</td>
+              <td className="num card-value">{formatMoney(e.amount)}</td>
+              <td className="num">{formatMoney(e.vatAmount)}</td>
               {showStatus && (
-                <td data-label={t('Status')}>
+                <td className="card-side">
                   <StatusBadge status={e.status} />
                 </td>
               )}

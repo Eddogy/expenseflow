@@ -74,7 +74,7 @@ export function ApprovalQueuePage() {
     <>
       {header}
       {query.data.length === 0 ? (
-        <Empty>{t('Nothing to approve. New expenses from your team will appear here.')}</Empty>
+        <Empty kind="done">{t('Nothing to approve. New expenses from your team will appear here.')}</Empty>
       ) : (
         <QueueView items={query.data} />
       )}
@@ -224,7 +224,7 @@ function QueueView({ items }: { items: readonly ApprovalQueueItem[] }) {
       </p>
 
       {shown.length === 0 ? (
-        <Empty>{t('No expenses match these filters. Change or clear them.')}</Empty>
+        <Empty kind="search">{t('No expenses match these filters. Change or clear them.')}</Empty>
       ) : (
         <QueueTable
           items={shown}
@@ -284,7 +284,7 @@ function QueueTable({ items, leavingIds, onLeft, selectedIds, onSelect }: QueueT
             <th scope="col">{t('Employee')}</th>
             <th scope="col">{t('Vendor')}</th>
             {/* Project and category share one column, so that the table is narrower */}
-            <th scope="col" className="hide-sm">{t('Project')}</th>
+            <th scope="col">{t('Project')}</th>
             <th scope="col" className="num">
               {t('Amount')}
             </th>
@@ -303,31 +303,34 @@ function QueueTable({ items, leavingIds, onLeft, selectedIds, onSelect }: QueueT
               onAnimationEnd={leavingIds.has(d.id) ? () => onLeft(d.id) : undefined}
             >
               {/* A click on the checkbox does not open the row */}
-              <td className="check-col" data-label={t('Approve together')}>
+              <td className="check-col card-tick">
                 {canBulkApprove(d) && !leavingIds.has(d.id) && (
                   <input type="checkbox" aria-label={t('Select expense #{{id}} to approve together', { id: d.id })} checked={selectedIds.has(d.id)} onChange={(e) => toggle(d.id, e.target.checked)} />
                 )}
               </td>
               {/* The number leads to the expense, to look at it before deciding */}
-              <td data-label={t('No.')}>
-                <Link to={`/expenses/${d.id}`} state={cameFrom(location)} className="id-link" aria-label={t('Expense #{{id}}', { id: d.id })}>
+              <td>
+                <Link to={`/expenses/${d.id}`} state={cameFrom(location)} className="id-link row-link" aria-label={t('Expense #{{id}}', { id: d.id })}>
                   #{d.id}
                 </Link>
               </td>
-              <td className="nowrap" data-label={t('Date')}>{formatDate(d.expenseDate)}</td>
-              <td data-label={t('Employee')}>{d.employeeName}</td>
-              <td data-label={t('Vendor')}>{d.vendorName}</td>
-              <td className="hide-sm">
+              <td className="nowrap card-side">{formatDate(d.expenseDate)}</td>
+              <td className="card-main nowrap">
+                {d.employeeName}
+                <span className="card-sub">{d.vendorName} · {categoryLabel(d.category)}</span>
+              </td>
+              <td>{d.vendorName}</td>
+              <td>
                 <span className="nowrap">{d.projectCode}</span>
                 <span className="cell-sub">{categoryLabel(d.category)}</span>
               </td>
-              <td className="num" data-label={t('Amount')}>{formatMoney(d.amount)}</td>
+              <td className="num card-value">{formatMoney(d.amount)}</td>
               {/* A missing document is shown as a warning, not as a separate column */}
-              <td data-label={t('Warnings')}>
+              <td className="card-note">
                 <WarningList warnings={d.receiptCount > 0 ? d.warnings : [{ code: 'NoReceipt', message: t('No document – cannot be approved') }, ...d.warnings]} />
               </td>
               <td className="row-action-cell">
-                {/* On a phone the label is always visible, on a computer when the mouse is over it */}
+                {/* Appears when the mouse is over the row; on a phone the whole card opens the decision */}
                 <Link to={`/approvals/${d.id}`} className="row-action">
                   {t('Decide')} <span aria-hidden="true">→</span>
                 </Link>

@@ -56,23 +56,122 @@
 
 .warning-item {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.4rem;
   color: var(--text);
   font-size: 0.82rem;
   line-height: 1.35;
-  white-space: nowrap;
+  text-wrap: balance; /* a long warning breaks into two similar lines */
+}
+
+.warning-item .warning-icon {
+  flex-shrink: 0;
+  align-self: start;
+  margin-top: 0.1em;
 }
 
 /* ============================================================================
-   NOTHING HERE (Empty)
+   A PAPER RECEIPT: the sign-in page and the error pages
    ============================================================================ */
 
-.empty {
-  border-radius: var(--radius-lg);
+/* A paper receipt: warm white, mono font, slightly tilted */
+.paper {
+  position: relative;
+  width: 22em; /* sizes in em: the receipt scales together with its font */
+  padding: 1.4em 1.6em 1.9em;
+  background: #fffefa;
+  color: #2b2b2b;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  transform: rotate(-5deg);
+  /* The torn bottom edge */
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}
+
+.paper p {
+  margin: 0;
+}
+
+.paper .rc {
   text-align: center;
 }
 
+.paper .rb,
+.paper .tot {
+  font-weight: 600;
+}
+
+.paper .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.paper hr {
+  margin: 0.6em 0;
+  border: none;
+  border-top: 1px dashed #b9b4a8;
+}
+
+/* The stamp across the receipt */
+.paper-stamp {
+  position: absolute;
+  top: 12.4em;
+  right: 2.1em; /* over the free space between the words and the amounts */
+  padding: 0.35em 0.9em 0.3em;
+  border: 3px solid #23683a;
+  border-radius: 8px;
+  color: #23683a;
+  font-family: inherit;
+  font-size: 1.15em;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  text-align: center;
+  opacity: 0.88;
+  transform: rotate(-12deg);
+}
+
+.paper-stamp small {
+  display: block;
+  font-size: 0.72em;
+  letter-spacing: 0.5px;
+}
+
+/* An error page: the text on the left, the receipt on the right; one under the other on a phone */
+.error-receipt {
+  display: grid;
+  grid-template-columns: minmax(0, 26rem) auto;
+  gap: 2rem clamp(2rem, 8vw, 7rem);
+  align-items: center;
+  padding-block: 1.5rem 3rem;
+}
+
+.error-receipt .paper {
+  font-size: clamp(0.75rem, 1.15vw, 0.95rem);
+  box-shadow: none;
+  filter: drop-shadow(0 10px 18px rgb(7 20 14 / 14%));
+}
+
+.error-receipt .paper-stamp {
+  top: 6em;
+  border-color: #b3261e;
+  color: #b3261e;
+}
+
+@media (max-width: 760px) {
+  .error-receipt {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .error-receipt-text {
+    justify-self: start;
+  }
+}
+
+/* The question of a confirmation window */
 .confirm-dialog p {
   margin: 0 0 1.2rem;
   line-height: 1.5;
@@ -316,24 +415,39 @@
   font-size: 0.92rem;
 }
 
-/* "Nothing found": a pale sign of a box above the text */
+/* Nothing to show: a small receipt that says why, and a sentence */
 .empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
   padding: 3rem 1.5rem;
-  border: none;
-  background: transparent;
   color: var(--muted);
 }
 
-.empty::before {
-  content: '';
-  display: block;
-  width: 44px;
-  height: 44px;
-  margin: 0 auto 0.8rem;
-  background: currentColor;
-  opacity: 0.45;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13h5l1.5 2.5h5L16 13h5'/%3E%3Cpath d='M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Z'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13h5l1.5 2.5h5L16 13h5'/%3E%3Cpath d='M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+.empty-drawing {
+  width: 76px;
+  height: 76px;
+  margin-bottom: 0.4rem;
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.empty-paper {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+}
+
+.empty-text {
+  max-width: 46ch;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.empty .button {
+  margin-top: 0.8rem;
 }
 
 /* The technical line of an error (code, time, request number) and the actions */

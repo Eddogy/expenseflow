@@ -54,11 +54,11 @@ export function VendorListPage() {
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
 
       {query.isSuccess && (list.total === 0 ? (
-        <Empty>{t('No vendors match. Change the search or "Show".')}</Empty>
+        <Empty kind="search">{t('No vendors match. Change the search or "Show".')}</Empty>
       ) : (
         <>
           <div className="table-wrap" role="region" aria-label={t('Vendor table')}>
-            <table className="data">
+            <table className="data table-cards">
               <thead>
                 <tr>
                   <th scope="col">{t('Name')}</th>
@@ -75,17 +75,18 @@ export function VendorListPage() {
               <tbody>
                 {list.visible.map((v) => (
                   <ClickableRow key={v.id} to={`/vendors/${v.id}`}>
-                    <td>
+                    <td className="card-main">
                       <Link to={`/vendors/${v.id}`} className="id-link">
                         {v.name}
                       </Link>
+                      <span className="card-sub">{v.city} · {categoryLabel(v.category)}</span>
                     </td>
                     <td className="mono" data-copy>{v.vatCode}</td>
                     <td className="mono" data-copy>{v.companyCode}</td>
                     <td>{v.city}</td>
                     <td>{categoryLabel(v.category)}</td>
                     <td className="num">{v.expenseCount}</td>
-                    <td>
+                    <td className="card-side">
                       <ActiveBadge active={v.isActive} />
                     </td>
                   </ClickableRow>

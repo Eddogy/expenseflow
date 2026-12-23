@@ -166,6 +166,7 @@
 
 .status {
   gap: 0.5rem;
+  vertical-align: top; /* on the same line as the text of the row */
   color: var(--text-strong);
   font-weight: 500;
 }

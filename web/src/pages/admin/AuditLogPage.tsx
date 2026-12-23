@@ -88,11 +88,11 @@ export function AuditLogPage() {
       {audit.isError && <ErrorNotice error={audit.error} onRetry={() => void audit.refetch()} />}
       {audit.data &&
         (audit.data.totalCount === 0 ? (
-          <Empty>{t('No entries match these filters. Change or clear them.')}</Empty>
+          <Empty kind={chips.length > 0 ? 'search' : 'none'}>{chips.length > 0 ? t('No entries match these filters. Change or clear them.') : t('Nothing has been changed yet. Every sign-in, submission, decision and payment will appear here.')}</Empty>
         ) : (
           <>
             <div className="table-wrap" role="region" aria-label={t('Audit log table')}>
-              <table className="data">
+              <table className="data table-cards">
                 <thead>
                   <tr>
                     <th scope="col">{t('Time')}</th>
@@ -105,13 +105,16 @@ export function AuditLogPage() {
                 <tbody>
                   {audit.data.items.map((e) => (
                     <tr key={e.id}>
-                      <td className="nowrap">{formatDateTime(e.occurredAt)}</td>
+                      <td className="nowrap card-side">{formatDateTime(e.occurredAt)}</td>
                       <td>{e.userEmail ?? <span className="muted">{t('system')}</span>}</td>
-                      <td>{auditActionLabel(e.action)}</td>
-                      <td className="nowrap">
+                      <td className="card-main">
+                        {auditActionLabel(e.action)}
+                        <span className="card-sub">{e.userEmail ?? t('system')}</span>
+                      </td>
+                      <td className="nowrap card-value">
                         {entityTypeLabel(e.entityType)} #{e.entityId}
                       </td>
-                      <td>{e.details ?? '–'}</td>
+                      <td className="card-note audit-details">{e.details ?? '–'}</td>
                     </tr>
                   ))}
                 </tbody>

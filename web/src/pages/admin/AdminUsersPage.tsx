@@ -85,7 +85,7 @@ export function AdminUsersPage() {
         <h2 id="pending-title">{t('Waiting for activation')}</h2>
         {(
           <div className="table-wrap" role="region" aria-label={t('Waiting accounts')}>
-            <table className="data">
+            <table className="data table-cards">
               <thead>
                 <tr>
                   <th scope="col">{t('Email')}</th>
@@ -131,7 +131,7 @@ export function AdminUsersPage() {
         </ul>
         </details>
         <div className="table-wrap" role="region" aria-label={t('Active accounts')}>
-          <table className="data">
+          <table className="data table-cards">
             <thead>
               <tr>
                 <th scope="col">{t('Employee')}</th>
@@ -200,11 +200,11 @@ function PendingRow({ account: a, card, busy, onActivate }: PendingRowProps) {
   const [rights, setRights] = useState<Rights>({ manager: false, extra: '' });
   return (
     <tr>
-      <td>
+      <td className="card-main">
         {a.email}
         <span className="tag tag-pending">{t('Waiting for activation')}</span>
       </td>
-      <td>
+      <td className="card-note">
         {card ? (
           <>
             {card.firstName} {card.lastName}
@@ -220,8 +220,8 @@ function PendingRow({ account: a, card, busy, onActivate }: PendingRowProps) {
           </>
         )}
       </td>
-      <td>{card && <RightsFields label={a.email} value={rights} onChange={setRights} />}</td>
-      <td>
+      <td className="card-note">{card && <RightsFields label={a.email} value={rights} onChange={setRights} />}</td>
+      <td className="card-note">
         {/* Roles work only for an account linked with an employee */}
         <button type="button" className="button button-small button-main" disabled={!card || busy} onClick={() => card && onActivate(card, rights)}>
           {t('Activate')}
@@ -248,14 +248,15 @@ function ActiveRow({ account: a, department, subordinates, isMe, busy, onSave }:
   const changed = !sameRights(rights, saved);
   return (
     <tr>
-      <td>
+      <td className="card-main">
         {a.employeeId !== null ? <Link to={`/employees/${a.employeeId}`}>{a.employeeName}</Link> : '–'}
         {isMe && <span className="tag">{t('You')}</span>}
         {a.isLockedOut && <span className="tag tag-locked">{t('Locked')}</span>}
         {department && <span className="muted block">{department}</span>}
+        <span className="card-sub">{a.email}</span>
       </td>
       <td>{a.email}</td>
-      <td>
+      <td className="card-note">
         <ul className="role-list">
           {/* Everyone is an employee, so the word is shown only when there is nothing more to say */}
           {!saved.manager && saved.extra === '' && <li>{t('Employee')}</li>}
@@ -269,7 +270,7 @@ function ActiveRow({ account: a, department, subordinates, isMe, busy, onSave }:
           {saved.extra !== '' && <li className="role-extra">{roleLabel(saved.extra)}</li>}
         </ul>
       </td>
-      <td>
+      <td className="card-note">
         {isMe ? (
           // Another administrator changes them (R20)
           <span className="muted">{t('You cannot change your own rights')}</span>
@@ -277,7 +278,7 @@ function ActiveRow({ account: a, department, subordinates, isMe, busy, onSave }:
           <RightsFields label={a.email} value={rights} onChange={setRights} managerLocked={saved.manager && subordinates > 0} />
         )}
       </td>
-      <td>
+      <td className="card-note">
         {changed ? (
           <button type="button" className="button button-small button-main" disabled={busy} onClick={() => onSave(rights)}>
             {t('Save')}

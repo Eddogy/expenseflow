@@ -29,7 +29,7 @@ export function LinkedExpenses({ by, id, context }: { by: 'vendorId' | 'projectI
   return (
     <>
       <div className="table-wrap" role="region" aria-label={t('Related expenses')}>
-        <table className="data">
+        <table className="data table-cards">
           <thead>
             <tr>
               <th scope="col">{t('No.')}</th>
@@ -48,17 +48,20 @@ export function LinkedExpenses({ by, id, context }: { by: 'vendorId' | 'projectI
             {shown.map((d) => (
               <ClickableRow key={d.id} to={`/expenses/${d.id}`} state={cameFrom(location)}>
                 <td>
-                  <Link to={`/expenses/${d.id}`} state={cameFrom(location)} className="id-link" aria-label={t('Expense #{{id}}', { id: d.id })}>
+                  <Link to={`/expenses/${d.id}`} state={cameFrom(location)} className="id-link row-link" aria-label={t('Expense #{{id}}', { id: d.id })}>
                     #{d.id}
                   </Link>
                 </td>
                 <td className="nowrap">{formatDate(d.expenseDate)}</td>
-                <td>{d.employeeName}</td>
+                <td className="card-main">
+                  {d.employeeName}
+                  <span className="card-sub"><span className="nowrap">{formatDate(d.expenseDate)}</span> · {showVendor ? d.vendorName : d.projectCode}</span>
+                </td>
                 {showVendor && <td>{d.vendorName}</td>}
                 {showProject && <td className="nowrap">{d.projectCode}</td>}
                 <td>{categoryLabel(d.category)}</td>
-                <td className="num">{formatMoney(d.amount)}</td>
-                <td>
+                <td className="num card-value">{formatMoney(d.amount)}</td>
+                <td className="card-side">
                   <StatusBadge status={d.status} />
                 </td>
               </ClickableRow>
