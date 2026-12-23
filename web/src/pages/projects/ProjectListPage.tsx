@@ -55,11 +55,11 @@ export function ProjectListPage() {
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
 
       {query.isSuccess && (list.total === 0 ? (
-        <Empty>{t('No projects match. Change the search or "Show".')}</Empty>
+        <Empty kind="search">{t('No projects match. Change the search or "Show".')}</Empty>
       ) : (
         <>
           <div className="table-wrap" role="region" aria-label={t('Project table')}>
-            <table className="data">
+            <table className="data table-cards">
               <thead>
                 <tr>
                   <th scope="col">{t('Code')}</th>
@@ -76,21 +76,22 @@ export function ProjectListPage() {
               <tbody>
                 {list.visible.map((p) => (
                   <ClickableRow key={p.id} to={`/projects/${p.id}`}>
-                    <td className="nowrap">
+                    <td className="nowrap card-main">
                       <Link to={`/projects/${p.id}`} className="id-link">
                         {p.code}
                       </Link>
+                      <span className="card-sub">{p.clientName}</span>
                     </td>
                     <td>{p.clientName}</td>
                     <td>{p.managerName ?? '–'}</td>
                     <td className="nowrap">
                       {formatDate(p.startDate)} – {p.endDate ? formatDate(p.endDate) : '…'}
                     </td>
-                    <td className="num">{formatMoney(p.budgetLimit)}</td>
-                    <td>
+                    <td className="num card-value">{formatMoney(p.budgetLimit)}</td>
+                    <td className="card-note">
                       <BudgetMeter used={p.budgetUsed} limit={p.budgetLimit} />
                     </td>
-                    <td>
+                    <td className="card-side">
                       <ActiveBadge active={p.isActive} />
                     </td>
                   </ClickableRow>

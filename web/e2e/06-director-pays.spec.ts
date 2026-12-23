@@ -23,8 +23,10 @@ test("the accountant's expense is paid by the director, not by the accountant", 
   await accountant.getByRole('button', { name: 'Submit', exact: true }).click();
   await expect(accountant).toHaveURL(/\/expenses\/\d+$/);
   const id = /\/expenses\/(\d+)$/.exec(accountant.url())?.[1] ?? '';
+  // The form also has a file field, and the address changes a moment before the page does
+  await expect(accountant.getByRole('heading', { name: `Expense #${id}` })).toBeVisible();
   await accountant.locator('input[type="file"]').setInputFiles({ name: 'receipt.jpg', mimeType: 'image/jpeg', buffer: jpeg });
-  await expect(accountant.getByRole('link', { name: 'receipt.jpg' })).toBeVisible();
+  await expect(accountant.getByRole('link', { name: 'receipt.jpg', exact: true })).toBeVisible();
 
   // 2. The director, who is the accountant's manager, approves it
   const director = await signedInPage(browser, TOMAS);

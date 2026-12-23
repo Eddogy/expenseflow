@@ -189,7 +189,7 @@ export function Layout() {
           <Icon name="menu" />
         </button>
         <Link to="/" className="brand">
-          <Logo />
+          <Logo live />
         </Link>
         <AttentionBell />
         {/* "+" – a new expense in one tap on a phone */}
@@ -206,7 +206,7 @@ export function Layout() {
       <header className="app-header" id="main-menu">
         <div className="menu-head">
           <Link to="/" className="brand" onClick={close}>
-            <Logo />
+            <Logo live />
           </Link>
           <button
             ref={closeButton}

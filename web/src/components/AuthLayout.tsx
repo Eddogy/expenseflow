@@ -1,5 +1,6 @@
 import { Link, Outlet } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { formatAmount } from '../lib/format.ts';
 import { FlowBackground } from './FlowBackground.tsx';
 import { Logo } from './Logo.tsx';
 import { LanguageSwitch } from './LanguageSwitch.tsx';
@@ -16,14 +17,14 @@ export function AuthLayout() {
         <FlowBackground />
         <Logo />
         <div>
-          <h2>{t('Receipt, decision and payment in one place')}</h2>
+          <h2>{t('Receipt in your phone, money in your pocket')}</h2>
           <p className="auth-lead">
-            {t('Submit an expense with its document. Your manager approves it, accounting pays it, and you always see where it is.')}
+            {t('Expenses for small companies: take a photo of the receipt, your manager approves it, accounting pays it back.')}
           </p>
         </div>
 
         {/* The receipt with a stamp is only a picture, so it is hidden from screen readers */}
-        <div className="auth-receipt" aria-hidden="true">
+        <div className="paper auth-receipt" aria-hidden="true">
           <p className="rc rb">{t('Coffee Stop')}</p>
           <p className="rc">{t('131 Laisvės Ave, Kaunas')}</p>
           <p className="rc">{t('VAT no. LT100048014311')}</p>
@@ -39,28 +40,28 @@ export function AuthLayout() {
           <hr />
           <p className="row">
             <span>{t('Latte 2 × 3.20')}</span>
-            <span>6,40</span>
+            <span>{formatAmount(6.4)}</span>
           </p>
           <p className="row">
             <span>{t('Sandwich')}</span>
-            <span>4,90</span>
+            <span>{formatAmount(4.9)}</span>
           </p>
           <p className="row">
             <span>{t('Water')}</span>
-            <span>1,10</span>
+            <span>{formatAmount(1.1)}</span>
           </p>
           <hr />
           <p className="row tot">
             <span>{t('TOTAL EUR')}</span>
-            <span>12,40</span>
+            <span>{formatAmount(12.4)}</span>
           </p>
           <p className="row">
             <span>{t('VAT 21%')}</span>
-            <span>2,15</span>
+            <span>{formatAmount(2.15)}</span>
           </p>
           <hr />
           <p className="rc">{t('Thank you for your visit')}</p>
-          <p className="auth-stamp">
+          <p className="paper-stamp auth-stamp">
             {t('APPROVED')}
             <small>2026-09-11</small>
           </p>

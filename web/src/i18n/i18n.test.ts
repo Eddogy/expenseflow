@@ -33,8 +33,8 @@ describe('translations', () => {
   });
 
   it('are not bypassed: no Lithuanian text is left in the code', () => {
-    // Allowed: the language's own name, month abbreviations, the endings of Lithuanian names and two place names
-    const allowed = ['../components/LanguageSwitch.tsx', '../lib/labels.ts', '../lib/text.ts'];
+    // Allowed: the language's own name, month abbreviations, the endings of Lithuanian names, two place names and the Czech crown
+    const allowed = ['../components/LanguageSwitch.tsx', '../components/FlowBackground.tsx', '../lib/labels.ts', '../lib/text.ts'];
     const left = Object.entries(sources)
       .filter(([file]) => !allowed.includes(file))
       .flatMap(([file, code]) => withoutComments(code).split('\n').filter((line) => /[ąčęėįšųūžĄČĘĖĮŠŲŪŽ„“]/.test(line.replace(/Laisvės|Klaipėda/g, ''))).map((line) => `${file}: ${line.trim()}`));

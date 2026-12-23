@@ -29,58 +29,30 @@
 
 /* ============================================================================
    LOGO TILE (Logo): a gradient, the receipt is always white
-   On the menu bar E turns into F and back about every 14 s, and "Flow" lights up for a moment.
+   On the menu bar E turns into F and back about every 14 s, and "Flow" lights up for a moment (.is-lit, see Logo.tsx).
    ============================================================================ */
 
 .logo-paper {
   fill: #fff;
 }
 
-/* transform-box: the bar shrinks from its own edge, not from the edge of the whole SVG */
-.logo-e-foot {
-  transform-box: fill-box;
-  transform-origin: left center;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .app-header .logo-e-foot,
-  .topbar .logo-e-foot {
-    animation: logo-e-to-f 14s cubic-bezier(0.65, 0, 0.35, 1) 4s infinite;
+  /* transform-box: the bar shrinks from its own edge, not from the edge of the whole SVG */
+  .logo-e-foot {
+    transform-box: fill-box;
+    transform-origin: left center;
+    transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
   }
 
-  .app-header .logo-text b,
-  .topbar .logo-text b {
-    animation: logo-flow-glow 14s ease-in-out 4s infinite;
-  }
-}
-
-@keyframes logo-e-to-f {
-  0%,
-  84% {
-    transform: scaleX(1);
+  .logo-text b {
+    transition: text-shadow 0.55s ease-in-out;
   }
 
-  88%,
-  94% {
+  .logo.is-lit .logo-e-foot {
     transform: scaleX(0);
   }
 
-  98%,
-  100% {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes logo-flow-glow {
-  0%,
-  84%,
-  98%,
-  100% {
-    text-shadow: none;
-  }
-
-  88%,
-  94% {
+  .logo.is-lit .logo-text b {
     text-shadow: 0 0 12px rgb(61 220 151 / 75%);
   }
 }

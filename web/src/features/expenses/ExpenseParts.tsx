@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { t } from '../../i18n/index.ts';
-import { receiptFileUrl } from '../../api/files.ts';
 import type { DocumentType, ExpenseCategory, ExpenseStatus } from '../../api/types.ts';
 import { StatusIcon } from '../../components/Badges.tsx';
-import { ConfirmButton } from '../../components/ConfirmButton.tsx';
-import { Icon } from '../../components/Icon.tsx';
-import { formatDate, formatDateTime, formatFileSize, formatMoney, formatPercent } from '../../lib/format.ts';
+import { formatDate, formatDateTime, formatMoney, formatPercent } from '../../lib/format.ts';
 import { categoryLabel, documentTypeLabel, statusLabel } from '../../lib/labels.ts';
+import { Documents } from './Documents.tsx';
 
 export interface ExpenseView {
   id: number;
@@ -120,7 +118,7 @@ export function ExpenseOverview({ expense: e, isOwn, canEdit = false, canOpenRec
         <p className="expense-doc-name">
           {documentTypeLabel(e.documentType)}, {t('no.')} <span className="mono">{e.receiptNumber}</span>
         </p>
-        <ReceiptFiles receipts={e.receipts} canOpen={canOpenReceipts} onDelete={canEdit ? onDeleteReceipt : undefined} />
+        <Documents receipts={e.receipts} canOpen={canOpenReceipts} onDelete={canEdit ? onDeleteReceipt : undefined} />
         {upload}
       </section>
 
@@ -131,38 +129,6 @@ export function ExpenseOverview({ expense: e, isOwn, canEdit = false, canOpenRec
         <ExpenseFlow expense={e} canEdit={canEdit} />
       </section>
     </div>
-  );
-}
-
-// On the screen it is a "document", not a "receipt": the proof can also be an invoice. In the code it stays Receipt.
-function ReceiptFiles({ receipts, canOpen, onDelete }: { receipts: readonly ReceiptView[]; canOpen: boolean; onDelete?: (receiptId: number) => void }) {
-  const { t } = useTranslation();
-  // An expense without a document cannot be approved
-  if (receipts.length === 0) {
-    return <p className="expense-doc-missing">{t('There is no file yet, and without one the manager cannot approve the expense. A receipt, an invoice or a screenshot of the bank transaction will do.')}</p>;
-  }
-  return (
-    <ul className="file-list">
-      {receipts.map((r) => (
-        <li key={r.id}>
-          <Icon name="receipt" className="file-list-icon" />
-          <span className="file-name">
-            {/* The server gives the file only to those who may see it */}
-            {canOpen ? (
-              <a href={receiptFileUrl(r.id)} target="_blank" rel="noreferrer">
-                {r.fileName}
-              </a>
-            ) : (
-              r.fileName
-            )}
-            <small>
-              {t('{{fileSize}}, uploaded {{uploadedAt}}', { fileSize: formatFileSize(r.fileSize), uploadedAt: formatDateTime(r.uploadedAt) })}
-            </small>
-          </span>
-          {onDelete && <ConfirmButton label={t('Remove')} question={t('Remove the document "{{fileName}}"?', { fileName: r.fileName })} className="button button-small button-quiet" onConfirm={() => onDelete(r.id)} />}
-        </li>
-      ))}
-    </ul>
   );
 }
 

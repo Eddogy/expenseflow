@@ -97,9 +97,9 @@ function AllExpensesView({ rows }: { rows: readonly AllExpenseRow[] }) {
       <ActiveFilters chips={chips} onClear={clear} />
 
       {invalidRange ? (
-        <Empty>{t('"From" is later than "To". Change the period.')}</Empty>
+        <Empty kind="search">{t('"From" is later than "To". Change the period.')}</Empty>
       ) : filtered.length === 0 ? (
-        <Empty>{t('No expenses match these filters. Change or clear them.')}</Empty>
+        <Empty kind="search">{t('No expenses match these filters. Change or clear them.')}</Empty>
       ) : (
         <AllExpensesTable items={pageItems} sort={filters.sort} onSort={(sort) => update({ sort })} showStatus={filters.status === ''} />
       )}

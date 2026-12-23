@@ -13,7 +13,9 @@ test('a forgotten password: the administrator gives a link, the employee sets a 
   const row = admin.locator('tr', { hasText: PERSON });
   await row.getByRole('button', { name: 'New password' }).click();
   await admin.getByRole('button', { name: 'Create the link' }).click();
-  const url = await admin.getByRole('textbox', { name: 'Link' }).inputValue();
+  const link = admin.getByRole('textbox', { name: 'Link' });
+  await expect(link).toHaveValue(/#user=/); // the window opens a moment before the link is in the field
+  const url = await link.inputValue();
 
   // The employee opens it in their own browser
   const employee = await (await browser.newContext()).newPage();

@@ -26,8 +26,10 @@ test('an expense goes all the way: submitted → approved → paid → audit log
   await expect(worker).toHaveURL(/\/expenses\/\d+$/);
   const expenseId = /\/expenses\/(\d+)$/.exec(worker.url())?.[1] ?? '';
   expect(expenseId).not.toBe('');
+  // The form also has a file field, and the address changes a moment before the page does
+  await expect(worker.getByRole('heading', { name: `Expense #${expenseId}` })).toBeVisible();
   await worker.locator('input[type="file"]').setInputFiles({ name: 'receipt.jpg', mimeType: 'image/jpeg', buffer: jpeg });
-  await expect(worker.getByRole('link', { name: 'receipt.jpg' })).toBeVisible();
+  await expect(worker.getByRole('link', { name: 'receipt.jpg', exact: true })).toBeVisible();
   await shot(worker, '11_submitted_with_document');
 
   // 2. The manager approves it

@@ -13,6 +13,7 @@ import { PageHeader } from '../components/PageHeader.tsx';
 import { AttentionPanel } from '../features/home/AttentionPanel.tsx';
 import { MoneyFlow } from '../features/home/MoneyFlow.tsx';
 import { MonthlyChart } from '../features/home/MonthlyChart.tsx';
+import { RecentChanges } from '../features/home/RecentChanges.tsx';
 import { cameFrom } from '../lib/backTarget.ts';
 import { useFirstVisit } from '../lib/firstVisit.ts';
 import { formatDate, formatMoney, formatNumber } from '../lib/format.ts';
@@ -110,6 +111,7 @@ function HomeView({ dashboard }: { dashboard: Dashboard }) {
 
       <div className="home-cols">
         <AttentionPanel items={attention} />
+        {admin !== null && <RecentChanges />}
 
         {showMine && myTotal > 0 && (
           <section className="home-card" aria-labelledby="home-recent">
@@ -131,15 +133,16 @@ function HomeView({ dashboard }: { dashboard: Dashboard }) {
                 <tbody>
                   {recentExpenses.map((d) => (
                     <ClickableRow key={d.id} to={`/expenses/${d.id}`} state={cameFrom(location)}>
-                      <td className="nowrap muted" data-label={t('Date')}>{formatDate(d.expenseDate)}</td>
-                      <td data-label={t('Vendor')}>
+                      <td className="nowrap muted">{formatDate(d.expenseDate)}</td>
+                      <td className="card-main">
                         {/* The link is for the keyboard and screen readers; a click on the row works only with a mouse */}
                         <Link to={`/expenses/${d.id}`} state={cameFrom(location)} aria-label={t('Expense #{{id}}, {{vendorName}}', { id: d.id, vendorName: d.vendorName })}>
                           {d.vendorName}
                         </Link>
+                        <span className="card-sub">{formatDate(d.expenseDate)}</span>
                       </td>
-                      <td className="num" data-label={t('Amount')}>{formatMoney(d.amount)}</td>
-                      <td data-label={t('Status')}>
+                      <td className="num card-value">{formatMoney(d.amount)}</td>
+                      <td className="card-side">
                         <StatusBadge status={d.status} />
                       </td>
                     </ClickableRow>

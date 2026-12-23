@@ -963,6 +963,12 @@ input[type='checkbox']:focus-visible {
   color: var(--primary-hover);
 }
 
+@media (max-width: 640px) {
+  .card-note > .button.pay-open {
+    margin-left: -0.5rem; /* the text of the button begins under the name */
+  }
+}
+
 /* In the open field "Mark as paid" is quiet too */
 .pay-form .button-second {
   border-color: transparent;

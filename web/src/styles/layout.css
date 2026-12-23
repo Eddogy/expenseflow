@@ -525,7 +525,7 @@
 
 /* The error page has no common frame */
 .error-page {
-  max-width: 560px;
+  max-width: 860px;
   padding-top: 6vh;
 }
 

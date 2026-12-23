@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { isRouteErrorResponse, useRouteError } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { ErrorReceipt } from '../components/ErrorReceipt.tsx';
 import { Logo } from '../components/Logo.tsx';
 
 // The text of the error for a programmer: a route error, an app error with its stack, or another value.
@@ -24,19 +25,19 @@ export function ErrorPage() {
     <main className="app-main error-page">
       <title>{t('Error – ExpenseFlow')}</title>
       <Logo />
-      <h1>{t('An unexpected error occurred')}</h1>
-      <p>
-        {t('Reload the page. If it happens again, tell your administrator what you were doing.')}
-      </p>
-      <p className="row">
-        {/* A real reload and not the router: it clears an app state that may be damaged */}
-        <button type="button" className="button button-main" onClick={() => window.location.reload()}>
-          {t('Reload the page')}
-        </button>
-        <a className="button button-second" href="/">
-          {t('Go to the home page')}
-        </a>
-      </p>
+      <ErrorReceipt code={500} stamp={t('ERROR')} lines={[[t('Unexpected errors'), '1'], [t('Your fault'), '0']]}>
+        <h1>{t('An unexpected error occurred')}</h1>
+        <p>{t('Reload the page. If it happens again, tell your administrator what you were doing.')}</p>
+        <p className="row">
+          {/* A real reload and not the router: it clears an app state that may be damaged */}
+          <button type="button" className="button button-main" onClick={() => window.location.reload()}>
+            {t('Reload the page')}
+          </button>
+          <a className="button button-second" href="/">
+            {t('Go to the home page')}
+          </a>
+        </p>
+      </ErrorReceipt>
 
       {/* Technical details only in development: they would show users how the system is built inside */}
       {import.meta.env.DEV && (

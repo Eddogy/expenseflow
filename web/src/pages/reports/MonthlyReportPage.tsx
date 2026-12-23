@@ -93,17 +93,17 @@ export function MonthlyReportPage() {
         <>
           <h2 className="section-title">{t('Summary by department and employee')}</h2>
           <div className="table-wrap" role="region" aria-label={t('Summary by department and employee')}>
-            <table className="data">
+            <table className="data table-fit">
               <thead>
                 <tr>
                   <th scope="col">{t('Department / employee')}</th>
-                  <th scope="col" className="num">
+                  <th scope="col" className="num hide-phone">
                     {t('Expenses, count')}
                   </th>
                   <th scope="col" className="num">
                     {t('Amount')}
                   </th>
-                  <th scope="col" className="num">
+                  <th scope="col" className="num hide-phone">
                     {t('VAT')}
                   </th>
                   <th scope="col" className="num">
@@ -116,9 +116,9 @@ export function MonthlyReportPage() {
                 <tbody key={d.department}>
                   <tr className="subtotal">
                     <th scope="row">{d.department}</th>
-                    <td className="num">{d.expenseCount}</td>
+                    <td className="num hide-phone">{d.expenseCount}</td>
                     <td className="num">{formatMoney(d.amount)}</td>
-                    <td className="num">{formatMoney(d.vatAmount)}</td>
+                    <td className="num hide-phone">{formatMoney(d.vatAmount)}</td>
                     <td className="num">{formatMoney(d.deductibleVat)}</td>
                   </tr>
                   {d.employees.map((e) => (
@@ -126,9 +126,9 @@ export function MonthlyReportPage() {
                       <th scope="row" className="indent">
                         {e.employeeName}
                       </th>
-                      <td className="num">{e.expenseCount}</td>
+                      <td className="num hide-phone">{e.expenseCount}</td>
                       <td className="num">{formatMoney(e.amount)}</td>
-                      <td className="num">{formatMoney(e.vatAmount)}</td>
+                      <td className="num hide-phone">{formatMoney(e.vatAmount)}</td>
                       <td className="num">{formatMoney(e.deductibleVat)}</td>
                     </tr>
                   ))}
@@ -137,9 +137,9 @@ export function MonthlyReportPage() {
               <tfoot>
                 <tr>
                   <th scope="row">{t('Total')}</th>
-                  <td className="num strong">{report.rows.length}</td>
+                  <td className="num strong hide-phone">{report.rows.length}</td>
                   <td className="num strong">{formatMoney(report.totalAmount)}</td>
-                  <td className="num strong">{formatMoney(report.totalVat)}</td>
+                  <td className="num strong hide-phone">{formatMoney(report.totalVat)}</td>
                   <td className="num strong">{formatMoney(report.totalDeductibleVat)}</td>
                 </tr>
               </tfoot>
@@ -148,7 +148,7 @@ export function MonthlyReportPage() {
 
           <h2 className="section-title">{t('Expenses')}</h2>
           <div className="table-wrap" role="region" aria-label={t("Table of the month's expenses")}>
-            <table className="data">
+            <table className="data table-cards">
               <thead>
                 <tr>
                   <th scope="col">{t('No.')}</th>
@@ -157,7 +157,6 @@ export function MonthlyReportPage() {
                   <th scope="col">{t('Vendor')}</th>
                   <th scope="col">{t('Project')}</th>
                   <th scope="col">{t('Category')}</th>
-                  <th scope="col">{t('Document')}</th>
                   <th scope="col" className="num">
                     {t('Amount')}
                   </th>
@@ -168,39 +167,42 @@ export function MonthlyReportPage() {
                     {t('Reclaimable VAT')}
                   </th>
                   <th scope="col">{t('Status')}</th>
-                  <th scope="col">{t('Payment no.')}</th>
                 </tr>
               </thead>
               <tbody>
                 {report.rows.map((r) => (
                   <ClickableRow key={r.expenseId} to={`/expenses/${r.expenseId}`} state={cameFrom(location)}>
                     <td>
-                      <Link to={`/expenses/${r.expenseId}`} state={cameFrom(location)} className="id-link" aria-label={t('Expense #{{expenseId}}', { expenseId: r.expenseId })}>
+                      <Link to={`/expenses/${r.expenseId}`} state={cameFrom(location)} className="id-link row-link" aria-label={t('Expense #{{expenseId}}', { expenseId: r.expenseId })}>
                         #{r.expenseId}
                       </Link>
                     </td>
                     <td className="nowrap">{formatDate(r.expenseDate)}</td>
-                    <td>
+                    <td className="card-main">
                       {r.employeeName}
                       <span className="muted block">{r.department}</span>
+                      <span className="card-sub"><span className="nowrap">{formatDate(r.expenseDate)}</span> · {r.vendorName}</span>
                     </td>
                     <td>
                       {r.vendorName}
                       <span className="muted block">{r.vendorVatCode}</span>
                     </td>
                     <td className="nowrap">{r.projectCode}</td>
-                    <td>{categoryLabel(r.category)}</td>
-                    <td>{documentTypeLabel(r.documentType)}</td>
-                    <td className="num">{formatMoney(r.amount)}</td>
+                    <td>
+                      {categoryLabel(r.category)}
+                      <span className="muted block">{documentTypeLabel(r.documentType)}</span>
+                    </td>
+                    <td className="num card-value">{formatMoney(r.amount)}</td>
                     <td className="num">
                       {formatMoney(r.vatAmount)}
                       <span className="muted block">{formatPercent(r.vatRate)}</span>
                     </td>
                     <td className="num">{formatMoney(r.deductibleVat)}</td>
-                    <td>
+                    <td className="card-side">
                       <StatusBadge status={r.status} />
+                      {/* The number of the bank transfer is often copied, so a click on it does not open the expense */}
+                      {r.paymentReference !== null && <span className="muted block nowrap" data-copy>{r.paymentReference}</span>}
                     </td>
-                    <td className="nowrap" data-copy>{r.paymentReference ?? '–'}</td>
                   </ClickableRow>
                 ))}
               </tbody>

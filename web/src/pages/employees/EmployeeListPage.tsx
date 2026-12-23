@@ -48,11 +48,11 @@ export function EmployeeListPage() {
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
 
       {query.isSuccess && (list.total === 0 ? (
-        <Empty>{t('No employees match. Change the search or "Show".')}</Empty>
+        <Empty kind="search">{t('No employees match. Change the search or "Show".')}</Empty>
       ) : (
         <>
           <div className="table-wrap" role="region" aria-label={t('Employee table')}>
-            <table className="data">
+            <table className="data table-cards">
               <thead>
                 <tr>
                   <th scope="col">{t('Name and surname')}</th>
@@ -67,17 +67,18 @@ export function EmployeeListPage() {
               <tbody>
                 {list.visible.map((e) => (
                   <ClickableRow key={e.id} to={`/employees/${e.id}`}>
-                    <td>
+                    <td className="card-main">
                       <Link to={`/employees/${e.id}`} className="id-link">
                         {e.firstName} {e.lastName}
                       </Link>
+                      <span className="card-sub">{e.position} · {e.department}</span>
                     </td>
                     <td data-copy>{e.email}</td>
                     <td className="nowrap" data-copy>{e.phone}</td>
                     <td>{e.position}</td>
                     <td>{e.department}</td>
                     <td>{e.managerName ?? '–'}</td>
-                    <td>
+                    <td className="card-side">
                       <ActiveBadge active={e.isActive} />
                     </td>
                   </ClickableRow>

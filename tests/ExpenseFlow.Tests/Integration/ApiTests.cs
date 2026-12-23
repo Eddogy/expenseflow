@@ -49,6 +49,25 @@ public sealed class AuthApiTests(ApiFactory factory)
         Assert.Contains("The server is running", html);
     }
 
+    // A person gets a page, a program gets JSON; the typed address never appears in the page (it could carry a script)
+    [Theory]
+    [InlineData("/nothing-here", "text/html,application/xhtml+xml", "text/html")]
+    [InlineData("/nothing-here", "application/json", "application/problem+json")]
+    [InlineData("/api/v1/expenses", "text/html", "application/problem+json")]
+    public async Task WrongAddress_AnswersInTheFormOfTheAsker(string path, string accept, string expectedType)
+    {
+        var client = factory.CreateBrowserClient();
+        client.DefaultRequestHeaders.Add("Accept", accept);
+
+        var response = await client.GetAsync($"{path}?q=<script>");
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode); // also for an unknown address: a stranger does not learn which ones exist
+        Assert.Equal(expectedType, response.Content.Headers.ContentType?.MediaType);
+        Assert.DoesNotContain("<script>", body);
+        Assert.DoesNotContain("nothing-here", body);
+    }
+
     [Fact]
     public async Task Login_WrongPassword_Returns401WithClearMessage()
     {

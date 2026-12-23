@@ -282,17 +282,9 @@
   }
 }
 
-/* On working pages the background flow is paler and slower, so it does not catch the eye */
-.flow-bg.is-quiet {
-  opacity: 0.8;
-}
-
-.flow-bg.is-quiet .flow-dot {
-  animation-duration: 16s;
-}
-
-.flow-bg.is-quiet .flow-dot-2 {
-  animation-duration: 20s;
+/* On working pages the money signs are paler, so they do not catch the eye */
+.flow-bg.is-quiet .flow-sign {
+  color: rgb(61 220 151 / 24%);
 }
 
 @media print {

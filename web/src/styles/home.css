@@ -99,51 +99,36 @@
   right: calc((100% - 100vw) / 2);
   width: min(62vw, 980px);
   height: 100%;
+  overflow: hidden;
   pointer-events: none;
   -webkit-mask: linear-gradient(90deg, transparent, #000 40%);
   mask: linear-gradient(90deg, transparent, #000 40%);
 }
 
-.flow-rail,
-.flow-dot {
-  fill: none;
-  vector-effect: non-scaling-stroke; /* the thickness of the line does not depend on how far the drawing is stretched */
+/* The drawing always has the same size and a narrow or low header shows only a part of it: the signs are never stretched */
+.flow-drawing {
+  position: absolute;
+  top: calc(50% - 120px);
+  right: 0;
+  width: 980px;
+  height: 240px;
 }
 
 .flow-rail {
+  fill: none;
   stroke: rgb(61 220 151 / 9%);
   stroke-width: 1;
 }
 
-.flow-dot {
-  stroke: rgb(61 220 151 / 90%);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-dasharray: 1 99; /* one dot on the whole line */
-  /* No drop-shadow: an animated filter is repainted in every frame and slowed the pages down */
-  animation: flow-run 11s linear infinite;
-}
-
-/* Different speeds and starts, so the movement does not look mechanical */
-.flow-dot-2 {
-  animation-duration: 14s;
-  animation-delay: -6s;
-}
-
-.flow-dot-3 {
-  animation-duration: 9s;
-  animation-delay: -3s;
-}
-
-.flow-dot-4 {
-  animation-duration: 13s;
-  animation-delay: -9s;
-}
-
-@keyframes flow-run {
-  to {
-    stroke-dashoffset: -100;
-  }
+/* A money sign; FlowBackground.tsx moves it along its wave */
+.flow-sign {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: rgb(61 220 151 / 42%);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1;
 }
 
 /* ---------- The way of the money (MoneyFlow) ---------- */
@@ -363,13 +348,16 @@
   font-weight: 500;
 }
 
-/* The reason is one line, cut off if it is too long */
+/* The reason tells what to do, so it is not cut off; only a long comment of a manager stops after three lines */
 .attention-why {
+  display: -webkit-box;
   overflow: hidden;
   color: var(--muted);
   font-size: 0.88rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow-wrap: anywhere; /* a long email address */
 }
 
 .attention-amount {
@@ -448,13 +436,6 @@
 
   .attention-item {
     padding-inline: 1.1rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .flow-dot {
-    animation: none;
-    opacity: 0; /* without motion the dots are not needed */
   }
 }
 
@@ -565,6 +546,11 @@
 
 .home-card-head {
   padding: 0 0 0.7rem;
+  line-height: 1.5rem; /* the same with and without a number, so neighbouring cards begin at the same height */
+}
+
+.home-card-head > * {
+  line-height: inherit;
 }
 
 .home-empty {

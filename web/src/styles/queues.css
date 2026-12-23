@@ -54,15 +54,14 @@ table.data th abbr {
   cursor: help;
 }
 
-/* "Decide →" on a computer appears when the row is hovered or focused; opacity, so rows do not jump.
+/* "Decide →" and "Enter no." on a computer appear when the row is hovered or focused; opacity, so rows do not jump.
    On a phone (no hover) it is always visible. */
 @media (hover: hover) and (min-width: 721px) {
-  table.data td.row-action-cell a.row-action {
+  table.data td.row-action-cell :is(a.row-action, .pay-open) {
     opacity: 0;
     transition: opacity 0.15s ease;
   }
-  table.data tr:hover td.row-action-cell a.row-action,
-  table.data tr:focus-within td.row-action-cell a.row-action {
+  table.data tr:is(:hover, :focus-within) td.row-action-cell :is(a.row-action, .pay-open) {
     opacity: 1;
   }
 }
