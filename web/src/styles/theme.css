@@ -73,6 +73,10 @@
   --bar-h: 4.4rem; /* the height of the bar */
   --page-top: 2.1rem; /* the gap between the bar and a page without a black part */
   --radius: 8px; /* buttons, fields */
+  --sheet-drop: drop-shadow(0 1px 1px rgb(6 26 18 / 16%)) drop-shadow(0 10px 18px rgb(6 26 18 / 7%)); /* tables: the shadow follows the notches */
+  --sheet-shadow: 0 1px 1px rgb(6 26 18 / 16%), 0 10px 18px rgb(6 26 18 / 7%); /* the same for plain sheets */
+  --tray: color-mix(in srgb, var(--border) 45%, var(--bg)); /* what a photo of a document lies on */
+  --page-head-gap: 1.9rem; /* between the black part and the page */
   --radius-l: 12px; /* sheets and tables; a receipt has the sharp corners of paper */
   --lift: 0 24px 60px -18px rgb(4 20 13 / 38%); /* only for what lies above the page */
 

@@ -108,6 +108,7 @@ textarea.input {
   padding: 1.6rem clamp(1rem, 3vw, 2.4rem) 0;
   border-radius: var(--radius-l);
   background: var(--surface);
+  box-shadow: var(--sheet-shadow);
 }
 
 .form-page:not(:has(.form-actions)) {
@@ -129,6 +130,7 @@ textarea.input {
   margin-inline: calc(-1 * clamp(1rem, 3vw, 2.4rem));
   padding: 0.85rem clamp(1rem, 3vw, 2.4rem) 1.05rem;
   border-top: 1px dashed var(--border-strong);
+  border-radius: 0 0 var(--radius-l) var(--radius-l);
   background: var(--surface);
 }
 

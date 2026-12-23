@@ -22,7 +22,7 @@ test.describe('Sign in', () => {
   test('right details: the employee gets to the home page and can sign out', async ({ page }) => {
     await login(page, people.employee);
 
-    await expect(page).toHaveURL(/localhost:5173\/$/);
+    await expect(page).toHaveURL(/localhost:\d+\/$/);
     await expect(page.getByRole('link', { name: 'New expense' }).first()).toBeVisible();
     await shot(page, '03_home_employee');
 

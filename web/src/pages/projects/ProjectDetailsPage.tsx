@@ -10,7 +10,7 @@ import { ConfirmButton } from '../../components/ConfirmButton.tsx';
 import { ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { LinkedExpenses } from '../../features/catalog/LinkedExpenses.tsx';
-import { BudgetMeter } from '../../features/projects/BudgetMeter.tsx';
+import { BudgetLeft } from '../../features/projects/BudgetLeft.tsx';
 import { useRole } from '../../auth/useAuth.ts';
 import { formatDate, formatMoney } from '../../lib/format.ts';
 import { useIdParam } from '../../lib/params.ts';
@@ -127,8 +127,12 @@ export function ProjectDetailsPage() {
             </div>
             <div>
               <dt>{t('Used')}</dt>
+              <dd>{formatMoney(project.budgetUsed)}</dd>
+            </div>
+            <div>
+              <dt>{t('Left')}</dt>
               <dd>
-                <BudgetMeter used={project.budgetUsed} limit={project.budgetLimit} />
+                <BudgetLeft used={project.budgetUsed} limit={project.budgetLimit} />
               </dd>
             </div>
           </dl>

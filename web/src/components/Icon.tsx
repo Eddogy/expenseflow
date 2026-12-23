@@ -60,20 +60,6 @@ const drawings = {
       <path d="M10 5.7h11.5M10 12h11.5M10 18.3h7" />
     </>
   ),
-  // A report: months on a line, as on the page itself
-  report: (
-    <>
-      <path d="M2 21h20" />
-      <path {...ink} d="M4 13h4v8H4ZM10 3.5h4V21h-4ZM16 9h4v12h-4Z" />
-    </>
-  ),
-  chart: (
-    <>
-      <path d="M2 21h20" />
-      <path {...pale} d="M4 13h4v8H4ZM16 9h4v12h-4Z" />
-      <path {...ink} d="M10 3.5h4V21h-4Z" />
-    </>
-  ),
   // Files: a page with a folded corner, a photo, a camera
   document: (
     <>

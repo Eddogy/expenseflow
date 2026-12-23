@@ -48,7 +48,7 @@ const menu: readonly MenuGroup[] = [
     title: 'For managers',
     items: [
       { to: '/approvals', label: 'Approvals', icon: 'approve', roles: ['Manager'] },
-      { to: '/reports/department', label: 'Team report', icon: 'chart', roles: ['Manager'] },
+      { to: '/reports/department', label: 'Team report', icon: 'document', roles: ['Manager'] },
     ],
   },
   {
@@ -57,7 +57,7 @@ const menu: readonly MenuGroup[] = [
     items: [
       { to: '/all-expenses', label: 'All expenses', icon: 'table', roles: ['Accountant', 'Administrator'] },
       { to: '/payments', label: 'Payments', icon: 'wallet', roles: ['Accountant', 'Manager'] },
-      { to: '/reports/monthly', label: 'Monthly report', icon: 'report', roles: ['Accountant'] },
+      { to: '/reports/monthly', label: 'Monthly report', icon: 'calendar', roles: ['Accountant'] },
       { to: '/vendors', label: 'Vendors', icon: 'store', roles: ['Accountant', 'Administrator'] },
       { to: '/projects', label: 'Projects', icon: 'folder', roles: ['Accountant', 'Administrator'] },
     ],

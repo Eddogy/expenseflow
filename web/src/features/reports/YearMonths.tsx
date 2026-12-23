@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Icon } from '../../components/Icon.tsx';
-import { MonthBars, type MonthBar } from '../../components/MonthBars.tsx';
+import { formatMoney, formatRoundMoney } from '../../lib/format.ts';
+import { monthName, monthShort } from '../../lib/labels.ts';
 import type { ReportPeriod } from './useReportPeriod.ts';
 
 interface YearMonthsProps {
@@ -16,13 +17,6 @@ interface YearMonthsProps {
 export function YearMonths({ title, period, totals, linkOf }: YearMonthsProps) {
   const { t } = useTranslation();
   const { year, month, hasOlder, hasNewer } = period;
-  const months: MonthBar[] = Array.from({ length: 12 }, (_, i) => ({
-    key: String(i),
-    month: i,
-    total: totals[i] ?? 0,
-    now: month === i + 1,
-    to: linkOf(i + 1),
-  }));
   return (
     <header className="year-top band night">
       <title>{`${title} – ExpenseFlow`}</title>
@@ -45,7 +39,22 @@ export function YearMonths({ title, period, totals, linkOf }: YearMonthsProps) {
           )}
         </nav>
       </div>
-      <MonthBars label={t('Months of {{year}}', { year })} months={months} />
+      <ol className="year-months" aria-label={t('Months of {{year}}', { year })}>
+        {Array.from({ length: 12 }, (_, i) => {
+          const total = totals[i] ?? 0;
+          return (
+            <li key={i}>
+              <Link to={linkOf(i + 1)} className={total === 0 ? 'is-empty' : undefined} aria-current={month === i + 1 ? 'true' : undefined} preventScrollReset>
+                <span aria-hidden="true">{monthShort(i)}</span>
+                <b aria-hidden="true">{total === 0 ? '–' : formatRoundMoney(total)}</b>
+                <span className="visually-hidden">
+                  {monthName(i)}: {formatMoney(total)}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
     </header>
   );
 }

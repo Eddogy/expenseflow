@@ -73,7 +73,7 @@ function Preview({ receipt }: { receipt: ReceiptView }) {
   if (state === 'failed') {
     return (
       <a className="doc-preview is-file" href={url} target="_blank" rel="noreferrer">
-        <Icon name="report" />
+        <Icon name="document" />
         <strong>{t('The picture cannot be shown')}</strong>
         <span>{t('Try opening the file')}</span>
       </a>

@@ -55,66 +55,6 @@
   white-space: nowrap;
 }
 
-/* ---- The used part of a budget: ink on a strip with marks at every tenth ---- */
-
-.budget {
-  display: inline-grid;
-  grid-template-columns: 7.5rem auto;
-  align-items: center;
-  gap: 0.7rem;
-  white-space: nowrap;
-}
-
-.budget meter {
-  width: 100%;
-  height: 0.85rem;
-  border: 0;
-  border-radius: 0;
-  background: var(--track);
-  appearance: none;
-
-  --track: repeating-linear-gradient(90deg, #0000 0 calc(10% - 1px), var(--border-strong) calc(10% - 1px) 10%) var(--surface-2);
-}
-
-.budget meter::-webkit-meter-bar {
-  height: 0.85rem;
-  border: 0;
-  border-radius: 0;
-  background: var(--track);
-}
-
-/* Up to a half green, up to 80% amber, above it red (the limits come from BudgetMeter) */
-.budget meter::-webkit-meter-optimum-value {
-  background: var(--primary);
-}
-
-.budget meter::-webkit-meter-suboptimum-value {
-  background: var(--st-pending);
-}
-
-.budget meter::-webkit-meter-even-less-good-value {
-  background: var(--danger);
-}
-
-.budget meter:-moz-meter-optimum::-moz-meter-bar {
-  background: var(--primary);
-}
-
-.budget meter:-moz-meter-sub-optimum::-moz-meter-bar {
-  background: var(--st-pending);
-}
-
-.budget meter:-moz-meter-sub-sub-optimum::-moz-meter-bar {
-  background: var(--danger);
-}
-
-.lines .budget {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.35rem;
-  min-width: 11rem;
-}
-
 /* ============================================================================
    A FORM OF A RECORD: the fields on the left, on the right the paper where the data will appear
    ============================================================================ */

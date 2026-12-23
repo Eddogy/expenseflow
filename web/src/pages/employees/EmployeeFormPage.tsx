@@ -157,7 +157,6 @@ function EmployeeForm({ employee, employees, projects, accounts }: EmployeeFormP
   // The same rule for the name and the surname
   const nameRule = (what: string) => (v: string) => (v.trim().length >= 2 && v.trim().length <= 50) || t('{{what}}: 2 to 50 characters.', { what });
 
-
   return (
     <>
       <BackLink to={backTo}>{employee ? `${employee.firstName} ${employee.lastName}` : t('All employees')}</BackLink>

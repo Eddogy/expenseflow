@@ -92,7 +92,6 @@ function VendorForm({ vendor }: { vendor: Vendor | undefined }) {
     });
   };
 
-
   return (
     <>
       <BackLink to={backTo}>{vendor ? vendor.name : t('All vendors')}</BackLink>
