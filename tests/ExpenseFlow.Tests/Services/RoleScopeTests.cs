@@ -30,14 +30,20 @@ public class RoleScopeTests
     }
 
     [Fact]
-    public async Task Vendors_Administrator_CanListButNotDelete()
+    public async Task Administrator_HasNoAccessToFinanceData() // manages people, so vendors, projects and expenses are not needed
     {
         using var world = new TestWorld();
         world.LoginAs(world.Admin, AppRoles.Administrator);
-        var service = new VendorService(world.Db, world.User);
+        var vendors = new VendorService(world.Db, world.User);
+        var projects = new ProjectService(world.Db, world.User, world.Directory);
+        var filter = new ExpenseFlow.Application.Contracts.AllExpensesFilter(null, null, null, null, null, null);
 
-        Assert.NotEmpty(await service.ListAsync(null, null, Ct));
-        await Assert.ThrowsAsync<ForbiddenException>(() => service.DeleteAsync(world.Vendor.Id, Ct));
+        await Assert.ThrowsAsync<ForbiddenException>(() => vendors.ListAsync(null, null, Ct));
+        await Assert.ThrowsAsync<ForbiddenException>(() => vendors.GetAsync(world.Vendor.Id, Ct));
+        await Assert.ThrowsAsync<ForbiddenException>(() => vendors.DeleteAsync(world.Vendor.Id, Ct));
+        await Assert.ThrowsAsync<ForbiddenException>(() => projects.ListAsync(null, null, Ct));
+        await Assert.ThrowsAsync<ForbiddenException>(() => projects.GetAsync(1, Ct));
+        await Assert.ThrowsAsync<ForbiddenException>(() => new ExpenseQueryService(world.Db, world.User).ListAllAsync(filter, Ct));
     }
 
     [Fact]
@@ -73,7 +79,7 @@ public class RoleScopeTests
     }
 
     [Fact]
-    public async Task ListAll_Worker_Forbidden_AccountantAndAdmin_Allowed()
+    public async Task ListAll_OnlyAccountant()
     {
         using var world = new TestWorld();
         var filter = new ExpenseFlow.Application.Contracts.AllExpensesFilter(null, null, null, null, null, null);
@@ -82,9 +88,6 @@ public class RoleScopeTests
         await Assert.ThrowsAsync<ForbiddenException>(() => new ExpenseQueryService(world.Db, world.User).ListAllAsync(filter, Ct));
 
         world.LoginAs(world.Accountant, AppRoles.Accountant);
-        await new ExpenseQueryService(world.Db, world.User).ListAllAsync(filter, Ct);
-
-        world.LoginAs(world.Admin, AppRoles.Administrator);
         await new ExpenseQueryService(world.Db, world.User).ListAllAsync(filter, Ct);
     }
 

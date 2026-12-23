@@ -36,7 +36,7 @@
 }
 
 /* ---- The tabs of a table: "Any 72 | Submitted 28 …" ----
-   Radio buttons; the <input> is hidden, .status-tab-face is what people see. The chosen tab is one piece with the table. */
+   Radio buttons or links; the <input> is hidden, .status-tab-face is what people see. The chosen tab is one piece with the table. */
 
 .status-tabs {
   display: flex;
@@ -55,6 +55,7 @@
 .status-tab {
   position: relative;
   flex-shrink: 0;
+  text-decoration: none; /* a tab can also be a link (vendors and projects) */
   cursor: pointer;
 }
 
@@ -71,7 +72,8 @@
   color: var(--text-strong);
 }
 
-.status-tab input:checked + .status-tab-face {
+.status-tab input:checked + .status-tab-face,
+.status-tab.active .status-tab-face {
   border-radius: 11px 11px 0 0;
   background: var(--surface);
   color: var(--text-strong);
@@ -93,7 +95,8 @@
   }
 }
 
-.status-tab input:focus-visible + .status-tab-face {
+.status-tab input:focus-visible + .status-tab-face,
+.status-tab:focus-visible .status-tab-face {
   outline: 3px solid var(--focus);
   outline-offset: -3px;
 }

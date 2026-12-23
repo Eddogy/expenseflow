@@ -136,16 +136,20 @@ public sealed class DashboardService(
             var pending = await users.ListPendingAccountsAsync(ct);
             pendingCount = pending.Count;
             var emails = pending.Select(p => p.Email.ToLower()).ToList();
-            var known = await db.Employees.AsNoTracking().Where(e => emails.Contains(e.Email.ToLower())).Select(e => e.Email.ToLower()).ToListAsync(ct);
-            attention.AddRange(pending.Take(AttentionLimit).Select(p => new AttentionItemDto(
-                p.Id, "/admin/users", p.Email, Texts.Get("New account"), null,
-                known.Contains(p.Email.ToLower())
-                    ? Texts.Get("The employee record is found: choose the roles and activate")
-                    : Texts.Get("Create an employee record with this email, then activate"))));
+            var known = await db.Employees.AsNoTracking()
+                .Where(e => emails.Contains(e.Email.ToLower()))
+                .Select(e => new { Email = e.Email.ToLower(), e.Id })
+                .ToDictionaryAsync(e => e.Email, e => e.Id, ct);
+            // The key starts with "u": an account Id is a GUID and could start with the letter of another kind of task
+            attention.AddRange(pending.Take(AttentionLimit).Select(p => known.TryGetValue(p.Email.ToLower(), out var personId)
+                ? new AttentionItemDto($"u{p.Id}", $"/employees/{personId}", p.Email, Texts.Get("New account"), null,
+                    Texts.Get("The employee record is found: choose the roles and activate"))
+                : new AttentionItemDto($"u{p.Id}", "/employees", p.Email, Texts.Get("New account"), null,
+                    Texts.Get("Create an employee record with this email, then activate"))));
 
             admin = new AdminDashboard(
-                await db.Employees.CountAsync(e => e.IsActive, ct), await db.Employees.CountAsync(ct),
-                await db.Projects.CountAsync(p => p.IsActive, ct), await db.Projects.CountAsync(ct),
+                await db.Employees.CountAsync(e => e.IsActive, ct),
+                await db.Employees.CountAsync(e => e.IsActive && e.IdentityUserId == null, ct),
                 pendingCount);
         }
 

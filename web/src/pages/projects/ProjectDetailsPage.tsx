@@ -11,7 +11,6 @@ import { ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { LinkedExpenses } from '../../features/catalog/LinkedExpenses.tsx';
 import { BudgetLeft } from '../../features/projects/BudgetLeft.tsx';
-import { useRole } from '../../auth/useAuth.ts';
 import { formatDate, formatMoney } from '../../lib/format.ts';
 import { useIdParam } from '../../lib/params.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
@@ -20,8 +19,6 @@ import { NotFoundPage } from '../NotFoundPage.tsx';
 export function ProjectDetailsPage() {
   const { t } = useTranslation();
   const id = useIdParam();
-  // Only the accountant manages projects; the administrator just looks and sees no buttons
-  const canEdit = useRole() === 'Accountant';
   const projectId = id ?? 0;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -77,25 +74,23 @@ export function ProjectDetailsPage() {
           </>
         }
         actions={
-          canEdit && (
-          <>
-            <Link to={`/projects/${project.id}/edit`} className="button button-second">
-              {t('Edit')}
-            </Link>
-            {project.expenseCount === 0 ? (
-              <ConfirmButton label={t('Delete')} question={t('Delete project {{code}}? This cannot be undone.', { code: project.code })} disabled={remove.isPending} onConfirm={() => remove.mutate()} />
-            ) : (
-              project.isActive && (
-                <ConfirmButton
-                  label={t('Deactivate')}
-                  question={t('Deactivate project {{code}}? It has expenses, so it cannot be deleted. It will no longer be offered for new expenses.', { code: project.code })}
-                  disabled={deactivate.isPending}
-                  onConfirm={() => deactivate.mutate()}
-                />
-              )
-            )}
-          </>
-          )
+        <>
+          <Link to={`/projects/${project.id}/edit`} className="button button-second">
+            {t('Edit')}
+          </Link>
+          {project.expenseCount === 0 ? (
+            <ConfirmButton label={t('Delete')} question={t('Delete project {{code}}? This cannot be undone.', { code: project.code })} disabled={remove.isPending} onConfirm={() => remove.mutate()} />
+          ) : (
+            project.isActive && (
+              <ConfirmButton
+                label={t('Deactivate')}
+                question={t('Deactivate project {{code}}? It has expenses, so it cannot be deleted. It will no longer be offered for new expenses.', { code: project.code })}
+                disabled={deactivate.isPending}
+                onConfirm={() => deactivate.mutate()}
+              />
+            )
+          )}
+        </>
         }
       />
       {actionError && (

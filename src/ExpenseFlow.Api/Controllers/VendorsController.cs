@@ -8,12 +8,12 @@ using Microsoft.AspNetCore.Mvc;
 namespace ExpenseFlow.Api.Controllers;
 
 /// <summary>
-/// Vendors: four operations (CRUD). In REST the address is a noun (/vendors) and the HTTP method says what to do:
+/// Vendors, accountant only: four operations (CRUD). In REST the address is a noun (/vendors) and the HTTP method says what to do:
 /// GET = read (SQL SELECT), POST = create (INSERT), PUT = change (UPDATE), DELETE = delete (DELETE).
 /// </summary>
 [Route("api/v1/vendors")]
 // The role is checked here and once more in the service (defence in depth)
-[Authorize(Roles = AppRoles.CatalogViewers)]
+[Authorize(Roles = AppRoles.Accountant)]
 public sealed class VendorsController(IVendorService vendors) : ApiControllerBase
 {
     /// <summary>The list of vendors with optional filters: activity and a search by name.</summary>
@@ -25,8 +25,7 @@ public sealed class VendorsController(IVendorService vendors) : ApiControllerBas
     [HttpGet("{id:int}")]
     public async Task<VendorDto> Get(int id, CancellationToken ct) => await vendors.GetAsync(id, ct);
 
-    /// <summary>A new vendor (accountant only). Success is 201 Created with the address of the new record in the Location header; a VAT code already in use is a 409.</summary>
-    [Authorize(Roles = AppRoles.Accountant)]
+    /// <summary>A new vendor. Success is 201 Created with the address of the new record in the Location header; a VAT code already in use is a 409.</summary>
     [HttpPost]
     [ProducesResponseType<VendorDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
@@ -36,16 +35,14 @@ public sealed class VendorsController(IVendorService vendors) : ApiControllerBas
         return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
     }
 
-    /// <summary>Changes a vendor (accountant only): all fields are replaced.</summary>
-    [Authorize(Roles = AppRoles.Accountant)]
+    /// <summary>Changes a vendor: all fields are replaced.</summary>
     [HttpPut("{id:int}")]
     [ProducesResponseType<VendorDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<VendorDto> Update(int id, VendorRequest request, CancellationToken ct) =>
         await vendors.UpdateAsync(id, request, ct);
 
-    /// <summary>Deletes a vendor (accountant only): 204 No Content on success, 409 if it has expenses (then it can only be made inactive).</summary>
-    [Authorize(Roles = AppRoles.Accountant)]
+    /// <summary>Deletes a vendor: 204 No Content on success, 409 if it has expenses (then it can only be made inactive).</summary>
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

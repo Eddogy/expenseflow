@@ -48,7 +48,8 @@ public sealed record EmployeeDto(
     int? ManagerId,
     string? ManagerName,
     bool HasAccount,
-    int ExpenseCount);
+    int ExpenseCount,
+    int ActiveProjectCount);
 
 /// <summary>What the website sends when it creates or changes an employee (annotations check the form, the rules are in the service).</summary>
 public sealed record EmployeeRequest(

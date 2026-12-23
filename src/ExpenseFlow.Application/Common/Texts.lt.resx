@@ -152,8 +152,8 @@
   <data name="The bank refused the payment: the recipient's IBAN is not valid." xml:space="preserve"><value>Bankas atmetė pavedimą: neteisingas gavėjo IBAN.</value></data>
   <data name="The budget must be between €0 and €1,000,000." xml:space="preserve"><value>Biudžetas – nuo 0 iki 1 000 000 €.</value></data>
   <data name="The chosen employee does not have the manager right." xml:space="preserve"><value>Pasirinktas darbuotojas neturi vadovo teisės.</value></data>
-  <data name="The chosen employee does not have the manager right. It is given on the &quot;Accounts and roles&quot; page." xml:space="preserve"><value>Pasirinktas darbuotojas neturi vadovo teisės. Ji suteikiama puslapyje „Paskyros ir vaidmenys“.</value></data>
-  <data name="The chosen employee has no account yet. The manager right is given on the &quot;Accounts and roles&quot; page." xml:space="preserve"><value>Pasirinktas darbuotojas dar neturi paskyros. Vadovo teisė suteikiama puslapyje „Paskyros ir vaidmenys“.</value></data>
+  <data name="The chosen employee does not have the manager right. It is given on the page of that person." xml:space="preserve"><value>Pasirinktas darbuotojas neturi vadovo teisės. Ji suteikiama to žmogaus puslapyje.</value></data>
+  <data name="The chosen employee has no account yet. The manager right is given on the page of that person." xml:space="preserve"><value>Pasirinktas darbuotojas dar neturi paskyros. Vadovo teisė suteikiama to žmogaus puslapyje.</value></data>
   <data name="The chosen manager is in this employee's own team." xml:space="preserve"><value>Pasirinktas vadovas yra šio darbuotojo pavaldinys.</value></data>
   <data name="The city contains characters that are not allowed." xml:space="preserve"><value>Mieste yra neleistinų simbolių.</value></data>
   <data name="The city must be 2 to 50 characters long." xml:space="preserve"><value>Miestas – nuo 2 iki 50 simbolių.</value></data>
@@ -227,7 +227,7 @@
   <data name="This address is for programs. People use the website or the mobile app, and both get their data from here after signing in." xml:space="preserve"><value>Šis adresas skirtas programoms. Žmonės naudojasi svetaine arba programėle, o jos, žmogui prisijungus, duomenis ima iš čia.</value></data>
   <data name="This email address is not valid." xml:space="preserve"><value>Neteisingas el. pašto adresas.</value></data>
   <data name="This employee is already linked to another account." xml:space="preserve"><value>Šis darbuotojas jau susietas su kita paskyra.</value></data>
-  <data name="This employee manages other people. First give them another manager on the &quot;Employees&quot; page." xml:space="preserve"><value>Šis darbuotojas vadovauja kitiems. Pirmiausia puslapyje „Darbuotojai“ jiems priskirkite kitą vadovą.</value></data>
+  <data name="This employee manages other people. First give them another manager on the &quot;People&quot; page." xml:space="preserve"><value>Šis darbuotojas vadovauja kitiems. Pirmiausia puslapyje „Žmonės“ jiems priskirkite kitą vadovą.</value></data>
   <data name="This export format is not supported." xml:space="preserve"><value>Toks eksporto formatas nepalaikomas.</value></data>
   <data name="This file has already been added." xml:space="preserve"><value>Šis failas jau pridėtas.</value></data>
   <data name="This file is already added to expense no. {0}." xml:space="preserve"><value>Šis failas jau pridėtas prie išlaidos Nr. {0}.</value></data>

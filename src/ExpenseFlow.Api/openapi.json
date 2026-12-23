@@ -3878,7 +3878,7 @@
         "tags": [
           "Expenses"
         ],
-        "summary": "All expenses, with data from four tables. Accountant and administrator only.",
+        "summary": "All expenses, with data from four tables. Accountant only.",
         "parameters": [
           {
             "name": "Status",
@@ -5451,7 +5451,7 @@
         "tags": [
           "Projects"
         ],
-        "summary": "A new project (accountant only). Success is 201 Created with a Location header; a code already in use is a 400 on the field \"code\".",
+        "summary": "A new project. Success is 201 Created with a Location header; a code already in use is a 400 on the field \"code\".",
         "requestBody": {
           "content": {
             "application/json": {
@@ -5629,7 +5629,7 @@
         "tags": [
           "Projects"
         ],
-        "summary": "Managers to choose from in the project form (accountant only).",
+        "summary": "Managers to choose from in the project form.",
         "responses": {
           "200": {
             "description": "OK",
@@ -5896,7 +5896,7 @@
         "tags": [
           "Projects"
         ],
-        "summary": "Changes a project (accountant only): all fields are replaced.",
+        "summary": "Changes a project: all fields are replaced.",
         "parameters": [
           {
             "name": "id",
@@ -6126,7 +6126,7 @@
         "tags": [
           "Projects"
         ],
-        "summary": "Deletes a project (accountant only): 204 No Content on success, 409 if it has expenses (then it can only be made inactive).",
+        "summary": "Deletes a project: 204 No Content on success, 409 if it has expenses (then it can only be made inactive).",
         "parameters": [
           {
             "name": "id",
@@ -7908,7 +7908,7 @@
         "tags": [
           "Vendors"
         ],
-        "summary": "A new vendor (accountant only). Success is 201 Created with the address of the new record in the Location header; a VAT code already in use is a 409.",
+        "summary": "A new vendor. Success is 201 Created with the address of the new record in the Location header; a VAT code already in use is a 409.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -8254,7 +8254,7 @@
         "tags": [
           "Vendors"
         ],
-        "summary": "Changes a vendor (accountant only): all fields are replaced.",
+        "summary": "Changes a vendor: all fields are replaced.",
         "parameters": [
           {
             "name": "id",
@@ -8494,7 +8494,7 @@
         "tags": [
           "Vendors"
         ],
-        "summary": "Deletes a vendor (accountant only): 204 No Content on success, 409 if it has expenses (then it can only be made inactive).",
+        "summary": "Deletes a vendor: 204 No Content on success, 409 if it has expenses (then it can only be made inactive).",
         "parameters": [
           {
             "name": "id",
@@ -8695,9 +8695,7 @@
       "AdminDashboard": {
         "required": [
           "activeEmployees",
-          "totalEmployees",
-          "activeProjects",
-          "totalProjects",
+          "withoutAccount",
           "pendingAccounts"
         ],
         "type": "object",
@@ -8706,15 +8704,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "totalEmployees": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "activeProjects": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalProjects": {
+          "withoutAccount": {
             "type": "integer",
             "format": "int32"
           },
@@ -9430,7 +9420,8 @@
           "managerId",
           "managerName",
           "hasAccount",
-          "expenseCount"
+          "expenseCount",
+          "activeProjectCount"
         ],
         "type": "object",
         "properties": {
@@ -9483,6 +9474,10 @@
             "type": "boolean"
           },
           "expenseCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "activeProjectCount": {
             "type": "integer",
             "format": "int32"
           }

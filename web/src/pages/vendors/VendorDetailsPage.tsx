@@ -10,7 +10,6 @@ import { ConfirmButton } from '../../components/ConfirmButton.tsx';
 import { ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { LinkedExpenses } from '../../features/catalog/LinkedExpenses.tsx';
-import { useRole } from '../../auth/useAuth.ts';
 import { categoryLabel } from '../../lib/labels.ts';
 import { useIdParam } from '../../lib/params.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
@@ -20,8 +19,6 @@ export function VendorDetailsPage() {
   const { t } = useTranslation();
   const id = useIdParam();
   const vendorId = id ?? 0;
-  // Only the accountant changes vendors, the administrator just looks
-  const canEdit = useRole() === 'Accountant';
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const query = useQuery({ ...vendorQuery(vendorId), enabled: id !== null });
@@ -71,30 +68,28 @@ export function VendorDetailsPage() {
         title={vendor.name}
         subtitle={!vendor.isActive && <InactiveTag active={false} />}
         actions={
-          canEdit && (
-            <>
-              <Link to={`/vendors/${vendor.id}/edit`} className="button button-second">
-                {t('Edit')}
-              </Link>
-              {vendor.expenseCount === 0 ? (
+          <>
+            <Link to={`/vendors/${vendor.id}/edit`} className="button button-second">
+              {t('Edit')}
+            </Link>
+            {vendor.expenseCount === 0 ? (
+              <ConfirmButton
+                label={t('Delete')}
+                question={t('Delete vendor "{{name}}"? This cannot be undone.', { name: vendor.name })}
+                disabled={remove.isPending}
+                onConfirm={() => remove.mutate()}
+              />
+            ) : (
+              vendor.isActive && (
                 <ConfirmButton
-                  label={t('Delete')}
-                  question={t('Delete vendor "{{name}}"? This cannot be undone.', { name: vendor.name })}
-                  disabled={remove.isPending}
-                  onConfirm={() => remove.mutate()}
+                  label={t('Deactivate')}
+                  question={t('Deactivate vendor "{{name}}"? It has expenses, so it cannot be deleted. It will no longer be offered for new expenses.', { name: vendor.name })}
+                  disabled={deactivate.isPending}
+                  onConfirm={() => deactivate.mutate()}
                 />
-              ) : (
-                vendor.isActive && (
-                  <ConfirmButton
-                    label={t('Deactivate')}
-                    question={t('Deactivate vendor "{{name}}"? It has expenses, so it cannot be deleted. It will no longer be offered for new expenses.', { name: vendor.name })}
-                    disabled={deactivate.isPending}
-                    onConfirm={() => deactivate.mutate()}
-                  />
-                )
-              )}
-            </>
-          )
+              )
+            )}
+          </>
         }
       />
       {actionError && (

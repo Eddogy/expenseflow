@@ -6,13 +6,13 @@ public interface IAuditQueryService
     Task<IReadOnlyList<AuditUserDto>> UsersAsync(CancellationToken ct);
 }
 
-/// <summary>Reading the audit log. Visible to the accountant and the administrator.</summary>
+/// <summary>Reading the audit log. Only for the administrator.</summary>
 public sealed class AuditQueryService(IAppDbContext db, ICurrentUser currentUser, IUserDirectory users) : IAuditQueryService
 {
     /// <summary>Everyone who has entries, for the list of the filter (by email).</summary>
     public async Task<IReadOnlyList<AuditUserDto>> UsersAsync(CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Administrator, AppRoles.Accountant);
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Administrator);
         var ids = await db.AuditLogs.AsNoTracking().Where(a => a.UserId != null).Select(a => a.UserId!).Distinct().ToListAsync(ct);
         var emails = await users.GetEmailsAsync(ids, ct);
         return emails.Select(e => new AuditUserDto(e.Key, e.Value)).OrderBy(u => u.Email).ToList();
@@ -20,7 +20,7 @@ public sealed class AuditQueryService(IAppDbContext db, ICurrentUser currentUser
 
     public async Task<AuditPage> ListAsync(AuditFilter filter, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Administrator, AppRoles.Accountant);
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Administrator);
         var query = db.AuditLogs.AsNoTracking();
 
         // The dates of the filter are Lithuanian days, and the log is in UTC
@@ -99,7 +99,8 @@ public sealed class MyDataService(IAppDbContext db, ICurrentUser currentUser, Ti
                     e.HireDate, e.IsActive, e.ManagerId,
                     e.Manager == null ? null : e.Manager.FirstName + " " + e.Manager.LastName,
                     e.IdentityUserId != null,
-                    expenses.Count))
+                    expenses.Count,
+                    db.Projects.Count(p => p.ManagerId == e.Id && p.IsActive)))
                 .FirstOrDefaultAsync(ct);
         }
 

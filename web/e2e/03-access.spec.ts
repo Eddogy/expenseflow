@@ -23,7 +23,22 @@ test.describe('Access by role', () => {
     await expect(manager.getByRole('heading', { name: 'Access denied' })).toBeVisible();
   });
 
-  test('an administrator sees the list of employees', async ({ browser }) => {
+  // Whoever gives out the rights does not see the money, and whoever pays does not see who watches over it
+  test('an administrator has no way to the money, an accountant none to the audit log', async ({ browser }) => {
+    const admin = await signedInPage(browser, people.admin);
+    for (const path of ['/all-expenses', '/vendors', '/projects', '/payments']) {
+      await admin.goto(path);
+      await expect(admin.getByRole('heading', { name: 'Access denied' })).toBeVisible();
+    }
+
+    const accountant = await signedInPage(browser, people.accountant);
+    for (const path of ['/admin/audit', '/employees']) {
+      await accountant.goto(path);
+      await expect(accountant.getByRole('heading', { name: 'Access denied' })).toBeVisible();
+    }
+  });
+
+  test('an administrator sees the list of people', async ({ browser }) => {
     const admin = await signedInPage(browser, people.admin);
 
     await admin.goto('/employees');

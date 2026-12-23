@@ -1,3 +1,5 @@
+import { roleLabel } from '../../lib/labels.ts';
+
 // Which rights an administrator can hand out. The server checks the same rules again.
 
 /** Accountant or administrator, never both: whoever hands out rights must not also pay out money. */
@@ -23,4 +25,10 @@ export function rolesFor({ manager, extra }: Rights): string[] {
   if (manager) roles.push('Manager');
   if (extra !== '') roles.push(extra);
   return roles;
+}
+
+/** "Manager, administrator" in one line; plain employees are only that. */
+export function rightsLabel(roles: readonly string[]): string {
+  const special = roles.filter((r) => r !== 'Employee');
+  return (special.length > 0 ? special : ['Employee']).map((r, i) => (i === 0 ? roleLabel(r) : roleLabel(r).toLowerCase())).join(', ');
 }

@@ -26,7 +26,8 @@ public sealed record AccountantDashboard(
     decimal PaidAmount,
     IReadOnlyList<MonthTotalDto> Months);
 
-public sealed record AdminDashboard(int ActiveEmployees, int TotalEmployees, int ActiveProjects, int TotalProjects, int PendingAccounts);
+/// <summary>WithoutAccount – active people who have not registered yet, so they cannot sign in.</summary>
+public sealed record AdminDashboard(int ActiveEmployees, int WithoutAccount, int PendingAccounts);
 
 /// <summary>The home page: each part is filled in only for those who have the role (null for the others).</summary>
 public sealed record DashboardDto(

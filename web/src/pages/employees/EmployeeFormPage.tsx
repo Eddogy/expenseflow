@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Controller, useForm, useWatch, type SubmitHandler } from 'react-hook-form';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client.ts';
 import { ApiError, applyFieldErrors, errorMessage } from '../../api/errors.ts';
-import { adminUsersQuery, employeesQuery, projectsQuery } from '../../api/queries.ts';
-import type { AdminUser, Employee, EmployeeRequest, Project } from '../../api/types.ts';
+import { adminUsersQuery, employeesQuery } from '../../api/queries.ts';
+import type { AdminUser, Employee, EmployeeRequest } from '../../api/types.ts';
 import { BackLink } from '../../components/BackLink.tsx';
 import { DateField } from '../../components/DateField.tsx';
 import { Field } from '../../components/Field.tsx';
@@ -39,18 +39,16 @@ interface EmployeeFormValues {
 export function EmployeeFormPage() {
   const { id: idParam } = useParams();
   const employeesResult = useQuery(employeesQuery());
-  const projectsResult = useQuery(projectsQuery());
   const accountsResult = useQuery(adminUsersQuery()); // tells who has the manager right
   const isEdit = idParam !== undefined;
   const id = isEdit ? parseId(idParam) : null;
-  if (employeesResult.isPending || projectsResult.isPending || accountsResult.isPending) return <Loading />;
+  if (employeesResult.isPending || accountsResult.isPending) return <Loading />;
   if (employeesResult.isError) return <ErrorNotice error={employeesResult.error} onRetry={() => void employeesResult.refetch()} />;
-  if (projectsResult.isError) return <ErrorNotice error={projectsResult.error} onRetry={() => void projectsResult.refetch()} />;
   if (accountsResult.isError) return <ErrorNotice error={accountsResult.error} onRetry={() => void accountsResult.refetch()} />;
   const employees = employeesResult.data;
   const employee = id === null ? undefined : employees.find((e) => e.id === id);
   if (isEdit && employee === undefined) return <NotFoundPage />;
-  return <EmployeeForm key={employee?.id ?? 'new'} employee={employee} employees={employees} projects={projectsResult.data} accounts={accountsResult.data} />;
+  return <EmployeeForm key={employee?.id ?? 'new'} employee={employee} employees={employees} accounts={accountsResult.data} />;
 }
 
 // Form fields that the server can return an error for (shown next to the field)
@@ -59,13 +57,16 @@ const fieldNames = ['firstName', 'lastName', 'email', 'phone', 'position', 'depa
 interface EmployeeFormProps {
   employee: Employee | undefined;
   employees: readonly Employee[];
-  projects: readonly Project[];
   accounts: readonly AdminUser[];
 }
 
-function EmployeeForm({ employee, employees, projects, accounts }: EmployeeFormProps) {
+/** The email of a new account that has no record yet: the list of people sends it, so it is not typed again. */
+const newEmail = (state: unknown) => (typeof state === 'object' && state !== null && 'email' in state && typeof state.email === 'string' ? state.email : '');
+
+function EmployeeForm({ employee, employees, accounts }: EmployeeFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   // Errors that belong to no single field are shown above the form
   const [formErrors, setFormErrors] = useState<string[]>([]);
@@ -76,7 +77,7 @@ function EmployeeForm({ employee, employees, projects, accounts }: EmployeeFormP
 
   // With active people in the team the employee cannot be made inactive
   const activeSubordinates = employee === undefined ? 0 : employees.filter((e) => e.managerId === employee.id && e.isActive).length;
-  const activeProjects = employee === undefined ? 0 : projects.filter((p) => p.managerId === employee.id && p.isActive).length;
+  const activeProjects = employee?.activeProjectCount ?? 0;
 
   // A manager is an active person with the manager right, but not the employee themselves or someone below them.
   // The current manager stays in the list even when inactive, so the form does not lose the value.
@@ -112,7 +113,7 @@ function EmployeeForm({ employee, employees, projects, accounts }: EmployeeFormP
           managerId: employee.managerId == null ? '' : String(employee.managerId),
           isActive: employee.isActive,
         }
-      : { firstName: '', lastName: '', email: '', phone: '', position: '', department: '', iban: '', hireDate: '', managerId: '', isActive: true },
+      : { firstName: '', lastName: '', email: newEmail(location.state), phone: '', position: '', department: '', iban: '', hireDate: '', managerId: '', isActive: true },
     mode: 'onSubmit', reValidateMode: 'onChange',
   });
 
@@ -126,8 +127,7 @@ function EmployeeForm({ employee, employees, projects, accounts }: EmployeeFormP
         ? unwrap(api.PUT('/api/v1/employees/{id}', { params: { path: { id: employee.id } }, body }))
         : unwrap(api.POST('/api/v1/employees', { body })),
     onSuccess: async (saved) => {
-      // The list of employees and the projects (they show the manager's name) are marked as out of date
-      await Promise.all([queryClient.invalidateQueries({ queryKey: ['employees'] }), queryClient.invalidateQueries({ queryKey: ['projects'] })]);
+      await queryClient.invalidateQueries({ queryKey: ['employees'] });
       void navigate(`/employees/${saved.id}`, { state: { flash: employee ? t('Changes saved.') : t('Employee created.') } });
     },
     onError: (error) => {
@@ -159,7 +159,7 @@ function EmployeeForm({ employee, employees, projects, accounts }: EmployeeFormP
 
   return (
     <>
-      <BackLink to={backTo}>{employee ? `${employee.firstName} ${employee.lastName}` : t('All employees')}</BackLink>
+      <BackLink to={backTo}>{employee ? `${employee.firstName} ${employee.lastName}` : t('All people')}</BackLink>
       <PageHeader title={employee ? t('Edit employee') : t('New employee')} subtitle={t('Fields marked * are required.')} />
 
       <div className="form-cols">
@@ -305,7 +305,7 @@ function EmployeeForm({ employee, employees, projects, accounts }: EmployeeFormP
                 )}
               </div>
 
-              <Field label={t('Manager')} htmlFor="managerId" error={errors.managerId?.message} hint={t('Approves this employee\'s expenses. Someone missing? The manager right is given on the "Accounts" page.')}>
+              <Field label={t('Manager')} htmlFor="managerId" error={errors.managerId?.message} hint={t('Approves this employee\'s expenses. Someone missing? Open that person and give them the manager right.')}>
                 {(a11y) => (
                   <select {...a11y} className="input" {...register('managerId')}>
                     <option value="">{t('No manager')}</option>

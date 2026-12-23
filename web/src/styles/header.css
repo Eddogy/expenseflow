@@ -55,6 +55,17 @@
 
 /* On a phone the button of the page goes under the filters */
 @media (max-width: 640px) {
+  /* A short filter leaves room, so its button stands next to the choice and not on a row of its own */
+  .page-actions:has(> form.filters) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .page-actions > form.filters {
+    display: contents;
+  }
+
   .page-actions > .filters {
     flex-basis: 100%;
   }

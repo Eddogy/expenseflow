@@ -22,7 +22,6 @@ import type { Role } from './api/types.ts';
 // Pages that are opened rarely are loaded only when needed, so that the first file is smaller.
 const NewExpensePage = lazy(() => import('./pages/expenses/NewExpensePage.tsx').then((m) => ({ default: m.NewExpensePage })));
 const EditExpensePage = lazy(() => import('./pages/expenses/EditExpensePage.tsx').then((m) => ({ default: m.EditExpensePage })));
-const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage.tsx').then((m) => ({ default: m.AdminUsersPage })));
 const AuditLogPage = lazy(() => import('./pages/admin/AuditLogPage.tsx').then((m) => ({ default: m.AuditLogPage })));
 const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage.tsx').then((m) => ({ default: m.ChangePasswordPage })));
 const MyDataPage = lazy(() => import('./pages/MyDataPage.tsx').then((m) => ({ default: m.MyDataPage })));
@@ -44,11 +43,9 @@ const AllExpensesPage = lazy(() => import('./pages/expenses/AllExpensesPage.tsx'
 // Who may open which page: the same roles as in the menu (Layout.tsx). The real check is on the server.
 const SUBMITTERS: readonly Role[] = ['Employee', 'Manager', 'Accountant', 'Administrator']; // everyone submits their own expenses
 const MANAGER: readonly Role[] = ['Manager']; // approvals and the team report
-const ACCOUNTANT: readonly Role[] = ['Accountant']; // the monthly report and the forms of vendors and projects
+const ACCOUNTANT: readonly Role[] = ['Accountant']; // all expenses, the monthly report, vendors and projects
 const PAYERS: readonly Role[] = ['Accountant', 'Manager']; // the accountant pays, and the director pays the accountant's own expense; the server refuses an ordinary manager (403)
-const FINANCE_VIEW: readonly Role[] = ['Accountant', 'Administrator']; // the administrator can only look, the accountant can change
-const AUDIT: readonly Role[] = ['Accountant', 'Administrator']; // both are responsible for looking after the system
-const ADMIN: readonly Role[] = ['Administrator']; // employees and accounts
+const ADMIN: readonly Role[] = ['Administrator']; // people, their rights and the audit log
 
 const router = createBrowserRouter([
   // Sign-in and registration have no menu, because the user is not signed in yet.
@@ -89,25 +86,24 @@ const router = createBrowserRouter([
       { path: 'reports/department', element: <RequireRole roles={MANAGER}><DepartmentReportPage /></RequireRole> }, // expenses of the manager's team by status and month
 
       // Accountant
-      { path: 'all-expenses', element: <RequireRole roles={FINANCE_VIEW}><AllExpensesPage /></RequireRole> }, // all expenses (four tables together)
+      { path: 'all-expenses', element: <RequireRole roles={ACCOUNTANT}><AllExpensesPage /></RequireRole> }, // all expenses (four tables together)
       { path: 'payments', element: <RequireRole roles={PAYERS}><PaymentsPage /></RequireRole> }, // approved expenses → payment
       { path: 'reports/monthly', element: <RequireRole roles={ACCOUNTANT}><MonthlyReportPage /></RequireRole> }, // monthly report
-      { path: 'vendors', element: <RequireRole roles={FINANCE_VIEW}><VendorListPage /></RequireRole> }, // vendors
+      { path: 'vendors', element: <RequireRole roles={ACCOUNTANT}><VendorListPage /></RequireRole> }, // vendors
       { path: 'vendors/new', element: <RequireRole roles={ACCOUNTANT}><VendorFormPage /></RequireRole> },
-      { path: 'vendors/:id', element: <RequireRole roles={FINANCE_VIEW}><VendorDetailsPage /></RequireRole> },
+      { path: 'vendors/:id', element: <RequireRole roles={ACCOUNTANT}><VendorDetailsPage /></RequireRole> },
       { path: 'vendors/:id/edit', element: <RequireRole roles={ACCOUNTANT}><VendorFormPage /></RequireRole> },
-      { path: 'projects', element: <RequireRole roles={FINANCE_VIEW}><ProjectListPage /></RequireRole> }, // projects with a budget bar
+      { path: 'projects', element: <RequireRole roles={ACCOUNTANT}><ProjectListPage /></RequireRole> }, // projects with a budget bar
       { path: 'projects/new', element: <RequireRole roles={ACCOUNTANT}><ProjectFormPage /></RequireRole> },
-      { path: 'projects/:id', element: <RequireRole roles={FINANCE_VIEW}><ProjectDetailsPage /></RequireRole> },
+      { path: 'projects/:id', element: <RequireRole roles={ACCOUNTANT}><ProjectDetailsPage /></RequireRole> },
       { path: 'projects/:id/edit', element: <RequireRole roles={ACCOUNTANT}><ProjectFormPage /></RequireRole> },
 
       // Administrator
-      { path: 'employees', element: <RequireRole roles={ADMIN}><EmployeeListPage /></RequireRole> }, // employees
+      { path: 'employees', element: <RequireRole roles={ADMIN}><EmployeeListPage /></RequireRole> }, // people: their records, accounts and rights
       { path: 'employees/new', element: <RequireRole roles={ADMIN}><EmployeeFormPage /></RequireRole> },
       { path: 'employees/:id', element: <RequireRole roles={ADMIN}><EmployeeDetailsPage /></RequireRole> },
       { path: 'employees/:id/edit', element: <RequireRole roles={ADMIN}><EmployeeFormPage /></RequireRole> },
-      { path: 'admin/users', element: <RequireRole roles={ADMIN}><AdminUsersPage /></RequireRole> }, // accounts and roles
-      { path: 'admin/audit', element: <RequireRole roles={AUDIT}><AuditLogPage /></RequireRole> }, // audit log (administrator and accountant)
+      { path: 'admin/audit', element: <RequireRole roles={ADMIN}><AuditLogPage /></RequireRole> }, // audit log
 
       // Everyone
       { path: 'password', element: <ChangePasswordPage /> },

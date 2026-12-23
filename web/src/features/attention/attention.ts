@@ -9,7 +9,7 @@ export function menuCounts(counts: MenuCounts | undefined): Partial<Record<strin
     '/expenses': counts.toFix, // my rejected expenses and those to be corrected
     '/approvals': counts.approvals,
     '/payments': counts.payments,
-    '/admin/users': counts.pendingAccounts,
+    '/employees': counts.pendingAccounts,
   };
 }
 

@@ -2179,7 +2179,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** All expenses, with data from four tables. Accountant and administrator only. */
+        /** All expenses, with data from four tables. Accountant only. */
         get: {
             parameters: {
                 query?: {
@@ -3002,7 +3002,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** A new project (accountant only). Success is 201 Created with a Location header; a code already in use is a 400 on the field "code". */
+        /** A new project. Success is 201 Created with a Location header; a code already in use is a 400 on the field "code". */
         post: {
             parameters: {
                 query?: never;
@@ -3093,7 +3093,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Managers to choose from in the project form (accountant only). */
+        /** Managers to choose from in the project form. */
         get: {
             parameters: {
                 query?: never;
@@ -3232,7 +3232,7 @@ export interface paths {
                 };
             };
         };
-        /** Changes a project (accountant only): all fields are replaced. */
+        /** Changes a project: all fields are replaced. */
         put: {
             parameters: {
                 query?: never;
@@ -3329,7 +3329,7 @@ export interface paths {
             };
         };
         post?: never;
-        /** Deletes a project (accountant only): 204 No Content on success, 409 if it has expenses (then it can only be made inactive). */
+        /** Deletes a project: 204 No Content on success, 409 if it has expenses (then it can only be made inactive). */
         delete: {
             parameters: {
                 query?: never;
@@ -4266,7 +4266,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** A new vendor (accountant only). Success is 201 Created with the address of the new record in the Location header; a VAT code already in use is a 409. */
+        /** A new vendor. Success is 201 Created with the address of the new record in the Location header; a VAT code already in use is a 409. */
         post: {
             parameters: {
                 query?: never;
@@ -4437,7 +4437,7 @@ export interface paths {
                 };
             };
         };
-        /** Changes a vendor (accountant only): all fields are replaced. */
+        /** Changes a vendor: all fields are replaced. */
         put: {
             parameters: {
                 query?: never;
@@ -4543,7 +4543,7 @@ export interface paths {
             };
         };
         post?: never;
-        /** Deletes a vendor (accountant only): 204 No Content on success, 409 if it has expenses (then it can only be made inactive). */
+        /** Deletes a vendor: 204 No Content on success, 409 if it has expenses (then it can only be made inactive). */
         delete: {
             parameters: {
                 query?: never;
@@ -4647,11 +4647,7 @@ export interface components {
             /** Format: int32 */
             activeEmployees: number;
             /** Format: int32 */
-            totalEmployees: number;
-            /** Format: int32 */
-            activeProjects: number;
-            /** Format: int32 */
-            totalProjects: number;
+            withoutAccount: number;
             /** Format: int32 */
             pendingAccounts: number;
         };
@@ -4867,6 +4863,8 @@ export interface components {
             hasAccount: boolean;
             /** Format: int32 */
             expenseCount: number;
+            /** Format: int32 */
+            activeProjectCount: number;
         };
         EmployeeRequest: {
             firstName: string;
