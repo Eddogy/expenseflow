@@ -1,8 +1,6 @@
 {
   "{{count}} expenses_one": "{{count}} expense",
   "{{count}} expenses_other": "{{count}} expenses",
-  "{{count}} accounts_one": "{{count}} account",
-  "{{count}} accounts_other": "{{count}} accounts",
   "Approved: {{count}} expenses._one": "Approved: {{count}} expense.",
   "Approved: {{count}} expenses._other": "Approved: {{count}} expenses.",
   "Approve {{count}} expenses, {{total}} in total? All have a document and no warnings. Accounting pays them next._one": "Approve {{count}} expense for {{total}}? It has a document and no warnings. Accounting pays it next.",
@@ -11,6 +9,20 @@
   "Send {{count}} payments to the bank, {{total}} in total? The bank returns the payment numbers and the expenses become paid._other": "Send {{count}} payments to the bank, {{total}} in total? The bank returns the payment numbers and the expenses become paid.",
   "The bank accepted {{count}} payments, {{total}} in total{{numbers}}._one": "The bank accepted {{count}} payment of {{total}}{{numbers}}.",
   "The bank accepted {{count}} payments, {{total}} in total{{numbers}}._other": "The bank accepted {{count}} payments, {{total}} in total{{numbers}}.",
-  "team of {{count}}_one": "team of {{count}}",
-  "team of {{count}}_other": "team of {{count}}"
+  "Manager, team of {{count}}_one": "Manager, team of {{count}}",
+  "Manager, team of {{count}}_other": "Manager, team of {{count}}",
+  "{{count}} expenses wait for you_one": "{{count}} expense waits for you",
+  "{{count}} expenses wait for you_other": "{{count}} expenses wait for you",
+  "{{total}} from {{count}} people, the oldest of {{date}}._one": "{{total}} from {{count}} person, the oldest of {{date}}.",
+  "{{total}} from {{count}} people, the oldest of {{date}}._other": "{{total}} from {{count}} people, the oldest of {{date}}.",
+  "{{count}} payments wait for you_one": "{{count}} payment waits for you",
+  "{{count}} payments wait for you_other": "{{count}} payments wait for you",
+  "{{count}} people wait for their money, the first since {{date}}._one": "{{count}} person has waited for the money since {{date}}.",
+  "{{count}} people wait for their money, the first since {{date}}._other": "{{count}} people wait for their money, the first since {{date}}.",
+  "{{count}} new accounts to activate_one": "{{count}} new account to activate",
+  "{{count}} new accounts to activate_other": "{{count}} new accounts to activate",
+  "{{count}} people_one": "{{count}} person",
+  "{{count}} people_other": "{{count}} people",
+  "{{count}} expenses need a correction, and only then the money moves on._one": "{{count}} expense needs a correction, and only then the money moves on.",
+  "{{count}} expenses need a correction, and only then the money moves on._other": "{{count}} expenses need a correction, and only then the money moves on."
 }

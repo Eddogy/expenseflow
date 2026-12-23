@@ -7,26 +7,26 @@ import { formatAmount } from '../lib/format.ts';
 export function ErrorReceipt({ code, lines, stamp, children }: { code: number; lines: readonly (readonly [label: string, amount: string])[]; stamp: string; children: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <div className="error-receipt">
-      <div className="error-receipt-text">{children}</div>
-      <div className="paper" aria-hidden="true">
-        <p className="rc rb">ExpenseFlow</p>
-        <p className="rc">{t('Error receipt no. {{code}}', { code })}</p>
+    <div className="error-view">
+      <div className="error-text">{children}</div>
+      <div className="slip torn error-slip" aria-hidden="true">
+        <p className="slip-shop">ExpenseFlow</p>
+        <p className="slip-center">{t('Error receipt no. {{code}}', { code })}</p>
         <hr />
         {lines.map(([label, amount]) => (
-          <p className="row" key={label}>
+          <p className="slip-line" key={label}>
             <span>{label}</span>
             <span>{amount}</span>
           </p>
         ))}
         <hr />
-        <p className="row tot">
+        <p className="slip-line slip-total">
           <span>{t('TO PAY')}</span>
           <span>{formatAmount(0)}</span>
         </p>
         <hr />
-        <p className="rc">{t('Thank you for your patience')}</p>
-        <p className="paper-stamp">{stamp}</p>
+        <p className="slip-center">{t('Thank you for your patience')}</p>
+        <p className="stamp">{stamp}</p>
       </div>
     </div>
   );

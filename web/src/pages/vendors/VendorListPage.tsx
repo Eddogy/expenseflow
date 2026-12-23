@@ -5,7 +5,7 @@ import type { Vendor } from '../../api/types.ts';
 import { ClickableRow } from '../../components/ClickableRow.tsx';
 import { fold } from '../../lib/text.ts';
 import { Link } from 'react-router';
-import { ActiveBadge } from '../../components/Badges.tsx';
+import { InactiveTag } from '../../components/Badges.tsx';
 import { Empty, ErrorNotice, Loading } from '../../components/Feedback.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
@@ -31,24 +31,19 @@ export function VendorListPage() {
     <>
       <PageHeader
         title={t('Vendors')}
-        subtitle={list.total === list.all ? t('{{all}} in total', { all: list.all }) : t('{{all}} in total, {{total}} shown', { all: list.all, total: list.total })} /* "shown" only when filtering */
+        subtitle={list.total === list.all ? t('{{all}} in total', { all: list.all }) : t('{{all}} in total, {{total}} shown', { all: list.all, total: list.total })}
         actions={
-          canEdit && (
-            <Link to="/vendors/new" className="button button-main">
+          <>
+            <CatalogFilters search={list.search} show={list.show} placeholder={t('Name, VAT number, company code or city')} onSearch={list.setSearch} onShow={list.setShow} />
+            {canEdit && (
+              <Link to="/vendors/new" className="button button-main">
               <Icon name="plus" /> {t('New vendor')}
             </Link>
-          )
+          )}
+          </>
         }
       />
 
-
-      <CatalogFilters
-        search={list.search}
-        show={list.show}
-        placeholder={t('Name, VAT number, company code or city')}
-        onSearch={list.setSearch}
-        onShow={list.setShow}
-      />
 
       {query.isPending && <Loading />}
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
@@ -69,7 +64,6 @@ export function VendorListPage() {
                   <th scope="col" className="num">
                     {t('Expenses, count')}
                   </th>
-                  <th scope="col">{t('Status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -79,6 +73,7 @@ export function VendorListPage() {
                       <Link to={`/vendors/${v.id}`} className="id-link">
                         {v.name}
                       </Link>
+                      <InactiveTag active={v.isActive} />
                       <span className="card-sub">{v.city} · {categoryLabel(v.category)}</span>
                     </td>
                     <td className="mono" data-copy>{v.vatCode}</td>
@@ -86,9 +81,6 @@ export function VendorListPage() {
                     <td>{v.city}</td>
                     <td>{categoryLabel(v.category)}</td>
                     <td className="num">{v.expenseCount}</td>
-                    <td className="card-side">
-                      <ActiveBadge active={v.isActive} />
-                    </td>
                   </ClickableRow>
                 ))}
               </tbody>

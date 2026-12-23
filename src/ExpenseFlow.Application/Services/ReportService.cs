@@ -3,6 +3,7 @@ namespace ExpenseFlow.Application.Services;
 public interface IReportService
 {
     Task<DepartmentSummaryDto> GetDepartmentSummaryAsync(int year, CancellationToken ct);
+    Task<IReadOnlyList<MonthTotalDto>> GetYearAsync(int year, CancellationToken ct);
     Task<MonthlyReportDto> GetMonthlyAsync(int year, int month, CancellationToken ct);
     Task<FileDownload> GetMonthlyPdfAsync(int year, int month, CancellationToken ct);
     Task<FileDownload> ExportMonthlyAsync(int year, int month, string format, CancellationToken ct);
@@ -56,6 +57,31 @@ public sealed class ReportService(
             ordered.Sum(r => r.PaidAmount));
     }
 
+    /// <summary>The 12 months of a year, so that the accountant sees them all before opening one. Done is what the monthly
+    /// report counts (approved and paid), Waiting is still with the managers.</summary>
+    public async Task<IReadOnlyList<MonthTotalDto>> GetYearAsync(int year, CancellationToken ct)
+    {
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant);
+        ValidateYear(year);
+        var from = new DateOnly(year, 1, 1);
+        var to = from.AddYears(1);
+        var rows = await db.Expenses.AsNoTracking()
+            .Where(e => e.ExpenseDate >= from && e.ExpenseDate < to && e.Status != ExpenseStatus.Rejected)
+            .GroupBy(e => e.ExpenseDate.Month)
+            .Select(g => new
+            {
+                Month = g.Key,
+                Done = g.Sum(e => e.Status == ExpenseStatus.Submitted ? 0m : e.Amount),
+                Waiting = g.Sum(e => e.Status == ExpenseStatus.Submitted ? e.Amount : 0m),
+            })
+            .ToListAsync(ct);
+
+        return Enumerable.Range(1, 12)
+            .Select(month => (month, row: rows.FirstOrDefault(r => r.Month == month)))
+            .Select(m => new MonthTotalDto($"{year}-{m.month:00}", m.row?.Done ?? 0m, m.row?.Waiting ?? 0m))
+            .ToList();
+    }
+
     /// <summary>The monthly report, accountant only: approved and paid expenses by the date of the expense,
     /// and a summary by department and employee. A manager sees the team in the team report.</summary>
     public async Task<MonthlyReportDto> GetMonthlyAsync(int year, int month, CancellationToken ct)
@@ -97,7 +123,7 @@ public sealed class ReportService(
             .Select(d => new MonthlyReportRow(
                 d.Id, d.ExpenseDate, d.EmployeeId, d.EmployeeName, d.Department, d.VendorName, d.VendorVatCode, d.ProjectCode,
                 d.Category, d.DocumentType, d.Amount, d.VatRate, d.VatAmount,
-                VatCalculator.Deductible(d.VatAmount, d.DocumentType, d.Category), // R14, R15
+                VatCalculator.Deductible(d.VatAmount, d.DocumentType, d.Category),
                 d.Status, d.PaymentReference))
             .ToList();
 

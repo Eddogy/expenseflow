@@ -211,19 +211,19 @@ export function DateField({ value, onChange, label, min, max, invalid, required 
         >
           <div className="date-head">
             <button type="button" className="date-nav" aria-label={t('Previous year')} onClick={() => setFocusIso(addMonths(focusIso, -12))}>
-              «
+              <Icon name="chevronsLeft" />
             </button>
             <button type="button" className="date-nav" aria-label={t('Previous month')} onClick={() => setFocusIso(addMonths(focusIso, -1))}>
-              ‹
+              <Icon name="chevronLeft" />
             </button>
             <span className="date-title" aria-live="polite">
               {monthTitle(focusIso)}
             </span>
             <button type="button" className="date-nav" aria-label={t('Next month')} onClick={() => setFocusIso(addMonths(focusIso, 1))}>
-              ›
+              <Icon name="chevronRight" />
             </button>
             <button type="button" className="date-nav" aria-label={t('Next year')} onClick={() => setFocusIso(addMonths(focusIso, 12))}>
-              »
+              <Icon name="chevronsRight" />
             </button>
           </div>
 

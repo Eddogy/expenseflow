@@ -81,6 +81,13 @@ export const monthlyReportQuery = (year: number, month: number) =>
     queryFn: () => unwrap(api.GET('/api/v1/reports/monthly', { params: { query: { year, month } } })),
   });
 
+/** The 12 months of a year with their amounts: the accountant picks a month from them. */
+export const reportYearQuery = (year: number) =>
+  queryOptions({
+    queryKey: ['reports', 'year', year],
+    queryFn: () => unwrap(api.GET('/api/v1/reports/monthly/totals', { params: { query: { year } } })),
+  });
+
 /**
  * Home, the bell and the menu numbers come from one answer, so the numbers match everywhere.
  * Refreshed every minute; when the user is idle, the request is marked as background and does not extend the session.

@@ -8,9 +8,9 @@ import { uploadReceipt } from '../../api/files.ts';
 import { expenseFormLookupsQuery } from '../../api/queries.ts';
 import type { ExpenseFormLookups } from '../../api/types.ts';
 import { ErrorNotice, Loading } from '../../components/Feedback.tsx';
-import { FileDrop } from '../../components/FileDrop.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { ExpenseForm } from '../../features/expenses/ExpenseForm.tsx';
+import { FilePicker } from '../../features/expenses/FilePicker.tsx';
 import { emptyExpenseForm, type ExpenseRequest } from '../../features/expenses/expenseFormValues.ts';
 import { todayLt } from '../../lib/dates.ts';
 
@@ -62,48 +62,23 @@ function NewExpenseForm({ lookups }: { lookups: ExpenseFormLookups }) {
   return (
     <>
       <PageHeader title={t('New expense')} subtitle={t('Fields marked * are required.')} />
-      <ExpenseForm
-        defaultValues={emptyExpenseForm(today)}
-        vendors={lookups.vendors}
-        projects={lookups.projects}
-        today={today}
-        hireDate={lookups.hireDate}
-        originalDate={null}
-        submitLabel={t('Submit')}
-        cancelTo="/expenses"
-        onSubmit={(request) => create.mutateAsync(request)}
-        note={<FilePicker files={files} onChange={setFiles} />}
-      />
+      {/* The document on the left, the form on the right: the amount and the number are copied while looking at it */}
+      <div className="expense expense-edit">
+        <div className="expense-doc">
+          <FilePicker files={files} onChange={setFiles} />
+        </div>
+        <ExpenseForm
+          defaultValues={emptyExpenseForm(today)}
+          vendors={lookups.vendors}
+          projects={lookups.projects}
+          today={today}
+          hireDate={lookups.hireDate}
+          originalDate={null}
+          submitLabel={t('Submit')}
+          cancelTo="/expenses"
+          onSubmit={(request) => create.mutateAsync(request)}
+        />
+      </div>
     </>
-  );
-}
-
-const MAX_FILES = 5;
-
-/** Choosing documents (JPG, PNG, PDF up to 5 MB, at most 5). The server has the last word on type and size. */
-function FilePicker({ files, onChange }: { files: File[]; onChange: (files: File[]) => void }) {
-  const { t } = useTranslation();
-  return (
-    <div>
-      <FileDrop
-        id="receipt-files"
-        label={t('Documents (optional, but your manager cannot approve without them)')}
-        hint={t('JPG, PNG or PDF, up to 5 MB each, at most {{maxFiles}} files.', { maxFiles: MAX_FILES })}
-        multiple
-        onFiles={(picked) => onChange([...files, ...picked].slice(0, MAX_FILES))}
-      />
-      {files.length > 0 && (
-        <ul className="file-list">
-          {files.map((f, i) => (
-            <li key={`${f.name}-${i}`}>
-              <span className="file-name">{f.name}</span>
-              <button type="button" className="button button-small button-second" aria-label={t('Remove {{name}}', { name: f.name })} onClick={() => onChange(files.filter((_, j) => j !== i))}>
-                {t('Remove')}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
   );
 }

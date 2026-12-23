@@ -34,7 +34,7 @@ describe('Documents', () => {
 
   it('says why a document is needed when there is none', () => {
     render(<Documents receipts={[]} canOpen />);
-    expect(screen.getByText(/without one the manager cannot approve/)).toBeTruthy();
+    expect(screen.getByText(/Without one the manager cannot approve/)).toBeTruthy();
   });
 
   it('moves to the next document when the shown one is removed', () => {

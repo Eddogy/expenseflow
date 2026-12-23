@@ -7,10 +7,12 @@ import { api, unwrap } from '../../api/client.ts';
 import { ApiError, applyFieldErrors, errorMessage } from '../../api/errors.ts';
 import { projectManagersQuery, projectQuery } from '../../api/queries.ts';
 import type { ManagerOption, Project, ProjectRequest } from '../../api/types.ts';
+import { BackLink } from '../../components/BackLink.tsx';
 import { DateField } from '../../components/DateField.tsx';
 import { Field } from '../../components/Field.tsx';
 import { ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
+import { ProjectPreview } from '../../features/catalog/Previews.tsx';
 import { amountToInput, parseAmount } from '../../lib/format.ts';
 import { scrollToFirstError } from '../../lib/scrollToError.ts';
 import { parseId } from '../../lib/params.ts';
@@ -86,8 +88,8 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
     mode: 'onSubmit', reValidateMode: 'onChange',
   });
 
-  // In the calendar of the end date, the days before the start are not available
-  const startDate = useWatch({ control, name: 'startDate' });
+  // For the preview; in the calendar of the end date, the days before the start are not available
+  const [code, name, clientName, budget, startDate, endDate] = useWatch({ control, name: ['code', 'name', 'clientName', 'budget', 'startDate', 'endDate'] });
   const backTo = project ? `/projects/${project.id}` : '/projects';
 
   const save = useMutation({
@@ -120,147 +122,149 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
     });
   };
 
+
   return (
     <>
-      <Link to={backTo} className="back-link">
-        <span aria-hidden="true">←</span> {project ? project.code : t('All projects')}
-      </Link>
+      <BackLink to={backTo}>{project ? project.code : t('All projects')}</BackLink>
       <PageHeader title={project ? t('Edit project') : t('New project')} subtitle={t('Fields marked * are required.')} />
 
-      <section className="form-page narrow">
-        {/* noValidate: our own errors next to the field */}
-        <form noValidate onSubmit={handleSubmit(submit)}>
-          {formErrors.length > 0 && (
-            <Notice kind="danger" title={t('Could not save')}>
-              {formErrors.join(' ')}
-            </Notice>
-          )}
-          <Field label={t('Code')} htmlFor="code" required error={errors.code?.message} hint={t('PRJ, the year and a three-digit number, e.g. PRJ-2026-031')}>
-            {(a11y) => (
-              <input
-                {...a11y}
-                className="input upper mono"
-                autoComplete="off"
-                spellCheck={false}
-                {...register('code', {
-                  validate: (v) => {
-                    const code = v.trim().toUpperCase();
-                    if (code === '') return t('Enter the project code.');
-                    if (!PROJECT_CODE.test(code)) return t('The code must look like PRJ-2026-031.');
-                    // The server checks for a duplicate
-                    return true;
-                  },
-                })}
-              />
+      <div className="form-cols">
+        <section className="form-page">
+          {/* noValidate: our own errors next to the field */}
+          <form noValidate onSubmit={handleSubmit(submit)}>
+            {formErrors.length > 0 && (
+              <Notice kind="danger" title={t('Could not save')}>
+                {formErrors.join(' ')}
+              </Notice>
             )}
-          </Field>
-
-          <Field label={t('Name')} htmlFor="name" required error={errors.name?.message}>
-            {(a11y) => (
-              <input
-                {...a11y}
-                className="input"
-                {...register('name', {
-                  validate: (v) => (v.trim().length >= 2 && v.trim().length <= 120) || t('The name must be 2 to 120 characters long.'),
-                })}
-              />
-            )}
-          </Field>
-
-          <Field label={t('Client')} htmlFor="clientName" required error={errors.clientName?.message}>
-            {(a11y) => (
-              <input
-                {...a11y}
-                className="input"
-                autoComplete="organization"
-                {...register('clientName', {
-                  validate: (v) => (v.trim().length >= 2 && v.trim().length <= 100) || t('The client must be 2 to 100 characters long.'),
-                })}
-              />
-            )}
-          </Field>
-
-          <Field label={t('Budget, €')} htmlFor="budget" required error={errors.budget?.message} hint={t('With a comma or a dot, e.g. 12000 or 3500.50')}>
-            {(a11y) => (
-              <input
-                {...a11y}
-                className="input"
-                inputMode="decimal"
-                autoComplete="off"
-                {...register('budget', {
-                  validate: (v) => {
-                    const amount = parseAmount(v);
-                    if (amount === null) return t('Enter an amount in euros with up to 2 decimals.');
-                    return amount <= MAX_BUDGET || t('The budget cannot be more than €1,000,000.');
-                  },
-                })}
-              />
-            )}
-          </Field>
-
-          <div className="form-grid">
-            <div className="field">
-              <Controller
-                name="startDate"
-                control={control}
-                rules={{ validate: (v) => v !== '' || t('Enter the start date (yyyy-mm-dd).') }}
-                render={({ field }) => <DateField label={t('Home')} required value={field.value} onChange={field.onChange} invalid={errors.startDate !== undefined} />}
-              />
-              {errors.startDate && (
-                <p className="field-error" role="alert">
-                  {errors.startDate.message}
-                </p>
+            <Field label={t('Code')} htmlFor="code" required error={errors.code?.message} hint={t('PRJ, the year and a three-digit number, e.g. PRJ-2026-031')}>
+              {(a11y) => (
+                <input
+                  {...a11y}
+                  className="input upper mono"
+                  autoComplete="off"
+                  spellCheck={false}
+                  {...register('code', {
+                    validate: (v) => {
+                      const code = v.trim().toUpperCase();
+                      if (code === '') return t('Enter the project code.');
+                      if (!PROJECT_CODE.test(code)) return t('The code must look like PRJ-2026-031.');
+                      // The server checks for a duplicate
+                      return true;
+                    },
+                  })}
+                />
               )}
-            </div>
-            <div className="field">
-              <Controller
-                name="endDate"
-                control={control}
-                rules={{
-                  // The end date is optional, but not before the start
-                  validate: (v, values) => v === '' || values.startDate === '' || v >= values.startDate || t('The end cannot be before the start.'),
-                  deps: ['startDate'],
-                }}
-                render={({ field }) => <DateField label={t('End')} value={field.value} onChange={field.onChange} min={startDate} invalid={errors.endDate !== undefined} />}
-              />
-              {errors.endDate ? (
-                <p className="field-error" role="alert">
-                  {errors.endDate.message}
-                </p>
-              ) : (
-                <p className="field-hint">{t('Leave empty if the project has no end date')}</p>
+            </Field>
+
+            <Field label={t('Name')} htmlFor="name" required error={errors.name?.message}>
+              {(a11y) => (
+                <input
+                  {...a11y}
+                  className="input"
+                  {...register('name', {
+                    validate: (v) => (v.trim().length >= 2 && v.trim().length <= 120) || t('The name must be 2 to 120 characters long.'),
+                  })}
+                />
               )}
+            </Field>
+
+            <Field label={t('Client')} htmlFor="clientName" required error={errors.clientName?.message}>
+              {(a11y) => (
+                <input
+                  {...a11y}
+                  className="input"
+                  autoComplete="organization"
+                  {...register('clientName', {
+                    validate: (v) => (v.trim().length >= 2 && v.trim().length <= 100) || t('The client must be 2 to 100 characters long.'),
+                  })}
+                />
+              )}
+            </Field>
+
+            <Field label={t('Budget, €')} htmlFor="budget" required error={errors.budget?.message} hint={t('With a comma or a dot, e.g. 12000 or 3500.50')}>
+              {(a11y) => (
+                <input
+                  {...a11y}
+                  className="input"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  {...register('budget', {
+                    validate: (v) => {
+                      const amount = parseAmount(v);
+                      if (amount === null) return t('Enter an amount in euros with up to 2 decimals.');
+                      return amount <= MAX_BUDGET || t('The budget cannot be more than €1,000,000.');
+                    },
+                  })}
+                />
+              )}
+            </Field>
+
+            <div className="form-grid">
+              <div className="field">
+                <Controller
+                  name="startDate"
+                  control={control}
+                  rules={{ validate: (v) => v !== '' || t('Enter the start date (yyyy-mm-dd).') }}
+                  render={({ field }) => <DateField label={t('Start')} required value={field.value} onChange={field.onChange} invalid={errors.startDate !== undefined} />}
+                />
+                {errors.startDate && (
+                  <p className="field-error" role="alert">
+                    {errors.startDate.message}
+                  </p>
+                )}
+              </div>
+              <div className="field">
+                <Controller
+                  name="endDate"
+                  control={control}
+                  rules={{
+                    // The end date is optional, but not before the start
+                    validate: (v, values) => v === '' || values.startDate === '' || v >= values.startDate || t('The end cannot be before the start.'),
+                    deps: ['startDate'],
+                  }}
+                  render={({ field }) => <DateField label={t('End')} value={field.value} onChange={field.onChange} min={startDate} invalid={errors.endDate !== undefined} />}
+                />
+                {errors.endDate ? (
+                  <p className="field-error" role="alert">
+                    {errors.endDate.message}
+                  </p>
+                ) : (
+                  <p className="field-hint">{t('Leave empty if the project has no end date')}</p>
+                )}
+              </div>
             </div>
-          </div>
 
-          <Field label={t('Project manager')} htmlFor="managerId" required error={errors.managerId?.message} hint={t('The manager responsible for the project and its budget')}>
-            {(a11y) => (
-              <select {...a11y} className="input" {...register('managerId', { required: t('Choose the project manager.') })}>
-                <option value="">{t('Choose…')}</option>
-                {managers.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.fullName} – {m.position}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Field>
+            <Field label={t('Project manager')} htmlFor="managerId" required error={errors.managerId?.message} hint={t('The manager responsible for the project and its budget')}>
+              {(a11y) => (
+                <select {...a11y} className="input" {...register('managerId', { required: t('Choose the project manager.') })}>
+                  <option value="">{t('Choose…')}</option>
+                  {managers.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.fullName} – {m.position}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
 
-          {/* An inactive project stays in old expenses but is not offered in new ones */}
-          <label className="checkbox">
-            <input type="checkbox" {...register('isActive')} /> {t('Active (offered for new expenses)')}
-          </label>
+            {/* An inactive project stays in old expenses but is not offered in new ones */}
+            <label className="checkbox">
+              <input type="checkbox" {...register('isActive')} /> {t('Active (offered for new expenses)')}
+            </label>
 
-          <div className="form-actions">
-            <Link to={backTo} className="button button-quiet">
-              {t('Cancel')}
-            </Link>
-            <button type="submit" className="button button-main" disabled={save.isPending}>
-              {save.isPending ? t('Saving…') : t('Save')}
-            </button>
-          </div>
-        </form>
-      </section>
+            <div className="form-actions">
+              <Link to={backTo} className="button button-quiet">
+                {t('Cancel')}
+              </Link>
+              <button type="submit" className="button button-main" disabled={save.isPending}>
+                {save.isPending ? t('Saving…') : t('Save')}
+              </button>
+            </div>
+          </form>
+        </section>
+        <ProjectPreview code={code} name={name} client={clientName} budget={budget} startDate={startDate} endDate={endDate} />
+      </div>
     </>
   );
 }

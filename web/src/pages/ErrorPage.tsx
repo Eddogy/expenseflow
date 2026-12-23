@@ -28,7 +28,7 @@ export function ErrorPage() {
       <ErrorReceipt code={500} stamp={t('ERROR')} lines={[[t('Unexpected errors'), '1'], [t('Your fault'), '0']]}>
         <h1>{t('An unexpected error occurred')}</h1>
         <p>{t('Reload the page. If it happens again, tell your administrator what you were doing.')}</p>
-        <p className="row">
+        <div className="error-actions">
           {/* A real reload and not the router: it clears an app state that may be damaged */}
           <button type="button" className="button button-main" onClick={() => window.location.reload()}>
             {t('Reload the page')}
@@ -36,7 +36,7 @@ export function ErrorPage() {
           <a className="button button-second" href="/">
             {t('Go to the home page')}
           </a>
-        </p>
+        </div>
       </ErrorReceipt>
 
       {/* Technical details only in development: they would show users how the system is built inside */}

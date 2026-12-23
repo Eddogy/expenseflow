@@ -23,7 +23,7 @@ public static class SeedDates
 
     /// <summary>
     /// Hire dates are facts about people, so they stay. A hire date is moved back only when an expense
-    /// would otherwise be older than the employment (R8).
+    /// would otherwise be older than the employment.
     /// </summary>
     public static SeedData Shift(SeedData data, DateOnly today)
     {

@@ -9,34 +9,35 @@ import { auditActionLabel, entityTypeLabel } from '../audit/auditActions.ts';
 // "Latest changes" on the administrator's home: the end of the audit log, so that something unusual is seen at once.
 export function RecentChanges() {
   const { t } = useTranslation();
-  const query = useQuery(auditQuery({ page: 1, pageSize: 5 }));
+  const query = useQuery(auditQuery({ page: 1, pageSize: 7 }));
   return (
-    <section className="home-card" aria-labelledby="home-changes">
-      <div className="home-card-head">
-        <h2 id="home-changes">{t('Latest changes')}</h2>
-      </div>
+    <section aria-labelledby="home-changes">
+      <h2 id="home-changes">{t('Latest changes')}</h2>
       {query.isPending ? (
         <Loading />
       ) : query.isError ? (
         <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />
       ) : query.data.items.length === 0 ? (
-        <p className="home-empty">{t('Nothing has been changed yet.')}</p>
+        <p>{t('Nothing has been changed yet.')}</p>
       ) : (
-        <ul className="attention-list">
+        <ul className="ledger">
           {query.data.items.map((e) => (
-            <li key={e.id} className="attention-item">
-              <div className="attention-what">
-                <span className="attention-title">
-                  {auditActionLabel(e.action)} <span className="attention-id">{entityTypeLabel(e.entityType)} #{e.entityId}</span>
-                </span>
-                <span className="attention-why">{e.userEmail ?? t('system')}</span>
-              </div>
-              <span className="muted nowrap">{formatDateTime(e.occurredAt)}</span>
+            <li key={e.id} className="ledger-row">
+              <span>
+                {auditActionLabel(e.action)}
+                <small>
+                  {entityTypeLabel(e.entityType)} #{e.entityId}
+                </small>
+              </span>
+              <span className="muted">
+                {e.userEmail ?? t('system')}
+                <small>{formatDateTime(e.occurredAt)}</small>
+              </span>
             </li>
           ))}
         </ul>
       )}
-      <p className="home-card-foot">
+      <p className="home-more">
         <Link to="/admin/audit">{t('Open the audit log')}</Link>
       </p>
     </section>

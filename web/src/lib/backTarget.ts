@@ -12,7 +12,7 @@ const allowed = new Map<string, TextKey>([
   ['/', 'Home'],
   ['/expenses', 'My expenses'],
   ['/all-expenses', 'All expenses'],
-  ['/approvals', 'Approval queue'],
+  ['/approvals', 'Approvals'],
   ['/payments', 'Payments'],
   ['/reports/monthly', 'Monthly report'],
 ]);

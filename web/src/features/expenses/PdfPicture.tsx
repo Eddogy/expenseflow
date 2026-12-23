@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { requestHeaders } from '../../api/client.ts';
 
-// The first page of a PDF. Only the picture: the file itself opens with a click (Documents.tsx).
-export function PdfPicture({ url, label, onReady, onError }: { url: string; label: string; onReady: (pages: number) => void; onError: () => void }) {
+// The first page of a PDF: from the server (an address) or a file that has just been chosen. Only the picture.
+export function PdfPicture({ source, label, onReady, onError }: { source: string | Blob; label: string; onReady: (pages: number) => void; onError: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const done = useRef({ onReady, onError });
   useEffect(() => {
@@ -13,9 +13,7 @@ export function PdfPicture({ url, label, onReady, onError }: { url: string; labe
     const stop = new AbortController();
     void (async () => {
       try {
-        const [{ drawFirstPage }, response] = await Promise.all([import('../../lib/pdf.ts'), fetch(url, { credentials: 'same-origin', headers: requestHeaders('GET'), signal: stop.signal })]);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const data = await response.arrayBuffer();
+        const [{ drawFirstPage }, data] = await Promise.all([import('../../lib/pdf.ts'), typeof source === 'string' ? download(source, stop.signal) : source.arrayBuffer()]);
         // Drawn on its own canvas and copied: React runs an effect twice in development, and two drawings must not mix
         const drawing = document.createElement('canvas');
         const pages = await drawFirstPage(data, drawing, canvas.current?.parentElement?.clientWidth ?? 400);
@@ -29,7 +27,13 @@ export function PdfPicture({ url, label, onReady, onError }: { url: string; labe
       }
     })();
     return () => stop.abort();
-  }, [url]);
+  }, [source]);
 
   return <canvas ref={canvas} role="img" aria-label={label} />;
+}
+
+async function download(url: string, signal: AbortSignal): Promise<ArrayBuffer> {
+  const response = await fetch(url, { credentials: 'same-origin', headers: requestHeaders('GET'), signal });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.arrayBuffer();
 }

@@ -1,462 +1,186 @@
-/* Everything the system says: notices, warnings, toasts, errors, empty and loading states, confirmation. */
+/* Everything the system says: notes, warnings, errors, an empty list, loading, the message at the bottom, the question before a serious step. */
 
-/* ============================================================================
-   MESSAGE (Notice)
-   ============================================================================ */
+/* ---- A note on the page (Notice): a coloured slip with a sign ---- */
 
 .notice {
+  --tone: var(--note);
+  --tone-text: var(--note-text);
+
   display: flex;
-  margin: 0 0 1rem;
-  font-size: 0.92rem;
+  gap: 0.75rem;
+  margin: 0 0 1.2rem;
+  padding: 0.85rem 1.1rem;
+  background: var(--tone);
+  color: var(--tone-text);
+  font-weight: 600;
 }
 
-/* A coloured strip on the left shows how serious it is: amber needs attention, red means it failed */
-.notice {
-  border-color: var(--border);
-  border-left: 3px solid var(--notice-c, var(--warning));
+.notice p,
+.notice div {
+  font-weight: 400;
 }
 
 .notice .icon {
   margin-top: 0.12em;
-  /* the icon lines up with the first line of text */
-  color: var(--notice-c, var(--warning));
 }
 
 .notice-title {
   display: block;
-  color: var(--text-strong);
-  font-weight: 600;
+  font-weight: 700;
 }
 
-/* ============================================================================
-   WARNINGS (WarningList)
-   Warnings do not block an action (a person decides), so they are not red.
-   ============================================================================ */
+.notice a {
+  color: inherit;
+}
+
+.notice-danger {
+  --tone: color-mix(in srgb, var(--danger) 13%, var(--surface));
+  --tone-text: var(--danger);
+}
+
+.notice-success {
+  --tone: var(--stripe-hover);
+  --tone-text: var(--text-strong);
+}
+
+/* ---- Warnings of an expense: amber words with a sign; a person decides, so they are not red ---- */
 
 .warning-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
+  display: grid;
+  gap: 0.2rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* A warning is an amber ring and a short text in one line */
+.page-head + .warning-list {
+  margin-bottom: 1.2rem;
+}
 
-/* A transfer the bank has not answered yet (payments table) */
+.warning-item,
 .transfer-open {
   display: flex;
-  align-items: center;
   gap: 0.4rem;
-  margin: 0 0 0.3rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-
-.warning-item {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  color: var(--text);
-  font-size: 0.82rem;
-  line-height: 1.35;
-  text-wrap: balance; /* a long warning breaks into two similar lines */
-}
-
-.warning-item .warning-icon {
-  flex-shrink: 0;
-  align-self: start;
-  margin-top: 0.1em;
-}
-
-/* ============================================================================
-   A PAPER RECEIPT: the sign-in page and the error pages
-   ============================================================================ */
-
-/* A paper receipt: warm white, mono font, slightly tilted */
-.paper {
-  position: relative;
-  width: 22em; /* sizes in em: the receipt scales together with its font */
-  padding: 1.4em 1.6em 1.9em;
-  background: #fffefa;
-  color: #2b2b2b;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.75rem;
-  line-height: 1.55;
-  transform: rotate(-5deg);
-  /* The torn bottom edge */
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
-}
-
-.paper p {
   margin: 0;
-}
-
-.paper .rc {
-  text-align: center;
-}
-
-.paper .rb,
-.paper .tot {
+  color: var(--warning);
+  font-size: 0.96rem;
   font-weight: 600;
+  line-height: 1.3;
 }
 
-.paper .row {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
-
-.paper hr {
-  margin: 0.6em 0;
-  border: none;
-  border-top: 1px dashed #b9b4a8;
-}
-
-/* The stamp across the receipt */
-.paper-stamp {
-  position: absolute;
-  top: 12.4em;
-  right: 2.1em; /* over the free space between the words and the amounts */
-  padding: 0.35em 0.9em 0.3em;
-  border: 3px solid #23683a;
-  border-radius: 8px;
-  color: #23683a;
-  font-family: inherit;
-  font-size: 1.15em;
-  font-weight: 700;
-  letter-spacing: 1px;
-  line-height: 1.1;
-  text-align: center;
-  opacity: 0.88;
-  transform: rotate(-12deg);
-}
-
-.paper-stamp small {
-  display: block;
-  font-size: 0.72em;
-  letter-spacing: 0.5px;
-}
-
-/* An error page: the text on the left, the receipt on the right; one under the other on a phone */
-.error-receipt {
-  display: grid;
-  grid-template-columns: minmax(0, 26rem) auto;
-  gap: 2rem clamp(2rem, 8vw, 7rem);
-  align-items: center;
-  padding-block: 1.5rem 3rem;
-}
-
-.error-receipt .paper {
-  font-size: clamp(0.75rem, 1.15vw, 0.95rem);
-  box-shadow: none;
-  filter: drop-shadow(0 10px 18px rgb(7 20 14 / 14%));
-}
-
-.error-receipt .paper-stamp {
-  top: 6em;
-  border-color: #b3261e;
-  color: #b3261e;
-}
-
-@media (max-width: 760px) {
-  .error-receipt {
-    grid-template-columns: 1fr;
-    justify-items: center;
-  }
-
-  .error-receipt-text {
-    justify-self: start;
-  }
-}
-
-/* The question of a confirmation window */
-.confirm-dialog p {
-  margin: 0 0 1.2rem;
-  line-height: 1.5;
+.warning-icon,
+.transfer-open .icon {
+  width: 17px;
+  height: 17px;
+  margin-top: 0.08em;
 }
 
 /* ============================================================================
-   LOADING (Loading): outlines of rows with a passing light
+   LOADING: empty accounting paper, a light passes over its lines
    ============================================================================ */
 
 .skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  padding: 1.2rem 1.1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  display: grid;
+  border-top: 2px solid var(--rule);
   background: var(--surface);
 }
 
 .skeleton-line {
-  height: 0.85rem;
-  border-radius: 6px;
-  background: linear-gradient(90deg, var(--surface-3) 0%, var(--surface-2) 45%, var(--surface-3) 90%) 0 0 / 300% 100%;
+  height: 2.9rem;
 }
 
-/* Rows of different length, like real content */
-.skeleton-line:nth-child(2) {
-  width: 92%;
-}
-
-.skeleton-line:nth-child(3) {
-  width: 78%;
-}
-
-.skeleton-line:nth-child(4) {
-  width: 86%;
-}
-
-.skeleton-line:nth-child(5) {
-  width: 64%;
-}
-
-.skeleton-line:nth-child(6) {
-  width: 72%;
+.skeleton-line:nth-of-type(even) {
+  background: var(--stripe);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .skeleton-line {
-    animation: skeleton-shine 1.4s ease-in-out infinite;
+    animation: skeleton-wait 1.5s ease-in-out infinite alternate;
+  }
+
+  .skeleton-line:nth-of-type(3) {
+    animation-delay: 0.2s;
+  }
+
+  .skeleton-line:nth-of-type(4) {
+    animation-delay: 0.4s;
+  }
+
+  .skeleton-line:nth-of-type(5) {
+    animation-delay: 0.6s;
   }
 }
 
-@keyframes skeleton-shine {
-  from {
-    background-position: 100% 0;
-  }
-
+@keyframes skeleton-wait {
   to {
-    background-position: 0 0;
+    opacity: 0.35;
   }
 }
 
 /* ============================================================================
-   MESSAGE AT THE BOTTOM (Toast)
-   Above the content, so the page does not move; slides down after a few seconds.
+   NOTHING HERE (Empty) AND AN ERROR (ErrorNotice): a sentence on a white sheet
    ============================================================================ */
 
-.toast {
-  position: fixed;
-  bottom: 1.25rem;
-  left: 50%;
-  z-index: 70;
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  max-width: min(36rem, calc(100vw - 2rem));
-  padding: 0.7rem 0.6rem 0.7rem 1rem;
-  border: 1px solid var(--nav-divider);
-  border-radius: 12px;
-  background: var(--nav-pop);
-  box-shadow: var(--shadow-lg);
-  color: #fff;
-  font-size: 0.92rem;
-  transform: translateX(-50%);
-  animation: toast-in 0.32s cubic-bezier(0.22, 1.2, 0.36, 1);
-}
-
-.toast.is-leaving {
-  animation: toast-out 0.22s ease-in forwards;
-}
-
-.toast-icon {
-  width: 20px;
-  height: 20px;
-  color: var(--nav-accent);
-}
-
-.toast-danger .toast-icon {
-  color: #f19287;
-}
-
-.toast-close {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  margin-left: 0.2rem;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--nav-muted);
-  cursor: pointer;
-}
-
-.toast-close:hover {
-  background: rgb(255 255 255 / 8%);
-  color: #fff;
-}
-
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 16px) scale(0.97);
-  }
-}
-
-@keyframes toast-out {
-  to {
-    opacity: 0;
-    transform: translate(-50%, 16px);
-  }
-}
-
-/* Without motion it only appears and disappears; the animation is needed, because the message is removed when it ends */
-@media (prefers-reduced-motion: reduce) {
-  .toast {
-    animation: toast-fade 0.01s;
-  }
-
-  .toast.is-leaving {
-    animation: toast-fade-out 0.01s forwards;
-  }
-}
-
-@keyframes toast-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes toast-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
-/* ============================================================================
-   MESSAGES ON A PAGE (Notice): a tinted area with a sign in a circle
-   Amber needs attention, coral failed, green succeeded.
-   ============================================================================ */
-
-.notice {
-  align-items: center;
-  gap: 0.8rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--notice-c) 22%, transparent);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--notice-c) 8%, var(--surface));
-  color: var(--text-strong);
-}
-
-.notice-warning {
-  --notice-c: var(--st-pending);
-}
-
-.notice-danger {
-  --notice-c: var(--st-rejected);
-}
-
-/* Success: a green strip */
-.notice-success {
-  --notice-c: var(--st-approved);
-}
-
-/* The sign in a small coloured circle */
-.notice > .icon {
-  box-sizing: content-box;
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  margin-top: 0;
-  padding: 0.4rem;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--notice-c) 16%, transparent);
-  color: var(--notice-c);
-}
-
-.notice-title {
-  margin-bottom: 0.1rem;
-}
-
-/* ============================================================================
-   STATES IN THE MIDDLE OF A PAGE: an error (ErrorNotice) and "nothing here" (Empty)
-   ============================================================================ */
-
+.empty,
 .state-block {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 3rem 1.5rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 3.2rem 1.5rem 3.4rem;
+  border-top: 2px solid var(--rule);
+  background: var(--surface);
+  color: var(--text);
   text-align: center;
 }
 
-.state-icon {
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  margin-bottom: 0.5rem;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--st-rejected) 14%, transparent);
-  color: var(--st-rejected);
-}
-
-.state-icon .icon {
-  width: 22px;
-  height: 22px;
-}
-
-.state-title {
-  margin: 0;
-  color: var(--text-strong);
-  font-weight: 600;
-}
-
-.state-text {
-  max-width: 46ch;
-  margin: 0 0 0.6rem;
-  color: var(--muted);
-  font-size: 0.92rem;
-}
-
-/* Nothing to show: a small receipt that says why, and a sentence */
-.empty {
-  display: grid;
-  justify-items: center;
-  gap: 0.35rem;
-  padding: 3rem 1.5rem;
-  color: var(--muted);
-}
-
 .empty-drawing {
-  width: 76px;
-  height: 76px;
-  margin-bottom: 0.4rem;
+  width: 84px;
+  height: 84px;
+  margin-bottom: 0.6rem;
   fill: none;
   stroke: var(--primary);
-  stroke-width: 2.2;
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .empty-paper {
-  fill: var(--surface);
-  stroke: var(--border-strong);
+  fill: var(--stripe);
+  stroke: none;
 }
 
-.empty-text {
+.empty-text,
+.state-text {
   max-width: 46ch;
   margin: 0;
   text-wrap: balance;
 }
 
-.empty .button {
-  margin-top: 0.8rem;
+.state-title {
+  margin: 0;
+  color: var(--text-strong);
+  font: 800 1.9rem/1.05 var(--display);
 }
 
-/* The technical line of an error (code, time, request number) and the actions */
+.empty .button,
+.state-actions {
+  margin-top: 1rem;
+}
+
+.state-icon {
+  color: var(--danger);
+}
+
+.state-icon .icon {
+  width: 40px;
+  height: 40px;
+}
+
+/* The code, the time and the number of the request: for the person who will look for the cause */
 .state-meta {
-  margin: 0 0 0.8rem;
+  margin: 0.4rem 0 0;
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  opacity: 0.85;
+  font-size: 0.92rem;
 }
 
 .state-actions {
@@ -469,23 +193,9 @@
 
 .state-countdown {
   color: var(--muted);
-  font-size: 0.84rem;
 }
 
-/* While waiting for the automatic retry the sign pulses slowly */
-@media (prefers-reduced-motion: no-preference) {
-  .state-error:has(.state-countdown) .state-icon {
-    animation: state-pulse 2s ease-in-out infinite;
-  }
-}
-
-@keyframes state-pulse {
-  50% {
-    box-shadow: 0 0 0 8px color-mix(in srgb, var(--st-rejected) 10%, transparent);
-  }
-}
-
-/* An error without the menu (the sign-in could not be checked) */
+/* An error before the menu exists (the sign-in could not be checked) */
 .state-page {
   display: grid;
   place-items: center;
@@ -495,115 +205,143 @@
 }
 
 /* ============================================================================
-   CONFIRMATION SHEET (ConfirmButton): a dark sheet from the bottom of the screen
-   The rules start with .app-main, so the button styles of the header band do not affect the sheet.
+   THE MESSAGE AT THE BOTTOM (Toast): comes up, waits, goes down
    ============================================================================ */
 
-/* Confirmation window (<dialog>) */
+.toast {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: max-content;
+  max-width: min(40rem, calc(100vw - 2rem));
+  padding: 0.75rem 0.6rem 0.75rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--desk-deep);
+  box-shadow: var(--lift);
+  color: #fff;
+  font-weight: 600;
+  transform: translateX(-50%);
+  animation: toast-in 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toast.is-leaving {
+  animation: toast-out 0.2s ease-in forwards;
+}
+
+.toast-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--mint);
+}
+
+.toast-danger {
+  background: #8f2a22;
+}
+
+.toast-danger .toast-icon {
+  color: #ffd0ca;
+}
+
+.toast-close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.toast-close:hover {
+  background: rgb(255 255 255 / 14%);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+  }
+}
+
+/* The animation is needed even without motion: the message is removed when it ends */
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+
+  .toast.is-leaving {
+    animation: toast-fade-out 0.01s forwards;
+  }
+}
+
+@keyframes toast-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ============================================================================
+   THE QUESTION BEFORE A SERIOUS STEP (ConfirmButton, <dialog>)
+   ============================================================================ */
+
 .confirm-dialog {
-  max-height: calc(100% - 2rem);
-  overflow-y: auto;
   width: min(34rem, calc(100% - 2rem));
   max-width: none;
-  margin: auto auto 1.5rem; /* at the bottom, in the middle */
-  padding: 1.3rem 1.4rem 1.1rem;
-  border: 1px solid var(--nav-divider);
-  border-radius: 18px;
-  background: var(--nav-pop);
-  box-shadow: 0 24px 60px -18px rgb(0 0 0 / 55%);
-  color: var(--nav-text);
+  max-height: calc(100% - 2rem);
+  padding: 2rem 2rem 2.6rem;
+  overflow-y: auto;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
 }
 
 .confirm-dialog::backdrop {
-  background: rgb(5 16 11 / 35%);
+  background: rgb(3 16 11 / 62%);
 }
 
-.confirm-body {
-  margin-bottom: 1.2rem;
-}
-
-.confirm-dialog p.confirm-title {
-  margin: 0 0 0.3rem;
-  color: #fff;
-  font-size: 1.1rem;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.confirm-dialog p.confirm-text {
+.confirm-title {
   margin: 0;
-  color: var(--nav-text);
-  font-size: 0.92rem;
-  line-height: 1.5;
+  color: var(--text-strong);
+  font: 800 1.9rem/1.05 var(--display);
+  text-wrap: balance;
+}
+
+.confirm-text {
+  margin: 0.7rem 0 0;
 }
 
 .confirm-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0.5rem;
+  gap: 0.7rem;
+  margin-top: 1.6rem;
 }
 
-/* "Cancel" is light text on the dark sheet */
-.app-main .confirm-dialog .button-quiet,
-.confirm-dialog .button-quiet {
-  border-color: transparent;
-  background: transparent;
-  color: var(--nav-text);
-}
-
-.app-main .confirm-dialog .button-quiet:hover:not(:disabled),
-.confirm-dialog .button-quiet:hover:not(:disabled) {
-  background: rgb(255 255 255 / 8%);
-  color: #fff;
-}
-
-/* Deleting on the dark sheet: light grey with coral text */
-.app-main .confirm-dialog .button-danger,
-.confirm-dialog .button-danger {
-  border-color: transparent;
-  background: #e6eeea;
-  color: #8f3a31;
-}
-
-.app-main .confirm-dialog .button-danger:hover:not(:disabled),
-.confirm-dialog .button-danger:hover:not(:disabled) {
-  background: #fff;
-  color: #7a2f27;
-}
-
-/* The sheet comes out from the bottom and the background gets darker */
 @media (prefers-reduced-motion: no-preference) {
   .confirm-dialog[open] {
-    animation: sheet-up 0.3s cubic-bezier(0.22, 1.1, 0.36, 1);
-  }
-
-  .confirm-dialog[open]::backdrop {
-    animation: toast-fade 0.25s ease-out;
+    animation: sheet-up 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
 @keyframes sheet-up {
   from {
     opacity: 0;
-    transform: translateY(40px);
+    transform: translateY(24px);
   }
-}
-
-/* Combobox in a form: the label above the field, the field takes the whole column */
-.form-grid .combo {
-  width: 100%;
-  max-width: none;
-}
-
-.combo-label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.combo-label .input {
-  width: 100%;
-  font-size: 1rem; /* the font of the label is smaller, the field gets the usual one back */
-  font-weight: 400;
 }

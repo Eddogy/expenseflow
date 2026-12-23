@@ -8,37 +8,34 @@ import type { Role } from '../api/types.ts';
 import { LanguageSwitch } from './LanguageSwitch.tsx';
 import { ThemeToggle } from './ThemeToggle.tsx';
 
-// The user menu (a circle with initials): my data, theme, sign out.
+// The user menu: my data, password, language, theme, sign out.
 // It opens with our own useDropdown and not HTML popover, which older iPhones do not support. On a phone the same content
 // is at the bottom of the slide-out menu.
 
 const PANEL_ID = 'user-panel';
 
-/** The name and initials of the signed-in user (from the email if the account has no employee yet). */
-function usePerson(): { name: string; initials: string } {
+/** The name of the signed-in user (the email if the account has no employee yet). */
+function usePersonName(): string {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const name = user?.displayName ?? user?.email ?? t('User');
-  const parts = name.split(/[\s@.]+/).filter((p) => p.length > 0);
-  const initials = parts.slice(0, 2).map((p) => p.charAt(0).toUpperCase()).join('');
-  return { name, initials: initials || 'N' };
+  return user?.displayName ?? user?.email ?? t('User');
 }
 
 function AccountContent({ roles, onNavigate }: { roles: readonly Role[]; onNavigate: () => void }) {
   const { t } = useTranslation();
-  const person = usePerson();
+  const name = usePersonName();
   const { logout } = useAuth();
   return (
     <>
       <div className="account-head">
-        <strong>{person.name}</strong>
+        <strong>{name}</strong>
         <span>{roles.map(roleLabel).join(', ') || t('No role')}</span>
       </div>
-      <Link to="/my-data" className="theme-toggle account-item" onClick={onNavigate}>
+      <Link to="/my-data" className="account-link" onClick={onNavigate}>
         <Icon name="user" />
         {t('My data')}
       </Link>
-      <Link to="/password" className="theme-toggle account-item" onClick={onNavigate}>
+      <Link to="/password" className="account-link" onClick={onNavigate}>
         <Icon name="shield" />
         {t('Change password')}
       </Link>
@@ -59,17 +56,18 @@ function AccountContent({ roles, onNavigate }: { roles: readonly Role[]; onNavig
 
 export function UserMenu({ roles, onNavigate }: { roles: readonly Role[]; onNavigate: () => void }) {
   const { t } = useTranslation();
-  const person = usePerson();
+  const name = usePersonName();
   // A click on a link closes the panel
   const { open, ref, toggle, close } = useDropdown();
 
   return (
     <>
       <div className="user-menu" ref={ref}>
-        {/* Only the initials are visible; a screen reader hears the full name instead of them */}
+        {/* The first name is enough for the eyes; a screen reader hears the full name */}
         <button type="button" className="user-trigger" onClick={toggle} aria-expanded={open} aria-controls={PANEL_ID}>
-          <span aria-hidden="true">{person.initials}</span>
-          <span className="visually-hidden">{t('User menu: {{name}}', { name: person.name })}</span>
+          <span aria-hidden="true">{name.split(' ')[0]}</span>
+          <Icon name="chevronDown" />
+          <span className="visually-hidden">{t('User menu: {{name}}', { name: name })}</span>
         </button>
         <div id={PANEL_ID} hidden={!open} className="user-panel">
           <AccountContent roles={roles} onNavigate={close} />

@@ -75,7 +75,7 @@ public sealed class ApprovalService(
     {
         var (expense, me) = await LoadForDecisionAsync(expenseId, ct);
 
-        db.UseClientRowVersion(expense, request.RowVersion); // R17
+        db.UseClientRowVersion(expense, request.RowVersion); // somebody else may have changed it in the meantime
         expense.Reject(me.Id, request.Comment, LtTime.UtcNow(time));
         audit.Add(AuditActions.ExpenseRejected, nameof(Expense), expense.Id.ToString(), new("{0} → {1}", ExpenseStatus.Submitted, ExpenseStatus.Rejected));
         await db.SaveWithConcurrencyCheckAsync(ct);

@@ -5,9 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client.ts';
 import { expenseFormLookupsQuery, expenseQuery } from '../../api/queries.ts';
 import type { ExpenseDetailsDto, ExpenseFormLookups } from '../../api/types.ts';
+import { BackLink } from '../../components/BackLink.tsx';
 import { Empty, ErrorNotice, Loading } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
+import { Documents } from '../../features/expenses/Documents.tsx';
 import { ExpenseForm } from '../../features/expenses/ExpenseForm.tsx';
+import { MAX_FILES } from '../../features/expenses/FilePicker.tsx';
+import { ReceiptUploader } from '../../features/expenses/ReceiptUploader.tsx';
 import { expenseFormFromDetails, type ExpenseRequest } from '../../features/expenses/expenseFormValues.ts';
 import { todayLt } from '../../lib/dates.ts';
 import { useIdParam } from '../../lib/params.ts';
@@ -71,27 +75,31 @@ function EditView({ expense, lookups }: { expense: ExpenseDetailsDto; lookups: E
 
   return (
     <>
-      <Link to={back} className="back-link">
-        <span aria-hidden="true">←</span> {t('Expense #{{id}}', { id: expense.id })}
-      </Link>
+      <BackLink to={back}>{t('Expense #{{id}}', { id: expense.id })}</BackLink>
       <PageHeader title={t('Edit expense #{{id}}', { id: expense.id })} subtitle={t('Fields marked * are required.')} />
-      <ExpenseForm
-        defaultValues={expenseFormFromDetails(expense)}
-        expenseId={expense.id}
-        vendors={vendors}
-        projects={projects}
-        today={today}
-        hireDate={lookups.hireDate}
-        originalDate={expense.expenseDate}
-        submitLabel={expense.status === 'Rejected' ? t('Save and submit again') : t('Save')}
-        cancelTo={back}
-        onSubmit={(request) => save.mutateAsync(request)}
-        note={
-          expense.status === 'Rejected' && (
-            <p className="field-hint">{t('After saving, the expense is submitted to your manager again. The earlier rejection stays in the history.')}</p>
-          )
-        }
-      />
+      <div className="expense expense-edit">
+        <div className="expense-doc">
+          <Documents receipts={expense.receipts} canOpen />
+          {expense.receipts.length < MAX_FILES && <ReceiptUploader expenseId={expense.id} />}
+        </div>
+        <ExpenseForm
+          defaultValues={expenseFormFromDetails(expense)}
+          expenseId={expense.id}
+          vendors={vendors}
+          projects={projects}
+          today={today}
+          hireDate={lookups.hireDate}
+          originalDate={expense.expenseDate}
+          submitLabel={expense.status === 'Rejected' ? t('Save and submit again') : t('Save')}
+          cancelTo={back}
+          onSubmit={(request) => save.mutateAsync(request)}
+          note={
+            expense.status === 'Rejected' && (
+              <p className="field-hint">{t('After saving, the expense is submitted to your manager again. The earlier rejection stays in the history.')}</p>
+            )
+          }
+        />
+      </div>
     </>
   );
 }

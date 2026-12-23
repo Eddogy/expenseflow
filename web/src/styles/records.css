@@ -1,263 +1,263 @@
-/* Vendors, projects, employees, accounts and roles, the audit log. */
+/* Vendors, projects, employees, accounts, the audit log: their lists, their pages and their forms. */
 
 /* ============================================================================
-   LISTS OF RECORDS (vendors, projects, employees)
+   ONE RECORD: a sheet with its data on the left, its expenses on the right
    ============================================================================ */
 
-/* A narrower card on pages with details */
-.narrow {
+.record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.8rem;
+  align-items: start;
+}
+
+@media (min-width: 1000px) {
+  .record {
+    grid-template-columns: clamp(19rem, 28vw, 26rem) minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .record-sheet {
+    position: sticky;
+    top: calc(var(--bar-h) + 1.2rem);
+  }
+}
+
+.record-sheet {
+  padding-top: 0.6rem;
+}
+
+/* A page with only the sheet: as wide as its longest line needs */
+.record-sheet:only-child,
+.page-head ~ .record-sheet {
   max-width: 44rem;
 }
 
-.narrow + .field-hint,
-.narrow + .section-title {
-  margin-top: 1.2rem;
+.record-title {
+  margin: 0 0 0.9rem;
 }
 
-/* Codes (VAT, company, IBAN): mono font, never broken */
+/* A long list of names (the team of a manager) */
+.lines .names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.1rem 0.9rem;
+}
+
+/* Codes and account numbers are never broken, so they are easy to compare */
 .mono {
   font-family: var(--mono);
-  font-size: 0.86em;
+  font-size: 0.92em;
+}
+
+:is(td, dd).mono {
   white-space: nowrap;
 }
 
-/* The budget bar (<meter>): appearance: none makes it the same in all browsers */
+/* ---- The used part of a budget: ink on a strip with marks at every tenth ---- */
+
 .budget {
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: 7.5rem auto;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.7rem;
   white-space: nowrap;
 }
 
 .budget meter {
-  width: 7rem;
-  height: 0.6rem;
+  width: 100%;
+  height: 0.85rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--track);
   appearance: none;
-  border: none;
-  border-radius: 999px;
-  background: var(--surface-3);
+
+  --track: repeating-linear-gradient(90deg, #0000 0 calc(10% - 1px), var(--border-strong) calc(10% - 1px) 10%) var(--surface-2);
 }
 
 .budget meter::-webkit-meter-bar {
-  height: 0.6rem;
-  border: none;
-  border-radius: 999px;
-  background: var(--surface-3);
+  height: 0.85rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--track);
 }
 
-/* Zones: ≤ 50% green, 50–80% amber, > 80% red */
+/* Up to a half green, up to 80% amber, above it red (the limits come from BudgetMeter) */
 .budget meter::-webkit-meter-optimum-value {
-  border-radius: 999px;
-  background: var(--st-approved);
+  background: var(--primary);
 }
 
 .budget meter::-webkit-meter-suboptimum-value {
-  border-radius: 999px;
-  background: var(--warning);
+  background: var(--st-pending);
 }
 
 .budget meter::-webkit-meter-even-less-good-value {
-  border-radius: 999px;
   background: var(--danger);
 }
 
 .budget meter:-moz-meter-optimum::-moz-meter-bar {
-  background: var(--st-approved);
+  background: var(--primary);
 }
 
 .budget meter:-moz-meter-sub-optimum::-moz-meter-bar {
-  background: var(--warning);
+  background: var(--st-pending);
 }
 
 .budget meter:-moz-meter-sub-sub-optimum::-moz-meter-bar {
   background: var(--danger);
 }
 
+.lines .budget {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+  min-width: 11rem;
+}
+
 /* ============================================================================
-   ACCOUNTS, PRIVACY, AUDIT
+   A FORM OF A RECORD: the fields on the left, on the right the paper where the data will appear
    ============================================================================ */
 
-/* Long text: lines of about 70 characters are easier to read */
-.prose {
-  max-width: 46rem;
+@media (min-width: 1080px) {
+  .form-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) minmax(18rem, 25rem);
+    align-items: start;
+    gap: clamp(2.5rem, 6vw, 6rem);
+  }
+
+  .form-aside {
+    position: sticky;
+    top: calc(var(--bar-h) + 1.2rem);
+  }
 }
 
-.prose h2 {
-  margin: 1.8rem 0 0.5rem;
-  font-size: 1.1rem;
+/* On a narrow screen there is nothing to put next to the fields */
+@media (max-width: 1079px) {
+  .form-aside {
+    display: none;
+  }
 }
 
-.prose p,
-.prose li {
-  line-height: 1.65;
-}
-
-.prose ul {
-  padding-left: 1.3rem;
-}
-
-/* Tags in the table of accounts (You / Locked / Waiting for activation) always have a word */
-.tag {
-  /* A tag is a ring and a word; the colour of the ring (--tag-c) shows how important it is */
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-left: 0.7rem;
+.form-aside > p {
+  margin: 1.3rem 0 0;
   color: var(--muted);
-  font-size: 0.82rem;
-  white-space: nowrap;
 }
 
-.tag::before {
-  content: '';
-  width: 0.5rem;
-  height: 0.5rem;
-  border: 2px solid var(--tag-c, var(--st-todo));
-  border-radius: 50%;
-  box-sizing: border-box;
+.preview-slip {
+  padding: 1.8rem 1.5rem 2.6rem;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
 }
 
-.tag-pending {
-  --tag-c: var(--warning);
-  color: var(--text);
+.preview-slip .preview-gap {
+  margin-top: 0.7rem;
 }
 
-.tag-locked {
-  --tag-c: var(--danger);
-  color: var(--text);
+/* Lines that are not printed yet */
+.preview-print {
+  height: 5.6rem;
+  background: repeating-linear-gradient(#0000 0 1.2rem, #d5ddd8 1.2rem calc(1.2rem + 1px));
 }
 
-/* The explanation of roles above the table of accounts */
-.role-legend {
-  margin: 0 0 0.4rem;
-  padding: 0;
-  list-style: none;
-  font-size: 0.9rem;
-  line-height: 1.5;
+.preview-slip .stamp {
+  --ink: var(--st-paid);
+
+  position: absolute;
+  right: 1.5rem;
+  bottom: 2.6rem;
+  font-size: 1.8rem;
 }
 
-/* Every role is a separate row with a ring */
-.role-list {
+/* A folder with a tab, the same shape as the current item of the menu */
+.folder-tab {
+  position: relative;
+  width: max-content;
+  max-width: 80%;
+  margin: 0 0 0 1.2rem;
+  padding: 0.55rem 1.5rem 0.4rem;
+  background: var(--desk);
+  clip-path: polygon(0.8rem 0, calc(100% - 0.8rem) 0, 100% 100%, 0 100%);
+  color: var(--mint);
+  font: 600 1rem/1.3 var(--mono);
+}
+
+.folder-body {
+  display: grid;
+  gap: 0.35rem;
+  min-height: 14rem;
+  padding: 1.5rem;
+  background: var(--desk);
+  color: var(--desk-text);
+  overflow-wrap: anywhere;
+}
+
+.folder-body p {
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.role-list li {
+.folder-body .folder-name {
+  color: #fff;
+  font: 800 2.1rem/1 var(--display);
+}
+
+.folder-body .folder-foot {
   display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  white-space: nowrap; /* "Manager · 7 people" is not broken into two lines */
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+  margin-top: auto;
 }
 
-.role-list li::before {
-  content: '';
-  width: 0.5rem;
-  height: 0.5rem;
-  border: 2px solid var(--role-c, var(--st-todo));
-  border-radius: 50%;
-  box-sizing: border-box;
+.folder-foot b {
+  color: #fff;
+  font: 800 1.7rem/1 var(--display);
 }
 
-.role-list .role-manager {
-  --role-c: var(--primary);
+/* ============================================================================
+   ACCOUNTS: what a person may do besides submitting their own expenses
+   ============================================================================ */
+
+.accounts-pending {
+  margin-bottom: 2.4rem;
 }
 
-.role-list .role-extra {
-  --role-c: var(--warning);
+.accounts-pending h2 {
+  margin-bottom: 0.8rem;
 }
 
-/* Manager checkbox next to the extra right; wraps on a narrow screen */
 .rights-fields {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem 1rem;
+  gap: 0.5rem 1.4rem;
+}
+
+.rights-fields .checkbox {
+  align-items: center;
+  min-width: 11.5rem;
+  min-height: 40px;
 }
 
 .rights-fields .input {
-  width: auto;
+  width: 13rem;
+  min-height: 40px;
+  padding-block: 0.35rem;
 }
 
-.checkbox {
-  display: flex;
-  align-items: flex-start; /* the checkbox stays level with the first line */
-  gap: 0.5rem;
-  max-width: 100%;
-  font-size: 0.88rem;
-  line-height: 1.4;
-  /* No nowrap: on a narrow phone the text wraps instead of sticking out */
-}
-
-/* ============================================================================
-   DETAILS OF A VENDOR, PROJECT OR EMPLOYEE (.facts)
-   Pairs with the name above the value in a grid, no card.
-   ============================================================================ */
-
-.facts {
-  padding: 0.4rem 0 1.4rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.facts-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
-  gap: 1.1rem 2rem;
-  margin: 0;
-}
-
-.facts-list dt {
-  margin-bottom: 0.2rem;
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.facts-list dd {
-  margin: 0;
-  color: var(--text-strong);
-}
-
-/* The number next to the heading of a section ("Expenses 8") */
-.section-count {
-  margin-left: 0.35rem;
-  padding: 0 0.5rem;
-  border-radius: 999px;
-  background: var(--surface-3);
-  color: var(--muted);
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-
-/* ============================================================================
-   ACCOUNTS: roles and the folded explanation
-   ============================================================================ */
-
-/* Roles are only text; a manager and an extra right stand out */
-.role-list li::before {
-  display: none;
-}
-
-.role-list li {
-  color: var(--muted);
-}
-
-.role-list .role-manager,
-.role-list .role-extra {
-  color: var(--text-strong);
-  font-weight: 600;
-}
-
-/* "What do the roles mean?" is an explanation that unfolds */
+/* "What do the roles mean?" unfolds an explanation */
 .hint-details {
-  margin: -0.3rem 0 0.9rem;
-  font-size: 0.88rem;
+  margin: 0 0 1.2rem;
 }
 
 .hint-details > summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
+  width: fit-content;
   color: var(--link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
   list-style: none;
 }
@@ -266,32 +266,19 @@
   display: none;
 }
 
-.hint-details > summary::before {
-  content: '?';
-  display: inline-grid;
-  place-items: center;
-  width: 1.15rem;
-  height: 1.15rem;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-  font-size: 0.72rem;
-  font-weight: 700;
+.role-legend {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 72ch;
+  margin: 0.9rem 0 0;
+  padding: 1rem 1.3rem;
+  border-left: 4px solid var(--mint);
+  background: var(--surface);
+  list-style: none;
 }
 
-.hint-details[open] .role-legend {
-  margin-top: 0.5rem;
-  padding: 0.7rem 0.9rem;
-  border-radius: 8px;
-  background: var(--surface-3);
-}
+/* ---- The audit log: old and new values may be long ---- */
 
-@media (prefers-reduced-motion: no-preference) {
-  .hint-details[open] .role-legend {
-    animation: field-in 0.2s ease-out;
-  }
-}
-
-/* A long list (e.g. the people of a manager) takes the full width of the data */
-.facts-list .span-all {
-  grid-column: 1 / -1;
+.audit-details {
+  overflow-wrap: anywhere;
 }

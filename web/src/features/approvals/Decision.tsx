@@ -1,0 +1,140 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { api, ensureOk } from '../../api/client.ts';
+import { ApiError, errorMessage } from '../../api/errors.ts';
+import { expenseQuery } from '../../api/queries.ts';
+import type { ApprovalQueueItem, ExpenseDetailsDto } from '../../api/types.ts';
+import { usePersonId } from '../../auth/useAuth.ts';
+import { WarningList } from '../../components/Badges.tsx';
+import { Empty, ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
+import { Documents } from '../expenses/Documents.tsx';
+import { ExpenseFacts, ExpenseHistory } from '../expenses/ExpenseParts.tsx';
+
+export type DecisionKind = 'approve' | 'reject';
+
+interface DecisionProps {
+  id: number;
+  inQueue: ApprovalQueueItem | undefined; // the server calculates the warnings together with the queue
+  onDecided: (decision: DecisionKind) => void;
+}
+
+/** The document and next to it the sheet with the data and two buttons. */
+export function Decision({ id, inQueue, onDecided }: DecisionProps) {
+  const { t } = useTranslation();
+  const query = useQuery(expenseQuery(id));
+  if (query.isPending) return <Loading />;
+  if (query.isError) {
+    if ('status' in query.error && query.error.status === 404) return <Empty kind="search">{t('This expense was not found, or it is not from your team.')}</Empty>;
+    return <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />;
+  }
+  return <DecisionView key={id} expense={query.data} inQueue={inQueue} onDecided={onDecided} />;
+}
+
+function DecisionView({ expense, inQueue, onDecided }: Omit<DecisionProps, 'id'> & { expense: ExpenseDetailsDto }) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const personId = usePersonId(); // nobody can approve their own expense
+  const [comment, setComment] = useState('');
+  const [commentError, setCommentError] = useState<string | null>(null);
+  const canDecide = inQueue !== undefined && expense.permissions.canApprove;
+  const hasReceipt = expense.receipts.length > 0;
+
+  const decide = useMutation({
+    // rowVersion is what the manager saw: if somebody has changed the expense since, the server answers 409
+    mutationFn: (decision: DecisionKind) =>
+      ensureOk(
+        decision === 'approve'
+          ? api.POST('/api/v1/approvals/{expenseId}/approve', { params: { path: { expenseId: expense.id } }, body: { comment: comment.trim() || null, rowVersion: expense.rowVersion } })
+          : api.POST('/api/v1/approvals/{expenseId}/reject', { params: { path: { expenseId: expense.id } }, body: { comment: comment.trim(), rowVersion: expense.rowVersion } }),
+      ),
+    onSuccess: (_data, decision) => onDecided(decision),
+  });
+
+  // After a conflict load the latest data; the queue too, because the warnings may have changed
+  const refresh = () => {
+    decide.reset();
+    for (const key of [['expense', expense.id], ['expenses'], ['approvals']]) void queryClient.invalidateQueries({ queryKey: key });
+  };
+
+  function reject() {
+    // A rejection needs a comment (the server checks it again)
+    const length = comment.trim().length;
+    if (length < 5 || length > 300) {
+      setCommentError(t('Write what to correct, 5 to 300 characters.'));
+      document.getElementById('comment')?.focus(); // the browser also scrolls to the field
+      return;
+    }
+    setCommentError(null);
+    decide.mutate('reject');
+  }
+
+  return (
+    <article className="decision" aria-label={t('Expense #{{id}}', { id: expense.id })}>
+      <div className="decision-doc">
+        <Documents receipts={expense.receipts} canOpen={expense.permissions.canViewReceipts} />
+      </div>
+
+      <div className="sheet decision-sheet">
+        <ExpenseFacts expense={expense} />
+        {/* Warnings do not block the approval: the person decides */}
+        <WarningList warnings={inQueue?.warnings ?? []} />
+        {expense.approvals.length > 0 && <ExpenseHistory expense={expense} />}
+
+        {decide.isError && (
+          <Notice kind="danger" title={t('The decision was not saved')}>
+            {errorMessage(decide.error)}{' '}
+            {decide.error instanceof ApiError && decide.error.status === 409 && (
+              <button type="button" className="button button-second button-small" onClick={refresh}>
+                {t('Refresh')}
+              </button>
+            )}
+          </Notice>
+        )}
+
+        {canDecide ? (
+          <>
+            <div className="field">
+              <label htmlFor="comment" className="field-label">
+                {t('Comment')}
+              </label>
+              <textarea
+                id="comment"
+                className="input"
+                rows={2}
+                maxLength={300}
+                placeholder={t('Needed only when you reject')}
+                aria-describedby={commentError ? 'comment-error' : undefined}
+                aria-invalid={commentError !== null}
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+              />
+              {commentError && (
+                <p id="comment-error" className="field-error" role="alert">
+                  {commentError}
+                </p>
+              )}
+            </div>
+            <div className="decision-actions" role="group" aria-label={t('Decision')}>
+              <button type="button" className="button button-danger button-large" disabled={decide.isPending} onClick={reject}>
+                {t('Reject')}
+              </button>
+              <button type="button" className="button button-main button-large" disabled={!hasReceipt || decide.isPending} onClick={() => decide.mutate('approve')}>
+                {t('Approve')}
+              </button>
+            </div>
+          </>
+        ) : (
+          // The exact reason: their own expense, already decided, or not from their team
+          <Notice kind="warning">
+            {expense.employeeId === personId
+              ? t('You cannot approve your own expense. Your manager does that.')
+              : expense.status !== 'Submitted'
+                ? t('This expense has already been decided.')
+                : t("Another employee's manager approves this expense.")}
+          </Notice>
+        )}
+      </div>
+    </article>
+  );
+}

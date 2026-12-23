@@ -12,7 +12,7 @@ public interface IProjectService
 
 /// <summary>
 /// Projects and how much of their budget is used.
-/// Used budget is the sum of approved and paid expenses (R6), added up by the database.
+/// Used budget is the sum of approved and paid expenses, added up by the database.
 /// Only an accountant changes projects. A project that has expenses can be deactivated, not deleted (409).
 /// </summary>
 public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser, IUserDirectory directory) : IProjectService
@@ -37,7 +37,7 @@ public sealed class ProjectService(IAppDbContext db, ICurrentUser currentUser, I
 
     /// <summary>
     /// Who can be put in charge of a project: people with the manager role, and those already in charge of one.
-    /// A short separate list, because an accountant may not see the full employee list with IBANs (NF22).
+    /// A short separate list, because an accountant may not see the full employee list with IBANs.
     /// </summary>
     public async Task<IReadOnlyList<ManagerOptionDto>> ListManagerOptionsAsync(CancellationToken ct)
     {

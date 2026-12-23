@@ -1,7 +1,5 @@
-/* ============================================================================
-   PRINT: only the content, without the menu, buttons and filters, black text on white.
-   Backgrounds are not printed, so statuses rely on a word and a border.
-   ============================================================================ */
+/* Printing: only the content, without the menu, buttons and filters, black on white.
+   Browsers do not print backgrounds, so a status relies on its word. */
 
 @media print {
   .skip-link,
@@ -13,7 +11,11 @@
   .status-tabs,
   .pagination,
   .page-actions,
-  .back-link {
+  .back-link,
+  .form-actions,
+  .pay-order-actions,
+  .decision-actions,
+  .toast {
     display: none;
   }
 
@@ -27,34 +29,29 @@
     padding: 0;
   }
 
-  .panel,
-  .table-wrap {
-    border-color: #999;
-    box-shadow: none;
-  }
-
   .table-wrap {
     overflow: visible; /* paper does not scroll, so the whole table is shown */
   }
 
-  /* The status path and the steps must keep their colours in print */
-  .status-track {
-    print-color-adjust: exact;
+  .record-sheet,
+  .expense-edit > .expense-doc,
+  .slip.pay-order {
+    position: static;
+  }
+
+  tr,
+  .doc-preview,
+  .slip {
+    break-inside: avoid;
   }
 }
 
-/* ============================================================================
-   HIGH CONTRAST MODE (forced-colors)
-   The system removes backgrounds, so dots are filled with system colours (CanvasText, Canvas).
-   ============================================================================ */
-
+/* High contrast mode: the system removes backgrounds, so what was only a background gets a border */
 @media (forced-colors: active) {
-  .status-node {
-    border-color: CanvasText;
-    background: Canvas;
-  }
-
-  .status-link {
-    background: GrayText;
+  .button,
+  .tag,
+  .sheet,
+  .slip {
+    border: 1px solid;
   }
 }

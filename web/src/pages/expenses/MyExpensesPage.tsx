@@ -61,8 +61,6 @@ function MyExpensesView({ myExpenses }: { myExpenses: readonly ExpenseListRow[] 
       {/* "New expense" is not repeated here, it is already in the menu bar */}
       <PageHeader title={t('My expenses')} />
 
-      <StatusTabs value={filters.status} counts={counts} total={total} onChange={(status) => update({ status })} />
-
       <FilterPanel activeCount={activeFilters - (filters.status === '' ? 0 : 1)}>
         {/* preventDefault: Enter does not reload the page */}
         <form className="filters" aria-label={t('Expense filters')} onSubmit={(e) => e.preventDefault()}>
@@ -84,6 +82,9 @@ function MyExpensesView({ myExpenses }: { myExpenses: readonly ExpenseListRow[] 
       </FilterPanel>
 
       <ActiveFilters chips={chips} onClear={clear} />
+
+      {/* The tabs of a folder: the chosen one is a part of the table under it */}
+      <StatusTabs value={filters.status} counts={counts} total={total} onChange={(status) => update({ status })} />
 
       {/* The text of an empty list depends on the reason: a wrong period, no expenses, or a filter that finds nothing */}
       {invalidRange ? (

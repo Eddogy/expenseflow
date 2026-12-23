@@ -6,7 +6,7 @@ import { amountToInput, parseAmount } from './format.ts';
 // "Today" is a parameter, so the test does not depend on the day it runs
 const today = '2026-11-20';
 
-describe('validateExpenseDate (R8)', () => {
+describe('validateExpenseDate', () => {
   it('today is accepted', () => expect(validateExpenseDate(today, today, null)).toBe(true));
   it('rytoj – klaida', () => expect(validateExpenseDate('2026-11-21', today, null)).toBe('The date cannot be in the future.'));
   it('90 days ago is still accepted, 91 is not', () => {

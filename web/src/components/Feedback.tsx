@@ -90,7 +90,7 @@ export function ErrorNotice({ error, onRetry }: { error: unknown; onRetry?: () =
   }, [autoRetry]);
 
   return (
-    <div className="state-block state-error" role="alert">
+    <div className="state-block" role="alert">
       <span className="state-icon">
         <Icon name="alert" />
       </span>

@@ -1,6 +1,7 @@
 import { Outlet, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Logo } from './Logo.tsx';
+import { Icon } from './Icon.tsx';
 import { LanguageSwitch } from './LanguageSwitch.tsx';
 import { ThemeToggle } from './ThemeToggle.tsx';
 
@@ -16,21 +17,21 @@ export function PublicLayout() {
   };
 
   return (
-    <div className="public-page">
+    <>
       <header className="public-bar">
         <Logo />
         <div className="public-bar-actions">
           <LanguageSwitch />
           <ThemeToggle compact />
-          {/* A quiet button: going back is not the main action, and bright mint would only distract here */}
           <button type="button" className="button button-quiet public-back" onClick={goBack}>
-            {t('← Go back')}
+            <Icon name="arrowLeft" />
+            {t('Go back')}
           </button>
         </div>
       </header>
       <main id="content" className="app-main">
         <Outlet />
       </main>
-    </div>
+    </>
   );
 }

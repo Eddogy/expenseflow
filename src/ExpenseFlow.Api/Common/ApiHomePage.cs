@@ -28,7 +28,7 @@ public static class ApiHomePage
     {
         // The current time shows that the server is alive, not a saved copy of the page
         var vilnius = TimeZoneInfo.FindSystemTimeZoneById("Europe/Vilnius");
-        var local = TimeZoneInfo.ConvertTime(now, vilnius).ToString("yyyy-MM-dd HH:mm:ss");
+        var local = TimeZoneInfo.ConvertTime(now, vilnius);
 
         // A public server does not give away the addresses of its documentation
         var docs = docsEnabled
@@ -40,16 +40,21 @@ public static class ApiHomePage
         return ServerPage.Html(
             title: "ExpenseFlow API",
             heading: Texts.Get("The server is running"),
-            underHeading: $"""<div class="status"><span class="dot"></span>ExpenseFlow API {WebUtility.HtmlEncode(version)} · {WebUtility.HtmlEncode(local)}</div>""",
             body: $"""
-                <p>{Text("This address is for programs. People use the website or the mobile app, and both get their data from here after signing in.")}</p>
+                <p>{ServerPage.Text("This address is for programs. People use the website or the mobile app, and both get their data from here after signing in.")}</p>
                 <ul class="links">
                   {docs}{Link("/api/v1/health", "/api/v1/health", Texts.Get("Is everything working, the database included."))}
                 </ul>
+                """,
+            slip: $"""
+                {ServerPage.Line("Version", version)}
+                {ServerPage.Line("Date", local.ToString("yyyy-MM-dd"))}
+                {ServerPage.Line("Time", local.ToString("HH:mm:ss"))}
+                <hr>
+                <p class="total"><span>API</span><span class="on"><span class="dot"></span>{ServerPage.Text("Running")}</span></p>
+                <div class="bars"></div>
                 """);
     }
-
-    private static string Text(string english) => WebUtility.HtmlEncode(Texts.Get(english));
 
     private static string Link(string address, string name, string about) =>
         $"""<li><a href="{address}">{WebUtility.HtmlEncode(name)}</a><span>{WebUtility.HtmlEncode(about)}</span></li>""";

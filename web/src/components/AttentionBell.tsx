@@ -31,7 +31,6 @@ export function AttentionBell({ className = '' }: { className?: string }) {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={count === 0 ? t('Needs your attention: nothing') : t('Needs your attention: {{count}}', { count })}
-        title={t('Needs your attention')}
       >
         <Icon name="bell" />
         {count > 0 && (
@@ -42,7 +41,7 @@ export function AttentionBell({ className = '' }: { className?: string }) {
       </button>
       <div id={panelId} hidden={!open} className="user-panel bell-panel">
         <p className="bell-title">
-          {t('Needs your attention')}{count > 0 && <span className="bell-title-count">{count}</span>}
+          {t('Needs your attention')}{count > 0 && <span>{count}</span>}
         </p>
         {count === 0 ? (
           <p className="bell-empty">{t('Nothing right now.')}</p>

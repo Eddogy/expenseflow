@@ -5,12 +5,11 @@ import { useNavigate } from 'react-router';
 interface ClickableRowProps {
   to: string;
   state?: unknown; // where the user came from, so that "Back" works
-  className?: string; // e.g. "is-leaving": the row fades away
-  onAnimationEnd?: () => void;
+  className?: string; // e.g. "is-selected"
   children: ReactNode;
 }
 
-export function ClickableRow({ to, state, className, onAnimationEnd, children }: ClickableRowProps) {
+export function ClickableRow({ to, state, className, children }: ClickableRowProps) {
   const navigate = useNavigate();
 
   const open = (event: MouseEvent<HTMLTableRowElement>) => {
@@ -32,7 +31,7 @@ export function ClickableRow({ to, state, className, onAnimationEnd, children }:
   return (
     // Only a convenience for the mouse: the keyboard and screen readers use the real link inside the row
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
-    <tr className={className ? `row-clickable ${className}` : 'row-clickable'} onClick={open} onAnimationEnd={onAnimationEnd}>
+    <tr className={className ? `row-clickable ${className}` : 'row-clickable'} onClick={open}>
       {children}
     </tr>
   );
