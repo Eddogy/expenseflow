@@ -7,21 +7,21 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ExpenseFlow.Api.Controllers;
 
-/// <summary>Darbuotojai: CRUD tuo pačiu šablonu kaip pardavėjai ir projektai.</summary>
+/// <summary>Employees: create, read, change and delete, in the same way as vendors and projects.</summary>
 [Route("api/v1/employees")]
-[Authorize(Roles = AppRoles.Administratorius)]
+[Authorize(Roles = AppRoles.Administrator)]
 public sealed class EmployeesController(IEmployeeService employees) : ApiControllerBase
 {
-    /// <summary>Darbuotojų sąrašas (tik administratorius) su filtrais: aktyvumas ir paieška.</summary>
+    /// <summary>The list of employees (administrator only), filtered by activity and search.</summary>
     [HttpGet]
     public async Task<IReadOnlyList<EmployeeDto>> List([FromQuery] bool? active, [FromQuery] string? search, CancellationToken ct) =>
         await employees.ListAsync(active, search, ct);
 
-    /// <summary>Vienas darbuotojas. Jei jo nėra – 404.</summary>
+    /// <summary>One employee; 404 if there is none.</summary>
     [HttpGet("{id:int}")]
     public async Task<EmployeeDto> Get(int id, CancellationToken ct) => await employees.GetAsync(id, ct);
 
-    /// <summary>Naujas darbuotojas. Sėkmė – 201 Created ir antraštė Location; pasikartojantis el. paštas – 400 prie lauko „email“.</summary>
+    /// <summary>A new employee. Success is 201 Created with a Location header; an email already in use is a 400 on the field "email".</summary>
     [HttpPost]
     [ProducesResponseType<EmployeeDto>(StatusCodes.Status201Created)]
     public async Task<ActionResult<EmployeeDto>> Create(EmployeeRequest request, CancellationToken ct)
@@ -30,12 +30,12 @@ public sealed class EmployeesController(IEmployeeService employees) : ApiControl
         return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
     }
 
-    /// <summary>Darbuotojo pakeitimas: pakeičiami visi laukai.</summary>
+    /// <summary>Changes an employee: all fields are replaced.</summary>
     [HttpPut("{id:int}")]
     public async Task<EmployeeDto> Update(int id, EmployeeRequest request, CancellationToken ct) =>
         await employees.UpdateAsync(id, request, ct);
 
-    /// <summary>Darbuotojo trynimas. 204 No Content – pavyko; jei darbuotojas turi susijusių įrašų – 409 (galima tik deaktyvuoti).</summary>
+    /// <summary>Deletes an employee: 204 No Content on success, 409 if there are related records (then the employee can only be made inactive).</summary>
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

@@ -6,8 +6,8 @@ public interface IExpenseQueryService
 }
 
 /// <summary>
-/// „Visos išlaidos“: išlaidos sujungiamos su darbuotojais, pardavėjais ir projektais. Filtruoja, rikiuoja ir
-/// puslapiuoja pati DB, todėl atsiunčiamas tik vienas puslapis.
+/// "All expenses": expenses joined with employees, vendors and projects. The database filters, sorts and
+/// pages them, so only one page is sent.
 /// </summary>
 public sealed class ExpenseQueryService(IAppDbContext db, ICurrentUser currentUser) : IExpenseQueryService
 {
@@ -15,8 +15,8 @@ public sealed class ExpenseQueryService(IAppDbContext db, ICurrentUser currentUs
 
     public async Task<AllExpensesPage> ListAllAsync(AllExpensesFilter filter, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Buhalteris, AppRoles.Administratorius);
-        // Aiškūs join – kiekvienas virsta SQL INNER JOIN
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant, AppRoles.Administrator);
+        // Explicit joins: each becomes an SQL INNER JOIN
         var query =
             from e in db.Expenses.AsNoTracking()
             join emp in db.Employees on e.EmployeeId equals emp.Id
@@ -54,7 +54,7 @@ public sealed class ExpenseQueryService(IAppDbContext db, ICurrentUser currentUs
             query = query.Where(x => x.e.ExpenseDate <= to);
         }
 
-        // ThenBy Id – stabili tvarka, kad puslapiai nesikartotų
+        // ThenBy Id gives a stable order, so that pages do not repeat rows
         var ordered = filter.Sort switch
         {
             "date_desc" => query.OrderByDescending(x => x.e.ExpenseDate).ThenByDescending(x => x.e.Id),
@@ -63,10 +63,10 @@ public sealed class ExpenseQueryService(IAppDbContext db, ICurrentUser currentUs
             "amount_asc" => query.OrderBy(x => x.e.Amount).ThenBy(x => x.e.Id),
             "employee" => query.OrderBy(x => x.emp.LastName).ThenBy(x => x.emp.FirstName).ThenBy(x => x.e.Id),
             "employee_desc" => query.OrderByDescending(x => x.emp.LastName).ThenByDescending(x => x.emp.FirstName).ThenBy(x => x.e.Id),
-            _ => throw new BusinessRuleException("Nežinomas rikiavimas.", "sort"),
+            _ => throw new BusinessRuleException("Unknown sort order.", "sort"),
         };
 
-        // Riba, kad (page - 1) * pageSize neperpildytų int
+        // A limit, so that (page - 1) * pageSize does not overflow int
         var page = Math.Clamp(filter.Page, 1, 1_000_000);
         var pageSize = Math.Clamp(filter.PageSize, 1, MaxPageSize);
         var total = await ordered.CountAsync(ct);

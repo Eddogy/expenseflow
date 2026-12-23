@@ -2,15 +2,15 @@
 import { describe, expect, it } from 'vitest';
 import { backgroundHeaders, isIdle } from './activity.ts';
 
-// Varpelio foninis atnaujinimas: kai naudotojas nieko nedaro, užklausa pažymima foninė (serveris sesijos nepratęsia)
+// The background refresh of the bell: when the user is idle, the request is marked as background (the server does not extend the session)
 describe('activity', () => {
-  it('iškart po veiksmo – ne foninė užklausa', () => {
+  it('right after an action it is not a background request', () => {
     window.dispatchEvent(new KeyboardEvent('keydown'));
     expect(isIdle()).toBe(false);
     expect(backgroundHeaders()).toEqual({});
   });
 
-  it('po minutės be veiksmų – foninė', () => {
+  it('after a minute without actions it is a background request', () => {
     window.dispatchEvent(new KeyboardEvent('keydown'));
     expect(isIdle(50_000, Date.now() + 60_000)).toBe(true);
   });

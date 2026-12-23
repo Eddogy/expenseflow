@@ -3,13 +3,13 @@ import { Navigate, useLocation } from 'react-router';
 import { ErrorNotice, Loading } from '../components/Feedback.tsx';
 import { useAuth } from './useAuth.ts';
 
-// Neprisijungusį nukreipia į /login, paskyrą be vaidmens – į /pending. Tai tik patogumas: tikrąją apsaugą daro serveris.
+// Sends a visitor to /login, and an account without a role to /pending. This is only a convenience: the real protection is on the server.
 export function Guard({ children }: { children: ReactNode }) {
   const { user, isLoading, error, retry } = useAuth();
   const location = useLocation();
 
   if (isLoading) return <Loading />;
-  // Serveris nepasiekiamas – rodome priežastį ir leidžiame bandyti iš naujo
+  // The server cannot be reached: show the reason and let the user try again
   if (error) {
     return (
       <div className="state-page">
@@ -17,7 +17,7 @@ export function Guard({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  // Įsimename, kur norėta patekti, kad po prisijungimo grįžtume ten
+  // Remember where the user wanted to go, to return there after signing in
   if (user === null) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   if (user.isPending) return <Navigate to="/pending" replace />;
   return children;

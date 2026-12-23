@@ -1,20 +1,27 @@
-import { describe, expect, it } from 'vitest';
-import { vocative } from './text.ts';
+import { afterEach, describe, expect, it } from 'vitest';
+import { chooseLanguage } from '../i18n/index.ts';
+import { greetingName } from './text.ts';
 
-// Pasisveikinimo kreipinys: vardas šauksmininku („Labas, Pauliau“)
-describe('vocative', () => {
+describe('greetingName', () => {
+  afterEach(() => chooseLanguage('en'));
+
+  it('is the plain first name in English', () => {
+    expect(greetingName('Paulius Jankauskas')).toBe('Paulius');
+  });
+
+  // "Labas, Pauliau": Lithuanian changes the ending of the name
   it.each([
     ['Paulius Jankauskas', 'Pauliau'],
     ['Tomas Kazlauskas', 'Tomai'],
     ['Eglė Petrauskienė', 'Egle'],
     ['Kęstutis Jonaitis', 'Kęstuti'],
     ['Kazys Binkis', 'Kazy'],
-    ['Gabija Žukauskienė', 'Gabija'], // -a nesikeičia
-    ['Ugnė Žukaitė', 'Ugne'],
+    ['Gabija Žukauskienė', 'Gabija'], // -a stays
     ['Ernestas Mikalauskas', 'Ernestai'],
-    ['  Mantas  ', 'Mantai'], // tarpai kraštuose nesvarbūs
+    ['  Mantas  ', 'Mantai'],
     ['', ''],
-  ])('%s → %s', (input, expected) => {
-    expect(vocative(input)).toBe(expected);
+  ])('%s → %s in Lithuanian', (input, expected) => {
+    chooseLanguage('lt');
+    expect(greetingName(input)).toBe(expected);
   });
 });

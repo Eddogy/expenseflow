@@ -14,7 +14,7 @@ using Microsoft.Extensions.Options;
 
 namespace ExpenseFlow.Api.Controllers;
 
-/// <summary>Prisijungimas: svetainei – slapukas (HttpOnly, JavaScript jo nemato), programėlei – JWT žetonai (token, refresh, revoke).</summary>
+/// <summary>Signing in: a cookie for the website (HttpOnly, hidden from JavaScript), JWT tokens for the app (token, refresh, revoke).</summary>
 [Route("api/v1/auth")]
 public sealed class AuthController(
     SignInManager<IdentityUser> signIn,
@@ -27,21 +27,21 @@ public sealed class AuthController(
     IOptions<RegistrationOptions> registration,
     ILogger<AuthController> logger) : ApiControllerBase
 {
-    /// <summary>Prisijungimas: teisingas el. paštas ir slaptažodis → serveris nustato slapuką (galioja 30 min. be veiklos).</summary>
+    /// <summary>Sign in: with the right email and password the server sets a cookie (valid for 30 minutes without activity).</summary>
     [HttpPost("login")]
-    [SkipAntiforgery] // prisijungiant sesijos dar nėra, todėl žetono dar neturime
+    [SkipAntiforgery] // there is no session while signing in, so there is no token yet
     [EnableRateLimiting("login")]
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Login(LoginRequest request)
     {
         var user = await guard.CheckPasswordAsync(request.Email, request.Password);
-        // isPersistent: false – slapukas dingsta uždarius naršyklę
+        // isPersistent: false: the cookie disappears when the browser is closed
         await signIn.SignInAsync(user, isPersistent: false);
         return NoContent();
     }
 
-    /// <summary>Atsijungimas: slapukas pašalinamas.</summary>
+    /// <summary>Sign out: the cookie is removed.</summary>
     [HttpPost("logout")]
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -51,8 +51,8 @@ public sealed class AuthController(
         return NoContent();
     }
 
-    /// <summary>Kas dabar prisijungęs ir kokie jo vaidmenys. Neprisijungus – 401. Kartu išduoda CSRF žetoną (slapukas XSRF-TOKEN):
-    /// jis susietas su prisijungusiu naudotoju, todėl svetainė šį adresą kviečia atidarius ir iškart po prisijungimo.</summary>
+    /// <summary>Who is signed in and with what roles; 401 if nobody. Also issues the CSRF token (cookie XSRF-TOKEN), which belongs
+    /// to the signed-in user, so the website calls this address when it opens and right after signing in.</summary>
     [HttpGet("me")]
     [Authorize]
     public async Task<MeDto> Me(CancellationToken ct)
@@ -60,7 +60,7 @@ public sealed class AuthController(
         var tokenSet = antiforgery.GetAndStoreTokens(HttpContext);
         if (tokenSet.RequestToken is { } requestToken)
         {
-            // HttpOnly = false: svetainė turi jį perskaityti ir įdėti į antraštę; prisijungimo slapukas lieka HttpOnly
+            // HttpOnly = false: the website has to read it and put it into the header; the sign-in cookie stays HttpOnly
             Response.Cookies.Append("XSRF-TOKEN", requestToken, new CookieOptions
             {
                 HttpOnly = false,
@@ -70,7 +70,7 @@ public sealed class AuthController(
             });
         }
 
-        // Vaidmenys galioja tik susietam aktyviam darbuotojui, kitaip – tuščias sąrašas
+        // Roles work only for a linked active employee, otherwise the list is empty
         var employee = await currentUser.GetEmployeeAsync(ct);
         IReadOnlyList<string> roles = employee is { IsActive: true } ? currentUser.Roles : [];
         return new MeDto(
@@ -83,12 +83,12 @@ public sealed class AuthController(
     }
 
     /// <summary>
-    /// Registracija tik darbo el. paštu (R20). Paskyra sukuriama be vaidmens, kol administratorius jos nesusies su
-    /// darbuotoju (P20). Atsakymas vienodas (204) ir naujai, ir jau esamai paskyrai: kitaip pagal atsakymą būtų galima
-    /// sužinoti, kurie el. paštai užregistruoti (paskyrų atspėjimas, A07).
+    /// Registration, only with a work email. The account has no role until the administrator links it with an
+    /// employee. The answer is the same (204) for a new and an existing account: otherwise it would reveal
+    /// which emails are registered.
     /// </summary>
     [HttpPost("register")]
-    [SkipAntiforgery] // registruojantis sesijos dar nėra
+    [SkipAntiforgery] // there is no session while registering
     [EnableRateLimiting("login")]
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -97,24 +97,24 @@ public sealed class AuthController(
     {
         var email = request.Email.Trim().ToLowerInvariant();
         var domain = registration.Value.AllowedEmailDomain;
-        // Regex.Escape, kad taškas domene nereikštų „bet koks simbolis“
+        // Regex.Escape, so that the dot of the domain does not mean "any character"
         if (!Regex.IsMatch(email, $@"^[^@\s]+@{Regex.Escape(domain)}$"))
         {
-            throw new BusinessRuleException($"Registruotis galima tik darbo el. paštu (@{domain}).", "email");
+            throw new BusinessRuleException(new("Only a work email (@{0}) can be used.", domain), "email");
         }
 
         var user = new IdentityUser { UserName = email, Email = email };
         var result = await users.CreateAsync(user, request.Password);
         if (!result.Succeeded)
         {
-            // Silpnas slaptažodis atmetamas vienodai visiems, todėl apie jį galima pasakyti
+            // A weak password is refused in the same way for everyone, so it is safe to say so
             var passwordErrors = result.Errors.Where(e => e.Code.StartsWith("Password", StringComparison.Ordinal)).ToList();
             if (passwordErrors.Count > 0)
             {
                 return RegistrationProblem("password", passwordErrors);
             }
 
-            // Netinkami simboliai el. pašte (pvz., ą, č) irgi nepriklauso nuo to, ar paskyra yra
+            // Characters not allowed in an email (e.g. ą, č) do not depend on the account either
             var emailErrors = result.Errors
                 .Where(e => e.Code is nameof(IdentityErrorDescriber.InvalidUserName) or nameof(IdentityErrorDescriber.InvalidEmail))
                 .ToList();
@@ -123,17 +123,17 @@ public sealed class AuthController(
                 return RegistrationProblem("email", emailErrors);
             }
 
-            // El. paštas jau užregistruotas: atsakome kaip sėkmės atveju, žinutė – tik žurnale (A07)
-            logger.LogWarning("Registracija su jau užregistruotu el. paštu.");
+            // The email is already registered: answer as if it had succeeded, and write it only to the log
+            logger.LogWarning("Registration with an email that already has an account.");
         }
 
         return NoContent();
     }
 
-    /// <summary>Programėlei: prisijungimas gaunant prieigos JWT (15 min.) ir atnaujinimo žetoną (14 d.). Slapuko nenustato.</summary>
+    /// <summary>For the app: signs in and returns an access JWT (15 minutes) and a refresh token (14 days). Sets no cookie.</summary>
     [HttpPost("token")]
     [AllowAnonymous]
-    [SkipAntiforgery] // programėlė naudoja JWT, ne slapuką – CSRF negresia
+    [SkipAntiforgery] // the app uses a JWT and not a cookie, so CSRF is not possible
     [EnableRateLimiting("login")]
     public async Task<TokenResponse> Token(LoginRequest request, CancellationToken ct)
     {
@@ -141,17 +141,17 @@ public sealed class AuthController(
         return await tokens.IssueAsync(user, ct);
     }
 
-    /// <summary>Programėlei: nauja žetonų pora (rotacija). Senasis atnaujinimo žetonas atšaukiamas; jo pakartotinis
-    /// panaudojimas (vagystės požymis) atšaukia visas naudotojo sesijas. Netinkamas žetonas – 401.</summary>
+    /// <summary>For the app: a new pair of tokens (rotation). The old refresh token is revoked, and using it again
+    /// (a sign of theft) revokes all sessions of the user. An invalid token gets a 401.</summary>
     [HttpPost("refresh")]
     [AllowAnonymous]
     [SkipAntiforgery]
     [EnableRateLimiting("refresh")]
     public async Task<TokenResponse> Refresh(RefreshRequest request, CancellationToken ct) =>
         await tokens.RefreshAsync(request.RefreshToken, ct)
-        ?? throw new AuthenticationFailedException("Sesija baigėsi – prisijunkite iš naujo.");
+        ?? throw new AuthenticationFailedException("Your session has ended. Sign in again.");
 
-    /// <summary>Programėlei: atsijungiant atnaujinimo žetonas atšaukiamas. Nežinomas žetonas klaidos negrąžina.</summary>
+    /// <summary>For the app: signing out revokes the refresh token. An unknown token is not an error.</summary>
     [HttpPost("revoke")]
     [AllowAnonymous]
     [SkipAntiforgery]
@@ -192,11 +192,11 @@ public sealed class AuthController(
         return NoContent();
     }
 
-    /// <summary>400 su Identity klaidomis prie vieno formos lauko (React jas rodo prie lauko).</summary>
+    /// <summary>A 400 with Identity errors on one form field (React shows them next to the field).</summary>
     private ActionResult RegistrationProblem(string field, IEnumerable<IdentityError> errors) =>
         ValidationProblem(new ValidationProblemDetails(new Dictionary<string, string[]>
         {
             [field] = errors.Select(e => e.Description).Distinct().ToArray(),
         })
-        { Title = "Registracija nepavyko." });
+        { Title = Texts.Get("The account could not be created.") });
 }

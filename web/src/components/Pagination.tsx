@@ -1,6 +1,7 @@
+import { useTranslation } from 'react-i18next';
 import { pageItems, pageRange, pageSizeOptions } from '../lib/pagination.ts';
 
-// Puslapiavimas: « ‹ 1 … 9 10 11 … 20 › » ir puslapio dydžio pasirinkimas (NF9).
+// Paging: « ‹ 1 … 9 10 11 … 20 › » and the choice of page size.
 interface PaginationProps {
   page: number;
   pageSize: number;
@@ -11,21 +12,22 @@ interface PaginationProps {
 }
 
 export function Pagination({ page, pageSize, total, onPage, onPageSize, defaultPageSize }: PaginationProps) {
+  const { t } = useTranslation();
   const { current, lastPage, first, last } = pageRange(page, pageSize, total);
 
   if (total === 0) return null;
 
   return (
-    <nav className="pagination" aria-label="Puslapiai">
+    <nav className="pagination" aria-label={t('Pages')}>
       <div className="pagination-info">
-        {/* aria-live – pakeitus puslapį skaitytuvas paskelbia „Rodoma 51–72 iš 72“ */}
+        {/* aria-live: after a page change a screen reader announces "Showing 51–72 of 72" */}
         <span className="muted" aria-live="polite">
-          Rodoma {first}–{last} iš {total}
+          {t('{{first}}–{{last}} of {{total}}', { first, last, total })}
         </span>
-        {/* Iki 10 įrašų dydžio pasirinkti nėra ko */}
+        {/* With 10 items or fewer there is nothing to choose */}
         {onPageSize && total > 10 && (
           <label className="pager-size">
-            Rodyti po
+            {t('Rows per page')}
             <select className="input" value={pageSize} onChange={(event) => onPageSize(Number(event.target.value))}>
               {pageSizeOptions(defaultPageSize ?? pageSize).map((size) => (
                 <option key={size} value={size}>
@@ -36,17 +38,17 @@ export function Pagination({ page, pageSize, total, onPage, onPageSize, defaultP
           </label>
         )}
       </div>
-      {/* Rodomi tik mygtukai, kuriais yra kur eiti – išjungtas mygtukas tik klaidintų */}
+      {/* Only buttons that lead somewhere are shown, a disabled one would only confuse */}
       {lastPage > 1 && (
         <div className="pager">
           {current > 1 && (
             <>
-              <button type="button" className="pager-btn" aria-label="Pirmas puslapis" onClick={() => onPage(1)}>
+              <button type="button" className="pager-btn" aria-label={t('First page')} onClick={() => onPage(1)}>
                 «
               </button>
-              <button type="button" className="pager-btn" aria-label="Ankstesnis puslapis" onClick={() => onPage(current - 1)}>
+              <button type="button" className="pager-btn" aria-label={t('Previous page')} onClick={() => onPage(current - 1)}>
                 <span aria-hidden="true">‹</span>
-                <span className="pager-word">Ankstesnis</span>
+                <span className="pager-word">{t('Previous')}</span>
               </button>
             </>
           )}
@@ -60,12 +62,12 @@ export function Pagination({ page, pageSize, total, onPage, onPageSize, defaultP
               ) : (
                 <li key={item}>
                   {item === current ? (
-                    // Einamasis puslapis – ne mygtukas; aria-current skaitytuvui
+                    // The current page is not a button; aria-current is for screen readers
                     <span className="pager-btn is-current" aria-current="page">
                       {item}
                     </span>
                   ) : (
-                    <button type="button" className="pager-btn" aria-label={`Eiti į ${item} puslapį`} onClick={() => onPage(item)}>
+                    <button type="button" className="pager-btn" aria-label={t('Go to page {{item}}', { item })} onClick={() => onPage(item)}>
                       {item}
                     </button>
                   )}
@@ -76,11 +78,11 @@ export function Pagination({ page, pageSize, total, onPage, onPageSize, defaultP
 
           {current < lastPage && (
             <>
-              <button type="button" className="pager-btn" aria-label="Kitas puslapis" onClick={() => onPage(current + 1)}>
-                <span className="pager-word">Kitas</span>
+              <button type="button" className="pager-btn" aria-label={t('Next page')} onClick={() => onPage(current + 1)}>
+                <span className="pager-word">{t('Next')}</span>
                 <span aria-hidden="true">›</span>
               </button>
-              <button type="button" className="pager-btn" aria-label="Paskutinis puslapis" onClick={() => onPage(lastPage)}>
+              <button type="button" className="pager-btn" aria-label={t('Last page')} onClick={() => onPage(lastPage)}>
                 »
               </button>
             </>

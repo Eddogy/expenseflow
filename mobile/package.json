@@ -19,10 +19,12 @@
     "expo-status-bar": "58.0.5",
     "expo-system-ui": "58.0.7",
     "expo-text-extractor": "2.0.0",
+    "i18next": "27.2.16",
     "openapi-fetch": "0.17.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "7.92.0",
+    "react-i18next": "18.0.4",
     "react-native": "0.88.1",
     "react-native-gesture-handler": "3.3.0",
     "react-native-reanimated": "4.7.1",
@@ -51,6 +53,9 @@
   "private": true,
   "jest": {
     "preset": "jest-expo",
-    "testTimeout": 30000
+    "testTimeout": 30000,
+    "setupFilesAfterEnv": [
+      "<rootDir>/src/testing/setup.ts"
+    ]
   }
 }

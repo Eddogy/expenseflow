@@ -1,8 +1,9 @@
-// Ekrano antraštė: tamsi juosta su grįžimo nuoroda, pavadinimu ir veiksmais; tęsiasi ir po būsenos juosta.
+// The screen header: a dark bar with a back link, a title and actions; it continues under the status bar.
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,21 +11,22 @@ import { makeStyles, useTheme } from '@/theme';
 
 interface PageHeaderProps {
   title: string;
-  /** Grįžimo nuorodos tekstas (pvz., „Mano išlaidos“); nėra – grįžimo nuorodos nerodome. */
+  /** The text of the back link (e.g. "My expenses"); without it there is no link. */
   back?: string;
-  /** Trumpas paaiškinimas po pavadinimu. */
+  /** A short explanation under the title. */
   subtitle?: string;
-  /** Veiksmų mygtukai dešinėje (pvz., „Taisyti“, „Ištrinti“). */
+  /** Action buttons on the right (e.g. "Edit", "Delete"). */
   actions?: ReactNode;
 }
 
 export function PageHeader({ title, back, subtitle, actions }: PageHeaderProps) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  /** Atidarius per nuorodą, ankstesnio ekrano gali nebūti – tada grįžtame į pradžią. */
+  /** Opened from a link, there may be no previous screen; then go to the home screen. */
   function goBack() {
     if (router.canGoBack()) router.back();
     else router.replace('/');
@@ -32,10 +34,10 @@ export function PageHeader({ title, back, subtitle, actions }: PageHeaderProps) 
 
   return (
     <View style={[styles.band, { paddingTop: insets.top + 10 }]}>
-      {/* Tamsi juosta – šviesūs būsenos juostos simboliai abiejose temose. */}
+      {/* A dark header needs light status bar icons in both themes. */}
       <StatusBar style="light" />
       {back && (
-        <Pressable onPress={goBack} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Atgal: ${back}`} style={styles.back}>
+        <Pressable onPress={goBack} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Back: {{back}}', { back })} style={styles.back}>
           <Ionicons name="arrow-back" size={18} color={colors.inkText} />
           <Text style={styles.backText}>{back}</Text>
         </Pressable>

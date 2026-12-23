@@ -1,7 +1,8 @@
-// Išlaidos taisymas (R1). Siunčiama rowVersion: jei išlaida jau pakeista, serveris grąžina 409 (R17).
+// Correcting an expense. rowVersion goes with it: if somebody has changed the expense in the meantime, the server answers 409.
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { api, unwrap } from '@/api/client';
@@ -17,11 +18,12 @@ import { todayLt } from '@/lib/format';
 import { makeStyles, useTheme } from '@/theme';
 
 export default function EditExpenseScreen() {
+  const { t } = useTranslation();
   const { colors, common } = useTheme();
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const expenseId = Number(id);
-  // Tas pats raktas kaip peržiūros ekrane, todėl forma atsidaro iškart iš talpyklos.
+  // The same key as on the details screen, so the form opens from the cache at once.
   const expense = useQuery({
     queryKey: ['expenses', 'details', expenseId],
     queryFn: () => unwrap(api.GET('/api/v1/expenses/{id}', { params: { path: { id: expenseId } } })),
@@ -35,7 +37,7 @@ export default function EditExpenseScreen() {
   if (expense.isPending || lookups.isPending) {
     return (
       <View style={common.screen}>
-        <PageHeader title="Išlaidos taisymas" back={`Išlaida #${id}`} />
+        <PageHeader title={t('Edit expense')} back={t('Expense #{{id}}', { id })} />
         <View style={styles.center}>
           <ActivityIndicator color={colors.accent} />
         </View>
@@ -47,12 +49,12 @@ export default function EditExpenseScreen() {
     const notFound = failed instanceof ApiError && failed.status === 404;
     return (
       <View style={common.screen}>
-        <PageHeader title="Išlaidos taisymas" back={`Išlaida #${id}`} />
+        <PageHeader title={t('Edit expense')} back={t('Expense #{{id}}', { id })} />
         <View style={styles.center}>
         <StateMessage
           icon={isNetworkError(failed) ? 'cloud-offline-outline' : 'alert-circle-outline'}
-          title={notFound ? 'Išlaidos nerasta' : isNetworkError(failed) ? 'Nėra ryšio' : 'Nepavyko įkelti'}
-          text={notFound ? 'Ji ištrinta arba nepriklauso jums.' : errorMessage(failed)}
+          title={notFound ? t('Expense not found') : isNetworkError(failed) ? t('No connection') : t('Could not load the expense')}
+          text={notFound ? t('It was deleted or does not belong to you.') : errorMessage(failed)}
           onRetry={notFound ? undefined : () => void Promise.all([expense.refetch(), lookups.refetch()])}
         />
         </View>
@@ -64,27 +66,28 @@ export default function EditExpenseScreen() {
 }
 
 function EditExpense({ expense, lookups }: { expense: ExpenseDetails; lookups: ExpenseFormLookups }) {
+  const { t } = useTranslation();
   const { common, type } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { toast } = useFeedback();
   const [today] = useState(todayLt);
-  const rejected = expense.status === 'Atmesta';
+  const rejected = expense.status === 'Rejected';
 
-  // Teisę nusprendžia serveris: patvirtintos ar apmokėtos išlaidos taisyti negalima.
+  // The server decides who may edit: an approved or paid expense cannot be changed.
   if (!expense.permissions.canEdit) {
     return (
  <View style={common.screen}>
-        <PageHeader title="Išlaidos taisymas" back={`Išlaida #${expense.id}`} />
+        <PageHeader title={t('Edit expense')} back={t('Expense #{{id}}', { id: expense.id })} />
         <View style={styles.center}>
-        <StateMessage icon="lock-closed-outline" title="Taisyti nebegalima" text="Ši išlaida jau patvirtinta arba apmokėta." />
+        <StateMessage icon="lock-closed-outline" title={t('It can no longer be edited')} text={t('This expense is already approved or paid.')} />
         </View>
       </View>
     );
   }
 
-  // R16: neaktyvus pardavėjas ar projektas paliekamas sąraše, jei jis jau pasirinktas šioje išlaidoje.
+  // A vendor or project that is no longer active stays in the list if this expense already uses it.
   const formLookups: ExpenseFormLookups = {
     ...lookups,
     vendors: lookups.vendors.some((v) => v.id === expense.vendorId)
@@ -94,7 +97,7 @@ function EditExpense({ expense, lookups }: { expense: ExpenseDetails; lookups: E
       ? lookups.projects
       : [...lookups.projects, { id: expense.projectId, code: expense.projectCode, name: expense.projectName, startDate: '2000-01-01', endDate: null }],
   };
-  const rejection = rejected ? [...expense.approvals].reverse().find((a) => a.decision === 'Atmesta') : undefined;
+  const rejection = rejected ? [...expense.approvals].reverse().find((a) => a.decision === 'Rejected') : undefined;
 
   async function save(request: ExpenseRequest, photo: ReceiptPhoto | null) {
     await unwrap(
@@ -103,22 +106,22 @@ function EditExpense({ expense, lookups }: { expense: ExpenseDetails; lookups: E
         body: { expense: request, rowVersion: expense.rowVersion },
       }),
     );
-    // Duomenys jau išsaugoti; nepavykus įkelti nuotraukos – tai pasakome, bet taisymo nekartojame.
+    // The data is already saved. If the photo fails to upload, we say so, but do not save the changes again.
     let receiptProblem = '';
     if (photo) {
       try {
         await uploadReceipt(expense.id, photo);
       } catch (e) {
-        receiptProblem = ` Nuotraukos įkelti nepavyko: ${errorMessage(e)}`;
+        receiptProblem = t('Could not upload the photo: {{e}}', { e: errorMessage(e) });
       }
     }
-    // Peržiūra, sąrašas ir suvestinė pasenę (būsena galėjo pasikeisti iš „Atmesta“ į „Pateikta“).
+    // The details, the list and the summary are out of date (the status may have changed from "Rejected" to "Submitted").
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['expenses'], refetchType: 'all' }),
       queryClient.invalidateQueries({ queryKey: ['dashboard'], refetchType: 'all' }),
     ]);
     toast(
-      (rejected ? `Išlaida #${expense.id} pataisyta ir vėl pateikta vadovui.` : 'Pakeitimai išsaugoti.') + receiptProblem,
+      (rejected ? t('Expense #{{id}} is corrected and submitted to your manager again.', { id: expense.id }) : t('Changes saved.')) + (receiptProblem && ` ${receiptProblem}`),
       receiptProblem ? 'danger' : 'success',
     );
     if (router.canGoBack()) router.back();
@@ -128,18 +131,18 @@ function EditExpense({ expense, lookups }: { expense: ExpenseDetails; lookups: E
   return (
     <>
       <ExpenseForm
-        title={`Išlaidos #${expense.id} taisymas`}
-        back={`Išlaida #${expense.id}`}
+        title={t('Edit expense #{{id}}', { id: expense.id })}
+        back={t('Expense #{{id}}', { id: expense.id })}
         lookups={formLookups}
         defaultValues={expenseFormFromDetails(expense)}
         today={today}
         originalDate={expense.expenseDate}
         existingReceipts={expense.receipts.length}
-        submitTitle={rejected ? 'Išsaugoti ir pateikti iš naujo' : 'Išsaugoti'}
+        submitTitle={rejected ? t('Save and submit again') : t('Save')}
         onSubmit={save}
-        subtitle={rejected ? (rejection?.comment ? `Vadovas atmetė: „${rejection.comment}“` : 'Vadovas atmetė be komentaro.') : undefined}
+        subtitle={rejected ? (rejection?.comment ? t('Your manager rejected it: "{{comment}}"', { comment: rejection.comment }) : t('Your manager rejected it without a comment.')) : undefined}
         header={
-          rejected && <Text style={type.meta}>Išsaugojus išlaida vėl bus „Pateikta“ ir grįš vadovui; atmetimas liks eigoje.</Text>
+          rejected && <Text style={type.meta}>{t('After saving, the expense goes back to your manager. The earlier rejection stays in the history.')}</Text>
         }
       />
     </>

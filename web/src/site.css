@@ -1286,19 +1286,19 @@ a:hover {
    Kelio juosta: Pateikta → Patvirtinta → Apmokėta (arba Atmesta). Būseną rodo ne vien
    spalva – skiriasi ir taško forma, visada yra žodis. Spalva perduodama kintamuoju --c.
    ============================================================================ */
-.status-pateikta {
+.status-submitted {
   --c: var(--st-pending);
 }
 
-.status-patvirtinta {
+.status-approved {
   --c: var(--st-approved);
 }
 
-.status-atmesta {
+.status-rejected {
   --c: var(--st-rejected);
 }
 
-.status-apmoketa {
+.status-paid {
   --c: var(--st-paid);
 }
 
@@ -2954,6 +2954,29 @@ table.data th.indent {
   margin-top: 0;
 }
 
+/* What the website leaves in the browser: name, purpose, how long. A list, not a table: on a phone it needs no sideways scrolling */
+.prose .cookie-list {
+  padding: 0;
+  list-style: none;
+}
+
+.cookie-list li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.cookie-list code {
+  color: var(--text);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.cookie-list small {
+  color: var(--muted);
+}
+
 /* ============================================================================
    LENTELĖ → KORTELĖS TELEFONE (.table-stack)
    Kiekviena eilutė tampa kortele, stulpelio pavadinimas – iš data-label.
@@ -4029,15 +4052,15 @@ input[type='radio']:disabled {
   height: 12px;
 }
 
-.seg-pateikta {
+.seg-submitted {
   fill: var(--flow-1);
 }
 
-.seg-patvirtinta {
+.seg-approved {
   fill: var(--flow-2);
 }
 
-.seg-apmoketa {
+.seg-paid {
   fill: var(--flow-3);
 }
 
@@ -4087,12 +4110,12 @@ input[type='radio']:disabled {
   transition: opacity 0.2s;
 }
 
-.money-flow:has(.leg-pateikta:hover) .seg:not(.seg-pateikta),
-.money-flow:has(.leg-patvirtinta:hover) .seg:not(.seg-patvirtinta),
-.money-flow:has(.leg-apmoketa:hover) .seg:not(.seg-apmoketa),
-.money-flow:has(.leg-pateikta:hover) .money-legs .money-leg:not(.leg-pateikta),
-.money-flow:has(.leg-patvirtinta:hover) .money-legs .money-leg:not(.leg-patvirtinta),
-.money-flow:has(.leg-apmoketa:hover) .money-legs .money-leg:not(.leg-apmoketa) {
+.money-flow:has(.leg-submitted:hover) .seg:not(.seg-submitted),
+.money-flow:has(.leg-approved:hover) .seg:not(.seg-approved),
+.money-flow:has(.leg-paid:hover) .seg:not(.seg-paid),
+.money-flow:has(.leg-submitted:hover) .money-legs .money-leg:not(.leg-submitted),
+.money-flow:has(.leg-approved:hover) .money-legs .money-leg:not(.leg-approved),
+.money-flow:has(.leg-paid:hover) .money-legs .money-leg:not(.leg-paid) {
   opacity: 0.35;
 }
 
@@ -4237,11 +4260,11 @@ input[type='radio']:disabled {
   animation: seg-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.home.is-first .seg-patvirtinta {
+.home.is-first .seg-approved {
   animation-delay: 0.15s;
 }
 
-.home.is-first .seg-apmoketa {
+.home.is-first .seg-paid {
   animation-delay: 0.3s;
 }
 
@@ -5098,6 +5121,56 @@ select.input:has(> option[value='']:checked) {
 
 .account-logout:hover .icon {
   color: #fff;
+}
+
+/* Language row in the user menu: looks like the other rows, but the choice itself is on the right */
+.account-language {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.65rem;
+  color: var(--nav-text);
+  font-size: 0.9rem;
+}
+
+.account-language .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--nav-muted);
+}
+
+.account-language .language-switch {
+  margin-left: auto;
+}
+
+/* LT | EN: both are always visible and the current one is outlined. currentColor suits light and dark places alike */
+.language-switch {
+  display: inline-flex;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 8px;
+}
+
+.language-switch button {
+  min-width: 36px;
+  min-height: 30px;
+  padding: 0 0.5rem;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.language-switch button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.language-switch button[aria-pressed='true'] {
+  background: color-mix(in srgb, currentColor 8%, transparent); /* more would make the letters too pale to read */
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 
 /* Langelis išnyra iš po mygtuko. @starting-style – pradinė būsena po hidden;

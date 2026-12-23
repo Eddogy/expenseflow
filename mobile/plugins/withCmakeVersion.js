@@ -1,6 +1,6 @@
-// Nustato CMake 3.31.6 programėlei ir visoms bibliotekoms. Numatytojo CMake 3.22.1 ninja Windows'e nepalaiko
-// ilgesnių nei 260 simbolių kelių, todėl gesture-handler ir reanimated surinkimas nutrūksta.
-// Įskiepis reikalingas, nes android/ aplankas sugeneruojamas iš naujo (expo prebuild).
+// Sets CMake 3.31.6 for the app and all its libraries. The ninja of the default CMake 3.22.1 does not support
+// paths longer than 260 characters on Windows, so the build of gesture-handler and reanimated breaks.
+// It has to be a plugin, because the android/ folder is generated again each time (expo prebuild).
 const { withAppBuildGradle, withProjectBuildGradle } = require('expo/config-plugins');
 
 const VERSION = '3.31.6';

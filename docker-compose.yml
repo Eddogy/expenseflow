@@ -1,18 +1,18 @@
-# Konteineriai: web (nginx + React), api (.NET), db (SQL Server 2025). Paslaptys – iš .env (žr. .env.example).
-# Dėmesio: „docker compose down -v“ ištrina DB ir čekius.
+# Containers: web (nginx + React), api (.NET), db (SQL Server 2025). The secrets come from .env (see .env.example).
+# Careful: removing the containers together with their volumes deletes the database and the receipts.
 services:
   db:
-    # Žymė 2025-latest keičiasi, maiša (sha256) – ne: visada tas pats patikrintas atvaizdas. Atnaujinama sąmoningai.
+    # The tag 2025-latest changes, the hash (sha256) does not: always the same checked image. Updated deliberately.
     image: mcr.microsoft.com/mssql/server:2025-latest@sha256:742481d1b1186cccc81220a1eaacef244ca8d0f7d19c8e5c70df8ae541ffbab2
-    # SQL Server leidžiamas tik amd64; Mac su Apple Silicon jį paleidžia per emuliaciją.
+    # SQL Server exists only for amd64; a Mac with Apple Silicon runs it through emulation.
     platform: linux/amd64
     restart: unless-stopped
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: "Developer"
       MSSQL_SA_PASSWORD: ${SA_PASSWORD:?Nurodykite SA_PASSWORD faile .env}
-      MSSQL_MEMORY_LIMIT_MB: "2048" # SQL Server be ribos suvalgytų visą WSL2 atmintį
-    ports: ["127.0.0.1:1433:1433"] # tik vietiniam SSMS: 127.0.0.1 iš tinklo nepasiekiamas
+      MSSQL_MEMORY_LIMIT_MB: "2048" # without a limit SQL Server would eat all the memory of WSL2
+    ports: ["127.0.0.1:1433:1433"] # only for a local SSMS: 127.0.0.1 cannot be reached from the network
     volumes: ["sqldata:/var/opt/mssql"]
     healthcheck:
       test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
@@ -35,21 +35,21 @@ services:
       OpenApi__Enabled: "true"
       Storage__ReceiptsPath: "/app/data/receipts"
       DataProtection__KeysPath: "/app/data/keys"
-      Proxy__ForwardedHeaders: "true" # API pasiekiamas tik per nginx: lankytojo IP – iš X-Forwarded-For
+      Proxy__ForwardedHeaders: "true" # the API can be reached only through nginx: the visitor's IP comes from X-Forwarded-For
     volumes:
       - receipts:/app/data/receipts
       - dpkeys:/app/data/keys
-    # Be healthcheck: aspnet atvaizde nėra curl / wget. API ir DB sveikatą tikrina web.
+    # No healthcheck: the aspnet image has no curl / wget. web checks the health of the API and the database.
 
   web:
     build: { context: ., dockerfile: web/Dockerfile }
     restart: unless-stopped
     depends_on:
-      # nginx „api“ adresą nuskaito tik paleidžiamas: perkūrus api, web perkraunamas (kitaip – 502).
+      # nginx reads the address of "api" only at start: when api is rebuilt, web restarts (otherwise a 502).
       api: { condition: service_started, restart: true }
-    ports: ["127.0.0.1:8080:8080"] # vienintelis įėjimas: svetainė ir /api
+    ports: ["127.0.0.1:8080:8080"] # the only entrance: the website and /api
     healthcheck:
-      # Tikrina visą grandinę: nginx → api → db.
+      # Checks the whole chain: nginx → api → db.
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/health"]
       interval: 30s
       timeout: 5s

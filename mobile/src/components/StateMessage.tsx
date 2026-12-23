@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { makeStyles, useTheme } from '@/theme';
@@ -9,12 +10,13 @@ interface StateMessageProps {
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
   text: string;
-  /** Jei nurodyta – rodomas mygtukas „Bandyti dar kartą“. */
+  /** If given, a "Try again" button is shown. */
   onRetry?: () => void;
 }
 
-/** Tuščios ar nepavykusios būsenos vaizdas: ikona, antraštė ir paaiškinimas. */
+/** What an empty or failed state looks like: icon, title and explanation. */
 export function StateMessage({ icon, title, text, onRetry }: StateMessageProps) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useStyles();
   return (
@@ -24,7 +26,7 @@ export function StateMessage({ icon, title, text, onRetry }: StateMessageProps) 
       </View>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.text}>{text}</Text>
-      {onRetry && <Button title="Bandyti dar kartą" variant="ghost" onPress={onRetry} />}
+      {onRetry && <Button title={t('Try again')} variant="ghost" onPress={onRetry} />}
     </View>
   );
 }

@@ -8,14 +8,15 @@ using ExpenseFlow.Application.Contracts;
 using ExpenseFlow.Application.Enums;
 using ExpenseFlow.Infrastructure.Persistence;
 using ExpenseFlow.Tests.Support;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ExpenseFlow.Tests.Integration;
 
-// Testinės paskyros: Paulius ir Greta – darbuotojai, Eglė – jų vadovė, Gabija – buhalterė, Darius – užrakinimo testui.
+// Demo accounts: Paulius and Greta are employees, Eglė is their manager, Gabija is the accountant, Darius is for the lockout test.
 
-/// <summary>Prisijungimas, vaidmenys ir apsauga nuo CSRF (401, 403, užrakinimas, antiforgery).</summary>
+/// <summary>Signing in, roles and CSRF protection (401, 403, lockout, antiforgery).</summary>
 [Collection(ApiCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class AuthApiTests(ApiFactory factory)
@@ -29,7 +30,7 @@ public sealed class AuthApiTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Health_IsAnonymousAndHealthy() // Docker ir stebėsena tikrina sveikatą be prisijungimo
+    public async Task Health_IsAnonymousAndHealthy() // Docker and monitoring check the health without signing in
     {
         var response = await factory.CreateBrowserClient().GetAsync("/api/v1/health");
 
@@ -37,7 +38,7 @@ public sealed class AuthApiTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task HomePage_IsAnonymousHtmlInLithuanian() // serverio adresas naršyklėje – paaiškinimas, ne sausas 401
+    public async Task HomePage_IsAnonymousHtmlInLithuanian() // the address of the server in a browser shows an explanation and not a bare 401
     {
         var response = await factory.CreateBrowserClient().GetAsync("/");
         var html = await response.Content.ReadAsStringAsync();
@@ -45,17 +46,34 @@ public sealed class AuthApiTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
         Assert.Contains("ExpenseFlow API", html);
-        Assert.Contains("Serveris veikia", html);
+        Assert.Contains("The server is running", html);
     }
 
     [Fact]
-    public async Task Login_WrongPassword_Returns401WithLithuanianMessage()
+    public async Task Login_WrongPassword_Returns401WithClearMessage()
     {
         var response = await factory.CreateBrowserClient().PostAsJsonAsync("/api/v1/auth/login",
             new LoginRequest("paulius.jankauskas@logitera.lt", "Neteisingas1!"));
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-        Assert.Contains("Neteisingas el. paštas arba slaptažodis", await response.Content.ReadAsStringAsync());
+        Assert.Contains("Wrong email or password", await response.Content.ReadAsStringAsync());
+    }
+
+    // One request, two languages: an error of our own rule and an error of a form field
+    [Theory]
+    [InlineData("lt", "Neteisingas el. paštas arba slaptažodis.", "Įveskite el. paštą.")]
+    [InlineData("en-GB,en;q=0.9", "Wrong email or password.", "Enter an email address.")]
+    [InlineData("de", "Wrong email or password.", "Enter an email address.")] // other languages get English
+    public async Task Errors_FollowTheLanguageOfTheRequest(string language, string ruleMessage, string fieldMessage)
+    {
+        var client = factory.CreateBrowserClient();
+        client.DefaultRequestHeaders.Add("Accept-Language", language);
+
+        var rule = await client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest("nobody@logitera.lt", "WrongPassword1!"));
+        var field = await client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest("", "WrongPassword1!"));
+
+        Assert.Equal(ruleMessage, (await rule.Content.ReadFromJsonAsync<ProblemDetails>())!.Detail);
+        Assert.Contains(fieldMessage, (await field.Content.ReadFromJsonAsync<ValidationProblemDetails>())!.Errors["email"]);
     }
 
     [Fact]
@@ -71,9 +89,23 @@ public sealed class AuthApiTests(ApiFactory factory)
         var correct = await client.PostAsJsonAsync("/api/v1/auth/login",
             new LoginRequest("darius.stonkus@logitera.lt", ApiFactory.DemoPassword));
 
-        // Užrakinta paskyra gauna tą pačią žinutę, kad pagal atsakymą nebūtų galima sužinoti, ar paskyra yra
+        // A locked account gets the same message, so that the answer does not reveal whether the account exists
         Assert.Equal(HttpStatusCode.Unauthorized, correct.StatusCode);
-        Assert.Contains("Neteisingas el. paštas arba slaptažodis", await correct.Content.ReadAsStringAsync());
+        Assert.Contains("Wrong email or password", await correct.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Cookies_AreAllExplainedInThePrivacyNotice() // the law asks to tell people about every cookie
+    {
+        var client = factory.CreateBrowserClient();
+        var login = await client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest("paulius.jankauskas@logitera.lt", ApiFactory.DemoPassword));
+        var me = await client.GetAsync("/api/v1/auth/me");
+        var notice = await File.ReadAllTextAsync(ApiContractTests.InRepository("web", "src", "pages", "PrivacyPage.tsx"));
+
+        var names = login.Headers.GetValues("Set-Cookie").Concat(me.Headers.GetValues("Set-Cookie")).Select(c => c.Split('=')[0]).Distinct().ToList();
+
+        Assert.Equal(3, names.Count);
+        Assert.All(names, name => Assert.Contains(name, notice));
     }
 
     [Fact]
@@ -84,12 +116,12 @@ public sealed class AuthApiTests(ApiFactory factory)
         var me = await client.GetFromJsonAsync<MeDto>("/api/v1/auth/me", Json.Options);
 
         Assert.NotNull(me);
-        Assert.Contains("Vadovas", me.Roles);
+        Assert.Contains(AppRoles.Manager, me.Roles);
         Assert.False(me.IsPending);
     }
 
     [Fact]
-    public async Task Post_WithCookieButWithoutXsrfHeader_Returns400() // A01/CSRF: slapukas pats savaime neleidžia keisti duomenų
+    public async Task Post_WithCookieButWithoutXsrfHeader_Returns400() // CSRF: the cookie alone is not enough to change data
     {
         var client = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
         client.DefaultRequestHeaders.Remove("X-XSRF-TOKEN");
@@ -110,7 +142,7 @@ public sealed class AuthApiTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Payments_AsEmployee_Returns403() // R10: darbuotojas apmokėjimų eilės nemato
+    public async Task Payments_AsEmployee_Returns403() // an employee does not see the payment queue
     {
         var client = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
 
@@ -120,7 +152,7 @@ public sealed class AuthApiTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task MonthlyReport_AsManager_Returns403() // mėnesio ataskaita – tik buhalteriui ir administratoriui
+    public async Task MonthlyReport_AsManager_Returns403() // the monthly report is only for the accountant and the administrator
     {
         var client = await factory.LoginBrowserAsync("egle.petrauskiene@logitera.lt");
 
@@ -165,7 +197,7 @@ public sealed class AuthApiTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task OwnExpenses_AsAdmin_Allowed() // administratorius irgi darbuotojas: teikia savo išlaidas
+    public async Task OwnExpenses_AsAdmin_Allowed() // the administrator is an employee too and submits expenses
     {
         var client = await factory.LoginBrowserAsync("lukas.butkus@logitera.lt");
 
@@ -177,16 +209,16 @@ public sealed class AuthApiTests(ApiFactory factory)
     }
 }
 
-/// <summary>Išlaidos: svetimų įrašų slėpimas (R10), dublikatai (R5), lygiagretumas (R17).</summary>
+/// <summary>Expenses: hiding other people's records, duplicates, concurrency.</summary>
 [Collection(ApiCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class ExpenseApiTests(ApiFactory factory)
 {
-    // Tikras JPEG pradžios parašas: serveris failo tipą tikrina pagal turinį, ne pagal plėtinį (R9)
+    // A real JPEG signature: the server checks the type by the content and not by the extension
     private static readonly byte[] Jpeg = TestPhoto.Jpeg();
 
     [Fact]
-    public async Task OtherEmployeesExpense_Returns404() // R10: svetimų įrašų egzistavimas neatskleidžiamas
+    public async Task OtherEmployeesExpense_Returns404() // it is not revealed that somebody else's record exists
     {
         var worker = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
         var mine = await worker.GetFromJsonAsync<ExpensePage>("/api/v1/expenses?pageSize=100", Json.Options);
@@ -203,7 +235,7 @@ public sealed class ExpenseApiTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task CreateExpense_Valid_Returns201_AndDuplicate409() // R5b: sutampa darbuotojas, pardavėjas, data ir suma
+    public async Task CreateExpense_Valid_Returns201_AndDuplicate409() // the same employee, vendor, date and amount
     {
         var client = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
         var request = await ValidRequestAsync(client, 23.45m, "TEST-0001");
@@ -211,13 +243,13 @@ public sealed class ExpenseApiTests(ApiFactory factory)
         var created = await client.PostAsJsonAsync("/api/v1/expenses", request, Json.Options);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
 
-        // Kitas čekio Nr., bet tie patys kiti laukai – tai jau dublikatas
+        // Another receipt no., but the other fields are the same: already a duplicate
         var duplicate = await client.PostAsJsonAsync("/api/v1/expenses", request with { ReceiptNumber = "TEST-0002" }, Json.Options);
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
     }
 
     [Fact]
-    public async Task ReceiptFile_OfColleague_Returns404_ButAuthorGetsIt() // R10: svetimo čekio failo atsisiųsti negalima
+    public async Task ReceiptFile_OfColleague_Returns404_ButAuthorGetsIt() // somebody else's document cannot be downloaded
     {
         var author = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
         var created = await author.PostAsJsonAsync("/api/v1/expenses", await ValidRequestAsync(author, 31.20m, "TEST-0100"), Json.Options);
@@ -240,14 +272,14 @@ public sealed class ExpenseApiTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Approve_WithStaleRowVersion_Returns409() // R17: kas nors kitas išlaidą pakeitė, kol vadovas ją žiūrėjo
+    public async Task Approve_WithStaleRowVersion_Returns409() // somebody has changed the expense while the manager was looking at it
     {
         var manager = await factory.LoginBrowserAsync("egle.petrauskiene@logitera.lt");
         var item = await NextApprovableAsync(manager);
         var details = await manager.GetFromJsonAsync<ExpenseDetailsDto>($"/api/v1/expenses/{item.Id}", Json.Options);
         Assert.NotNull(details);
 
-        // Sena versija atmetama, išlaida lieka nepatvirtinta
+        // The old version is refused and the expense stays unapproved
         var stale = await manager.PostAsJsonAsync($"/api/v1/approvals/{item.Id}/approve",
             new ApproveRequest(null, [0, 0, 0, 0, 0, 0, 0, 1]), Json.Options);
         Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
@@ -258,28 +290,28 @@ public sealed class ExpenseApiTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Approve_TwoManagersAtTheSameTime_OnlyOneSucceeds() // R17: lygiagretus tvirtinimas – tikras SQL Server RowVersion
+    public async Task Approve_TwoManagersAtTheSameTime_OnlyOneSucceeds() // parallel approval, with the real RowVersion of SQL Server
     {
         var first = await factory.LoginBrowserAsync("egle.petrauskiene@logitera.lt");
         var second = await factory.LoginBrowserAsync("egle.petrauskiene@logitera.lt");
         var item = await NextApprovableAsync(first);
         var details = await first.GetFromJsonAsync<ExpenseDetailsDto>($"/api/v1/expenses/{item.Id}", Json.Options);
         Assert.NotNull(details);
-        var request = new ApproveRequest(null, details.RowVersion); // abu mato tą pačią versiją
+        var request = new ApproveRequest(null, details.RowVersion); // both see the same version
 
         var responses = await Task.WhenAll(
             first.PostAsJsonAsync($"/api/v1/approvals/{item.Id}/approve", request, Json.Options),
             second.PostAsJsonAsync($"/api/v1/approvals/{item.Id}/approve", request, Json.Options));
 
-        // Vienas pavyksta, kitas gauna 4xx (versija pasikeitė arba jau patvirtinta) – bet niekada ne 500
+        // One succeeds, the other gets a 4xx (the version has changed or it is already approved), but never a 500
         Assert.Single(responses, r => r.StatusCode == HttpStatusCode.NoContent);
         Assert.Single(responses, r => (int)r.StatusCode is >= 400 and < 500);
         var after = await first.GetFromJsonAsync<ExpenseDetailsDto>($"/api/v1/expenses/{item.Id}", Json.Options);
-        Assert.Equal(ExpenseStatus.Patvirtinta, after!.Status);
-        Assert.Single(after.Approvals); // sprendimas įrašytas tik vieną kartą
+        Assert.Equal(ExpenseStatus.Approved, after!.Status);
+        Assert.Single(after.Approvals); // the decision is saved only once
     }
 
-    /// <summary>Pirma vadovo eilės išlaida su dokumentu (be dokumento tvirtinti negalima – R3).</summary>
+    /// <summary>The first expense with a document in the manager's queue (without a document it cannot be approved).</summary>
     private static async Task<ApprovalQueueItem> NextApprovableAsync(HttpClient manager)
     {
         var queue = await manager.GetFromJsonAsync<List<ApprovalQueueItem>>("/api/v1/approvals", Json.Options);
@@ -287,19 +319,19 @@ public sealed class ExpenseApiTests(ApiFactory factory)
         return queue.First(q => q.ReceiptCount > 0);
     }
 
-    /// <summary>Tinkama nauja išlaida: tikras pardavėjas ir šiuo metu galiojantis projektas iš formos duomenų.</summary>
+    /// <summary>A valid new expense: a real vendor and a project that is running now, from the data of the form.</summary>
     private static async Task<ExpenseRequest> ValidRequestAsync(HttpClient client, decimal amount, string receiptNumber)
     {
         var form = await client.GetFromJsonAsync<ExpenseFormLookups>("/api/v1/lookups/expense-form", Json.Options);
         Assert.NotNull(form);
-        var today = LtTime.Today(TimeProvider.System); // kaip serveris – Lietuvos laiku
+        var today = LtTime.Today(TimeProvider.System); // Lithuanian time, like the server
         var project = form.Projects.First(p => p.StartDate <= today && (p.EndDate is null || p.EndDate >= today));
         return new ExpenseRequest(form.Vendors[0].Id, project.Id, today, amount, 21, null,
-            ExpenseCategory.Maitinimas, DocumentType.KasosKvitas, "Pietūs su klientu", null, receiptNumber);
+            ExpenseCategory.Meals, DocumentType.CashReceipt, "Pietūs su klientu", null, receiptNumber);
     }
 }
 
-/// <summary>Tokie pat JSON nustatymai kaip API (išvardijimai tekstu), kad testo klientas suprastų atsakymus.</summary>
+/// <summary>The same JSON settings as the API (enums as text), so that the test client understands the answers.</summary>
 internal static class Json
 {
     public static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
@@ -308,7 +340,7 @@ internal static class Json
     };
 }
 
-/// <summary>Apmokėjimas per imituotą banką: numerį suteikia bankas, pasenusi versija praleidžiama (R17).</summary>
+/// <summary>Paying through the simulated bank: the bank gives the number, an outdated version is skipped.</summary>
 [Collection(ApiCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class BankPaymentApiTests(ApiFactory factory)
@@ -319,7 +351,7 @@ public sealed class BankPaymentApiTests(ApiFactory factory)
         var accountant = await factory.LoginBrowserAsync("gabija.zukauskiene@logitera.lt");
         var queue = await accountant.GetFromJsonAsync<List<PaymentItem>>("/api/v1/payments", Json.Options);
         Assert.NotNull(queue);
-        // Dvi paskutinės (naujausios) – kad nesusidurtų su kitais testais, kurie ima pirmas
+        // The last two (the newest), so that they do not meet other tests that take the first ones
         var payable = queue.Where(p => p.CanPay).TakeLast(2).ToList();
         Assert.Equal(2, payable.Count);
         var (good, stale) = (payable[0], payable[1]);
@@ -327,7 +359,7 @@ public sealed class BankPaymentApiTests(ApiFactory factory)
         var response = await accountant.PostAsJsonAsync("/api/v1/payments/batch", new BatchPaymentRequest(
         [
             new BatchPaymentItem(good.Id, good.RowVersion),
-            new BatchPaymentItem(stale.Id, [0, 0, 0, 0, 0, 0, 0, 1]), // sena versija – kažkas ją ką tik pakeitė
+            new BatchPaymentItem(stale.Id, [0, 0, 0, 0, 0, 0, 0, 1]), // an old version: somebody has just changed it
         ]), Json.Options);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -335,14 +367,14 @@ public sealed class BankPaymentApiTests(ApiFactory factory)
         Assert.NotNull(result);
         Assert.Equal(1, result.PaidCount);
         var paid = Assert.Single(result.Lines, l => l.Paid);
-        Assert.StartsWith("BNK-", paid.PaymentReference); // numerį suteikė bankas, ne žmogus
+        Assert.StartsWith("BNK-", paid.PaymentReference); // the bank gave the number, not a person
         Assert.False(Assert.Single(result.Lines, l => !l.Paid).Paid);
 
         var details = await accountant.GetFromJsonAsync<ExpenseDetailsDto>($"/api/v1/expenses/{good.Id}", Json.Options);
-        Assert.Equal(ExpenseStatus.Apmoketa, details!.Status);
+        Assert.Equal(ExpenseStatus.Paid, details!.Status);
         Assert.Equal(paid.PaymentReference, details.PaymentReference);
         var untouched = await accountant.GetFromJsonAsync<ExpenseDetailsDto>($"/api/v1/expenses/{stale.Id}", Json.Options);
-        Assert.Equal(ExpenseStatus.Patvirtinta, untouched!.Status); // pasenusi versija neapmokėta
+        Assert.Equal(ExpenseStatus.Approved, untouched!.Status); // the outdated version is not paid
     }
 
     [Fact]
@@ -365,7 +397,7 @@ public sealed class BankPaymentApiTests(ApiFactory factory)
         Assert.Equal(BankTransferStatus.Accepted, transfer.Status);
         var expense = await db.Expenses.SingleAsync(e => e.Id == item.Id, TestContext.Current.CancellationToken);
         Assert.Equal(transfer.Reference, expense.PaymentReference);
-        Assert.Equal(ExpenseStatus.Apmoketa, expense.Status);
+        Assert.Equal(ExpenseStatus.Paid, expense.Status);
     }
 
     [Fact]

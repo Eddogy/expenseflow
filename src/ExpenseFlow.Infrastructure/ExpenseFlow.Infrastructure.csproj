@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Techninės detalės: duomenų bazė (EF Core), vėliau failų saugykla, PDF, CSV. Įgyvendina Application sąsajas.
-       Application apie šį projektą nieko nežino: priklausomybė eina tik viena kryptimi. -->
+  <!-- Technical details: the database (EF Core), files, PDF, CSV. Implements the interfaces of Application.
+       Application knows nothing about this project: the dependency goes only one way. -->
   <ItemGroup>
     <ProjectReference Include="..\ExpenseFlow.Application\ExpenseFlow.Application.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Testinių duomenų failas įdedamas į programą kaip resursas, todėl nereikia ieškoti jo diske -->
+    <!-- The file with the sample data is built into the program as a resource, so nobody has to look for it on the disk -->
     <EmbeddedResource Include="..\..\db\seed_data.json" LogicalName="ExpenseFlow.Seed.seed_data.json" />
     <!-- Fonts and textures for demo receipts -->
     <EmbeddedResource Include="Seed\Documents\Assets\*.*" Exclude="**\LICENSES.txt" LogicalName="ExpenseFlow.Seed.Documents.%(Filename)%(Extension)" />

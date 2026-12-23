@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Net;
 using System.Reflection;
+using ExpenseFlow.Application.Common;
 
 namespace ExpenseFlow.Api.Common;
 
-/// <summary>Serverio pradžios puslapis (GET /) vietoj sauso 401; duomenų jame nėra, todėl jis atviras.</summary>
+/// <summary>Home page of the server (GET /) instead of a bare 401. It shows no data, so it is open to everyone.</summary>
 public static class ApiHomePage
 {
     public static void MapApiHomePage(this WebApplication app)
@@ -16,7 +18,7 @@ public static class ApiHomePage
             .ExcludeFromDescription();
     }
 
-    /// <summary>Versija iš &lt;Version&gt;; git žymė po „+“ nukerpama.</summary>
+    /// <summary>The version from &lt;Version&gt;, without the git mark after "+".</summary>
     private static string Version()
     {
         var informational = typeof(ApiHomePage).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "";
@@ -25,29 +27,21 @@ public static class ApiHomePage
 
     private static string Html(string version, bool docsEnabled, DateTimeOffset now)
     {
-        // Dabartinis laikas rodo, kad serveris gyvas
+        // The current time shows that the server is alive, not a saved copy of the page
         var vilnius = TimeZoneInfo.FindSystemTimeZoneById("Europe/Vilnius");
         var local = TimeZoneInfo.ConvertTime(now, vilnius).ToString("yyyy-MM-dd HH:mm:ss");
 
-        // Viešame serveryje dokumentacijos adresų neatskleidžiame
+        // A public server does not give away the addresses of its documentation
         var docs = docsEnabled
-            ? """
-              <h2>Dokumentacija</h2>
-              <ul class="links">
-                <li><a href="/scalar">Scalar</a><span>Visi API veiksmai su pavyzdžiais; galima išbandyti tiesiai naršyklėje.</span></li>
-                <li><a href="/swagger">Swagger UI</a><span>Tas pats aprašas klasikiniu Swagger vaizdu.</span></li>
-                <li><a href="/openapi/v1.json">openapi/v1.json</a><span>Mašinai skaitomas aprašas (OpenAPI 3); iš jo generuojami svetainės ir programėlės tipai.</span></li>
-              </ul>
-              """
-            : """
-              <h2>Dokumentacija</h2>
-              <p class="muted">Viešame serveryje API aprašas išjungtas – adresų sąrašas neatskleidžiamas.</p>
-              """;
+            ? Link("/scalar", "Scalar", Texts.Get("Every request with examples. You can try them in the browser."))
+              + Link("/swagger", "Swagger UI", Texts.Get("The same requests in the classic view."))
+              + Link("/openapi/v1.json", "openapi/v1.json", Texts.Get("The description for programs. The types of the website and the app are made from it."))
+            : string.Empty;
 
-        // Stiliai puslapyje, nes svetainės site.css serveriui nepasiekiamas; spalvos – kaip svetainės
+        // Styles are in the page because the server has no access to the website's site.css; the colours are the same
         return $$"""
             <!doctype html>
-            <html lang="lt">
+            <html lang="{{CultureInfo.CurrentUICulture.TwoLetterISOLanguageName}}">
             <head>
               <meta charset="utf-8">
               <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -62,19 +56,21 @@ public static class ApiHomePage
                 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
                 .brand b { color: #3ddc97; }
                 h1 { margin: 26px 0 6px; font-size: 32px; letter-spacing: -0.5px; }
-                .lead { margin: 0; color: #c9dad1; }
                 .status { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; color: #c9dad1; font-size: 14px; }
-                .dot { width: 10px; height: 10px; border-radius: 50%; background: #3ddc97; box-shadow: 0 0 0 4px rgb(61 220 151 / 20%); }
-                main { padding: 8px 24px 40px; }
-                h2 { font-size: 18px; margin: 28px 0 10px; }
-                .links { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+                .dot { position: relative; width: 10px; height: 10px; margin: 0 4px; border-radius: 50%; background: #3ddc97; }
+                .dot::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: rgb(61 220 151 / 28%); }
+                /* A slow breath of the dot: only opacity and scale change, so the browser does not redraw the page */
+                @media (prefers-reduced-motion: no-preference) {
+                  .dot { animation: breathe 2.8s ease-in-out infinite; }
+                  .dot::after { animation: halo 2.8s ease-in-out infinite; }
+                }
+                @keyframes breathe { 50% { opacity: .55; } }
+                @keyframes halo { 50% { opacity: .25; transform: scale(1.5); } }
+                main { padding: 16px 24px 40px; }
+                .links { list-style: none; padding: 0; margin: 24px 0 0; border-top: 1px solid var(--line); }
                 .links li { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
                 a { color: var(--link); font-weight: 600; }
-                .links span, .muted { color: var(--muted); font-size: 15px; }
-                code { font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 14px; }
-                dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; }
-                dt { color: var(--muted); }
-                dd { margin: 0; }
+                .links span { color: var(--muted); font-size: 15px; }
               </style>
             </head>
             <body>
@@ -88,26 +84,25 @@ public static class ApiHomePage
                     </svg>
                     <span>Expense<b>Flow</b></span>
                   </div>
-                  <h1>ExpenseFlow API</h1>
-                  <p class="lead">Serverio sąsaja (REST API), per kurią duomenis gauna svetainė ir mobilioji programėlė.</p>
-                  <div class="status"><span class="dot"></span>Serveris veikia · {{WebUtility.HtmlEncode(local)}}</div>
+                  <h1>{{Text("The server is running")}}</h1>
+                  <div class="status"><span class="dot"></span>ExpenseFlow API {{WebUtility.HtmlEncode(version)}} · {{WebUtility.HtmlEncode(local)}}</div>
                 </div>
               </header>
               <main>
                 <div class="wrap">
-                  <h2>Kas čia</h2>
-                  <p>Šis adresas skirtas programoms, ne žmonėms. Visi duomenys pasiekiami tik prisijungus: svetainė naudoja
-                     saugų slapuką, programėlė – JWT žetoną. Be prisijungimo užklausa gauna atsakymą <code>401 Unauthorized</code>.</p>
-                  <dl>
-                    <dt>Versija</dt><dd>{{WebUtility.HtmlEncode(version)}}</dd>
-                    <dt>Adresai</dt><dd><code>/api/v1/…</code></dd>
-                    <dt>Sveikata</dt><dd><a href="/api/v1/health">/api/v1/health</a></dd>
-                  </dl>
-                  {{docs}}
+                  <p>{{Text("This address is for programs. People use the website or the mobile app, and both get their data from here after signing in.")}}</p>
+                  <ul class="links">
+                    {{docs}}{{Link("/api/v1/health", "/api/v1/health", Texts.Get("Is everything working, the database included."))}}
+                  </ul>
                 </div>
               </main>
             </body>
             </html>
             """;
     }
+
+    private static string Text(string english) => WebUtility.HtmlEncode(Texts.Get(english));
+
+    private static string Link(string address, string name, string about) =>
+        $"""<li><a href="{address}">{WebUtility.HtmlEncode(name)}</a><span>{WebUtility.HtmlEncode(about)}</span></li>""";
 }

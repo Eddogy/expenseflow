@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { api, ensureOk } from '../../api/client.ts';
 import { errorMessage } from '../../api/errors.ts';
 import { fetchMe, ME_KEY } from '../../auth/useAuth.ts';
@@ -9,19 +10,20 @@ import { Field } from '../../components/Field.tsx';
 import { PasswordInput } from '../../components/PasswordInput.tsx';
 import { EMAIL, WORK_EMAIL_DOMAIN } from '../../lib/patterns.ts';
 
-// P1: prisijungimas. Serveris nustato HttpOnly slapuką, todėl svetainė jokių žetonų nesaugo.
+// Sign-in. The server sets an HttpOnly cookie, so the website keeps no tokens.
 
 interface LoginValues {
   email: string;
   password: string;
 }
 
-/** Kur grįžti po prisijungimo. Tik vidinis kelias (ne „//svetima.lt“), kad nebūtų atviros peradresacijos (open redirect). */
+/** Where to return after signing in. Only an internal path (not "//other.lt"), so that there is no open redirect. */
 function safeTarget(from: unknown): string {
   return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : '/';
 }
 
 export function LoginPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const client = useQueryClient();
@@ -34,51 +36,51 @@ export function LoginPage() {
   const login = useMutation({
     mutationFn: (values: LoginValues) => ensureOk(api.POST('/api/v1/auth/login', { body: values })),
     onSuccess: async () => {
-      // Laukiame naujo „kas aš?“: kitaip talpykloje likęs null nuvestų atgal į /login. Kartu gaunamas CSRF žetonas.
+      // Wait for a new "who am I?": otherwise the null left in the cache would lead back to /login. The CSRF token comes with it.
       await client.fetchQuery({ queryKey: ME_KEY, queryFn: fetchMe, staleTime: 0 });
       void navigate(safeTarget((location.state as { from?: unknown } | null)?.from), { replace: true });
     },
   });
 
-  // Slaptažodžio taisyklių netikriname: ar jis teisingas, žino tik serveris
+  // The password rules are not checked: only the server knows whether the password is right
   const submit: SubmitHandler<LoginValues> = (values) => login.mutate(values);
 
   return (
     <>
-      <h1>Prisijungimas</h1>
+      <h1>{t('Sign in to ExpenseFlow')}</h1>
       {login.isError && (
-        <Notice kind="danger" title="Nepavyko prisijungti">
+        <Notice kind="danger" title={t('Could not sign in')}>
           {errorMessage(login.error)}
         </Notice>
       )}
-      {/* noValidate – klaidos lietuviškai prie laukų, ne naršyklės burbulai */}
+      {/* noValidate: our own errors next to the fields, not the bubbles of the browser */}
       <form noValidate onSubmit={handleSubmit(submit)}>
-        <Field label="El. paštas" htmlFor="email" required hideMark error={errors.email?.message}>
+        <Field label={t('Email')} htmlFor="email" required hideMark error={errors.email?.message}>
           {(a11y) => (
             <input
               {...a11y}
               type="email"
               className="input"
               autoComplete="username"
-              placeholder={`vardas.pavarde@${WORK_EMAIL_DOMAIN}`}
+              placeholder={`${t('name.surname')}@${WORK_EMAIL_DOMAIN}`}
               {...register('email', {
-                required: 'Įveskite el. paštą.',
-                pattern: { value: EMAIL, message: 'Neteisingas el. pašto adresas.' },
+                required: t('Enter your email.'),
+                pattern: { value: EMAIL, message: t('This email address is not valid.') },
               })}
             />
           )}
         </Field>
-        <Field label="Slaptažodis" htmlFor="password" required hideMark error={errors.password?.message}>
+        <Field label={t('Password')} htmlFor="password" required hideMark error={errors.password?.message}>
           {(a11y) => (
-            <PasswordInput {...a11y} autoComplete="current-password" {...register('password', { required: 'Įveskite slaptažodį.' })} />
+            <PasswordInput {...a11y} autoComplete="current-password" {...register('password', { required: t('Enter a password.') })} />
           )}
         </Field>
         <button type="submit" className="btn btn-primary btn-block" disabled={login.isPending}>
-          {login.isPending ? 'Jungiamasi…' : 'Prisijungti'}
+          {login.isPending ? t('Signing in…') : t('Sign in')}
         </button>
       </form>
       <p className="auth-links">
-        Neturite paskyros? <Link to="/register">Registruotis</Link>
+        {t('No account yet?')} <Link to="/register">{t('Create an account')}</Link>
       </p>
     </>
   );

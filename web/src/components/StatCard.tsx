@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-// Suvestinės kortelė: visa kortelė – viena nuoroda į puslapį su tais skaičiais.
+// A summary card: the whole card is one link to the page with those numbers.
 
-// Savybės: to – kur veda paspaudus; label – kortelės pavadinimas (tekstas ar žymuo, todėl ReactNode);
-// value – didelis skaičius (jau suformatuotas tekstas); hint – neprivaloma smulkesnė eilutė (pvz., suma).
+// to – where a click leads; label – the name of the card (text or a badge, so ReactNode);
+// value – the large number (already formatted); hint – an optional smaller line (e.g. an amount).
 export function StatCard({ to, label, value, hint }: { to: string; label: ReactNode; value: string; hint?: string }) {
   return (
     <Link to={to} className="stat-card">

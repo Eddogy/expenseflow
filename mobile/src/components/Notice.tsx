@@ -1,4 +1,4 @@
-// Klaidos pranešimas; ekrano skaitytuvas jį perskaito, kai tik jis atsiranda.
+// An error message; a screen reader reads it as soon as it appears.
 import { Ionicons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
 
@@ -17,7 +17,7 @@ export function Notice({ text }: { text: string }) {
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  // Ikona sulyginta su pirmąja teksto eilute.
+  // The icon is in line with the first line of the text.
   icon: { marginTop: 1 },
   text: { flex: 1, fontSize: 15, lineHeight: 22, color: t.colors.textStrong },
 }));

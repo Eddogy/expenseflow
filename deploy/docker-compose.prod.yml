@@ -1,47 +1,47 @@
-# Serverio priedas prie docker-compose.yml: Caddy (HTTPS), SQL Server Express, APK aplankas, žurnalų ribos.
-#   docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d --build
-# arba .env eilutė COMPOSE_FILE=docker-compose.yml:deploy/docker-compose.prod.yml. Keliai ./deploy/... – nuo projekto šaknies.
-# Internete atviri tik 80 ir 443: kiti prievadai susieti su 127.0.0.1.
+# What a server adds to docker-compose.yml: Caddy (HTTPS), SQL Server Express, a folder for the APK, log limits.
+# docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d --build
+# or the line COMPOSE_FILE=docker-compose.yml:deploy/docker-compose.prod.yml in .env. ./deploy/... paths start at the root of the project.
+# Only 80 and 443 are open to the internet: other ports are bound to 127.0.0.1.
 
-# Žurnalų riba (3 × 10 MB), kad neužpildytų serverio disko.
+# A limit for logs (3 × 10 MB), so that they do not fill the disk of the server.
 x-logging: &logging
   driver: json-file
   options: { max-size: "10m", max-file: "3" }
 
 services:
   caddy:
-    # Automatinis HTTPS (Let's Encrypt sertifikatą gauna ir atnaujina pats). Tiksli versija – atnaujinama sąmoningai.
+    # Automatic HTTPS (gets and renews the Let's Encrypt certificate itself). An exact version, updated deliberately.
     image: caddy:2.10.2-alpine
     restart: unless-stopped
     depends_on: [web]
     ports:
-      - "80:80"         # Let's Encrypt patikra ir nukreipimas į https://
+      - "80:80"         # the Let's Encrypt check and the redirect to https://
       - "443:443"       # HTTPS
-      - "443:443/udp"   # HTTP/3 (jei UDP uždarytas – naršyklė naudoja 443/tcp)
+      - "443:443/udp"   # HTTP/3 (if UDP is closed, browsers use 443/tcp)
     environment:
       DOMAIN: ${DOMAIN:?Nurodykite DOMAIN faile .env (pvz., expenses.example.com)}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data       # sertifikatai ir raktai – išsaugomi, kad nereikėtų prašyti naujų
+      - caddy_data:/data       # certificates and keys are kept, so that new ones do not have to be requested
       - caddy_config:/config
     logging: *logging
 
   web:
     volumes:
-      # APK (expenseflow.apk) keliamas į šį aplanką – naujo atvaizdo nereikia
+      # the APK (expenseflow.apk) goes into this folder, no new image is needed
       - ./deploy/downloads:/usr/share/nginx/html/downloads:ro
-    security_opt: ["no-new-privileges:true"] # procesas negali įgyti daugiau teisių, net jei būtų nulaužtas
+    security_opt: ["no-new-privileges:true"] # the process cannot gain more rights even if it is broken into
     logging: *logging
 
   api:
     environment:
-      OpenApi__Enabled: "true" # Swagger UI ir Scalar; kai nereikia – "false" (mažesnis atakos paviršius, OWASP A02)
+      OpenApi__Enabled: "true" # Swagger UI and Scalar; "false" when not needed (less to attack)
     security_opt: ["no-new-privileges:true"]
     logging: *logging
 
   db:
     environment:
-      # Developer laida – tik kūrimui; viešam serveriui – nemokama Express (DB iki 50 GB, ~1,4 GB atminties).
+      # The Developer edition is only for development; a public server uses the free Express (a database up to 50 GB, about 1.4 GB of memory).
       MSSQL_PID: "Express"
     logging: *logging
 

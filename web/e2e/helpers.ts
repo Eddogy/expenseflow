@@ -2,31 +2,31 @@ import { expect, type Browser, type Locator, type Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** Ekrano nuotraukų aplankas (galima keisti kintamuoju E2E_SHOTS). */
+/** Folder of the screenshots (can be changed with E2E_SHOTS). */
 const SHOTS_DIR = process.env.E2E_SHOTS ?? join('test-results', 'shots');
 
-/** Testinės paskyros iš db/seed_data.json, po vieną kiekvienam vaidmeniui. */
+/** Demo accounts from db/seed_data.json, one for each role. */
 export const people = {
-  employee: 'paulius.jankauskas@logitera.lt', // D1 darbuotojas
-  manager: 'egle.petrauskiene@logitera.lt', // V1 vadovė (Paulius – jos pavaldinys)
-  accountant: 'gabija.zukauskiene@logitera.lt', // B1 buhalterė
-  admin: 'lukas.butkus@logitera.lt', // A1 administratorius
+  employee: 'paulius.jankauskas@logitera.lt', // employee
+  manager: 'egle.petrauskiene@logitera.lt', // manager, Paulius reports to her
+  accountant: 'gabija.zukauskiene@logitera.lt', // accountant
+  admin: 'lukas.butkus@logitera.lt', // administrator
 } as const;
 
-/** Prisijungia per prisijungimo formą. */
+/** Signs in through the form. */
 export async function login(page: Page, email: string, password = process.env.E2E_PASSWORD ?? ''): Promise<void> {
   await page.goto('/login');
-  await page.getByLabel('El. paštas').fill(email);
-  await page.getByLabel('Slaptažodis').fill(password);
-  await page.getByRole('button', { name: 'Prisijungti' }).click();
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
 
-/** Atskiras naršyklės kontekstas su savo slapukais, kad vienu metu būtų prisijungę keli vaidmenys. */
+/** A separate browser context with its own cookies, so several roles can be signed in at once. */
 export async function signedInPage(browser: Browser, email: string): Promise<Page> {
   const context = await browser.newContext();
   const page = await context.newPage();
   await login(page, email);
-  await expect(page.getByRole('button', { name: /Naudotojo meniu/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /User menu/ })).toBeVisible();
   return page;
 }
 
@@ -35,13 +35,13 @@ export async function shot(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: join(SHOTS_DIR, `${name}.png`), fullPage: false });
 }
 
-/** Tik vieno elemento ekrano nuotrauka. */
+/** Screenshot of one element. */
 export async function shotOf(target: Locator, name: string): Promise<void> {
   mkdirSync(SHOTS_DIR, { recursive: true });
   await target.screenshot({ path: join(SHOTS_DIR, `${name}.png`) });
 }
 
-/** Šiandienos data yyyy-MM-dd Lietuvos laiku (sv-SE formatas būtent toks). */
+/** Today in Lithuania as yyyy-MM-dd (Swedish writes dates exactly so). */
 export function todayLt(): string {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vilnius' }).format(new Date());
 }

@@ -1,70 +1,70 @@
-// Šviesi ir tamsi tema: spalvos (tos pačios kaip svetainėje), šriftai ir bendri stiliai.
+// The light and dark themes: colours (the same as on the website), fonts and shared styles.
 import * as SecureStore from 'expo-secure-store';
 import * as SystemUI from 'expo-system-ui';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, useColorScheme, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
 
 export interface Colors {
-  /** Ekrano fonas. */
+  /** The screen background. */
   bg: string;
-  /** Kortelių ir laukų fonas. */
+  /** The background of cards and fields. */
   surface: string;
   surface2: string;
   inputBg: string;
-  /** Formos lauko šonų rėmelis ir ryški apatinė linija. */
+  /** The side borders of a form field and its strong bottom line. */
   inputLine: string;
   inputBorder: string;
   border: string;
   borderStrong: string;
-  /** Pagrindinis tekstas ir antraštės. */
+  /** Main text and titles. */
   text: string;
   textStrong: string;
-  /** Antrinis, pilkesnis tekstas. */
+  /** Secondary, greyer text. */
   muted: string;
-  /** Pavyzdinis tekstas tuščiame lauke: šviesesnis už antrinį tekstą, kad nesupainiotų su įvesta reikšme. */
+  /** The example text in an empty field: lighter than secondary text, so that nobody takes it for a real value. */
   placeholder: string;
-  /** Pagrindinio mygtuko spalva ir tekstas ant jos (tamsus abiejose temose). */
+  /** The colour of the main button and the text on it (dark in both themes). */
   primary: string;
   onPrimary: string;
-  /** Ryški žalia smulkiems ženklams ant fono (sukamas indikatorius, žymeklis, varnelė): mėtinė ant šviesaus fono per blanki. */
+  /** A bright green for small marks on the background (spinner, cursor, tick): mint is too pale on a light background. */
   accent: string;
-  /** Nuorodos ir veiksmai tekstu ant fono. */
+  /** Links and text actions on the background. */
   primaryText: string;
-  /** Pažymėto teksto fonas lauke. */
+  /** The background of selected text in a field. */
   primaryLine: string;
-  /** Labai šviesi žalia: pažymėta parinktis sąraše, kategorijos ikonos fonas. */
+  /** A very light green: the chosen option in a list, the background of a category icon. */
   primarySoft: string;
-  /** Klaidos ir griaunantys veiksmai. */
+  /** Errors and destructive actions. */
   danger: string;
   dangerText: string;
-  /** Pranešimo fonas ir rėmelis. */
+  /** The background and border of a message. */
   noticeBg: string;
   noticeLine: string;
-  /** Griaunančio veiksmo mygtuko fonas: pavojų rodo tik koralinė ikona. */
+  /** The background of a destructive button: only the coral icon shows the danger. */
   quietBg: string;
-  /** Įspėjimas (gintarinė). */
+  /** A warning (amber). */
   warning: string;
-  /** Tamsios juostos paviršius – tamsus abiejose temose. */
+  /** The surface of the dark header, dark in both themes. */
   ink: string;
   inkRaised: string;
   inkText: string;
   inkMuted: string;
-  /** Ryški mėtinė – akcentas ant tamsaus paviršiaus (skaičiai, logotipas). */
+  /** Bright mint: an accent on the dark surface (numbers, logo). */
   mint: string;
-  /** Dėmesio spalva ant tamsaus paviršiaus (pvz., atmestų išlaidų skaičius). */
+  /** The attention colour on the dark surface (e.g. the number of rejected expenses). */
   inkWarn: string;
-  /** Laikini elementai (pranešimas, patvirtinimo lapas) – tamsūs abiejose temose. */
+  /** Temporary elements (toast, confirmation sheet) are dark in both themes. */
   popBg: string;
   popLine: string;
-  /** Išlaidos būsenų spalvos: spalvą nešioja kelio juosta, žodis lieka tamsus. */
-  status: { Pateikta: string; Patvirtinta: string; Atmesta: string; Apmoketa: string };
-  /** Dar nepasiektas kelio žingsnis: taško rėmelis, linija iki jo ir „×“ spalva ant spalvoto taško. */
+  /** The colours of the statuses: the path bar carries the colour, the word stays dark. */
+  status: { Submitted: string; Approved: string; Rejected: string; Paid: string };
+  /** A step not reached yet: the border of the dot, the line to it and the colour of "×" on a coloured dot. */
   statusTodo: string;
   statusTodoLine: string;
   statusOn: string;
 }
 
-// Tamsi juosta: šviesioje temoje beveik juoda žalia, tamsioje – šviesesnė už foną, kad išsiskirtų.
+// The dark header: almost black green in the light theme, lighter than the background in the dark one, so that it stands out.
 const inkShared = { inkText: '#c9dad1', inkMuted: '#8ba396', mint: '#3ddc97', inkWarn: '#f4c55a' };
 
 export const lightColors: Colors = {
@@ -97,8 +97,8 @@ export const lightColors: Colors = {
   popBg: '#102319',
   popLine: '#1f342a',
   ...inkShared,
-  // Būsenų spalvos: gintarinė – laukia, žalia – patvirtinta, koralinė – atmesta, tamsi žalia – apmokėta.
-  status: { Pateikta: '#c4842a', Patvirtinta: '#1f9d6a', Atmesta: '#cf6a5f', Apmoketa: '#0b7f56' },
+  // Status colours: amber – waiting, green – approved, coral – rejected, dark green – paid.
+  status: { Submitted: '#c4842a', Approved: '#1f9d6a', Rejected: '#cf6a5f', Paid: '#0b7f56' },
   statusTodo: '#bccdc3',
   statusTodoLine: '#d3e0d8',
   statusOn: '#ffffff',
@@ -131,19 +131,19 @@ export const darkColors: Colors = {
   warning: '#f4c55a',
   ink: '#0f2119',
   inkRaised: '#1a3026',
-  // Tamsioje temoje – ryškesni už juostą, kad išsiskirtų virš tamsaus turinio.
+  // In the dark theme they are brighter than the header, so that they stand out above dark content.
   popBg: '#1a3026',
   popLine: '#2b4237',
   ...inkShared,
-  status: { Pateikta: '#e8ac57', Patvirtinta: '#4fe0a0', Atmesta: '#f19287', Apmoketa: '#3ddc97' },
+  status: { Submitted: '#e8ac57', Approved: '#4fe0a0', Rejected: '#f19287', Paid: '#3ddc97' },
   statusTodo: '#3b5247',
   statusTodoLine: '#2b4237',
   statusOn: '#03140c',
 };
 
 /**
- * Android'e kiekvienas šrifto storis – atskiras failas, todėl `fontWeight` paverčiamas į `fontFamily`
- * (kitaip telefonas pats „paryškintų“ ploną šriftą).
+ * On Android every font weight is a separate file, so `fontWeight` becomes `fontFamily`
+ * (otherwise the phone would thicken the thin font itself).
  */
 export const fontFiles = {
   regular: 'IBMPlexSans_400Regular',
@@ -168,7 +168,7 @@ function familyFor(weight: TextStyle['fontWeight']): string {
   }
 }
 
-/** Teksto stiliams (turi fontSize arba fontWeight) priskiria IBM Plex failą pagal storį; kiti stiliai nekeičiami. */
+/** Gives text styles (those with fontSize or fontWeight) the IBM Plex file of their weight; other styles stay as they are. */
 function withFont<T extends Record<string, ViewStyle | TextStyle | ImageStyle>>(styles: T): T {
   const out: Record<string, ViewStyle | TextStyle | ImageStyle> = {};
   for (const [key, style] of Object.entries(styles)) {
@@ -182,7 +182,7 @@ function withFont<T extends Record<string, ViewStyle | TextStyle | ImageStyle>>(
   return out as T;
 }
 
-/** Teksto dydžiai: hierarchiją kuria dydis ir svoris, ne spalvos. */
+/** Text sizes: size and weight make the hierarchy, not colours. */
 function createType(c: Colors) {
   return StyleSheet.create(withFont({
     display: { fontSize: 36, fontWeight: '700', letterSpacing: -0.8, color: c.textStrong, fontVariant: ['tabular-nums'] },
@@ -194,7 +194,7 @@ function createType(c: Colors) {
   }));
 }
 
-// Pasikartojantys stiliai, kad ekranuose nereikėtų kopijuoti to paties.
+// Styles that repeat, so that screens do not have to copy them.
 function createCommon(c: Colors) {
   return StyleSheet.create(withFont({
     screen: { flex: 1, backgroundColor: c.bg },
@@ -222,7 +222,7 @@ export interface Theme {
   colors: Colors;
   type: ReturnType<typeof createType>;
   common: ReturnType<typeof createCommon>;
-  /** Perjungia šviesią ir tamsią temą (pasirinkimas įsimenamas telefone). */
+  /** Switches between the light and dark themes (the phone remembers the choice). */
   toggle: () => void;
 }
 
@@ -231,12 +231,12 @@ function buildTheme(scheme: Scheme, toggle: () => void): Theme {
   return { scheme, colors, type: createType(colors), common: createCommon(colors), toggle };
 }
 
-// Be tiekėjo (pvz., komponentų testuose) – šviesi tema.
+// Without a provider (e.g. in component tests) – the light theme.
 const ThemeContext = createContext<Theme>(buildTheme('light', () => undefined));
 
 const PREFERENCE_KEY = 'expenseflow.theme';
 
-/** Tema: pagal telefono nustatymą, kol naudotojas pats neperjungė; pasirinkimas išsaugomas (tai ne paslaptis). */
+/** The theme follows the phone until the user switches it; the choice is saved (it is not a secret). */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
   const [preference, setPreference] = useState<Preference>('system');
@@ -258,7 +258,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const theme = useMemo(() => buildTheme(scheme, toggle), [scheme, toggle]);
 
-  // Langas po programėle dažomas fono spalva, kitaip tamsioje temoje po navigacijos juosta liktų šviesi juosta.
+  // The window under the app gets the background colour, or a light strip would stay under the navigation bar in the dark theme.
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(theme.colors.bg).catch(() => undefined);
   }, [theme.colors.bg]);
@@ -270,8 +270,8 @@ export function useTheme(): Theme {
 }
 
 /**
- * Stiliai, priklausomi nuo temos: `const useStyles = makeStyles((t) => ({ ... }))`, komponente – `const styles = useStyles()`.
- * Stilių objektas sukuriamas iš naujo tik pasikeitus temai.
+ * Styles that depend on the theme: `const useStyles = makeStyles((t) => ({ ... }))`, in a component `const styles = useStyles()`.
+ * The object is created again only when the theme changes.
  */
 export function makeStyles<T extends Record<string, ViewStyle | TextStyle | ImageStyle>>(factory: (theme: Theme) => T) {
   return function useStyles(): T {

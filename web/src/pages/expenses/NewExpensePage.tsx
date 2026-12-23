@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client.ts';
 import { errorMessage } from '../../api/errors.ts';
 import { uploadReceipt } from '../../api/files.ts';
@@ -13,26 +14,28 @@ import { ExpenseForm } from '../../features/expenses/ExpenseForm.tsx';
 import { emptyExpenseForm, type ExpenseRequest } from '../../features/expenses/expenseFormValues.ts';
 import { todayLt } from '../../lib/dates.ts';
 
-// P5: nauja išlaida. Sąrašuose – tik aktyvūs pardavėjai ir projektai (R16); serveris patikrina visas taisykles
-// (400 – laukas, 409 – dublikatas, R5b). Dokumentai įkeliami po vieną, kai išlaida jau sukurta.
+// A new expense. The lists have only active vendors and projects; the server checks all the rules
+// (400 – a field, 409 – a duplicate). Documents are uploaded one by one after the expense has been created.
 export function NewExpensePage() {
+  const { t } = useTranslation();
   const lookups = useQuery(expenseFormLookupsQuery());
-  if (lookups.isPending) return <><PageHeader title="Nauja išlaida" /><Loading /></>;
-  if (lookups.isError) return <><PageHeader title="Nauja išlaida" /><ErrorNotice error={lookups.error} onRetry={() => void lookups.refetch()} /></>;
+  if (lookups.isPending) return <><PageHeader title={t('New expense')} /><Loading /></>;
+  if (lookups.isError) return <><PageHeader title={t('New expense')} /><ErrorNotice error={lookups.error} onRetry={() => void lookups.refetch()} /></>;
   return <NewExpenseForm lookups={lookups.data} />;
 }
 
 function NewExpenseForm({ lookups }: { lookups: ExpenseFormLookups }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const today = todayLt();
-  // Dokumentai laukia, kol išlaida bus sukurta (reikia jos Id)
+  // The documents wait until the expense is created (its Id is needed)
   const [files, setFiles] = useState<File[]>([]);
 
   const create = useMutation({
     mutationFn: async (body: ExpenseRequest) => {
       const created = await unwrap(api.POST('/api/v1/expenses', { body }));
-      // Nepriimto failo atveju išlaidos neatšaukiame – pasakome, kuris failas ir kodėl
+      // If a file is refused, the expense is not cancelled: we say which file and why
       const failed: string[] = [];
       for (const file of files) {
         try {
@@ -45,20 +48,20 @@ function NewExpenseForm({ lookups }: { lookups: ExpenseFormLookups }) {
     },
     onSuccess: async ({ created, failed }) => {
       await queryClient.invalidateQueries({ queryKey: ['expenses'] });
-      // Be dokumento vadovas negalės patvirtinti (R3) – primename
+      // Without a document the manager cannot approve it, so we remind about it
       const flash =
         failed.length > 0
-          ? `Išlaida #${created.id} pateikta, bet nepavyko įkelti: ${failed.join('; ')}`
+          ? t('Expense #{{id}} is submitted, but these files could not be uploaded: {{value}}', { id: created.id, value: failed.join('; ') })
           : files.length === 0
-            ? `Išlaida #${created.id} pateikta. Pridėkite dokumentą – be jo vadovas negalės jos patvirtinti.`
-            : `Išlaida #${created.id} pateikta vadovui.`;
+            ? t('Expense #{{id}} is submitted. Add a document: without it your manager cannot approve the expense.', { id: created.id })
+            : t('Expense #{{id}} is submitted to your manager.', { id: created.id });
       void navigate(`/expenses/${created.id}`, { state: { flash } });
     },
   });
 
   return (
     <>
-      <PageHeader title="Nauja išlaida" subtitle="Laukai, pažymėti *, privalomi." />
+      <PageHeader title={t('New expense')} subtitle={t('Fields marked * are required.')} />
       <ExpenseForm
         defaultValues={emptyExpenseForm(today)}
         vendors={lookups.vendors}
@@ -66,7 +69,7 @@ function NewExpenseForm({ lookups }: { lookups: ExpenseFormLookups }) {
         today={today}
         hireDate={lookups.hireDate}
         originalDate={null}
-        submitLabel="Pateikti"
+        submitLabel={t('Submit')}
         cancelTo="/expenses"
         onSubmit={(request) => create.mutateAsync(request)}
         note={<FilePicker files={files} onChange={setFiles} />}
@@ -77,14 +80,15 @@ function NewExpenseForm({ lookups }: { lookups: ExpenseFormLookups }) {
 
 const MAX_FILES = 5;
 
-/** Dokumentų pasirinkimas (JPG, PNG, PDF iki 5 MB, ne daugiau 5). Tipą ir dydį galutinai tikrina serveris. */
+/** Choosing documents (JPG, PNG, PDF up to 5 MB, at most 5). The server has the last word on type and size. */
 function FilePicker({ files, onChange }: { files: File[]; onChange: (files: File[]) => void }) {
+  const { t } = useTranslation();
   return (
     <div>
       <FileDrop
         id="receipt-files"
-        label="Dokumentai (neprivaloma, bet be jų vadovas negalės patvirtinti)"
-        hint={`JPG, PNG arba PDF, iki 5 MB; ne daugiau kaip ${MAX_FILES} failai.`}
+        label={t('Documents (optional, but your manager cannot approve without them)')}
+        hint={t('JPG, PNG or PDF, up to 5 MB each, at most {{maxFiles}} files.', { maxFiles: MAX_FILES })}
         multiple
         onFiles={(picked) => onChange([...files, ...picked].slice(0, MAX_FILES))}
       />
@@ -93,8 +97,8 @@ function FilePicker({ files, onChange }: { files: File[]; onChange: (files: File
           {files.map((f, i) => (
             <li key={`${f.name}-${i}`}>
               <span className="file-name">{f.name}</span>
-              <button type="button" className="btn btn-sm btn-ghost" aria-label={`Pašalinti ${f.name}`} onClick={() => onChange(files.filter((_, j) => j !== i))}>
-                Pašalinti
+              <button type="button" className="btn btn-sm btn-ghost" aria-label={t('Remove {{name}}', { name: f.name })} onClick={() => onChange(files.filter((_, j) => j !== i))}>
+                {t('Remove')}
               </button>
             </li>
           ))}

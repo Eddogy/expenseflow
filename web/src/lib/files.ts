@@ -1,13 +1,13 @@
-// Failo išsaugojimas naršyklėje; telefone per „Bendrinti“, nes iPhone <a download> JSON dažnai neišsaugo.
+// Saving a file in the browser; on a phone through "Share", because an iPhone often does not save JSON with <a download>.
 
-/** Ar jutiklinis ekranas (ten tinka „Bendrinti“ langas). */
+/** Is it a touch screen (the "Share" window suits it)? */
 function prefersShareSheet(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
 }
 
 /**
- * Išsaugo failą: „Bendrinti“ langas, kitaip <a download>, sename iOS – naujas langas.
- * navigator.share veikia tik iškart po paspaudimo, todėl prieš šį kvietimą negali būti „await“.
+ * Saves a file: the "Share" window, otherwise <a download>, in an old iOS a new window.
+ * navigator.share works only right after a tap, so there must be no "await" before this call.
  */
 export async function saveBlob(blob: Blob, fileName: string): Promise<void> {
   const file = new File([blob], fileName, { type: blob.type });
@@ -16,7 +16,7 @@ export async function saveBlob(blob: Blob, fileName: string): Promise<void> {
       await navigator.share({ files: [file], title: fileName });
       return;
     } catch (error) {
-      // Naudotojas uždarė langą – ne klaida; kitu atveju bandome įprastą atsisiuntimą
+      // The user closed the window: not an error. Otherwise try the usual download
       if (error instanceof DOMException && error.name === 'AbortError') return;
     }
   }
@@ -25,13 +25,13 @@ export async function saveBlob(blob: Blob, fileName: string): Promise<void> {
   const link = document.createElement('a');
   link.href = url;
   link.download = fileName;
-  // Nuoroda turi būti puslapyje, kitaip Firefox atsisiuntimo nepradeda
+  // The link must be on the page, or Firefox does not start the download
   document.body.append(link);
   link.click();
   link.remove();
-  // Senas iOS Safari „download“ nepalaiko
+  // An old iOS Safari does not support "download"
   if (!('download' in link) && typeof window.open === 'function') window.open(url, '_blank');
-  // Safari ir senesnis Firefox atsisiuntimą pradeda vėliau, todėl adresas atlaisvinamas ne iškart
+  // Safari and older Firefox start the download later, so the address is not released at once
   window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 

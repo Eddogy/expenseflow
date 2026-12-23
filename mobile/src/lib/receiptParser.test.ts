@@ -1,13 +1,13 @@
 import { parseReceipt, type KnownVendor } from './receiptParser';
 
-// Pardavėjai kaip formos sąraše (PVM kodai – pavyzdiniai).
+// Vendors as in the list of the form (the VAT codes are examples).
 const vendors: KnownVendor[] = [
   { id: 1, name: 'Oktana, UAB', vatCode: 'LT100003914215' },
   { id: 2, name: 'Greitas kąsnis, UAB', vatCode: 'LT112233445517' },
   { id: 3, name: 'Picos kampas, UAB', vatCode: 'LT221133557719' },
 ];
 
-// Tipiškas degalinės kasos kvitas taip, kaip jį grąžina ML Kit (blokai su eilutėmis, lietuviškos raidės dalinai prarastos).
+// A typical petrol station receipt the way ML Kit returns it (blocks with lines, some Lithuanian letters lost).
 const fuelReceipt = [
   'OKTANA\nSavanoriu pr. 418, Kaunas\nPVM kodas LT100003914215',
   'Kvito Nr. 0412',
@@ -19,32 +19,66 @@ const fuelReceipt = [
 ];
 
 describe('parseReceipt', () => {
-  it('suma – iš eilutės „Mokėti“, ne grynieji ir ne PVM', () => {
+  it('the amount comes from the "Mokėti" line, not from the cash or the VAT', () => {
     expect(parseReceipt(fuelReceipt, vendors).amount).toBe(49.97);
   });
 
-  it('pardavėjas – pagal PVM kodą, nors pavadinimas čeke kitoks', () => {
+  it('the vendor is found by its VAT number, although the receipt has another name', () => {
     expect(parseReceipt(fuelReceipt, vendors).vendorId).toBe(1);
   });
 
-  it('data yyyy-MM-dd ir dokumento numeris po „Nr.“', () => {
+  it('the date yyyy-MM-dd and the document number after "Nr."', () => {
     const guess = parseReceipt(fuelReceipt, vendors);
     expect(guess.date).toBe('2026-12-03');
     expect(guess.receiptNumber).toBe('0412');
   });
 
-  it('suma kitoje eilutėje po „Iš viso“, data dd.MM.yyyy, pardavėjas – pagal pavadinimą', () => {
+  it('the amount on the line after "Iš viso", the date dd.MM.yyyy, the vendor by its name', () => {
     const guess = parseReceipt(['GREITAS KĄSNIS', 'Mėsainis 5,90', 'Gėrimas 2,10', 'IŠ VISO', '8,00', '04.12.2026 12:31'], vendors);
     expect(guess.amount).toBe(8);
     expect(guess.date).toBe('2026-12-04');
     expect(guess.vendorId).toBe(2);
   });
 
-  it('be užrašo „Mokėti“ – didžiausia suma; tūkstančiai su tarpu', () => {
+  // The layout of a real supermarket receipt (2026); the shop, the card and the numbers are invented.
+  const supermarketReceipt = [
+    'Krautuvėlė, UAB\nPavyzdžio g. 1, Kaunas, Kasa Nr. 105\nPVM mokėtojo kodas LT221133557719',
+    'Kvitas bazėje: 103/676',
+    'Mineralinis vanduo 0,70 A\nPET (depozitinis) 0,10 EUR\n0,10 X 2 vnt. 0,20\nNuolaida prekei: riešutai -1,60 A',
+    'Sutaupėte 3,76\nTarpinė suma 31,34',
+    'Be PVM PVM Su PVM\nA= 21,00% 22,55 4,73 27,28\nDepozitas/įmoka 0,30',
+    'Kvito suma 27,58\nMokėtina suma 27,58\nMokėta negrynaisiais 27,58',
+    'Iš viso lojalumo pinigų už kvitą 0,27',
+    'MOKĖJIMAS KORTELE\nDOKUMENTO NR 111111-261223000000\nKVITO NR 222222\nTERMINAL ID 33333333\nSUMA: 27,58 EUR\nRRN: 444444444444',
+    'Inv. Nr. 5555-5555-5555-5555',
+    'Informacija kvito patikrinimui\nDokumento numeris: 93497\nSaugos modulio numeris: SM-000000001',
+    '2026-12-23 14:28:02',
+  ];
+
+  it('a supermarket receipt: the number of the document and not of the card terminal, the amount after the discounts', () => {
+    const guess = parseReceipt(supermarketReceipt, vendors);
+    expect(guess).toMatchObject({ amount: 27.58, date: '2026-12-23', vendorId: 3, receiptNumber: '93497' });
+  });
+
+  it('the labels and the amounts read as two columns: loyalty points are not taken for the amount', () => {
+    const columns = ['Kvito suma\nMokėtina suma\nMokėta negrynaisiais', 'Iš viso lojalumo pinigų už kvitą 0,27', '27,28\n0,30\n27,58\n27,58'];
+    expect(parseReceipt(columns, vendors).amount).toBe(27.58);
+  });
+
+  it('the end of the card slip is not recognised: the number at the bottom is still found', () => {
+    const unclear = supermarketReceipt.map((block) => block.replace('RRN: 444444444444', 'R?N'));
+    expect(parseReceipt(unclear, vendors).receiptNumber).toBe('93497');
+  });
+
+  it('the number of the till is not the number of the receipt', () => {
+    expect(parseReceipt(['Kasa Nr. 105', '2026-12-23'], vendors).receiptNumber).toBeNull();
+  });
+
+  it('without the word "Mokėti": the largest amount, with a space in thousands', () => {
     expect(parseReceipt(['Nesuprastas čekis', 'Prekė 12,40', 'Prekė 1 234,50'], vendors).amount).toBe(1234.5);
   });
 
-  it('nieko neatpažinus – visur null, o neegzistuojanti data atmetama', () => {
+  it('nothing recognized: null everywhere, and a date that does not exist is refused', () => {
     const guess = parseReceipt(['Ačiū, kad apsipirkote', '2026-02-31'], []);
     expect(guess).toEqual({ amount: null, date: null, vendorId: null, vendorText: 'Ačiū, kad apsipirkote', receiptNumber: null });
   });

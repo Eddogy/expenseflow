@@ -6,8 +6,8 @@ using ExpenseFlow.Application.Interfaces;
 
 namespace ExpenseFlow.Infrastructure.Export;
 
-/// <summary>XML eksportas (R). Rašoma per XmlWriter – jis pats koduoja specialius simbolius (A05).
-/// Skaičiai ir datos – nepriklausomi nuo kalbos (InvariantCulture), nes failą skaito programa, ne žmogus.</summary>
+/// <summary>Export as XML. Written through XmlWriter, which encodes special characters itself.
+/// Numbers and dates do not depend on the language (InvariantCulture), because a program reads the file and not a person.</summary>
 public sealed class XmlExportFormat : IExportFormat
 {
     public string Name => "xml";
@@ -66,8 +66,8 @@ public sealed class XmlExportFormat : IExportFormat
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 
-    /// <summary>XML 1.0 neleidžia valdymo simbolių (pvz., \u0001) – XmlWriter dėl jų mestų klaidą ir visas mėnesio
-    /// eksportas baigtųsi 500. Tokie simboliai praleidžiami; naujiems įrašams juos atmeta DTO patikra.</summary>
+    /// <summary>XML 1.0 does not allow control characters (e.g. \u0001): XmlWriter would throw, and the export of the whole
+    /// month would end in a 500. Such characters are skipped; new records with them are refused by the form checks.</summary>
     private static string Text(string? value)
     {
         if (string.IsNullOrEmpty(value))
@@ -81,7 +81,7 @@ public sealed class XmlExportFormat : IExportFormat
             var c = value[i];
             if (char.IsHighSurrogate(c) && i + 1 < value.Length && char.IsLowSurrogate(value[i + 1]))
             {
-                builder.Append(c).Append(value[++i]); // teisinga simbolių pora (pvz., jaustukas) – leidžiama
+                builder.Append(c).Append(value[++i]); // a valid pair of characters (e.g. an emoji) is allowed
             }
             else if (XmlConvert.IsXmlChar(c))
             {

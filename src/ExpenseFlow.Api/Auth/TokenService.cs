@@ -12,8 +12,8 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace ExpenseFlow.Api.Auth;
 
-/// <summary>Programėlės žetonai: trumpas prieigos JWT ir atnaujinimo žetonas su rotacija. DB saugoma tik SHA-256 maiša;
-/// įpėdinis išvedamas HMAC iš senojo žetono, todėl per malonės laiką galima grąžinti tą patį įpėdinį.</summary>
+/// <summary>Tokens of the mobile app: a short access JWT and a refresh token with rotation. The database keeps only its SHA-256 hash.
+/// The successor is derived from the old token by HMAC, so within the grace period the same successor can be returned.</summary>
 public sealed class TokenService(
     UserManager<IdentityUser> users,
     SignInGuard guard,
@@ -24,7 +24,7 @@ public sealed class TokenService(
     public async Task<TokenResponse> IssueAsync(IdentityUser user, CancellationToken ct)
     {
         var now = time.GetUtcNow().UtcDateTime;
-        // Pasibaigusius žetonus išvalome, kitaip lentelė augtų be ribos
+        // Expired tokens are removed, or the table would grow without a limit
         await db.RefreshTokens.Where(t => t.UserId == user.Id && t.ExpiresAt < now).ExecuteDeleteAsync(ct);
         var refreshToken = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
         db.RefreshTokens.Add(NewToken(user.Id, Hash(refreshToken), now));
@@ -32,8 +32,8 @@ public sealed class TokenService(
         return await ResponseAsync(user, refreshToken, now);
     }
 
-    /// <summary>Rotacija: senas žetonas atšaukiamas, išduodama nauja pora. Per malonės laiką senas žetonas grąžina tą patį
-    /// įpėdinį; vėliau arba jei įpėdinis jau panaudotas – atšaukiami visi naudotojo žetonai (galima vagystė).</summary>
+    /// <summary>Rotation: the old token is revoked and a new pair is issued. Within the grace period the old token returns the same
+    /// successor; later, or if the successor has been used, all tokens of the user are revoked (a possible theft).</summary>
     public async Task<TokenResponse?> RefreshAsync(string refreshToken, CancellationToken ct)
     {
         var now = time.GetUtcNow().UtcDateTime;
@@ -67,7 +67,7 @@ public sealed class TokenService(
                 return await ResponseAsync(user, successor, now);
             }
 
-            // Lygiagreti užklausa su tuo pačiu žetonu ką tik jį pakeitė – toliau kaip pakartotinis panaudojimas.
+            // A parallel request with the same token has just replaced it, so treat this one as a repeated use.
             stored = await db.RefreshTokens.AsNoTracking().FirstAsync(t => t.Id == stored.Id, ct);
         }
 
@@ -82,8 +82,8 @@ public sealed class TokenService(
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, (DateTime?)now), ct);
     }
 
-    /// <summary>Atominė rotacija: tik viena užklausa gali atšaukti žetoną (WHERE RevokedAt IS NULL);
-    /// atšaukimas ir įpėdinio įrašas – vienoje transakcijoje.</summary>
+    /// <summary>Atomic rotation: only one request can revoke the token (WHERE RevokedAt IS NULL);
+    /// the revocation and the successor are saved in one transaction.</summary>
     private async Task<bool> TryRotateAsync(RefreshToken stored, string successorHash, DateTime now, CancellationToken ct)
     {
         var strategy = db.Database.CreateExecutionStrategy();
@@ -117,7 +117,7 @@ public sealed class TokenService(
     private async Task<TokenResponse?> ReuseAsync(
         RefreshToken stored, string successor, string successorHash, DateTime now, CancellationToken ct)
     {
-        // Atšauktas atsijungiant, ne rotacijos: tai ne vagystė, todėl kitų įrenginių neatjungiame
+        // Revoked by signing out and not by a rotation: this is no theft, so other devices stay signed in
         if (stored.ReplacedByHash is null)
         {
             return null;
@@ -127,7 +127,7 @@ public sealed class TokenService(
         var withinGrace = stored.ReplacedByHash == successorHash && stored.RevokedAt is { } revokedAt && now - revokedAt <= grace;
         if (withinGrace)
         {
-            // Įpėdinis grąžinamas tik jei jis dar nepanaudotas ir neatšauktas (pvz., atsijungus).
+            // The successor is returned only if it has not been used or revoked (e.g. by signing out).
             var next = await db.RefreshTokens.AsNoTracking().FirstOrDefaultAsync(t => t.TokenHash == successorHash, ct);
             var user = next is not null && next.IsActive(now) ? await users.FindByIdAsync(stored.UserId) : null;
             if (user is not null && await guard.IsAllowedAsync(user))
@@ -151,7 +151,7 @@ public sealed class TokenService(
             ["sub"] = user.Id,
             ["email"] = user.Email ?? string.Empty,
             ["jti"] = Guid.NewGuid().ToString("N"),
-            // Pasikeitus saugos ženklui (deaktyvavimas, vaidmenys, slaptažodis), seni JWT nebegalioja (OnTokenValidated)
+            // When the security stamp changes (inactive employee, roles, password), old JWTs stop working (OnTokenValidated)
             ["stamp"] = await users.GetSecurityStampAsync(user),
         };
         if (roles.Count > 0)
@@ -182,8 +182,8 @@ public sealed class TokenService(
         ExpiresAt = now.AddDays(options.Value.RefreshTokenDays),
     };
 
-    /// <summary>Įpėdinis = HMAC-SHA256(serverio raktas, senas žetonas): be rakto jo neapskaičiuosi,
-    /// o tas pats senas žetonas visada duoda tą patį įpėdinį.</summary>
+    /// <summary>Successor = HMAC-SHA256(server key, old token): it cannot be calculated without the key,
+    /// and the same old token always gives the same successor.</summary>
     private string Successor(string refreshToken) =>
         Base64Url.EncodeToString(HMACSHA256.HashData(
             Encoding.UTF8.GetBytes(options.Value.Key),

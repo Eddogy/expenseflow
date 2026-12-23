@@ -3,38 +3,38 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Field } from './Field.tsx';
 
-// Tikrinama tai, ką mato ir girdi naudotojas: užrašas, klaida, prieinamumo ryšiai.
+// Checks what a user sees and hears: the label, the error and the accessibility links between them.
 describe('Field', () => {
-  it('susieja užrašą su lauku (paspaudus užrašą fokusas pereina į lauką)', () => {
-    render(<Field label="Pavadinimas" htmlFor="name">{(a11y) => <input {...a11y} />}</Field>);
+  it('ties the label to the input, so a click on the label moves the focus there', () => {
+    render(<Field label="Name" htmlFor="name">{(a11y) => <input {...a11y} />}</Field>);
 
-    // Randamas pagal užrašą, todėl tikrinamas ir jų ryšys
-    expect(screen.getByLabelText('Pavadinimas')).toBeTruthy();
+    // It is found by the label, so the link between them is checked too
+    expect(screen.getByLabelText('Name')).toBeTruthy();
   });
 
-  it('rodo klaidą po lauku ir pažymi lauką kaip neteisingą', () => {
-    render(<Field label="Miestas" htmlFor="city" error="Miestas – nuo 2 iki 50 ženklų.">{(a11y) => <input {...a11y} />}</Field>);
+  it('shows the error under the input and marks the input as invalid', () => {
+    render(<Field label="City" htmlFor="city" error="The city must be 2 to 50 characters long.">{(a11y) => <input {...a11y} />}</Field>);
 
-    // role="alert" – ekrano skaitytuvas klaidą paskelbia pats
-    expect(screen.getByRole('alert').textContent).toBe('Miestas – nuo 2 iki 50 ženklų.');
-    const input = screen.getByLabelText('Miestas');
+    // role="alert": a screen reader announces the error itself
+    expect(screen.getByRole('alert').textContent).toBe('The city must be 2 to 50 characters long.');
+    const input = screen.getByLabelText('City');
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(input.getAttribute('aria-describedby')).toBe('city-error');
   });
 
-  it('be klaidos rodo užuominą, o su klaida užuominą paslepia', () => {
-    const { rerender } = render(<Field label="Kodas" htmlFor="code" hint="9 skaitmenys">{(a11y) => <input {...a11y} />}</Field>);
+  it('shows the hint, but hides it when there is an error', () => {
+    const { rerender } = render(<Field label="Code" htmlFor="code" hint="9 skaitmenys">{(a11y) => <input {...a11y} />}</Field>);
     expect(screen.getByText('9 skaitmenys')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
 
-    rerender(<Field label="Kodas" htmlFor="code" hint="9 skaitmenys" error="Per trumpas.">{(a11y) => <input {...a11y} />}</Field>);
+    rerender(<Field label="Code" htmlFor="code" hint="9 skaitmenys" error="Too short.">{(a11y) => <input {...a11y} />}</Field>);
     expect(screen.queryByText('9 skaitmenys')).toBeNull();
     expect(screen.getByRole('alert')).toBeTruthy();
   });
 
-  it('privalomumą praneša skaitytuvui (aria-required), o žvaigždutę slepia nuo jo', () => {
-    render(<Field label="El. paštas" htmlFor="email" required>{(a11y) => <input {...a11y} />}</Field>);
+  it('tells a screen reader that the field is required, but hides the asterisk from it', () => {
+    render(<Field label="Email" htmlFor="email" required>{(a11y) => <input {...a11y} />}</Field>);
 
-    expect(screen.getByLabelText(/El\. paštas/).getAttribute('aria-required')).toBe('true');
+    expect(screen.getByLabelText(/Email/).getAttribute('aria-required')).toBe('true');
   });
 });

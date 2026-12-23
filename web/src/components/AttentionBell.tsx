@@ -1,35 +1,37 @@
 import { useQuery } from '@tanstack/react-query';
 import { useId } from 'react';
 import { Link, useLocation } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { dashboardQuery } from '../api/queries.ts';
 import { totalAttention } from '../features/attention/attention.ts';
 import { formatMoney } from '../lib/format.ts';
 import { useDropdown } from '../lib/useDropdown.ts';
 import { Icon } from './Icon.tsx';
 
-// Varpelis: kiek įrašų laukia naudotojo veiksmo, paspaudus – jų sąrašas.
+// The bell: how many items wait for the user's action, and a list of them on click.
 export function AttentionBell({ className = '' }: { className?: string }) {
-  // Varpelis piešiamas dviejose juostose, todėl id turi būti unikalus
+  const { t } = useTranslation();
+  // The bell is drawn in two bars, so its id must be unique
   const panelId = useId();
-  // Sąrašą ir skaičių apskaičiuoja serveris
+  // The server calculates the list and the number
   const dashboard = useQuery(dashboardQuery()).data;
   const items = dashboard?.attention ?? [];
   const count = totalAttention(dashboard?.counts);
   const { open, ref, toggle, close } = useDropdown();
-  // Pradžios puslapyje nuoroda į jį nereikalinga
+  // On the home page a link to it is not needed
   const onHome = useLocation().pathname === '/';
 
   return (
     <div className={`bell ${className}`} ref={ref}>
-      {/* Skaičius ant ikonos – tik akims, skaitytuvui jis pasakomas aria-label */}
+      {/* The number on the icon is for the eyes only; a screen reader gets it from aria-label */}
       <button
         type="button"
         className="icon-btn bell-btn"
         onClick={toggle}
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={count === 0 ? 'Reikia jūsų dėmesio: nieko' : `Reikia jūsų dėmesio: ${count}`}
-        title="Reikia jūsų dėmesio"
+        aria-label={count === 0 ? t('Needs your attention: nothing') : t('Needs your attention: {{count}}', { count })}
+        title={t('Needs your attention')}
       >
         <Icon name="bell" />
         {count > 0 && (
@@ -40,12 +42,12 @@ export function AttentionBell({ className = '' }: { className?: string }) {
       </button>
       <div id={panelId} hidden={!open} className="user-panel bell-panel">
         <p className="bell-title">
-          Reikia jūsų dėmesio{count > 0 && <span className="bell-title-count">{count}</span>}
+          {t('Needs your attention')}{count > 0 && <span className="bell-title-count">{count}</span>}
         </p>
         {count === 0 ? (
-          <p className="bell-empty">Šiuo metu nieko nereikia.</p>
+          <p className="bell-empty">{t('Nothing right now.')}</p>
         ) : (
-          // Slenka tik įrašai, antraštė ir apatinė nuoroda lieka vietoje
+          // Only the items scroll, the title and the bottom link stay in place
           <div className="bell-list">
             {items.map((item) => (
               <Link key={item.key} to={item.to} className="account-link bell-item" onClick={close}>
@@ -61,7 +63,7 @@ export function AttentionBell({ className = '' }: { className?: string }) {
         )}
         {!onHome && (
           <Link to="/" className="account-link bell-all" onClick={close}>
-            Atidaryti pradžios puslapį
+            {t('Open the home page')}
           </Link>
         )}
       </div>

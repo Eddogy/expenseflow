@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ExpenseFlow.Tests.Integration;
 
-// Programėlės prisijungimas (JWT): prieigos žetonas, atnaujinimo žetonas, rotacija, atšaukimas.
+// Signing in from the app (JWT): access token, refresh token, rotation, revocation.
 
 [Collection(ApiCollection.Name)]
 [Trait("Category", "Integration")]
@@ -30,7 +30,7 @@ public sealed class MobileAuthTests(ApiFactory factory)
         var tokens = await LoginAsync(factory.CreateBrowserClient());
 
         Assert.Equal(15 * 60, tokens.ExpiresIn);
-        Assert.Equal(3, tokens.AccessToken.Split('.').Length); // JWT = antraštė.turinys.parašas
+        Assert.Equal(3, tokens.AccessToken.Split('.').Length); // JWT = header.content.signature
         Assert.False(string.IsNullOrWhiteSpace(tokens.RefreshToken));
     }
 
@@ -58,7 +58,7 @@ public sealed class MobileAuthTests(ApiFactory factory)
     [Fact]
     public async Task BearerToken_KeepsRoles_ForbiddenWhereRoleIsMissing()
     {
-        // JWT vaidmenys tikrinami taip pat kaip slapuko: darbuotojas neturi buhalterio teisės
+        // Roles in a JWT are checked like those of a cookie: an employee has no accountant's rights
         var client = factory.CreateBrowserClient();
         var tokens = await LoginAsync(client);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
@@ -82,7 +82,7 @@ public sealed class MobileAuthTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task TamperedBearerToken_Returns401() // parašas: pakeisto turinio serveris nepriima
+    public async Task TamperedBearerToken_Returns401() // the signature: the server does not accept changed content
     {
         var client = factory.CreateBrowserClient();
         var tokens = await LoginAsync(client);
@@ -106,12 +106,12 @@ public sealed class MobileAuthTests(ApiFactory factory)
         var second = (await refreshed.Content.ReadFromJsonAsync<TokenResponse>())!;
         Assert.NotEqual(first.RefreshToken, second.RefreshToken);
 
-        // Malonės laikas: jei atsakymas prarastas, senas žetonas grąžina tą patį įpėdinį
+        // Grace period: if the answer was lost, the old token returns the same successor
         var retried = await client.PostAsJsonAsync("/api/v1/auth/refresh", new RefreshRequest(first.RefreshToken));
         Assert.Equal(HttpStatusCode.OK, retried.StatusCode);
         Assert.Equal(second.RefreshToken, (await retried.Content.ReadFromJsonAsync<TokenResponse>())!.RefreshToken);
 
-        // Įpėdinį panaudojus, senojo pakartotinis panaudojimas – vagystės požymis: atšaukiamos visos sesijos
+        // After the successor has been used, the old token again is a sign of theft: all sessions are revoked
         var third = (await (await client.PostAsJsonAsync("/api/v1/auth/refresh", new RefreshRequest(second.RefreshToken)))
             .Content.ReadFromJsonAsync<TokenResponse>())!;
         var reused = await client.PostAsJsonAsync("/api/v1/auth/refresh", new RefreshRequest(first.RefreshToken));
@@ -121,7 +121,7 @@ public sealed class MobileAuthTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Refresh_ParallelRequestsWithSameToken_AllGetSameSuccessor() // atominė rotacija: tik vienas „laimi“
+    public async Task Refresh_ParallelRequestsWithSameToken_AllGetSameSuccessor() // atomic rotation: only one wins
     {
         var first = await LoginAsync(factory.CreateBrowserClient(), "greta.rimkute@logitera.lt");
 
@@ -156,22 +156,22 @@ public sealed class MobileAuthTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task BearerPost_DoesNotNeedAntiforgeryToken() // CSRF žetonas – tik slapuko sesijai
+    public async Task BearerPost_DoesNotNeedAntiforgeryToken() // the CSRF token is only for a cookie session
     {
         var client = factory.CreateBrowserClient();
         var tokens = await LoginAsync(client);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
 
-        // Tuščias turinys → 400 (laukų klaida), o ne 400 „saugumo žetonas negalioja“
+        // An empty body → 400 (field error), not a 400 about an expired security token
         var response = await client.PostAsJsonAsync("/api/v1/expenses", new { });
         var body = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.DoesNotContain("Saugumo žetonas", body);
+        Assert.DoesNotContain("security token", body);
     }
 
     [Fact]
-    public async Task AccessToken_AfterSecurityStampChange_Returns401() // vaidmenų / slaptažodžio pakeitimas nutraukia ir programėlės sesiją
+    public async Task AccessToken_AfterSecurityStampChange_Returns401() // a change of roles or password ends the session of the app too
     {
         const string email = "ugne.zukaite@logitera.lt";
         var client = factory.CreateBrowserClient();
@@ -189,7 +189,7 @@ public sealed class MobileAuthTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task AccessToken_OfDeactivatedEmployee_Returns401() // R16: deaktyvuotas darbuotojas iškart netenka prieigos
+    public async Task AccessToken_OfDeactivatedEmployee_Returns401() // an employee made inactive loses access at once
     {
         const string email = "lina.zukaite@logitera.lt";
         var client = factory.CreateBrowserClient();
@@ -211,7 +211,7 @@ public sealed class MobileAuthTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Refresh_AfterRevoke_DoesNotRevokeOtherDevices() // atsijungimas viename įrenginyje neišjungia kito
+    public async Task Refresh_AfterRevoke_DoesNotRevokeOtherDevices() // signing out on one device does not sign out another
     {
         var phone = factory.CreateBrowserClient();
         var tablet = factory.CreateBrowserClient();

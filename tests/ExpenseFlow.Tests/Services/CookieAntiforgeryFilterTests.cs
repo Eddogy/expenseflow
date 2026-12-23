@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Routing;
 
 namespace ExpenseFlow.Tests.Services;
 
-// CSRF apsauga: keičiančios užklausos be galiojančio žetono atmetamos, skaitymo ir [SkipAntiforgery] – praleidžiamos.
+// CSRF protection: requests that change something without a valid token are refused, reading and [SkipAntiforgery] pass.
 public class CookieAntiforgeryFilterTests
 {
     private sealed class FakeAntiforgery(bool valid) : IAntiforgery

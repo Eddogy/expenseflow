@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 namespace ExpenseFlow.Api.Auth;
 
 /// <summary>
-/// Foninės užklausos (antraštė X-Background-Refresh: 1) sesijos nepratęsia. Kitaip svetainės varpelis kas minutę
-/// pratęstų 30 min. sesiją ir palikta atidaryta svetainė niekada neatsijungtų (NF17).
+/// Background requests (header X-Background-Refresh: 1) do not extend the session. Otherwise the bell of the website
+/// would extend the 30-minute session every minute, and a page left open would never sign out.
 /// </summary>
 public static class BackgroundRefresh
 {
@@ -13,7 +13,7 @@ public static class BackgroundRefresh
     public static bool IsBackground(HttpRequest request) =>
         string.Equals(request.Headers[HeaderName], "1", StringComparison.Ordinal);
 
-    /// <summary>Kviesti po Identity nustatymų, nes apgaubiamas jo OnValidatePrincipal.</summary>
+    /// <summary>Call after the Identity settings, because it wraps Identity's OnValidatePrincipal.</summary>
     public static void Apply(CookieAuthenticationOptions options)
     {
         options.Events.OnCheckSlidingExpiration = context =>
@@ -26,8 +26,8 @@ public static class BackgroundRefresh
             return Task.CompletedTask;
         };
 
-        // Identity kas minutę patikrina paskyrą ir perrašo slapuką – tai irgi pratęstų sesiją.
-        // Patikra lieka, tik foninei užklausai slapukas neatnaujinamas.
+        // Identity checks the account every minute and writes the cookie again, which would extend the session too.
+        // The check stays, but for a background request the cookie is not renewed.
         var identityCheck = options.Events.OnValidatePrincipal;
         options.Events.OnValidatePrincipal = async context =>
         {

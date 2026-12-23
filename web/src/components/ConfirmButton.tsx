@@ -1,21 +1,23 @@
+import { useTranslation } from 'react-i18next';
 import { useRef, type ReactNode } from 'react';
 
-// Mygtukas su patvirtinimo langu prieš negrįžtamą veiksmą (NF6). <dialog> pats užtemdo foną, valdo fokusą ir Esc.
+// A button with a confirmation window before an action that cannot be undone. <dialog> itself dims the page and handles focus and Esc.
 interface ConfirmButtonProps {
-  label: string; // mygtuko tekstas, pvz., „Ištrinti“
-  question: ReactNode; // klausimas lange
-  confirmLabel?: string; // patvirtinimo mygtuko tekstas (jei nenurodytas – toks pat kaip label)
-  onConfirm: () => void; // ką daryti, kai naudotojas patvirtino
+  label: string; // the text of the button, e.g. "Delete"
+  question: ReactNode; // the question in the window
+  confirmLabel?: string; // the text of the confirm button (the same as label if not given)
+  onConfirm: () => void; // what to do when the user confirms
   disabled?: boolean;
   className?: string;
-  confirmClassName?: string; // patvirtinimo mygtuko išvaizda: trynimui – raudonas, apmokėjimui – pagrindinis
+  confirmClassName?: string; // the look of the confirm button: red for deleting, the main one for paying
 }
 
 export function ConfirmButton({ label, question, confirmLabel = label, onConfirm, disabled, className = 'btn btn-danger', confirmClassName = 'btn btn-danger' }: ConfirmButtonProps) {
-  // <dialog> atidaro naršyklės metodas showModal(), todėl reikia ref
+  const { t } = useTranslation();
+  // <dialog> is opened by the browser's showModal(), so a ref is needed
   const dialog = useRef<HTMLDialogElement>(null);
-  const danger = confirmClassName.includes('btn-danger'); // griaunantis veiksmas – koralinis ženklas ir mygtukas
-  // Klausimas skaidomas į pavadinimą (iki „?“) ir paaiškinimą
+  const danger = confirmClassName.includes('btn-danger'); // a destructive action: coral mark and button
+  // The question is split into a title (up to "?") and an explanation
   const split = typeof question === 'string' ? question.indexOf('? ') : -1;
   const title = split >= 0 && typeof question === 'string' ? question.slice(0, split + 1) : question;
   const text = split >= 0 && typeof question === 'string' ? question.slice(split + 2) : null;
@@ -26,16 +28,16 @@ export function ConfirmButton({ label, question, confirmLabel = label, onConfirm
         {label}
       </button>
       <dialog ref={dialog} className={danger ? 'confirm-dialog is-danger' : 'confirm-dialog'} aria-label={label}>
-        {/* method="dialog" – bet kuris mygtukas uždaro langą */}
+        {/* method="dialog": any button closes the window */}
         <form method="dialog">
-          {/* Griaunantį veiksmą rodo mygtuko spalva (koralinė – trinti) */}
+          {/* The colour of the button shows a destructive action (coral means delete) */}
           <div className="confirm-body">
             <p className="confirm-title">{title}</p>
             {text && <p className="confirm-text">{text}</p>}
           </div>
           <div className="confirm-actions">
             <button type="submit" className="btn btn-quiet" value="cancel">
-              Atšaukti
+              {t('Cancel')}
             </button>
             <button type="submit" className={confirmClassName} value="confirm" onClick={onConfirm}>
               {confirmLabel}

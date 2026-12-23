@@ -1,15 +1,17 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, type ReactNode } from 'react';
 
-// Žymėjimo juosta apačioje: atsiranda tik pažymėjus eilutes, rodo kiekį, sumą ir pagrindinį veiksmą.
+// The selection bar at the bottom: appears when rows are selected and shows the count, the amount and the main action.
 interface SelectionBarProps {
-  count: number; // kiek pažymėta (0 – juostos nėra)
-  summary: string; // pvz., „Pažymėta: 3, suma 261,21 €“
-  onClear: () => void; // atžymėti visas
-  children: ReactNode; // pagrindinis veiksmas (mygtukas)
+  count: number; // how many are selected (0 – no bar)
+  summary: string; // e.g. "Selected: 3, total €261.21"
+  onClear: () => void; // clear the selection
+  children: ReactNode; // the main action (a button)
 }
 
 export function SelectionBar({ count, summary, onClear, children }: SelectionBarProps) {
-  // Kol juosta matoma, apačioje paliekama vietos, kad neuždengtų paskutinės eilutės
+  const { t } = useTranslation();
+  // While the bar is visible, space is left at the bottom, so that it does not cover the last row
   useEffect(() => {
     if (count === 0) return;
     document.documentElement.classList.add('has-selection');
@@ -19,12 +21,12 @@ export function SelectionBar({ count, summary, onClear, children }: SelectionBar
   if (count === 0) return null;
   return (
     <>
-    <div className="selection-bar" role="region" aria-label="Pažymėtos išlaidos">
+    <div className="selection-bar" role="region" aria-label={t('Selected expenses')}>
       <span className="selection-bar-text" aria-live="polite">
         {summary}
       </span>
       <button type="button" className="btn btn-sm selection-bar-clear" onClick={onClear}>
-        Atžymėti
+        {t('Clear selection')}
       </button>
       {children}
     </div>

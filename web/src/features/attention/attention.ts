@@ -1,19 +1,19 @@
 import type { MenuCounts } from '../../api/types.ts';
 
-// „Reikia jūsų dėmesio“ skaičiai ateina iš serverio (/dashboard) – pradžia, varpelis ir meniu sutampa.
+// The numbers of "Needs your attention" come from the server (/dashboard), so home, the bell and the menu match.
 
-/** Skaičiai prie meniu punktų: kiek darbų laukia tame puslapyje (kaip el. pašte „Gauta 3“). Nulis nerodomas. */
+/** The numbers next to menu items: how many things wait on that page (like "Inbox 3" in email). Zero is not shown. */
 export function menuCounts(counts: MenuCounts | undefined): Partial<Record<string, number>> {
   if (counts === undefined) return {};
   return {
-    '/expenses': counts.toFix, // mano atmestos ir taisytinos
+    '/expenses': counts.toFix, // my rejected expenses and those to be corrected
     '/approvals': counts.approvals,
     '/payments': counts.payments,
     '/admin/users': counts.pendingAccounts,
   };
 }
 
-/** Iš viso darbų, laukiančių šio žmogaus (skaičius ant varpelio). */
+/** Everything that waits for this person (the number on the bell). */
 export function totalAttention(counts: MenuCounts | undefined): number {
   return counts === undefined ? 0 : counts.toFix + counts.approvals + counts.payments + counts.pendingAccounts;
 }

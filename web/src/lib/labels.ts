@@ -1,61 +1,71 @@
-// Lietuviški API išvardijimų (enum) pavadinimai; Record reikalauja pavadinimo kiekvienai reikšmei.
-import type { Role } from '../api/types.ts';
-import type { ApprovalDecision, DocumentType, ExpenseCategory, ExpenseStatus, RecognitionStatus } from '../api/types.ts';
+// What people see instead of the API's code names. Texts are looked up when shown, so they follow the language.
+import type { ApprovalDecision, DocumentType, ExpenseCategory, ExpenseStatus, RecognitionStatus, Role } from '../api/types.ts';
+import { currentLanguage, currentLocale, t, type TextKey } from '../i18n/index.ts';
 
-export const statusLabels: Record<ExpenseStatus, string> = {
-  Pateikta: 'Pateikta',
-  Patvirtinta: 'Patvirtinta',
-  Atmesta: 'Atmesta',
-  Apmoketa: 'Apmokėta',
-};
+// "satisfies" makes the compiler ask for a text when the API gets a new value
+const statuses = { Submitted: 'Submitted', Approved: 'Approved', Rejected: 'Rejected', Paid: 'Paid' } as const satisfies Record<ExpenseStatus, TextKey>;
+const decisions = { Approved: 'Approved', Rejected: 'Rejected' } as const satisfies Record<ApprovalDecision, TextKey>;
+const roles = { Employee: 'Employee', Manager: 'Manager', Accountant: 'Accountant', Administrator: 'Administrator' } as const satisfies Record<Role, TextKey>;
 
-/** Ar tekstas yra būsena. Object.hasOwn, nes „in“ praleistų paveldėtas savybes, pvz., 'toString'. */
+const categories = {
+  Fuel: 'Fuel',
+  Meals: 'Meals',
+  Transport: 'Transport',
+  Accommodation: 'Accommodation',
+  Equipment: 'Equipment and office supplies',
+  Other: 'Other',
+  ClientEntertainment: 'Client entertainment',
+  Communications: 'Phone and internet', // a separate cost line, so not "Other"
+} as const satisfies Record<ExpenseCategory, TextKey>;
+
+const documentTypes = {
+  CashReceipt: 'Till receipt',
+  VatInvoice: 'VAT invoice',
+  Invoice: 'Invoice',
+  Other: 'Other document',
+} as const satisfies Record<DocumentType, TextKey>;
+
+const recognition = {
+  NotProcessed: 'Not read',
+  Recognized: 'Read by the phone',
+  Failed: 'Could not be read',
+} as const satisfies Record<RecognitionStatus, TextKey>;
+
+export const statusLabel = (value: ExpenseStatus): string => t(statuses[value]);
+export const decisionLabel = (value: ApprovalDecision): string => t(decisions[value]);
+export const categoryLabel = (value: ExpenseCategory): string => t(categories[value]);
+export const documentTypeLabel = (value: DocumentType): string => t(documentTypes[value]);
+export const recognitionLabel = (value: RecognitionStatus): string => t(recognition[value]);
+
+/** The server may know a role this version does not; then its own name is shown. */
+export const roleLabel = (value: string): string => (Object.hasOwn(roles, value) ? t(roles[value as Role]) : value);
+
+/** Object.hasOwn, because "in" would also accept inherited names such as 'toString'. */
 export function isStatus(value: string): value is ExpenseStatus {
-  return Object.hasOwn(statusLabels, value);
+  return Object.hasOwn(statuses, value);
 }
 
-export const categoryLabels: Record<ExpenseCategory, string> = {
-  Degalai: 'Degalai',
-  Maitinimas: 'Maitinimas',
-  Transportas: 'Transportas',
-  Apgyvendinimas: 'Apgyvendinimas',
-  Iranga: 'Įranga ir biuro prekės',
-  Kita: 'Kita',
-  Reprezentacija: 'Reprezentacija',
-  Rysiai: 'Ryšiai', // atskira sąnaudų eilutė, todėl ne „Kita“
-};
-
-export const documentTypeLabels: Record<DocumentType, string> = {
-  KasosKvitas: 'Kasos kvitas',
-  PvmSaskaitaFaktura: 'PVM sąskaita faktūra',
-  SaskaitaFaktura: 'Sąskaita faktūra',
-  Kitas: 'Kitas dokumentas',
-};
-
-export const decisionLabels: Record<ApprovalDecision, string> = {
-  Patvirtinta: 'Patvirtinta',
-  Atmesta: 'Atmesta',
-};
-
-export const recognitionLabels: Record<RecognitionStatus, string> = {
-  Neapdorota: 'Neatpažinta',
-  Atpazinta: 'Atpažinta telefone',
-  Nepavyko: 'Atpažinti nepavyko',
-};
-
-/** Pasirinkimai sąrašui <select>: [{ value: 'Degalai', label: 'Degalai' }, …]. */
-export function optionsOf<T extends string>(labels: Record<T, string>): { value: T; label: string }[] {
-  return (Object.keys(labels) as T[]).map((value) => ({ value, label: labels[value] }));
+export function isCategory(value: string): value is ExpenseCategory {
+  return Object.hasOwn(categories, value);
 }
 
-/** Mėnesių pavadinimai (0 – sausis); didžiąja raide, nes rodomi atskirai, ne sakinyje. */
-export const monthNames = ['Sausis', 'Vasaris', 'Kovas', 'Balandis', 'Gegužė', 'Birželis', 'Liepa', 'Rugpjūtis', 'Rugsėjis', 'Spalis', 'Lapkritis', 'Gruodis'];
-export const monthShort = ['Saus.', 'Vas.', 'Kov.', 'Bal.', 'Geg.', 'Birž.', 'Liep.', 'Rugpj.', 'Rugs.', 'Spal.', 'Lapkr.', 'Gruod.'];
+export const categoryValues = Object.keys(categories) as ExpenseCategory[];
+export const documentTypeValues = Object.keys(documentTypes) as DocumentType[];
 
-export const roleLabels: Record<Role, string> = {
-  Darbuotojas: 'Darbuotojas',
-  Vadovas: 'Vadovas',
-  Buhalteris: 'Buhalteris',
-  Administratorius: 'Administratorius',
-};
+const monthOf = (index: number) => new Date(Date.UTC(2026, index, 1));
 
+/** Month name on its own, 0 is January: "January", "Sausis". */
+export function monthName(index: number): string {
+  const name = new Intl.DateTimeFormat(currentLocale(), { month: 'long', timeZone: 'UTC' }).format(monthOf(index));
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+// Browsers shorten Lithuanian months to numbers, and three letters would make two months look the same (Rug, Rug)
+const shortLt = ['Sau', 'Vas', 'Kov', 'Bal', 'Geg', 'Bir', 'Lie', 'Rgp', 'Rgs', 'Spa', 'Lap', 'Gru'];
+
+export function monthShort(index: number): string {
+  if (currentLanguage() === 'lt') return shortLt[index] ?? '';
+  return new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(monthOf(index));
+}
+
+export const monthIndexes = Array.from({ length: 12 }, (_, i) => i);

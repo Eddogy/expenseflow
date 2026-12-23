@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { makeStyles, useTheme } from '@/theme';
 
-// primary – pagrindinis veiksmas, ghost – antraeilis, danger – trynimas, band – ant tamsios juostos.
+// primary – the main action, ghost – a secondary one, danger – deleting, band – on the dark header.
 type Variant = 'primary' | 'ghost' | 'danger' | 'band';
 
 interface ButtonProps {
@@ -12,9 +12,9 @@ interface ButtonProps {
   variant?: Variant;
   disabled?: boolean;
   busy?: boolean;
-  /** Ikona prieš tekstą (pvz., „add“, „camera-outline“). */
+  /** An icon before the text (e.g. "add", "camera-outline"). */
   icon?: keyof typeof Ionicons.glyphMap;
-  /** Mažesnis mygtukas (antraštės juostoje). */
+  /** A smaller button (in the header). */
   compact?: boolean;
 }
 
@@ -26,7 +26,7 @@ export function Button({ title, onPress, variant = 'primary', disabled, busy, ic
   return (
     <Pressable
       accessibilityRole="button"
-      // Užimtas mygtukas neturi teksto – be pavadinimo ekrano skaitytuvas jo neįvardytų.
+      // A busy button has no text, so without a label a screen reader could not name it.
       accessibilityLabel={title}
       accessibilityState={{ disabled: disabled || busy, busy }}
       disabled={disabled || busy}
@@ -46,7 +46,7 @@ export function Button({ title, onPress, variant = 'primary', disabled, busy, ic
 }
 
 const useStyles = makeStyles((t) => ({
-  // 50 aukščio – lengva pataikyti nykščiu.
+  // A height of 50 is easy to hit with a thumb.
   base: { minHeight: 50, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
   compact: { minHeight: 40, paddingHorizontal: 14 },
   primary: { backgroundColor: t.colors.primary },
@@ -56,6 +56,6 @@ const useStyles = makeStyles((t) => ({
   dim: { opacity: 0.6 },
   content: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   text: { fontSize: 16, fontWeight: '600' },
-  // Storis kartojamas: be jo šis stilius parinktų ploną šrifto failą ir perrašytų pusstorį.
+  // The weight is repeated: without it this style would pick the thin font file and override the semi-bold one.
   textCompact: { fontSize: 15, fontWeight: '600' },
 }));

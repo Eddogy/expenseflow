@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useSearchParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { errorMessage } from '../../api/errors.ts';
 import { downloadFile } from '../../api/files.ts';
 import { monthlyReportQuery } from '../../api/queries.ts';
@@ -9,27 +10,28 @@ import { Empty, ErrorNotice, Loading } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { showToast } from '../../lib/toast.ts';
 import { cameFrom } from '../../lib/backTarget.ts';
-import { currentMonthLt, currentYearLt, formatDate, formatMoney } from '../../lib/format.ts';
-import { categoryLabels, documentTypeLabels, monthNames } from '../../lib/labels.ts';
+import { currentMonthLt, currentYearLt, formatDate, formatMoney, formatPercent } from '../../lib/format.ts';
+import { categoryLabel, documentTypeLabel, monthIndexes, monthName } from '../../lib/labels.ts';
 import { parseId } from '../../lib/params.ts';
 
-// P15: mėnesio patvirtintos ir apmokėtos išlaidos pagal skyrius ir darbuotojus, atskaitomas PVM (R14, R15).
-// PDF, CSV ir XML failus sukuria serveris; laikotarpis laikomas adrese.
+// Approved and paid expenses of a month by department and employee, and the reclaimable VAT.
+// The server creates the PDF, CSV and XML files; the period lives in the address.
 
-// PDF – skaitymui ir archyvui; CSV ir XML – importui į buhalterinę programą
+// PDF is for reading and archiving; CSV and XML are for importing into accounting software
 const reportFiles = ['PDF', 'CSV', 'XML'] as const;
 type ReportFile = (typeof reportFiles)[number];
 const fileUrl = (format: ReportFile, year: number, month: number) =>
   format === 'PDF' ? `/api/v1/reports/monthly/pdf?year=${year}&month=${month}` : `/api/v1/exports/monthly/${format.toLowerCase()}?year=${year}&month=${month}`;
 
 export function MonthlyReportPage() {
-  const location = useLocation(); // išlaidos puslapis pagal tai žinos, kur grąžinti (lib/backTarget.ts)
+  const { t } = useTranslation();
+  const location = useLocation(); // the expense page will know where to return (lib/backTarget.ts)
   const [params, setParams] = useSearchParams();
 
-  // Neteisinga adreso reikšmė (?month=13) keičiama numatyta
+  // A wrong value in the address (?month=13) becomes the default
   const thisYear = currentYearLt();
   const years = [thisYear, thisYear - 1, thisYear - 2];
-  // Tik skaitmenys be nulio priekyje: Number('1e1') būtų 10
+  // Digits without a leading zero: Number('1e1') would be 10
   const requestedYear = parseId(params.get('year') ?? '') ?? 0;
   const requestedMonth = parseId(params.get('month') ?? '') ?? 0;
   const year = years.includes(requestedYear) ? requestedYear : thisYear;
@@ -38,11 +40,11 @@ export function MonthlyReportPage() {
   const query = useQuery(monthlyReportQuery(year, month));
   const report = query.data;
 
-  // Failas atsisiunčiamas su slapuku; kol serveris ruošia PDF, mygtukas rodo „Ruošiama…“
+  // The file is downloaded with the cookie; while the server prepares the PDF, the button says "Preparing…"
   const download = useMutation({
     mutationFn: (format: ReportFile) => downloadFile(fileUrl(format, year, month)),
-    onSuccess: (_data, format) => showToast(`${format} failas atsisiųstas.`),
-    onError: (error) => showToast(`Failo atsisiųsti nepavyko: ${errorMessage(error)}`, 'danger'),
+    onSuccess: (_data, format) => showToast(t('{{format}} file downloaded.', { format })),
+    onError: (error) => showToast(t('Could not download the file: {{error}}', { error: errorMessage(error) }), 'danger'),
   });
 
   function changePeriod(next: { year?: number; month?: number }) {
@@ -52,18 +54,18 @@ export function MonthlyReportPage() {
   return (
     <>
       <PageHeader
-        title="Mėnesio ataskaita"
+        title={t('Monthly report')}
         actions={
           <>
-            <form className="period" aria-label="Laikotarpis" onSubmit={(e) => e.preventDefault()}>
-              <select className="input" aria-label="Mėnuo" value={month} onChange={(e) => changePeriod({ month: Number(e.target.value) })}>
-                {monthNames.map((name, i) => (
-                  <option key={name} value={i + 1}>
-                    {name}
+            <form className="period" aria-label={t('Period')} onSubmit={(e) => e.preventDefault()}>
+              <select className="input" aria-label={t('Month')} value={month} onChange={(e) => changePeriod({ month: Number(e.target.value) })}>
+                {monthIndexes.map((i) => (
+                  <option key={i} value={i + 1}>
+                    {monthName(i)}
                   </option>
                 ))}
               </select>
-              <select className="input" aria-label="Metai" value={year} onChange={(e) => changePeriod({ year: Number(e.target.value) })}>
+              <select className="input" aria-label={t('Year')} value={year} onChange={(e) => changePeriod({ year: Number(e.target.value) })}>
                 {years.map((y) => (
                   <option key={y} value={y}>
                     {y}
@@ -72,10 +74,10 @@ export function MonthlyReportPage() {
               </select>
             </form>
             {reportFiles.map((format) => {
-              const busy = download.isPending && download.variables === format; // būtent šis failas ruošiamas
+              const busy = download.isPending && download.variables === format; // this very file is being prepared
               return (
                 <button key={format} type="button" className={busy ? 'btn btn-ghost is-busy' : 'btn btn-ghost'} aria-busy={busy} disabled={download.isPending || report === undefined} onClick={() => download.mutate(format)}>
-                  {busy ? 'Ruošiama…' : format}
+                  {busy ? t('Preparing…') : format}
                 </button>
               );
             })}
@@ -86,30 +88,30 @@ export function MonthlyReportPage() {
       {query.isPending && <Loading />}
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
       {report === undefined ? null : report.rows.length === 0 ? (
-        <Empty>Šį mėnesį patvirtintų ar apmokėtų išlaidų nėra.</Empty>
+        <Empty>{t('There are no approved or paid expenses this month.')}</Empty>
       ) : (
         <>
-          <h2 className="section-title">Suvestinė pagal skyrius ir darbuotojus</h2>
-          <div className="table-wrap" role="region" aria-label="Suvestinė pagal skyrius ir darbuotojus">
+          <h2 className="section-title">{t('Summary by department and employee')}</h2>
+          <div className="table-wrap" role="region" aria-label={t('Summary by department and employee')}>
             <table className="data">
               <thead>
                 <tr>
-                  <th scope="col">Skyrius / darbuotojas</th>
+                  <th scope="col">{t('Department / employee')}</th>
                   <th scope="col" className="num">
-                    Išlaidų sk.
+                    {t('Expenses, count')}
                   </th>
                   <th scope="col" className="num">
-                    Suma
+                    {t('Amount')}
                   </th>
                   <th scope="col" className="num">
-                    PVM
+                    {t('VAT')}
                   </th>
                   <th scope="col" className="num">
-                    Atskaitomas PVM
+                    {t('Reclaimable VAT')}
                   </th>
                 </tr>
               </thead>
-              {/* Kiekvienas skyrius – savo <tbody>: skyriaus suma, po ja jo darbuotojai */}
+              {/* Each department has its own <tbody>: the total of the department, then its employees */}
               {report.departments.map((d) => (
                 <tbody key={d.department}>
                   <tr className="subtotal">
@@ -134,7 +136,7 @@ export function MonthlyReportPage() {
               ))}
               <tfoot>
                 <tr>
-                  <th scope="row">Iš viso</th>
+                  <th scope="row">{t('Total')}</th>
                   <td className="num strong">{report.rows.length}</td>
                   <td className="num strong">{formatMoney(report.totalAmount)}</td>
                   <td className="num strong">{formatMoney(report.totalVat)}</td>
@@ -144,36 +146,36 @@ export function MonthlyReportPage() {
             </table>
           </div>
 
-          <h2 className="section-title">Išlaidos</h2>
-          <div className="table-wrap" role="region" aria-label="Mėnesio išlaidų lentelė">
+          <h2 className="section-title">{t('Expenses')}</h2>
+          <div className="table-wrap" role="region" aria-label={t("Table of the month's expenses")}>
             <table className="data">
               <thead>
                 <tr>
-                  <th scope="col">Nr.</th>
-                  <th scope="col">Data</th>
-                  <th scope="col">Darbuotojas</th>
-                  <th scope="col">Pardavėjas</th>
-                  <th scope="col">Projektas</th>
-                  <th scope="col">Kategorija</th>
-                  <th scope="col">Dokumentas</th>
+                  <th scope="col">{t('No.')}</th>
+                  <th scope="col">{t('Date')}</th>
+                  <th scope="col">{t('Employee')}</th>
+                  <th scope="col">{t('Vendor')}</th>
+                  <th scope="col">{t('Project')}</th>
+                  <th scope="col">{t('Category')}</th>
+                  <th scope="col">{t('Document')}</th>
                   <th scope="col" className="num">
-                    Suma
+                    {t('Amount')}
                   </th>
                   <th scope="col" className="num">
-                    PVM
+                    {t('VAT')}
                   </th>
                   <th scope="col" className="num">
-                    Atskaitomas PVM
+                    {t('Reclaimable VAT')}
                   </th>
-                  <th scope="col">Būsena</th>
-                  <th scope="col">Mokėjimo Nr.</th>
+                  <th scope="col">{t('Status')}</th>
+                  <th scope="col">{t('Payment no.')}</th>
                 </tr>
               </thead>
               <tbody>
                 {report.rows.map((r) => (
                   <ClickableRow key={r.expenseId} to={`/expenses/${r.expenseId}`} state={cameFrom(location)}>
                     <td>
-                      <Link to={`/expenses/${r.expenseId}`} state={cameFrom(location)} className="id-link" aria-label={`Išlaida #${r.expenseId}`}>
+                      <Link to={`/expenses/${r.expenseId}`} state={cameFrom(location)} className="id-link" aria-label={t('Expense #{{expenseId}}', { expenseId: r.expenseId })}>
                         #{r.expenseId}
                       </Link>
                     </td>
@@ -187,12 +189,12 @@ export function MonthlyReportPage() {
                       <span className="muted block">{r.vendorVatCode}</span>
                     </td>
                     <td className="nowrap">{r.projectCode}</td>
-                    <td>{categoryLabels[r.category]}</td>
-                    <td>{documentTypeLabels[r.documentType]}</td>
+                    <td>{categoryLabel(r.category)}</td>
+                    <td>{documentTypeLabel(r.documentType)}</td>
                     <td className="num">{formatMoney(r.amount)}</td>
                     <td className="num">
                       {formatMoney(r.vatAmount)}
-                      <span className="muted block">{r.vatRate} %</span>
+                      <span className="muted block">{formatPercent(r.vatRate)}</span>
                     </td>
                     <td className="num">{formatMoney(r.deductibleVat)}</td>
                     <td>
@@ -204,7 +206,7 @@ export function MonthlyReportPage() {
               </tbody>
             </table>
           </div>
-          <p className="field-hint">Atskaitomas PVM – tik iš PVM sąskaitų faktūrų; reprezentacijai – 50 %.</p>
+          <p className="field-hint">{t('VAT is reclaimable only from VAT invoices, and 50% of it for client entertainment.')}</p>
         </>
       )}
     </>

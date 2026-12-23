@@ -34,7 +34,9 @@ public sealed class ApiContractTests(ApiFactory factory)
 
     private static string Normalize(string json) => json.ReplaceLineEndings("\n").TrimEnd() + "\n";
 
-    private static string ContractPath()
+    private static string ContractPath() => InRepository("src", "ExpenseFlow.Api", "openapi.json");
+
+    internal static string InRepository(params string[] path)
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "ExpenseFlow.slnx")))
@@ -43,6 +45,6 @@ public sealed class ApiContractTests(ApiFactory factory)
         }
 
         Assert.NotNull(folder);
-        return Path.Combine(folder.FullName, "src", "ExpenseFlow.Api", "openapi.json");
+        return Path.Combine([folder.FullName, .. path]);
     }
 }

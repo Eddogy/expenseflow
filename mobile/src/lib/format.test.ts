@@ -1,14 +1,16 @@
-import { addDays, formatMoney, formatDateTimeLt, parseAmount, todayLt, validateExpenseDate, vocative } from './format';
+import { changeLanguage } from 'i18next';
 
-// Formos patikros: tos pačios taisyklės kaip svetainėje ir serveryje (suma, data).
+import { addDays, amountToInput, formatMoney, formatDateTimeLt, parseAmount, todayLt, validateExpenseDate, greetingName } from './format';
+
+// Form checks: the same rules as on the website and the server (amount, date).
 
 describe('parseAmount', () => {
-  it('priima kablelį ir tašką, ne daugiau 2 skaitmenų po jo', () => {
+  it('accepts a comma and a point, with up to 2 digits after it', () => {
     expect(parseAmount('12,40')).toBe(12.4);
     expect(parseAmount(' 7.5 ')).toBe(7.5);
   });
 
-  it('atmeta neteisingą įvestį', () => {
+  it('refuses anything else', () => {
     expect(parseAmount('12,405')).toBeNull();
     expect(parseAmount('abc')).toBeNull();
     expect(parseAmount('')).toBeNull();
@@ -16,38 +18,42 @@ describe('parseAmount', () => {
   });
 });
 
-describe('validateExpenseDate (R8: ne ateityje, ne senesnė nei 90 d.)', () => {
+describe('validateExpenseDate (not in the future, not more than 90 days ago)', () => {
   const today = '2026-11-29';
 
-  it('šiandien ir lygiai prieš 90 dienų – leidžiama', () => {
+  it('today and exactly 90 days ago are allowed', () => {
     expect(validateExpenseDate('2026-11-29', today)).toBe(true);
     expect(validateExpenseDate(addDays(today, -90), today)).toBe(true);
   });
 
-  it('prieš 91 dieną ir ateitis – klaida', () => {
-    expect(validateExpenseDate(addDays(today, -91), today)).toMatch('senesnė');
-    expect(validateExpenseDate('2026-11-30', today)).toMatch('ateityje');
+  it('91 days ago and the future are not', () => {
+    expect(validateExpenseDate(addDays(today, -91), today)).toMatch('90 days');
+    expect(validateExpenseDate('2026-11-30', today)).toMatch('future');
   });
 
-  it('neegzistuojanti diena „2026-09-31“ ir blogas formatas – klaida', () => {
-    expect(validateExpenseDate('2026-09-31', today)).toMatch('nėra');
-    expect(validateExpenseDate('29.11.2026', today)).toMatch('formatu');
+  it('a day that does not exist (2026-09-31) and a wrong format are not', () => {
+    expect(validateExpenseDate('2026-09-31', today)).toMatch('no such date');
+    expect(validateExpenseDate('29.11.2026', today)).toMatch('YYYY-MM-DD');
   });
 });
 
 describe('todayLt', () => {
-  it('vėlyvas vakaras UTC – jau kita diena Lietuvoje', () => {
+  it('late evening in UTC is already the next day in Lithuania', () => {
     expect(todayLt(new Date('2026-01-10T22:30:00Z'))).toBe('2026-01-11');
   });
 });
 
 describe('formatMoney', () => {
-  it('euro su kableliu', () => {
-    expect(formatMoney(11.2)).toMatch(/11,20\s€/);
+  it('the euro sign, the point and the comma follow the language', async () => {
+    expect(formatMoney(1234.5)).toBe('€1,234.50');
+    expect(amountToInput(12.4)).toBe('12.40');
+    await changeLanguage('lt');
+    expect(formatMoney(1234.5)).toMatch(/1\s234,50\s€/);
+    expect(amountToInput(12.4)).toBe('12,40');
   });
 });
 
-describe('vocative (šauksmininkas)', () => {
+describe('greetingName (Lithuanian greetingName)', () => {
   it.each([
     ['Paulius', 'Pauliau'],
     ['Darius', 'Dariau'],
@@ -60,13 +66,14 @@ describe('vocative (šauksmininkas)', () => {
     ['Kęstutis', 'Kęstuti'],
     ['Ona', 'Ona'],
     ['Paulina', 'Paulina'],
-  ])('%s → %s', (name, expected) => {
-    expect(vocative(name)).toBe(expected);
+  ])('%s → %s', async (name, expected) => {
+    await changeLanguage('lt');
+    expect(greetingName(name)).toBe(expected);
   });
 });
 
 describe('formatDateTimeLt', () => {
-  it('UTC laikas rodomas Lietuvos laiku (žiema +2, vasara +3)', () => {
+  it('UTC is shown as Lithuanian time (+2 in winter, +3 in summer)', () => {
     expect(formatDateTimeLt('2026-01-10T22:30:00Z')).toBe('2026-01-11 00:30');
     expect(formatDateTimeLt('2026-07-10T10:05:00Z')).toBe('2026-07-10 13:05');
   });

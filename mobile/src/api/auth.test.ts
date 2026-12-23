@@ -1,4 +1,4 @@
-// Netikras fetch importuojamas pirmas – anksčiau nei ./auth ir ./client.
+// The fake fetch is imported first, before ./auth and ./client.
 import { callsTo, jsonResponse, resetFetchMock, route } from '../testing/fetchMock';
 import { waitFor } from '@testing-library/react-native';
 import { refreshSession, signIn, signOut } from './auth';
@@ -12,7 +12,7 @@ const REFRESH = 'POST /api/v1/auth/refresh';
 const REVOKE = 'POST /api/v1/auth/revoke';
 const PROJECTS = 'GET /api/v1/lookups/projects';
 
-// expo-secure-store pakeičiamas žemėlapiu atmintyje; „mock“ priešdėlio reikalauja jest.mock.
+// expo-secure-store is replaced by a map in memory; jest.mock requires the "mock" prefix.
 const mockStore = new Map<string, string>();
 jest.mock('expo-secure-store', () => ({
   getItemAsync: async (key: string) => mockStore.get(key) ?? null,
@@ -25,9 +25,9 @@ jest.mock('expo-secure-store', () => ({
 }));
 
 const tokens = (accessToken: string, refreshToken: string) => jsonResponse({ accessToken, refreshToken, expiresIn: 900 });
-const unauthorized = () => jsonResponse({ title: 'Prisijunkite iš naujo.', status: 401 }, 401);
+const unauthorized = () => jsonResponse({ title: 'Sign in again.', status: 401 }, 401);
 
-/** Prisijungiama kaip tikroje programėlėje: POST /auth/token → žetonai saugyklose. */
+/** Signs in the way the real app does: POST /auth/token → the tokens go to their stores. */
 async function signInAs(accessToken: string, refreshToken: string) {
   route(TOKEN, () => tokens(accessToken, refreshToken));
   await signIn('jonas@imone.lt', 'bandymo-slaptazodis');
@@ -42,13 +42,13 @@ function deferred<T>() {
 }
 
 beforeEach(async () => {
-  await signOut(); // ankstesnio bandymo sesija (jos atšaukimas fone)
+  await signOut(); // the session of the previous test (its revocation in the background)
   await resetFetchMock();
   mockStore.clear();
 });
 
 describe('prisijungimas', () => {
-  it('prieigos žetonas – atmintyje, atnaujinimo – saugykloje; el. paštas apkarpomas', async () => {
+  it('the access token stays in memory, the refresh token in the storage; the email is trimmed', async () => {
     route(TOKEN, (_request, body) => {
       expect(body).toEqual({ email: 'jonas@imone.lt', password: 'bandymo-slaptazodis' });
       return tokens('A1', 'R1');
@@ -58,23 +58,23 @@ describe('prisijungimas', () => {
 
     expect(getAccessToken()).toBe('A1');
     expect(mockStore.get(REFRESH_KEY)).toBe('R1');
-    expect([...mockStore.values()]).not.toContain('A1'); // prieigos žetono saugykloje nėra
+    expect([...mockStore.values()]).not.toContain('A1'); // the access token is not in the store
   });
 
-  it('neteisingas slaptažodis – serverio pranešimas, žetonai neišsaugomi', async () => {
-    route(TOKEN, () => jsonResponse({ title: 'Neteisingas el. paštas arba slaptažodis.', status: 401 }, 401));
+  it("wrong password: shows the server's message and saves no tokens", async () => {
+    route(TOKEN, () => jsonResponse({ title: 'Wrong email or password.', status: 401 }, 401));
 
     await expect(signIn('jonas@imone.lt', 'blogas')).rejects.toMatchObject({
       status: 401,
-      message: 'Neteisingas el. paštas arba slaptažodis.',
+      message: 'Wrong email or password.',
     });
     expect(getAccessToken()).toBeNull();
     expect(mockStore.size).toBe(0);
   });
 });
 
-describe('žetono atnaujinimas (rotacija)', () => {
-  it('trys lygiagrečios užklausos su pasibaigusiu žetonu – vienas atnaujinimas, visos pakartojamos', async () => {
+describe('token renewal (rotation)', () => {
+  it('three requests at once with an expired token: one renewal, and all are repeated', async () => {
     await signInAs('A1', 'R1');
     route(PROJECTS, (request) => (request.headers.get('Authorization') === 'Bearer A2' ? jsonResponse([]) : unauthorized()));
     route(REFRESH, (_request, body) => {
@@ -85,19 +85,19 @@ describe('žetono atnaujinimas (rotacija)', () => {
     const results = await Promise.all([api.GET('/api/v1/lookups/projects'), api.GET('/api/v1/lookups/projects'), api.GET('/api/v1/lookups/projects')]);
 
     expect(results.map((r) => r.response.status)).toEqual([200, 200, 200]);
-    // Antras atnaujinimas su jau panaudotu žetonu serveriui atrodytų kaip vagystė ir atšauktų visas sesijas.
+    // To the server, a second refresh with a used token would look like theft, and it would revoke every session.
     expect(callsTo(REFRESH)).toHaveLength(1);
     expect(getAccessToken()).toBe('A2');
     expect(mockStore.get(REFRESH_KEY)).toBe('R2');
   });
 
-  it('vėlyvas 401 po atnaujinimo kartojamas su nauju žetonu be naujo atnaujinimo', async () => {
+  it('a late 401 after a renewal is repeated with the new token, without another renewal', async () => {
     await signInAs('A1', 'R1');
     const lateAnswer = deferred<Response>();
     let firstRequest = true;
     route(PROJECTS, (request) => {
       if (request.headers.get('Authorization') === 'Bearer A2') return jsonResponse([]);
-      // Pirma užklausa (su A1) gauna atsakymą tik po atnaujinimo, antroji – iškart.
+      // The first request (with A1) is answered only after the refresh, the second one at once.
       if (firstRequest) {
         firstRequest = false;
         return lateAnswer.promise;
@@ -108,7 +108,7 @@ describe('žetono atnaujinimas (rotacija)', () => {
 
     const slow = api.GET('/api/v1/lookups/projects');
     await waitFor(() => expect(callsTo(PROJECTS)).toHaveLength(1));
-    const fast = await api.GET('/api/v1/lookups/projects'); // 401 → atnaujinimas → 200
+    const fast = await api.GET('/api/v1/lookups/projects'); // 401 → refresh → 200
     expect(fast.response.status).toBe(200);
 
     lateAnswer.resolve(unauthorized());
@@ -116,15 +116,15 @@ describe('žetono atnaujinimas (rotacija)', () => {
     expect(callsTo(REFRESH)).toHaveLength(1);
   });
 
-  it('Expo fetch atsakymas (ne Response klasės) – duomenys gaunami, 401 kartojamas su nauju žetonu', async () => {
-    // Expo SDK 57 globalus fetch (expo/fetch) grąžina savo klasės atsakymą; openapi-fetch middleware tokį atmesdavo.
+  it("a response of Expo's fetch (not of the Response class): the data arrives, and a 401 is repeated with the new token", async () => {
+    // Expo's global fetch (expo/fetch) returns a response of its own class, and the openapi-fetch middleware used to reject it.
     const expoLike = (body: unknown, status = 200) => {
       const real = jsonResponse(body, status);
       return { status: real.status, ok: real.ok, headers: real.headers, json: () => real.json(), text: () => real.text() } as unknown as Response;
     };
     await signInAs('A1', 'R1');
     route(PROJECTS, (request) =>
-      request.headers.get('Authorization') === 'Bearer A2' ? expoLike([{ id: 1 }]) : expoLike({ title: 'Prisijunkite iš naujo.' }, 401),
+      request.headers.get('Authorization') === 'Bearer A2' ? expoLike([{ id: 1 }]) : expoLike({ title: 'Sign in again.' }, 401),
     );
     route(REFRESH, () => tokens('A2', 'R2'));
 
@@ -135,7 +135,7 @@ describe('žetono atnaujinimas (rotacija)', () => {
     expect(callsTo(REFRESH)).toHaveLength(1);
   });
 
-  it('refreshSession() kviečiamas du kartus vienu metu – viena užklausa serveriui', async () => {
+  it('refreshSession() called twice at once sends one request', async () => {
     await signInAs('A1', 'R1');
     route(REFRESH, () => tokens('A2', 'R2'));
 
@@ -145,14 +145,14 @@ describe('žetono atnaujinimas (rotacija)', () => {
     expect(callsTo(REFRESH)).toHaveLength(1);
   });
 
-  it('žetono saugykloje nėra – „signedOut“ be užklausos serveriui', async () => {
+  it('no token in the storage: "signedOut" without asking the server', async () => {
     expect(await refreshSession()).toBe('signedOut');
     expect(callsTo(REFRESH)).toHaveLength(0);
   });
 
-  it.each([400, 401])('serveris atmeta atnaujinimo žetoną (%i) – sesija išvaloma', async (status) => {
+  it.each([400, 401])('the server refuses the refresh token (%i): the session is cleared', async (status) => {
     await signInAs('A1', 'R1');
-    route(REFRESH, () => jsonResponse({ title: 'Sesija baigėsi – prisijunkite iš naujo.', status }, status));
+    route(REFRESH, () => jsonResponse({ title: 'Your session has ended. Sign in again.', status }, status));
 
     expect(await refreshSession()).toBe('signedOut');
 
@@ -160,19 +160,19 @@ describe('žetono atnaujinimas (rotacija)', () => {
     expect(mockStore.size).toBe(0);
   });
 
-  it.each([429, 500, 502, 503])('serveris atsako %i – žetonas paliekamas, naudotojas neišmetamas', async (status) => {
+  it.each([429, 500, 502, 503])('the server answers %i: the token stays and the person is not signed out', async (status) => {
     await signInAs('A1', 'R1');
     route(PROJECTS, () => unauthorized());
-    route(REFRESH, () => jsonResponse({ title: 'Klaida.', status }, status));
+    route(REFRESH, () => jsonResponse({ title: 'Error.', status }, status));
 
-    // Užklausa pranešime „Serveris nepasiekiamas“, o ne „Sesija baigėsi“.
+    // The message must say that the server cannot be reached, not that the session has ended.
     await expect(api.GET('/api/v1/lookups/projects')).rejects.toBeInstanceOf(ServerUnavailableError);
 
     expect(mockStore.get(REFRESH_KEY)).toBe('R1');
     expect(getAccessToken()).toBe('A1');
   });
 
-  it('nėra ryšio atnaujinant – „unavailable“, žetonas paliekamas', async () => {
+  it('no connection while renewing: "unavailable", the token stays', async () => {
     await signInAs('A1', 'R1');
     route(REFRESH, () => {
       throw new TypeError('Network request failed');
@@ -182,7 +182,7 @@ describe('žetono atnaujinimas (rotacija)', () => {
     expect(mockStore.get(REFRESH_KEY)).toBe('R1');
   });
 
-  it('čekio įkėlimas (authorizedFetch): 401 → atnaujinimas → pakartojimas su nauju žetonu', async () => {
+  it('receipt upload (authorizedFetch): 401 → renewal → repeated with the new token', async () => {
     await signInAs('A1', 'R1');
     const upload = 'POST /api/v1/expenses/7/receipts';
     route(upload, (request) =>
@@ -191,7 +191,7 @@ describe('žetono atnaujinimas (rotacija)', () => {
     route(REFRESH, () => tokens('A2', 'R2'));
 
     const form = new FormData();
-    form.append('recognitionStatus', 'Nepavyko');
+    form.append('recognitionStatus', 'Failed');
     const response = await authorizedFetch('/api/v1/expenses/7/receipts', { method: 'POST', body: form });
 
     expect(response.status).toBe(201);
@@ -200,7 +200,7 @@ describe('žetono atnaujinimas (rotacija)', () => {
 });
 
 describe('atsijungimas', () => {
-  it('žetonas išvalomas telefone ir atšaukiamas serveryje', async () => {
+  it('the token is removed from the phone and cancelled on the server', async () => {
     await signInAs('A1', 'R1');
     route(REVOKE, () => new Response(null, { status: 204 }));
 
@@ -208,12 +208,12 @@ describe('atsijungimas', () => {
 
     expect(getAccessToken()).toBeNull();
     expect(mockStore.size).toBe(0);
-    // Atšaukimas vyksta fone – palaukiame, kol užklausa išeis.
+    // The token is revoked in the background, so wait until the request leaves.
     await waitFor(() => expect(callsTo(REVOKE)).toHaveLength(1));
     expect(callsTo(REVOKE)[0]?.body).toEqual({ refreshToken: 'R1' });
   });
 
-  it('be interneto atsijungimas vis tiek pavyksta (žetonas telefone jau ištrintas)', async () => {
+  it('signing out works without the internet too (the token is already gone from the phone)', async () => {
     await signInAs('A1', 'R1');
     route(REVOKE, () => {
       throw new TypeError('Network request failed');
@@ -225,7 +225,7 @@ describe('atsijungimas', () => {
     await waitFor(() => expect(callsTo(REVOKE)).toHaveLength(1));
   });
 
-  it('atnaujinimas, kuris baigėsi jau atsijungus, sesijos neprikelia ir naujas žetonas atšaukiamas', async () => {
+  it('a renewal that ends after signing out does not bring the session back, and the new token is cancelled', async () => {
     await signInAs('A1', 'R1');
     const gate = deferred<Response>();
     route(REFRESH, () => gate.promise);
@@ -233,13 +233,13 @@ describe('atsijungimas', () => {
 
     const pending = refreshSession();
     await waitFor(() => expect(callsTo(REFRESH)).toHaveLength(1));
-    await signOut(); // naudotojas atsijungia, kol serveris dar nepasakė atsakymo
+    await signOut(); // the user signs out before the server has answered
     gate.resolve(tokens('A2', 'R2'));
 
     expect(await pending).toBe('signedOut');
     expect(getAccessToken()).toBeNull();
     expect(mockStore.size).toBe(0);
-    // Serveris jau išdavė R2 – jis atšaukiamas, kad neliktų „našlaičio“ 14 dienų.
+    // The server has already issued R2, so it is revoked and does not stay valid for 14 days with no owner.
     await waitFor(() => expect(callsTo(REVOKE).map((call) => call.body)).toContainEqual({ refreshToken: 'R2' }));
   });
 });

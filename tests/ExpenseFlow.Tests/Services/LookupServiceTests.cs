@@ -6,7 +6,7 @@ using ExpenseFlow.Tests.Support;
 
 namespace ExpenseFlow.Tests.Services;
 
-// Sąrašai išlaidos formai: tik aktyvūs pardavėjai ir projektai (R16), PVM tarifai (R13).
+// Lists for the expense form: only active vendors and projects, VAT rates.
 public class LookupServiceTests
 {
     [Fact]
@@ -20,26 +20,26 @@ public class LookupServiceTests
             VatCode = "LT100000002",
             CompanyCode = "100000002",
             City = "Vilnius",
-            Category = ExpenseCategory.Kita,
+            Category = ExpenseCategory.Other,
             IsActive = false
         });
         world.Db.SaveChanges();
-        world.LoginAs(world.Worker, AppRoles.Darbuotojas);
+        world.LoginAs(world.Worker, AppRoles.Employee);
         var service = new LookupService(world.Db, world.User);
 
         var lookups = await service.GetExpenseFormAsync(CancellationToken.None);
 
-        // Neaktyvaus pardavėjo sąraše nėra
+        // The inactive vendor is not in the list
         Assert.Equal(world.Vendor.Name, Assert.Single(lookups.Vendors).Name);
         Assert.Equal(VatCalculator.AllowedRates, lookups.VatRates);
-        Assert.Contains(lookups.Categories, c => c.Category == ExpenseCategory.Degalai);
+        Assert.Contains(lookups.Categories, c => c.Category == ExpenseCategory.Fuel);
     }
 
     [Fact]
     public async Task ExpenseForm_RequiresLinkedEmployee()
     {
         using var world = new TestWorld();
-        world.User.Clear(); // paskyra be susieto darbuotojo
+        world.User.Clear(); // an account without a linked employee
         var service = new LookupService(world.Db, world.User);
 
         await Assert.ThrowsAsync<ForbiddenException>(() => service.GetExpenseFormAsync(CancellationToken.None));

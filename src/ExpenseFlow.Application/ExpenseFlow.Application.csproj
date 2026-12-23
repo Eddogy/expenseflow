@@ -1,9 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Verslo logika: esybės, taisyklės, servisai. Nepriklauso nuo API ir duomenų bazės projektų. -->
+  <!-- Business logic: entities, rules, services. Does not depend on the API and database projects. -->
 
   <ItemGroup>
-    <!-- Testai mato internal klases, kad jų nereikėtų daryti public -->
+    <!-- The tests see internal classes, so these do not have to be public -->
     <InternalsVisibleTo Include="ExpenseFlow.Tests" />
   </ItemGroup>
 

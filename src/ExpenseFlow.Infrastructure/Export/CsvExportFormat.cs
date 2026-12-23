@@ -6,12 +6,10 @@ using ExpenseFlow.Application.Interfaces;
 
 namespace ExpenseFlow.Infrastructure.Export;
 
-/// <summary>CSV eksportas buhalterinei programai (FR-12).
-/// UTF-8 su BOM, skirtukas „;“, sumos su kableliu – taip lietuviškas Excel failą atidaro teisingai.</summary>
+/// <summary>CSV for the accounting program. UTF-8 with BOM and ";" between cells. Amounts have a comma in Lithuanian
+/// and a dot in English, because that is what Excel in each language reads as a number.</summary>
 public sealed class CsvExportFormat : IExportFormat
 {
-    private static readonly CultureInfo Lt = CultureInfo.GetCultureInfo("lt-LT");
-
     public string Name => "csv";
     public string ContentType => "text/csv; charset=utf-8";
     public string FileExtension => ".csv";
@@ -19,11 +17,14 @@ public sealed class CsvExportFormat : IExportFormat
     public byte[] Write(MonthlyReportDto report)
     {
         var csv = new StringBuilder();
-        // „sep=;“ – Excel naudoja kabliataškį nepriklausomai nuo regiono, todėl „12,40“ nesuskyla
+        // "sep=;" makes Excel split by semicolons in every region, so "12,40" stays in one cell
         csv.Append("sep=;\r\n");
-        AppendLine(csv,
-            "Nr.", "Data", "Darbuotojas", "Skyrius", "Pardavėjas", "Pardavėjo PVM kodas", "Projektas",
-            "Kategorija", "Dokumentas", "Suma", "PVM tarifas", "PVM", "Atskaitomas PVM", "Būsena", "Mokėjimo Nr.");
+        AppendLine(csv, Array.ConvertAll<string, string>(
+            [
+                "No.", "Date", "Employee", "Department", "Vendor", "Vendor VAT no.", "Project", "Category",
+                "Document", "Amount", "VAT rate", "VAT", "Reclaimable VAT", "Status", "Payment no.",
+            ],
+            Texts.Get));
 
         foreach (var r in report.Rows)
         {
@@ -45,7 +46,7 @@ public sealed class CsvExportFormat : IExportFormat
                 Text(r.PaymentReference));
         }
 
-        AppendLine(csv, "", "", Text("Iš viso"), "", "", "", "", "", "",
+        AppendLine(csv, "", "", Text(Texts.Get("Total")), "", "", "", "", "", "",
             Money(report.TotalAmount), "", Money(report.TotalVat), Money(report.TotalDeductibleVat), "", "");
 
         var bom = Encoding.UTF8.GetPreamble();
@@ -53,8 +54,8 @@ public sealed class CsvExportFormat : IExportFormat
         return [.. bom, .. body];
     }
 
-    /// <summary>A05 (CSV formulių įterpimas): tekstas visada kabutėse, o pavojingi pirmieji simboliai
-    /// (= + - @, tabuliacija, CR) neutralizuojami priekiniu apostrofu – Excel jų nevykdys kaip formulės.</summary>
+    /// <summary>Protection from formulas in a CSV: text is always in quotes, and dangerous first characters
+    /// (= + - @, tab, CR) get an apostrophe in front, so Excel does not run them as a formula.</summary>
     public static string Text(string? value)
     {
         var text = value ?? string.Empty;
@@ -66,7 +67,7 @@ public sealed class CsvExportFormat : IExportFormat
         return "\"" + text.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
     }
 
-    private static string Money(decimal value) => value.ToString("0.00", Lt);
+    private static string Money(decimal value) => value.ToString("0.00", Formats.Culture);
 
     private static void AppendLine(StringBuilder csv, params string[] cells) =>
         csv.Append(string.Join(';', cells)).Append("\r\n");

@@ -28,18 +28,18 @@ public sealed class SimulatedBankGateway(TimeProvider time) : IBankGateway
     {
         if (string.IsNullOrWhiteSpace(order.BeneficiaryName))
         {
-            return TransferAnswer.Rejected("Bankas atmetė: nenurodytas gavėjas.");
+            return TransferAnswer.Rejected("The bank refused the payment: the recipient is missing.");
         }
 
         if (order.Amount <= 0)
         {
-            return TransferAnswer.Rejected("Bankas atmetė: suma turi būti didesnė už nulį.");
+            return TransferAnswer.Rejected("The bank refused the payment: the amount must be above zero.");
         }
 
         // A bank checks the IBAN itself; old records may still hold a wrong one
         if (!IbanValidator.IsValid(order.BeneficiaryIban))
         {
-            return TransferAnswer.Rejected("Bankas atmetė: neteisinga gavėjo sąskaita (IBAN kontrolinis skaičius nesutampa).");
+            return TransferAnswer.Rejected("The bank refused the payment: the recipient's IBAN is not valid.");
         }
 
         // For example BNK-20261204-K7P2QX; cryptographic randomness, so numbers cannot be guessed

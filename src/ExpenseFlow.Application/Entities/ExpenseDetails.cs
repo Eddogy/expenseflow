@@ -1,7 +1,7 @@
 namespace ExpenseFlow.Application.Entities;
 
 /// <summary>
-/// Išlaidos formos laukai – ir kuriant, ir taisant. VatAmount = null – PVM skaičiuojamas pagal tarifą.
+/// The fields of the expense form, for creating and correcting. VatAmount = null means that VAT is calculated from the rate.
 /// </summary>
 public sealed record ExpenseDetails(
     int VendorId,

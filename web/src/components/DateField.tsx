@@ -1,49 +1,51 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { addDays, addMonths, dayLabel, daysInMonth, monthTitle, parseIso, toIso, todayLt, weekdayIndex, weekdayNames } from '../lib/dates.ts';
 import { useMediaQuery } from '../lib/useMediaQuery.ts';
 import { Icon } from './Icon.tsx';
 
-// Datos laukas su lietuvišku kalendoriumi (yyyy-MM-dd, savaitė nuo pirmadienio).
-// Ne <input type="date">: jo formatą ir kalbą parenka naršyklė, todėl angliška naršyklė rodytų amerikietišką datą.
+// A date field with our own calendar (yyyy-MM-dd, weeks start on Monday).
+// Not <input type="date">: the browser picks its format and language, so an English browser would show an American date.
 interface DateFieldProps {
-  value: string; // „yyyy-MM-dd“ arba „“ (data nepasirinkta)
+  value: string; // "yyyy-MM-dd" or "" (no date chosen)
   onChange: (value: string) => void;
-  label: string; // užrašas virš lauko (pvz., „Nuo“); komponentas pats nupiešia <label>, todėl puslapiui jo apgaubti nereikia
-  min?: string; // ankstesnės dienos pažymimos kaip negalimos (rodoma, bet pasirinkti negalima)
+  label: string; // the label above the field (e.g. "From"); the component draws the <label> itself, so a page does not have to
+  min?: string; // earlier days are marked as not available (shown, but they cannot be chosen)
   max?: string;
   invalid?: boolean;
-  required?: boolean; // privalomas laukas – raudona žvaigždutė, kaip Field
+  required?: boolean; // a required field: a red asterisk, as in Field
 }
 
 const WEEKDAYS = weekdayNames();
 
 export function DateField({ value, onChange, label, min, max, invalid, required }: DateFieldProps) {
-  // draft – tai, kas lauke (gali būti nebaigta); value – tik tikra data
+  const { t } = useTranslation();
+  // draft is what is in the field (it may be unfinished); value is only a real date
   const [draft, setDraft] = useState(value);
   const [seen, setSeen] = useState(value);
   const [open, setOpen] = useState(false);
   const [focusIso, setFocusIso] = useState(() => (parseIso(value) ? value : todayLt()));
   const [today, setToday] = useState('');
-  const [alignRight, setAlignRight] = useState(false); // kalendorių lygiuoti pagal dešinį lauko kraštą
+  const [alignRight, setAlignRight] = useState(false); // align the calendar to the right edge of the field
   const outOfRange = (iso: string) => (min !== undefined && min !== '' && iso < min) || (max !== undefined && max !== '' && iso > max);
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
-  const moveFocus = useRef(false); // ar po kito piešimo fokusą perkelti ant aktyvios dienos (judant klaviatūra)
+  const moveFocus = useRef(false); // move focus to the active day after the next paint (when moving with the keyboard)
   const dialogId = useId();
   const hintId = useId();
-  // Telefone klaviatūra uždengtų kalendorių – data renkama kalendoriuje
+  // On a phone the keyboard would cover the calendar, so the date is chosen in the calendar
   const touch = useMediaQuery('(pointer: coarse)');
 
-  // Puslapis pakeitė reikšmę – atnaujiname lauką, bet nerašomo teksto nelečiame
+  // The page changed the value: update the field, but do not touch text that is being typed
   const implied = parseIso(draft) ? draft : '';
   if (value !== seen) {
     setSeen(value);
     if (value !== implied) setDraft(value);
   }
 
-  // Jei kalendorius išlįstų už ekrano dešinėje – lygiuojame pagal dešinį kraštą (prieš piešiant, kad nešokinėtų)
+  // If the calendar went over the right edge of the screen, align it to the right (before painting, so that it does not jump)
   useLayoutEffect(() => {
     const wrap = wrapRef.current;
     const popup = popupRef.current;
@@ -80,7 +82,7 @@ export function DateField({ value, onChange, label, min, max, invalid, required 
     inputRef.current?.focus();
   }
 
-  // Brūkšnelius įdedame patys (20261119 → 2026-11-19); puslapiui pranešame tik tikrą datą
+  // We add the dashes (20261119 → 2026-11-19); the page is told only about a real date
   function handleInput(raw: string) {
     const digits = raw.replace(/\D/g, '').slice(0, 8);
     const text =
@@ -88,7 +90,7 @@ export function DateField({ value, onChange, label, min, max, invalid, required 
     setDraft(text);
     const next = parseIso(text) ? text : '';
     if (next !== value) onChange(next);
-    if (next !== '') setFocusIso(next); // atidarytas kalendorius pereina į įrašytą mėnesį
+    if (next !== '') setFocusIso(next); // an open calendar moves to the month that was typed
   }
 
   function handleInputKey(event: KeyboardEvent<HTMLInputElement>) {
@@ -150,7 +152,7 @@ export function DateField({ value, onChange, label, min, max, invalid, required 
   const view = parseIso(focusIso);
 
   return (
-    // Fokusui išėjus iš lauko kalendorius užsidaro, nebaigtas tekstas grįžta į paskutinę tikrą datą
+    // When focus leaves, the calendar closes and unfinished text returns to the last real date
     <div
       className="date-field"
       ref={wrapRef}
@@ -160,7 +162,7 @@ export function DateField({ value, onChange, label, min, max, invalid, required 
         setDraft(value);
       }}
     >
-      {/* label apgaubia tik užrašą ir lauką – kad skaitytuvas neperskaitytų viso kalendoriaus */}
+      {/* the label covers only its text and the field, so that a screen reader does not read the whole calendar */}
       <label>
         <span className="date-field-label">
           {label}
@@ -191,36 +193,36 @@ export function DateField({ value, onChange, label, min, max, invalid, required 
         />
       </label>
       <span id={hintId} className="visually-hidden">
-        Data formatu yyyy-mm-dd. Rodyklė žemyn atidaro kalendorių.
+        {t('Date as yyyy-mm-dd. Arrow down opens the calendar.')}
       </span>
       <Icon name="calendar" className="date-field-icon" />
 
       {open && view !== null && (
-        // preventDefault – paspaudus kalendoriuje fokusas lieka lauke (kitaip Safari jį uždarytų)
+        // preventDefault: after a click in the calendar, focus stays in the field (otherwise Safari would close it)
         // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
         <div
           id={dialogId}
           ref={popupRef}
           className={alignRight ? 'date-popup is-right' : 'date-popup'}
           role="dialog"
-          aria-label={`${label}: datos pasirinkimas`}
+          aria-label={t('{{label}}: choose a date', { label })}
           onKeyDown={handlePopupKey}
           onMouseDown={(event) => event.preventDefault()}
         >
           <div className="date-head">
-            <button type="button" className="date-nav" aria-label="Ankstesni metai" onClick={() => setFocusIso(addMonths(focusIso, -12))}>
+            <button type="button" className="date-nav" aria-label={t('Previous year')} onClick={() => setFocusIso(addMonths(focusIso, -12))}>
               «
             </button>
-            <button type="button" className="date-nav" aria-label="Ankstesnis mėnuo" onClick={() => setFocusIso(addMonths(focusIso, -1))}>
+            <button type="button" className="date-nav" aria-label={t('Previous month')} onClick={() => setFocusIso(addMonths(focusIso, -1))}>
               ‹
             </button>
             <span className="date-title" aria-live="polite">
               {monthTitle(focusIso)}
             </span>
-            <button type="button" className="date-nav" aria-label="Kitas mėnuo" onClick={() => setFocusIso(addMonths(focusIso, 1))}>
+            <button type="button" className="date-nav" aria-label={t('Next month')} onClick={() => setFocusIso(addMonths(focusIso, 1))}>
               ›
             </button>
-            <button type="button" className="date-nav" aria-label="Kiti metai" onClick={() => setFocusIso(addMonths(focusIso, 12))}>
+            <button type="button" className="date-nav" aria-label={t('Next year')} onClick={() => setFocusIso(addMonths(focusIso, 12))}>
               »
             </button>
           </div>
@@ -240,7 +242,7 @@ export function DateField({ value, onChange, label, min, max, invalid, required 
               const selected = iso === value;
               const off = outOfRange(iso);
               return (
-                // Tab patenka tik ant aktyvios dienos, kitos – rodyklėmis
+                // Tab reaches only the active day, the arrows reach the others
                 <button
                   key={iso}
                   type="button"
@@ -262,13 +264,13 @@ export function DateField({ value, onChange, label, min, max, invalid, required 
           </div>
 
           <div className="date-foot">
-            {/* „Šiandien“ – tų pačių min / max ribų */}
+            {/* "Today" follows the same min / max limits */}
             <button type="button" className="date-link" disabled={outOfRange(today)} onClick={() => choose(today)}>
-              Šiandien
+              {t('Today')}
             </button>
             {value !== '' && (
               <button type="button" className="date-link" onClick={() => choose('')}>
-                Išvalyti
+                {t('Clear')}
               </button>
             )}
           </div>

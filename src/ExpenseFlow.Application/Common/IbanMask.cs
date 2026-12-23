@@ -1,8 +1,8 @@
 namespace ExpenseFlow.Application.Common;
 
 /// <summary>
-/// Kas neturi teisės matyti viso IBAN, mato tik šalies kodą ir paskutinius 4 skaitmenis. Pilną IBAN mato pats
-/// darbuotojas, buhalteris ir administratorius (NF22).
+/// Those who may not see a whole IBAN see only the country code and the last 4 digits. The full IBAN is visible to the
+/// employee, the accountant and the administrator.
 /// </summary>
 public static class IbanMask
 {

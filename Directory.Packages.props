@@ -1,15 +1,15 @@
 <Project>
-  <!-- Visų NuGet paketų versijos – vienoje vietoje ir tik tikslios, kad surinkimas būtų atkartojamas -->
+  <!-- The versions of all NuGet packages are in one place and exact, so that a build can be repeated -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <!-- Versijos galioja ir netiesioginiams paketams -->
+    <!-- The versions apply to indirect packages too -->
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
-    <!-- API aprašas (OpenAPI) ir jo peržiūra -->
+    <!-- The API description (OpenAPI) and its viewers -->
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <PackageVersion Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.3.0" />
-    <!-- JWT žetonų tikrinimas programėlės užklausoms -->
+    <!-- Checking JWT tokens of the app's requests -->
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
     <PackageVersion Include="QuestPDF" Version="2026.9.1" />
     <!-- Draws demo receipt photos; the Linux package brings the native library for Docker -->
@@ -20,7 +20,7 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
     <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
-    <!-- Netiesioginis paketas (per Identity): CVE-2026-128145, pataisyta 10.0.16 -->
+    <!-- An indirect package (through Identity): CVE-2026-128145, fixed in 10.0.16 -->
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.16" />

@@ -1,22 +1,22 @@
-// Puslapiavimo skaičiavimai be React.
+// Paging calculations without React.
 
-// „Rodyti po N eilučių“ pasirinkimai; sąrašo numatytasis dydis visada įtraukiamas.
+// The choices of "Show N rows"; the default size of a list is always one of them.
 const SIZE_CHOICES = [10, 25, 50, 100];
 
 export function pageSizeOptions(defaultSize: number): number[] {
   return [...new Set([...SIZE_CHOICES, defaultSize])].sort((a, b) => a - b);
 }
 
-/** Dydis iš adreso (?size=25): tik iš pasirinkimų sąrašo, kitaip – numatytasis. */
+/** The size from the address (?size=25): only one of the choices, otherwise the default. */
 export function readPageSize(raw: string | null, defaultSize: number): number {
-  // Tik skaitmenys: Number('1e1') būtų 10
+  // Digits only: Number('1e1') would be 10
   const size = raw !== null && /^[1-9][0-9]{0,2}$/.test(raw) ? Number(raw) : 0;
   return pageSizeOptions(defaultSize).includes(size) ? size : defaultSize;
 }
 
 /**
- * Rodomi puslapių numeriai: pirmas, paskutinis ir einamasis su kaimynais, tarpai – „gap“ (1 … 9 10 11 … 20).
- * Vienas praleistas puslapis rodomas numeriu, ne „…“.
+ * The page numbers shown: the first, the last and the current one with its neighbours, gaps are "gap" (1 … 9 10 11 … 20).
+ * A single skipped page is shown as its number, not as "…".
  */
 export function pageItems(current: number, lastPage: number): (number | 'gap')[] {
   const wanted = new Set([1, lastPage, current - 1, current, current + 1]);
@@ -33,8 +33,8 @@ export function pageItems(current: number, lastPage: number): (number | 'gap')[]
 }
 
 /**
- * Puslapio įrašų intervalas, pvz., 72 įrašai po 50, 2 puslapis → „51–72 iš 72“.
- * Puslapis apribojamas iki paskutinio, kad filtras nepaliktų tuščio puslapio.
+ * Which items a page shows, e.g. 72 items by 50, page 2 → "51–72 of 72".
+ * The page cannot go past the last one, so that a filter does not leave an empty page.
  */
 export function pageRange(page: number, pageSize: number, total: number) {
   const lastPage = Math.max(1, Math.ceil(total / pageSize));

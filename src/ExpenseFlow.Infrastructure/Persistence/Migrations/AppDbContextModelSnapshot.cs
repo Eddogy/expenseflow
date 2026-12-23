@@ -72,6 +72,10 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<string>("DetailsArgs")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<string>("EntityId")
                         .IsRequired()
                         .HasMaxLength(50)

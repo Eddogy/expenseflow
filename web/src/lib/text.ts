@@ -1,14 +1,17 @@
-/** Paieškai: be diakritikų ir mažosiomis, kad „zukauskas“ rastų „Žukauskas“. */
+import { currentLanguage } from '../i18n/index.ts';
+
+/** For searching: without diacritics and in small letters, so that "zukauskas" finds "Žukauskas". */
 export function fold(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
 /**
- * Vardas šauksmininku pasisveikinimui: „Labas, Pauliau“, „Labas, Egle“.
- * Keičiama tik įprasta galūnė; išimtims lieka vardininkas.
+ * First name for "Hello, Paulius". Lithuanian greets in the vocative: "Labas, Pauliau", "Labas, Egle".
+ * Only the usual endings are changed; an unusual name stays as it is.
  */
-export function vocative(fullName: string): string {
+export function greetingName(fullName: string): string {
   const name = fullName.trim().split(/\s+/)[0] ?? '';
+  if (currentLanguage() !== 'lt') return name;
   const rules: readonly [string, string][] = [
     ['ius', 'iau'],
     ['ys', 'y'],

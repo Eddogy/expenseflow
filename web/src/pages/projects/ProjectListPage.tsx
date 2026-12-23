@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { projectsQuery } from '../../api/queries.ts';
 import type { Project } from '../../api/types.ts';
 import { ClickableRow } from '../../components/ClickableRow.tsx';
@@ -15,26 +16,27 @@ import { useRole } from '../../auth/useAuth.ts';
 import { formatDate, formatMoney } from '../../lib/format.ts';
 import { DEFAULT_PAGE_SIZE, useCatalogList } from '../../lib/useCatalogList.ts';
 
-// P14: projektai su biudžeto juosta (patvirtintos ir apmokėtos išlaidos / biudžetas, R6).
+// Projects with a budget bar (approved and paid expenses / budget).
 
 const matches = (p: Project, text: string) =>
   [p.code, p.name, p.clientName, p.managerName ?? ''].some((field) => fold(field).includes(text));
 
 export function ProjectListPage() {
-  // Projektai – iš serverio (TanStack Query); biudžeto panaudojimą (R6) skaičiuoja duomenų bazė
+  const { t } = useTranslation();
+  // The projects come from the server (TanStack Query); the database calculates the used part of the budget
   const query = useQuery(projectsQuery());
   const list = useCatalogList(query.data ?? [], matches);
-  const canEdit = useRole() === 'Buhalteris'; // administratorius projektus tik peržiūri (P14)
+  const canEdit = useRole() === 'Accountant'; // the administrator can only look at projects
 
   return (
     <>
       <PageHeader
-        title="Projektai"
-        subtitle={list.total === list.all ? `Iš viso ${list.all}` : `Iš viso ${list.all}, rodoma ${list.total}`} /* „rodoma“ – tik filtruojant */
+        title={t('Projects')}
+        subtitle={list.total === list.all ? t('{{all}} in total', { all: list.all }) : t('{{all}} in total, {{total}} shown', { all: list.all, total: list.total })} /* "shown" only when filtering */
         actions={
           canEdit && (
             <Link to="/projects/new" className="btn btn-primary">
-              <Icon name="plus" /> Naujas projektas
+              <Icon name="plus" /> {t('New project')}
             </Link>
           )
         }
@@ -44,7 +46,7 @@ export function ProjectListPage() {
       <CatalogFilters
         search={list.search}
         show={list.show}
-        placeholder="Kodas, pavadinimas, klientas arba vadovas"
+        placeholder={t('Code, name, client or manager')}
         onSearch={list.setSearch}
         onShow={list.setShow}
       />
@@ -53,22 +55,22 @@ export function ProjectListPage() {
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
 
       {query.isSuccess && (list.total === 0 ? (
-        <Empty>Pagal pasirinktus filtrus projektų nerasta. Pakeiskite paiešką arba „Rodyti“.</Empty>
+        <Empty>{t('No projects match. Change the search or "Show".')}</Empty>
       ) : (
         <>
-          <div className="table-wrap" role="region" aria-label="Projektų lentelė">
+          <div className="table-wrap" role="region" aria-label={t('Project table')}>
             <table className="data">
               <thead>
                 <tr>
-                  <th scope="col">Kodas</th>
-                  <th scope="col">Klientas</th>
-                  <th scope="col">Vadovas</th>
-                  <th scope="col">Laikotarpis</th>
+                  <th scope="col">{t('Code')}</th>
+                  <th scope="col">{t('Client')}</th>
+                  <th scope="col">{t('Manager')}</th>
+                  <th scope="col">{t('Period')}</th>
                   <th scope="col" className="num">
-                    Biudžetas
+                    {t('Budget')}
                   </th>
-                  <th scope="col">Panaudota</th>
-                  <th scope="col">Būsena</th>
+                  <th scope="col">{t('Used')}</th>
+                  <th scope="col">{t('Status')}</th>
                 </tr>
               </thead>
               <tbody>

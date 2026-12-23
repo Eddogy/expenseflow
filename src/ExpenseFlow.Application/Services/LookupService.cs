@@ -8,8 +8,8 @@ public interface ILookupService
 }
 
 /// <summary>
-/// Sąrašai išlaidų formoms ir filtrams. Skirti visiems darbuotojams, todėl atiduoda tik būtinus laukus
-/// (be biudžetų ir klientų) – pilnas katalogas (/vendors, /projects) lieka buhalteriui ir administratoriui.
+/// Lists for expense forms and filters. They are for all employees, so they have only the necessary fields
+/// (no budgets or clients); the full lists (/vendors, /projects) are for the accountant and the administrator.
 /// </summary>
 public sealed class LookupService(IAppDbContext db, ICurrentUser currentUser) : ILookupService
 {
@@ -17,7 +17,7 @@ public sealed class LookupService(IAppDbContext db, ICurrentUser currentUser) : 
     {
         var me = await currentUser.RequireEmployeeAsync(ct);
 
-        // R16: naujose išlaidose siūlomi tik aktyvūs pardavėjai ir projektai
+        // New expenses are offered only active vendors and projects
         var vendors = await db.Vendors.AsNoTracking()
             .Where(v => v.IsActive)
             .OrderBy(v => v.Name)
@@ -29,7 +29,7 @@ public sealed class LookupService(IAppDbContext db, ICurrentUser currentUser) : 
             .Select(p => new ProjectOption(p.Id, p.Code, p.Name, p.StartDate, p.EndDate))
             .ToListAsync(ct);
 
-        // Kiekvienai kategorijai – numatytasis PVM tarifas (R13), kurį skaičiuoja tik VatCalculator
+        // Every category has a default VAT rate, and only VatCalculator knows it
         var categories = Enum.GetValues<ExpenseCategory>()
             .Select(c => new CategoryOption(c, VatCalculator.DefaultRate(c)))
             .ToList();
@@ -39,7 +39,7 @@ public sealed class LookupService(IAppDbContext db, ICurrentUser currentUser) : 
         return new ExpenseFormLookups(vendors, projects, VatCalculator.AllowedRates, categories, hireDate);
     }
 
-    /// <summary>Projektų filtras „Mano išlaidose“: aktyvūs projektai ir tie, kuriuose žmogus turi savo išlaidų (net jei projektas jau uždarytas).</summary>
+    /// <summary>The project filter of "My expenses": active projects and those where the person has expenses (even if the project is closed).</summary>
     public async Task<IReadOnlyList<ProjectOption>> GetMyProjectsAsync(CancellationToken ct)
     {
         var me = await currentUser.RequireEmployeeAsync(ct);

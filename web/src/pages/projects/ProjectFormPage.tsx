@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Controller, useForm, useWatch, type SubmitHandler } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client.ts';
 import { ApiError, applyFieldErrors, errorMessage } from '../../api/errors.ts';
 import { projectManagersQuery, projectQuery } from '../../api/queries.ts';
@@ -16,30 +17,30 @@ import { parseId } from '../../lib/params.ts';
 import { PROJECT_CODE } from '../../lib/patterns.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
 
-// P14: naujas projektas ir projekto taisymas. Kodas PRJ-metai-numeris, biudžetas 0–1 000 000 €,
-// pabaiga ne ankstesnė už pradžią.
+// A new project and correcting one. The code is PRJ-year-number, the budget €0–1,000,000,
+// and the end is not before the start.
 
-const MAX_BUDGET = 1_000_000; // tas pats kaip serveryje: [Range(0, 1000000)]
+const MAX_BUDGET = 1_000_000; // the same as on the server: [Range(0, 1000000)]
 
-// Laukai – tekstai, į skaičius verčiami tik išsaugant
+// The fields are texts and become numbers only when saving
 interface ProjectFormValues {
   code: string;
   name: string;
   clientName: string;
   budget: string;
   startDate: string;
-  endDate: string; // „“ – neterminuotas
+  endDate: string; // "" – no end date
   managerId: string;
   isActive: boolean;
 }
 
 export function ProjectFormPage() {
-  // Neegzistuojantis id – „nerasta“, ne tuščia nauja forma
+  // An id that does not exist is "not found" and not an empty new form
   const { id: idParam } = useParams();
   const isEdit = idParam !== undefined;
   const id = isEdit ? parseId(idParam) : null;
   const query = useQuery({ ...projectQuery(id ?? 0), enabled: id !== null });
-  // Trumpas vadovų sąrašas – buhalteris pilno darbuotojų sąrašo su IBAN nemato
+  // A short list of managers: the accountant does not see the full list of employees with IBANs
   const managersResult = useQuery(projectManagersQuery());
   if (isEdit && id === null) return <NotFoundPage />;
   if (isEdit && query.isPending) return <Loading />;
@@ -55,13 +56,14 @@ export function ProjectFormPage() {
 const fieldNames = ['code', 'name', 'clientName', 'startDate', 'endDate', 'managerId'] as const;
 
 function ProjectForm({ project, managerOptions }: { project: Project | undefined; managerOptions: readonly ManagerOption[] }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [formErrors, setFormErrors] = useState<string[]>([]);
-  // Atsakingas – aktyvus vadovas; taisant paliekamas ir dabartinis, net jei neaktyvus
+  // The person responsible is an active manager; when correcting, the current one stays even if inactive
   const managers = useMemo(() => managerOptions.filter((m) => m.isActive || m.id === project?.managerId), [managerOptions, project?.managerId]);
 
-  // Klaidos rodomos paspaudus mygtuką, vėliau – iš karto pataisius lauką
+  // Errors appear after clicking the button, and later as soon as the field is corrected
   const {
     register,
     handleSubmit,
@@ -84,7 +86,7 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
     mode: 'onSubmit', reValidateMode: 'onChange',
   });
 
-  // Pabaigos kalendoriuje dienos iki pradžios išjungiamos
+  // In the calendar of the end date, the days before the start are not available
   const startDate = useWatch({ control, name: 'startDate' });
   const backTo = project ? `/projects/${project.id}` : '/projects';
 
@@ -95,12 +97,12 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
         : unwrap(api.POST('/api/v1/projects', { body })),
     onSuccess: async (saved) => {
       await Promise.all([queryClient.invalidateQueries({ queryKey: ['projects'] }), queryClient.invalidateQueries({ queryKey: ['project'] })]);
-      void navigate(`/projects/${saved.id}`, { state: { flash: project ? 'Pakeitimai išsaugoti.' : 'Projektas sukurtas.' } });
+      void navigate(`/projects/${saved.id}`, { state: { flash: project ? t('Changes saved.') : t('Project created.') } });
     },
     onError: (error) => {
       const unmatched = error instanceof ApiError ? applyFieldErrors(error, setError, fieldNames) : [];
       setFormErrors(error instanceof ApiError && Object.keys(error.fieldErrors).length > 0 ? unmatched : [errorMessage(error)]);
-      scrollToFirstError(); // nuslenkame prie klaidos, kad naudotojas ją pamatytų
+      scrollToFirstError(); // scroll to the error, so that the user sees it
     },
   });
 
@@ -110,7 +112,7 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
       code: values.code.trim().toUpperCase(),
       name: values.name.trim(),
       clientName: values.clientName.trim(),
-      budgetLimit: parseAmount(values.budget) ?? 0, // patikra jau praėjo, todėl 0 čia nepasitaikys
+      budgetLimit: parseAmount(values.budget) ?? 0, // the check has already passed, so 0 cannot happen here
       startDate: values.startDate,
       endDate: values.endDate === '' ? null : values.endDate,
       isActive: values.isActive,
@@ -121,19 +123,19 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
   return (
     <>
       <Link to={backTo} className="back-link">
-        <span aria-hidden="true">←</span> {project ? project.code : 'Visi projektai'}
+        <span aria-hidden="true">←</span> {project ? project.code : t('All projects')}
       </Link>
-      <PageHeader title={project ? 'Projekto taisymas' : 'Naujas projektas'} subtitle="Laukai, pažymėti *, privalomi." />
+      <PageHeader title={project ? t('Edit project') : t('New project')} subtitle={t('Fields marked * are required.')} />
 
       <section className="form-page narrow">
-        {/* noValidate – klaidos lietuviškai prie lauko (NF8) */}
+        {/* noValidate: our own errors next to the field */}
         <form noValidate onSubmit={handleSubmit(submit)}>
           {formErrors.length > 0 && (
-            <Notice kind="danger" title="Nepavyko išsaugoti">
+            <Notice kind="danger" title={t('Could not save')}>
               {formErrors.join(' ')}
             </Notice>
           )}
-          <Field label="Kodas" htmlFor="code" required error={errors.code?.message} hint="PRJ, metai ir trijų skaitmenų numeris, pvz., PRJ-2026-031">
+          <Field label={t('Code')} htmlFor="code" required error={errors.code?.message} hint={t('PRJ, the year and a three-digit number, e.g. PRJ-2026-031')}>
             {(a11y) => (
               <input
                 {...a11y}
@@ -143,9 +145,9 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
                 {...register('code', {
                   validate: (v) => {
                     const code = v.trim().toUpperCase();
-                    if (code === '') return 'Įveskite projekto kodą.';
-                    if (!PROJECT_CODE.test(code)) return 'Kodas turi atrodyti taip: PRJ-2026-031.';
-                    // Dublikatą tikrina serveris
+                    if (code === '') return t('Enter the project code.');
+                    if (!PROJECT_CODE.test(code)) return t('The code must look like PRJ-2026-031.');
+                    // The server checks for a duplicate
                     return true;
                   },
                 })}
@@ -153,32 +155,32 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
             )}
           </Field>
 
-          <Field label="Pavadinimas" htmlFor="name" required error={errors.name?.message}>
+          <Field label={t('Name')} htmlFor="name" required error={errors.name?.message}>
             {(a11y) => (
               <input
                 {...a11y}
                 className="input"
                 {...register('name', {
-                  validate: (v) => (v.trim().length >= 2 && v.trim().length <= 120) || 'Pavadinimas – nuo 2 iki 120 ženklų.',
+                  validate: (v) => (v.trim().length >= 2 && v.trim().length <= 120) || t('The name must be 2 to 120 characters long.'),
                 })}
               />
             )}
           </Field>
 
-          <Field label="Klientas" htmlFor="clientName" required error={errors.clientName?.message}>
+          <Field label={t('Client')} htmlFor="clientName" required error={errors.clientName?.message}>
             {(a11y) => (
               <input
                 {...a11y}
                 className="input"
                 autoComplete="organization"
                 {...register('clientName', {
-                  validate: (v) => (v.trim().length >= 2 && v.trim().length <= 100) || 'Klientas – nuo 2 iki 100 ženklų.',
+                  validate: (v) => (v.trim().length >= 2 && v.trim().length <= 100) || t('The client must be 2 to 100 characters long.'),
                 })}
               />
             )}
           </Field>
 
-          <Field label="Biudžetas, €" htmlFor="budget" required error={errors.budget?.message} hint="Su kableliu arba tašku, pvz., 12000 arba 3500,50">
+          <Field label={t('Budget, €')} htmlFor="budget" required error={errors.budget?.message} hint={t('With a comma or a dot, e.g. 12000 or 3500.50')}>
             {(a11y) => (
               <input
                 {...a11y}
@@ -188,8 +190,8 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
                 {...register('budget', {
                   validate: (v) => {
                     const amount = parseAmount(v);
-                    if (amount === null) return 'Įveskite sumą eurais, ne daugiau kaip 2 skaitmenys po kablelio.';
-                    return amount <= MAX_BUDGET || 'Biudžetas negali viršyti 1 000 000 €.';
+                    if (amount === null) return t('Enter an amount in euros with up to 2 decimals.');
+                    return amount <= MAX_BUDGET || t('The budget cannot be more than €1,000,000.');
                   },
                 })}
               />
@@ -201,8 +203,8 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
               <Controller
                 name="startDate"
                 control={control}
-                rules={{ validate: (v) => v !== '' || 'Įveskite pradžios datą (yyyy-mm-dd).' }}
-                render={({ field }) => <DateField label="Pradžia" required value={field.value} onChange={field.onChange} invalid={errors.startDate !== undefined} />}
+                rules={{ validate: (v) => v !== '' || t('Enter the start date (yyyy-mm-dd).') }}
+                render={({ field }) => <DateField label={t('Home')} required value={field.value} onChange={field.onChange} invalid={errors.startDate !== undefined} />}
               />
               {errors.startDate && (
                 <p className="field-error" role="alert">
@@ -215,26 +217,26 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
                 name="endDate"
                 control={control}
                 rules={{
-                  // Pabaiga neprivaloma, bet ne ankstesnė už pradžią
-                  validate: (v, values) => v === '' || values.startDate === '' || v >= values.startDate || 'Pabaiga negali būti ankstesnė už pradžią.',
+                  // The end date is optional, but not before the start
+                  validate: (v, values) => v === '' || values.startDate === '' || v >= values.startDate || t('The end cannot be before the start.'),
                   deps: ['startDate'],
                 }}
-                render={({ field }) => <DateField label="Pabaiga" value={field.value} onChange={field.onChange} min={startDate} invalid={errors.endDate !== undefined} />}
+                render={({ field }) => <DateField label={t('End')} value={field.value} onChange={field.onChange} min={startDate} invalid={errors.endDate !== undefined} />}
               />
               {errors.endDate ? (
                 <p className="field-error" role="alert">
                   {errors.endDate.message}
                 </p>
               ) : (
-                <p className="field-hint">Palikite tuščią, jei projektas neterminuotas</p>
+                <p className="field-hint">{t('Leave empty if the project has no end date')}</p>
               )}
             </div>
           </div>
 
-          <Field label="Atsakingas vadovas" htmlFor="managerId" required error={errors.managerId?.message} hint="Vadovas, atsakingas už projektą ir jo biudžetą">
+          <Field label={t('Project manager')} htmlFor="managerId" required error={errors.managerId?.message} hint={t('The manager responsible for the project and its budget')}>
             {(a11y) => (
-              <select {...a11y} className="input" {...register('managerId', { required: 'Pasirinkite atsakingą vadovą.' })}>
-                <option value="">Pasirinkite…</option>
+              <select {...a11y} className="input" {...register('managerId', { required: t('Choose the project manager.') })}>
+                <option value="">{t('Choose…')}</option>
                 {managers.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.fullName} – {m.position}
@@ -244,17 +246,17 @@ function ProjectForm({ project, managerOptions }: { project: Project | undefined
             )}
           </Field>
 
-          {/* R16: neaktyvus projektas lieka senose išlaidose, bet naujose nebesiūlomas */}
+          {/* An inactive project stays in old expenses but is not offered in new ones */}
           <label className="checkbox">
-            <input type="checkbox" {...register('isActive')} /> Aktyvus (siūlomas naujose išlaidose)
+            <input type="checkbox" {...register('isActive')} /> {t('Active (offered for new expenses)')}
           </label>
 
           <div className="form-actions">
             <Link to={backTo} className="btn btn-quiet">
-              Atšaukti
+              {t('Cancel')}
             </Link>
             <button type="submit" className="btn btn-primary" disabled={save.isPending}>
-              {save.isPending ? 'Saugoma…' : 'Išsaugoti'}
+              {save.isPending ? t('Saving…') : t('Save')}
             </button>
           </div>
         </form>

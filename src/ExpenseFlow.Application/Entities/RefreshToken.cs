@@ -1,7 +1,7 @@
 namespace ExpenseFlow.Application.Entities;
 
 /// <summary>
-/// Programėlės atnaujinimo žetonas. DB saugoma tik SHA-256 maiša, kad pavogus bazę žetonų nebūtų galima panaudoti.
+/// A refresh token of the app. The database keeps only its SHA-256 hash, so that tokens from a stolen database are useless.
 /// </summary>
 public class RefreshToken : Entity
 {
@@ -9,9 +9,9 @@ public class RefreshToken : Entity
     public string TokenHash { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
     public DateTime ExpiresAt { get; set; }
-    public DateTime? RevokedAt { get; set; } // null – dar neatšauktas
+    public DateTime? RevokedAt { get; set; } // null: not revoked yet
     public string? ReplacedByHash { get; set; }
 
-    /// <summary>Neatšauktas ir nepasibaigęs. Laikas perduodamas, kad būtų lengva testuoti.</summary>
+    /// <summary>Neither revoked nor expired. Time is a parameter, so that it is easy to test.</summary>
     public bool IsActive(DateTime utcNow) => RevokedAt is null && ExpiresAt > utcNow;
 }

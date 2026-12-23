@@ -1,7 +1,8 @@
-// Išlaidos peržiūra: duomenys, eiga ir dokumentai; veiksmų mygtukai rodomi tik serveriui leidus.
+// Expense details: data, history and documents. Action buttons are shown only when the server allows the action.
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,13 +14,13 @@ import { useFeedback } from '@/components/Feedback';
 import { PageHeader } from '@/components/PageHeader';
 import { StateMessage } from '@/components/StateMessage';
 import { StatusIcon } from '@/components/StatusBadge';
+import { t } from '@/i18n';
 import { formatDateTimeLt, formatMoney } from '@/lib/format';
-import { categoryLabels, documentLabels } from '@/lib/labels';
+import { categoryLabel, documentLabel, statusLabel } from '@/lib/labels';
 import { makeStyles, useTheme } from '@/theme';
 
-const BACK = 'Mano išlaidos';
-
 export default function ExpenseScreen() {
+  const { t } = useTranslation();
   const { colors, common } = useTheme();
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -34,52 +35,52 @@ export default function ExpenseScreen() {
     enabled: Number.isInteger(expenseId),
   });
 
-  // Trynimas (R1, R19): serveris kartu pašalina ir dokumentų failus; patvirtintos ar apmokėtos trinti neleidžia.
+  // Deleting: the server also removes the document files, and it refuses for an approved or paid expense.
   const remove = useMutation({
     mutationFn: () => ensureOk(api.DELETE('/api/v1/expenses/{id}', { params: { path: { id: expenseId } } })),
     onSuccess: async () => {
-      // Peržiūra išmetama iš talpyklos; `refetchType: 'all'`, nes pradžios ekranas uždengtas ir jo užklausos neaktyvios.
+      // The details leave the cache. `refetchType: 'all'`, because the home screen is covered and its queries are inactive.
       queryClient.removeQueries({ queryKey: ['expenses', 'details', expenseId] });
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['expenses'], refetchType: 'all' }),
         queryClient.invalidateQueries({ queryKey: ['dashboard'], refetchType: 'all' }),
       ]);
-      toast(`Išlaida #${expenseId} ištrinta.`);
+      toast(t('Expense #{{expenseId}} deleted.', { expenseId }));
       if (router.canGoBack()) router.back();
       else router.replace('/');
     },
     onError: (error) => {
-      toast(`Ištrinti nepavyko: ${errorMessage(error)}`, 'danger');
-      // Pvz., vadovas ką tik patvirtino – atnaujiname, kad mygtukai atitiktų naują būseną.
+      toast(t('Could not delete it: {{error}}', { error: errorMessage(error) }), 'danger');
+      // E.g. the manager has just approved it: refresh, so that the buttons match the new status.
       void query.refetch();
     },
   });
 
-  /** „Ar tikrai?“ – trynimo atšaukti negalima, todėl paklausiame prieš siųsdami užklausą. */
+  /** "Are you sure?" – deleting cannot be undone, so we ask before sending the request. */
   async function confirmDelete() {
     const ok = await confirm({
-      title: `Ištrinti išlaidą #${expenseId}?`,
-      text: 'Išlaida ir pridėti dokumentai bus pašalinti. Šio veiksmo atšaukti negalima.',
-      confirmLabel: 'Ištrinti',
+      title: t('Delete expense #{{expenseId}}?', { expenseId }),
+      text: t('The expense and its documents will be deleted. This cannot be undone.'),
+      confirmLabel: t('Delete'),
       danger: true,
     });
     if (ok) remove.mutate();
   }
 
-  const title = `Išlaida #${id}`;
+  const title = t('Expense #{{id}}', { id });
   if (query.isPending || query.isError) {
     const notFound = query.error instanceof ApiError && query.error.status === 404;
     return (
       <View style={common.screen}>
-        <PageHeader title={title} back={BACK} />
+        <PageHeader title={title} back={t('My expenses')} />
         <View style={styles.center}>
           {query.isPending ? (
             <ActivityIndicator color={colors.accent} />
           ) : (
             <StateMessage
               icon={isNetworkError(query.error) ? 'cloud-offline-outline' : 'alert-circle-outline'}
-              title={notFound ? 'Išlaidos nerasta' : isNetworkError(query.error) ? 'Nėra ryšio' : 'Nepavyko įkelti'}
-              text={notFound ? 'Ji ištrinta arba nepriklauso jums.' : errorMessage(query.error)}
+              title={notFound ? t('Expense not found') : isNetworkError(query.error) ? t('No connection') : t('Could not load the expense')}
+              text={notFound ? t('It was deleted or does not belong to you.') : errorMessage(query.error)}
               onRetry={notFound ? undefined : () => void query.refetch()}
             />
           )}
@@ -95,52 +96,52 @@ export default function ExpenseScreen() {
     <View style={common.screen}>
       <PageHeader
         title={title}
-        back={BACK}
-        // Kuriuos mygtukus rodyti, sprendžia serveris (permissions); veiksmo teisę jis tikrina ir pats.
+        back={t('My expenses')}
+        // The server decides which buttons to show (permissions), and it checks the right again when the action comes.
         actions={
           <>
             {canEdit && (
               <Button
                 compact
-                // Atmestą išlaidą reikia pataisyti, todėl jai tai pagrindinis veiksmas.
-                variant={e.status === 'Atmesta' ? 'primary' : 'band'}
-                title="Taisyti"
+                // A rejected expense has to be corrected, so this is its main action.
+                variant={e.status === 'Rejected' ? 'primary' : 'band'}
+                title={t('Edit')}
                 onPress={() => router.push({ pathname: '/edit-expense/[id]', params: { id: String(e.id) } })}
               />
             )}
-            {canDelete && <Button compact variant="band" title="Ištrinti" onPress={() => void confirmDelete()} busy={remove.isPending} />}
+            {canDelete && <Button compact variant="band" title={t('Delete')} onPress={() => void confirmDelete()} busy={remove.isPending} />}
           </>
         }
       />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 32 + insets.bottom }]}>
-        <Text style={styles.section}>Duomenys</Text>
+        <Text style={styles.section}>{t('Details')}</Text>
         <View style={styles.fields}>
           <View style={styles.field}>
-            <Text style={styles.label}>Suma su PVM</Text>
+            <Text style={styles.label}>{t('Amount incl. VAT')}</Text>
             <Text style={styles.amount}>{formatMoney(e.amount)}</Text>
             <Text style={styles.meta}>
-              PVM {formatMoney(e.vatAmount)} ({e.vatRate} %)
+              {t('VAT {{vatAmount}} ({{vatRate}}%)', { vatAmount: formatMoney(e.vatAmount), vatRate: e.vatRate })}
             </Text>
           </View>
-          <Field label="Data" value={e.expenseDate} />
-          <Field label="Pardavėjas" value={e.vendorName} />
-          <Field label="Projektas" value={`${e.projectCode} ${e.projectName}`} />
-          <Field label="Kategorija" value={categoryLabels[e.category]} />
-          <Field label="Dokumentas" value={`${documentLabels[e.documentType]}, Nr. ${e.receiptNumber}`} />
-          <Field label="Aprašymas" value={e.description} />
-          {e.participants ? <Field label="Dalyviai ir tikslas" value={e.participants} /> : null}
+          <Field label={t('Date')} value={e.expenseDate} />
+          <Field label={t('Vendor')} value={e.vendorName} />
+          <Field label={t('Project')} value={`${e.projectCode} ${e.projectName}`} />
+          <Field label={t('Category')} value={categoryLabel(e.category)} />
+          <Field label={t('Document')} value={t('{{type}}, no. {{number}}', { type: documentLabel(e.documentType), number: e.receiptNumber })} />
+          <Field label={t('Description')} value={e.description} />
+          {e.participants ? <Field label={t('Participants and purpose')} value={e.participants} /> : null}
         </View>
 
         <View style={styles.rule} />
-        <Text style={styles.section}>Eiga</Text>
+        <Text style={styles.section}>{t('Progress')}</Text>
         <Flow expense={e} />
 
         <View style={styles.rule} />
-        <Text style={styles.section}>Dokumentai</Text>
+        <Text style={styles.section}>{t('Documents')}</Text>
         {e.receipts.length === 0 ? (
           <View style={styles.missing}>
             <View style={styles.warnRing} />
-            <Text style={styles.value}>Dokumentas nepridėtas – be jo vadovas negalės patvirtinti.</Text>
+            <Text style={styles.value}>{t('There is no document yet, and without one your manager cannot approve the expense.')}</Text>
           </View>
         ) : (
           e.receipts.map((r) => (
@@ -167,7 +168,7 @@ function Field({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Vienas eigos įvykis; status – kurį ženklą rodyti; null – žingsnis dar neįvyko (blankus). */
+/** One event of the history. status – which mark to show; null – the step has not happened yet (pale). */
 interface FlowEvent {
   key: string;
   title: string;
@@ -176,24 +177,24 @@ interface FlowEvent {
   comment?: string | null;
 }
 
-/** Visa eiga: įvykę žingsniai ir likę iki apmokėjimo. */
+/** The whole path: the steps that have happened and the ones left until payment. */
 function flowOf(e: ExpenseDetails): FlowEvent[] {
-  const events: FlowEvent[] = [{ key: 'submitted', title: 'Pateikta', status: 'Pateikta', note: `${e.employeeName}, ${formatDateTimeLt(e.createdAt)}` }];
+  const events: FlowEvent[] = [{ key: 'submitted', title: t('Submitted'), status: 'Submitted', note: `${e.employeeName}, ${formatDateTimeLt(e.createdAt)}` }];
   const decisions = [...e.approvals].sort((a, b) => a.decidedAt.localeCompare(b.decidedAt));
   decisions.forEach((a, i) => {
-    events.push({ key: `a${a.id}`, title: a.decision, status: a.decision, note: `${a.approverName}, ${formatDateTimeLt(a.decidedAt)}`, comment: a.comment });
-    // Po atmetimo sekė kitas sprendimas ARBA išlaida nebe „Atmesta“ – vadinasi, darbuotojas ją pataisė ir pateikė iš naujo.
-    if (a.decision === 'Atmesta' && (i < decisions.length - 1 || e.status !== 'Atmesta')) {
-      events.push({ key: `r${a.id}`, title: 'Pataisyta ir pateikta iš naujo', status: 'Pateikta', note: e.employeeName });
+    events.push({ key: `a${a.id}`, title: statusLabel(a.decision), status: a.decision, note: `${a.approverName}, ${formatDateTimeLt(a.decidedAt)}`, comment: a.comment });
+    // Another decision followed the rejection, OR the expense is no longer "Rejected": so the employee corrected and submitted it again.
+    if (a.decision === 'Rejected' && (i < decisions.length - 1 || e.status !== 'Rejected')) {
+      events.push({ key: `r${a.id}`, title: t('Corrected and submitted again'), status: 'Submitted', note: e.employeeName });
     }
   });
   if (e.paidAt) {
-    events.push({ key: 'paid', title: 'Apmokėta', status: 'Apmoketa', note: `${e.paidByName ?? 'Buhalterija'}, ${formatDateTimeLt(e.paidAt)}`, comment: e.paymentReference ? `Mokėjimo Nr. ${e.paymentReference}` : null });
+    events.push({ key: 'paid', title: t('Paid'), status: 'Paid', note: `${e.paidByName ?? t('Accounting')}, ${formatDateTimeLt(e.paidAt)}`, comment: e.paymentReference ? t('Payment no. {{paymentReference}}', { paymentReference: e.paymentReference }) : null });
   }
-  // Likę žingsniai.
-  if (e.status === 'Pateikta') events.push({ key: 't1', title: 'Patvirtinta', status: null, note: 'Laukia vadovo sprendimo' }, { key: 't2', title: 'Apmokėta', status: null, note: '' });
-  if (e.status === 'Patvirtinta') events.push({ key: 't2', title: 'Apmokėta', status: null, note: 'Laukia buhalterijos' });
-  if (e.status === 'Atmesta') events.push({ key: 't3', title: 'Pateikta iš naujo', status: null, note: e.permissions.canEdit ? 'Pataisykite – išlaida grįš vadovui' : 'Laukia pataisymų' });
+  // The steps still ahead.
+  if (e.status === 'Submitted') events.push({ key: 't1', title: t('Approved'), status: null, note: t("Waiting for the manager's decision") }, { key: 't2', title: t('Paid'), status: null, note: '' });
+  if (e.status === 'Approved') events.push({ key: 't2', title: t('Paid'), status: null, note: t('Waiting for accounting') });
+  if (e.status === 'Rejected') events.push({ key: 't3', title: t('Submitted again'), status: null, note: e.permissions.canEdit ? t('Correct it, and the expense goes back to your manager') : t('Waiting for the correction') });
   return events;
 }
 
@@ -211,7 +212,7 @@ function Flow({ expense }: { expense: ExpenseDetails }) {
           <View style={styles.stepBody}>
             <Text style={[styles.stepTitle, !ev.status && styles.todoText]}>{ev.title}</Text>
             {ev.note ? <Text style={styles.meta}>{ev.note}</Text> : null}
-            {ev.comment ? <Text style={styles.value}>„{ev.comment}“</Text> : null}
+            {ev.comment ? <Text style={styles.value}>{t('"{{comment}}"', { comment: ev.comment })}</Text> : null}
           </View>
         </View>
       ))}
@@ -231,7 +232,7 @@ const useStyles = makeStyles((t) => ({
   meta: { fontSize: 14, color: t.colors.muted },
   amount: { fontSize: 38, fontWeight: '600', letterSpacing: -0.5, color: t.colors.textStrong, fontVariant: ['tabular-nums'] },
   missing: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  warnRing: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: t.colors.status.Pateikta },
+  warnRing: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: t.colors.status.Submitted },
   file: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   fileName: { flex: 1 },
   step: { flexDirection: 'row', gap: 14 },

@@ -5,7 +5,7 @@ import { toApiError } from './errors';
 import type { components } from './schema';
 import type { ReceiptDto } from './types';
 
-/** Ką telefonas atpažino čekyje (FR-14); serveris tai saugo, kad būtų matyti, ką žmogus pakeitė. */
+/** What the phone recognised on the receipt. The server keeps it, so that it is visible what the person changed. */
 export interface ReceiptRecognition {
   amount: number | null;
   date: string | null;
@@ -13,21 +13,21 @@ export interface ReceiptRecognition {
   status: components['schemas']['RecognitionStatus'];
 }
 
-/** Nuotrauka su atpažinimo rezultatu (jei buvo). */
+/** A photo with the recognition result, if there was one. */
 export interface ReceiptPhoto {
   uri: string;
   recognition: ReceiptRecognition | null;
 }
 
-/** Čekio nuotraukos įkėlimas (multipart/form-data) prie jau sukurtos išlaidos. */
+/** Uploads a photo of the receipt (multipart/form-data) to an expense that already exists. */
 export async function uploadReceipt(expenseId: number, photo: ReceiptPhoto): Promise<ReceiptDto> {
   const form = new FormData();
-  // Expo `fetch` failą priima kaip `File` iš expo-file-system: jis pats perskaito nuotrauką iš telefono atminties.
-  // Senasis React Native būdas { uri, name, type } čia meta klaidą.
+  // Expo `fetch` takes the file as a `File` from expo-file-system, which reads the photo from the phone itself.
+  // The old React Native way { uri, name, type } throws here.
   form.append('file', new File(photo.uri));
   const r = photo.recognition;
   if (r) {
-    // Laukų vardai – kaip serverio ReceiptUploadForm. Suma – su tašku: serveris formos laukus skaito be lietuviško kablelio.
+    // Field names as in ReceiptUploadForm on the server. The amount has a point: the server reads form fields without a decimal comma.
     form.append('RecognitionStatus', r.status);
     if (r.amount !== null) form.append('RecognizedAmount', r.amount.toFixed(2));
     if (r.date) form.append('RecognizedDate', r.date);

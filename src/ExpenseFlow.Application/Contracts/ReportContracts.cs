@@ -1,10 +1,10 @@
 namespace ExpenseFlow.Application.Contracts;
 
-// Ataskaitos: skyriaus suvestinė (P10) ir mėnesio ataskaita (P15).
+// Reports: the team report and the monthly report.
 
-/// <summary>Skyriaus suvestinės (P10) eilutė – vieno pavaldinio vieno mėnesio išlaidos:
-/// kiekiai pagal būsenas, patvirtinta, bet dar neapmokėta, ir apmokėta suma.
-/// TotalAmount – visų išlaidų, išskyrus atmestas.</summary>
+/// <summary>A row of the team report: the expenses of one person in one month.
+/// It has the counts by status, the amount approved but not paid yet, and the paid amount.
+/// TotalAmount is all expenses except the rejected ones.</summary>
 public sealed record DepartmentSummaryRow(
     int EmployeeId,
     string EmployeeName,
@@ -24,7 +24,7 @@ public sealed record DepartmentSummaryDto(
     decimal ApprovedAmount,
     decimal PaidAmount);
 
-/// <summary>Mėnesio ataskaitos eilutė. DeductibleVat – atskaitomas PVM (R14: tik PVM sąskaitai faktūrai; R15: reprezentacijai 50 %).</summary>
+/// <summary>A row of the monthly report. DeductibleVat is reclaimable VAT: only from a VAT invoice, 50% for client entertainment.</summary>
 public sealed record MonthlyReportRow(
     int ExpenseId,
     DateOnly ExpenseDate,
@@ -43,7 +43,7 @@ public sealed record MonthlyReportRow(
     ExpenseStatus Status,
     string? PaymentReference);
 
-/// <summary>Mėnesio suvestinės darbuotojo eilutė.</summary>
+/// <summary>An employee's row in the monthly summary.</summary>
 public sealed record MonthlyEmployeeSummary(
     int EmployeeId,
     string EmployeeName,
@@ -52,7 +52,7 @@ public sealed record MonthlyEmployeeSummary(
     decimal VatAmount,
     decimal DeductibleVat);
 
-/// <summary>Mėnesio suvestinė pagal skyrius ir darbuotojus: skyriaus sumos ir jo darbuotojai.</summary>
+/// <summary>The monthly summary: the totals of a department and its employees.</summary>
 public sealed record MonthlyDepartmentSummary(
     string Department,
     IReadOnlyList<MonthlyEmployeeSummary> Employees,

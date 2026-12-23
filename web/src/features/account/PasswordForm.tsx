@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { ApiError, applyFieldErrors, errorMessage } from '../../api/errors.ts';
 import { Notice } from '../../components/Feedback.tsx';
 import { Field } from '../../components/Field.tsx';
@@ -23,6 +24,7 @@ interface Props {
 
 /** New password form, shared by "change my password" and the one-time link. */
 export function PasswordForm({ askCurrent, submitLabel, save, onSaved }: Props) {
+  const { t } = useTranslation();
   const {
     register,
     handleSubmit,
@@ -49,31 +51,31 @@ export function PasswordForm({ askCurrent, submitLabel, save, onSaved }: Props) 
   return (
     <form noValidate onSubmit={handleSubmit(submit)}>
       {formErrors.length > 0 && (
-        <Notice kind="danger" title="Slaptažodžio pakeisti nepavyko">
+        <Notice kind="danger" title={t('Could not change the password')}>
           {formErrors.join(' ')}
         </Notice>
       )}
       {askCurrent && (
-        <Field label="Dabartinis slaptažodis" htmlFor="currentPassword" required hideMark error={errors.currentPassword?.message}>
-          {(a11y) => <PasswordInput {...a11y} autoComplete="current-password" {...register('currentPassword', { required: 'Įveskite dabartinį slaptažodį.' })} />}
+        <Field label={t('Current password')} htmlFor="currentPassword" required hideMark error={errors.currentPassword?.message}>
+          {(a11y) => <PasswordInput {...a11y} autoComplete="current-password" {...register('currentPassword', { required: t('Enter your current password.') })} />}
         </Field>
       )}
       <Field
-        label="Naujas slaptažodis"
+        label={t('New password')}
         htmlFor="newPassword"
         required
         hideMark
         error={errors.newPassword?.message}
-        hint="Bent 8 ženklai: mažoji ir didžioji raidė, skaitmuo ir specialusis ženklas (pvz., !)."
+        hint={t('At least 8 characters: lower and upper case letters, a digit and a special character (such as !).')}
       >
         {(a11y) => (
           <PasswordInput
             {...a11y}
             autoComplete="new-password"
             {...register('newPassword', {
-              required: 'Įveskite naują slaptažodį.',
-              pattern: { value: PASSWORD, message: 'Slaptažodis: bent 8 ženklai, mažoji ir didžioji raidė, skaitmuo ir specialusis ženklas.' },
-              validate: (value, values) => !askCurrent || value !== values.currentPassword || 'Naujas slaptažodis turi skirtis nuo dabartinio.',
+              required: t('Enter a new password.'),
+              pattern: { value: PASSWORD, message: t('Password: at least 8 characters with lower and upper case letters, a digit and a special character.') },
+              validate: (value, values) => !askCurrent || value !== values.currentPassword || t('The new password must differ from the current one.'),
               // Otherwise "do not match" would stay after the two become equal
               onChange: () => {
                 if (getValues('confirmPassword') !== '') void trigger('confirmPassword');
@@ -82,14 +84,14 @@ export function PasswordForm({ askCurrent, submitLabel, save, onSaved }: Props) 
           />
         )}
       </Field>
-      <Field label="Pakartokite naują slaptažodį" htmlFor="confirmPassword" required hideMark error={errors.confirmPassword?.message}>
+      <Field label={t('Repeat the new password')} htmlFor="confirmPassword" required hideMark error={errors.confirmPassword?.message}>
         {(a11y) => (
           <PasswordInput
             {...a11y}
             autoComplete="new-password"
             {...register('confirmPassword', {
-              required: 'Pakartokite naują slaptažodį.',
-              validate: (value, values) => value === values.newPassword || 'Slaptažodžiai nesutampa.',
+              required: t('Repeat the new password.'),
+              validate: (value, values) => value === values.newPassword || t('The passwords do not match.'),
             })}
           />
         )}

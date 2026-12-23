@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Pradžios puslapio (P3) duomenys pagal prisijungusio žmogaus vaidmenį: laukiantys darbai ir skaičiai. */
+        /** The home page for the role of the signed-in person: waiting tasks and numbers. */
         get: {
             parameters: {
                 query?: never;
@@ -30,7 +30,7 @@ export interface paths {
                         "application/json": components["schemas"]["DashboardDto"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -46,7 +46,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -79,7 +79,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Visi prisijungusio žmogaus asmeniniai duomenys (BDAR – teisė susipažinti su savo duomenimis). */
+        /** All personal data of the signed-in person (GDPR: the right of access to one's own data). */
         get: {
             parameters: {
                 query?: never;
@@ -98,7 +98,7 @@ export interface paths {
                         "application/json": components["schemas"]["MyDataDto"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -114,7 +114,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -147,7 +147,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Naudotojai, turintys įrašų (filtro sąrašui). */
+        /** Users who have entries (for the list of the filter). */
         get: {
             parameters: {
                 query?: never;
@@ -166,7 +166,7 @@ export interface paths {
                         "application/json": components["schemas"]["AuditUserDto"][];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -182,7 +182,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -215,7 +215,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Audito žurnalo įrašai (P16) su filtrais: laikotarpis, naudotojas, veiksmas; puslapiais po 50. */
+        /** Entries of the audit log, filtered by period, user and action; 50 per page. */
         get: {
             parameters: {
                 query?: {
@@ -241,7 +241,7 @@ export interface paths {
                         "application/json": components["schemas"]["AuditPage"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -260,7 +260,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -276,7 +276,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -309,7 +309,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Visos paskyros su vaidmenimis ir susietu darbuotoju (P17). */
+        /** All accounts with their roles and linked employee. */
         get: {
             parameters: {
                 query?: never;
@@ -328,7 +328,7 @@ export interface paths {
                         "application/json": components["schemas"]["AdminUserDto"][];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -344,7 +344,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -378,7 +378,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Vaidmenų keitimas. Administratoriaus vaidmens sau atimti negalima (R20). */
+        /** Changes the roles. Administrators cannot take the administrator role away from themselves. */
         put: {
             parameters: {
                 query?: never;
@@ -414,7 +414,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -430,7 +430,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -446,7 +446,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -479,7 +479,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Paskyros susiejimas su darbuotoju (R20). */
+        /** Links an account with an employee. */
         put: {
             parameters: {
                 query?: never;
@@ -506,7 +506,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -525,7 +525,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -541,7 +541,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -557,7 +557,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -621,7 +621,7 @@ export interface paths {
                         "application/json": components["schemas"]["PasswordResetLink"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -637,7 +637,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -677,7 +677,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Tvirtinimo eilė: pavaldinių pateiktos išlaidos (R2) ir autorių be aktyvaus vadovo (R12), su įspėjimais. */
+        /** The approval queue with warnings: submitted expenses of the manager's team and of employees without an active manager. */
         get: {
             parameters: {
                 query?: never;
@@ -696,7 +696,7 @@ export interface paths {
                         "application/json": components["schemas"]["ApprovalQueueItem"][];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -712,7 +712,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -747,7 +747,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Patvirtinti (R3 – su dokumentu, R11 – ne savo, R17 – su RowVersion). */
+        /** Approve: the expense needs a document, must not be the manager's own, and must be the version the manager saw. */
         post: {
             parameters: {
                 query?: never;
@@ -774,7 +774,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -793,7 +793,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -809,7 +809,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -825,7 +825,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -867,7 +867,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Atmesti su privalomu komentaru (R4). */
+        /** Reject with a comment, which is required. */
         post: {
             parameters: {
                 query?: never;
@@ -903,7 +903,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -919,7 +919,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -935,7 +935,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -977,7 +977,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Prisijungimas: teisingas el. paštas ir slaptažodis → serveris nustato slapuką (galioja 30 min. be veiklos). */
+        /** Sign in: with the right email and password the server sets a cookie (valid for 30 minutes without activity). */
         post: {
             parameters: {
                 query?: never;
@@ -1002,7 +1002,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1021,7 +1021,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Per daug bandymų – palaukite minutę. */
+                /** @description Too many attempts: wait a minute. */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -1054,7 +1054,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Atsijungimas: slapukas pašalinamas. */
+        /** Sign out: the cookie is removed. */
         post: {
             parameters: {
                 query?: never;
@@ -1089,8 +1089,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Kas dabar prisijungęs ir kokie jo vaidmenys. Neprisijungus – 401. Kartu išduoda CSRF žetoną (slapukas XSRF-TOKEN):
-         *         jis susietas su prisijungusiu naudotoju, todėl svetainė šį adresą kviečia atidarius ir iškart po prisijungimo.
+         * Who is signed in and with what roles; 401 if nobody. Also issues the CSRF token (cookie XSRF-TOKEN), which belongs
+         *         to the signed-in user, so the website calls this address when it opens and right after signing in.
          */
         get: {
             parameters: {
@@ -1110,7 +1110,7 @@ export interface paths {
                         "application/json": components["schemas"]["MeDto"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -1146,9 +1146,9 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Registracija tik darbo el. paštu (R20). Paskyra sukuriama be vaidmens, kol administratorius jos nesusies su
-         *     darbuotoju (P20). Atsakymas vienodas (204) ir naujai, ir jau esamai paskyrai: kitaip pagal atsakymą būtų galima
-         *     sužinoti, kurie el. paštai užregistruoti (paskyrų atspėjimas, A07).
+         * Registration, only with a work email. The account has no role until the administrator links it with an
+         *     employee. The answer is the same (204) for a new and an existing account: otherwise it would reveal
+         *     which emails are registered.
          */
         post: {
             parameters: {
@@ -1183,7 +1183,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Per daug bandymų – palaukite minutę. */
+                /** @description Too many attempts: wait a minute. */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -1216,7 +1216,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Programėlei: prisijungimas gaunant prieigos JWT (15 min.) ir atnaujinimo žetoną (14 d.). Slapuko nenustato. */
+        /** For the app: signs in and returns an access JWT (15 minutes) and a refresh token (14 days). Sets no cookie. */
         post: {
             parameters: {
                 query?: never;
@@ -1241,7 +1241,7 @@ export interface paths {
                         "application/json": components["schemas"]["TokenResponse"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1260,7 +1260,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Per daug bandymų – palaukite minutę. */
+                /** @description Too many attempts: wait a minute. */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -1294,8 +1294,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Programėlei: nauja žetonų pora (rotacija). Senasis atnaujinimo žetonas atšaukiamas; jo pakartotinis
-         *         panaudojimas (vagystės požymis) atšaukia visas naudotojo sesijas. Netinkamas žetonas – 401.
+         * For the app: a new pair of tokens (rotation). The old refresh token is revoked, and using it again
+         *         (a sign of theft) revokes all sessions of the user. An invalid token gets a 401.
          */
         post: {
             parameters: {
@@ -1321,7 +1321,7 @@ export interface paths {
                         "application/json": components["schemas"]["TokenResponse"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1340,7 +1340,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Per daug bandymų – palaukite minutę. */
+                /** @description Too many attempts: wait a minute. */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -1373,7 +1373,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Programėlei: atsijungiant atnaujinimo žetonas atšaukiamas. Nežinomas žetonas klaidos negrąžina. */
+        /** For the app: signing out revokes the refresh token. An unknown token is not an error. */
         post: {
             parameters: {
                 query?: never;
@@ -1398,7 +1398,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1468,7 +1468,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -1484,7 +1484,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Per daug bandymų – palaukite minutę. */
+                /** @description Too many attempts: wait a minute. */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -1551,7 +1551,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Per daug bandymų – palaukite minutę. */
+                /** @description Too many attempts: wait a minute. */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -1582,7 +1582,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Darbuotojų sąrašas (tik administratorius) su filtrais: aktyvumas ir paieška. */
+        /** The list of employees (administrator only), filtered by activity and search. */
         get: {
             parameters: {
                 query?: {
@@ -1604,7 +1604,7 @@ export interface paths {
                         "application/json": components["schemas"]["EmployeeDto"][];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1623,7 +1623,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -1639,7 +1639,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -1658,7 +1658,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Naujas darbuotojas. Sėkmė – 201 Created ir antraštė Location; pasikartojantis el. paštas – 400 prie lauko „email“. */
+        /** A new employee. Success is 201 Created with a Location header; an email already in use is a 400 on the field "email". */
         post: {
             parameters: {
                 query?: never;
@@ -1683,7 +1683,7 @@ export interface paths {
                         "application/json": components["schemas"]["EmployeeDto"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1702,7 +1702,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -1718,7 +1718,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -1749,7 +1749,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Vienas darbuotojas. Jei jo nėra – 404. */
+        /** One employee; 404 if there is none. */
         get: {
             parameters: {
                 query?: never;
@@ -1770,7 +1770,7 @@ export interface paths {
                         "application/json": components["schemas"]["EmployeeDto"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -1786,7 +1786,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -1802,7 +1802,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -1820,7 +1820,7 @@ export interface paths {
                 };
             };
         };
-        /** Darbuotojo pakeitimas: pakeičiami visi laukai. */
+        /** Changes an employee: all fields are replaced. */
         put: {
             parameters: {
                 query?: never;
@@ -1847,7 +1847,7 @@ export interface paths {
                         "application/json": components["schemas"]["EmployeeDto"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1866,7 +1866,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -1882,7 +1882,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -1898,7 +1898,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -1917,7 +1917,7 @@ export interface paths {
             };
         };
         post?: never;
-        /** Darbuotojo trynimas. 204 No Content – pavyko; jei darbuotojas turi susijusių įrašų – 409 (galima tik deaktyvuoti). */
+        /** Deletes an employee: 204 No Content on success, 409 if there are related records (then the employee can only be made inactive). */
         delete: {
             parameters: {
                 query?: never;
@@ -1938,7 +1938,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -1954,7 +1954,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -1970,7 +1970,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -2009,7 +2009,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Mano išlaidos (P4) su filtrais ir puslapiais po 50. */
+        /** My expenses with filters, 50 per page. */
         get: {
             parameters: {
                 query?: {
@@ -2035,7 +2035,7 @@ export interface paths {
                         "application/json": components["schemas"]["ExpensePage"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -2054,7 +2054,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2070,7 +2070,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2089,7 +2089,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Nauja išlaida (P5; R5, R8, R13–R16). Sėkmė – 201 Created ir antraštė Location; dublikatas – 409. */
+        /** A new expense. Success is 201 Created with a Location header, a duplicate is a 409. */
         post: {
             parameters: {
                 query?: never;
@@ -2123,7 +2123,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2139,7 +2139,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2179,7 +2179,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Visos išlaidos (P11): duomenys iš keturių lentelių. Tik buhalteris ir administratorius. */
+        /** All expenses, with data from four tables. Accountant and administrator only. */
         get: {
             parameters: {
                 query?: {
@@ -2208,7 +2208,7 @@ export interface paths {
                         "application/json": components["schemas"]["AllExpensesPage"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -2227,7 +2227,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2243,7 +2243,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2276,7 +2276,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Vienos išlaidos peržiūra (P6). Svetima ar neegzistuojanti išlaida – 404. */
+        /** One expense. Somebody else's or a missing expense is a 404. */
         get: {
             parameters: {
                 query?: never;
@@ -2297,7 +2297,7 @@ export interface paths {
                         "application/json": components["schemas"]["ExpenseDetailsDto"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2313,7 +2313,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2329,7 +2329,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -2347,7 +2347,7 @@ export interface paths {
                 };
             };
         };
-        /** Išlaidos taisymas (P7, R1). Jei išlaidą ką tik pakeitė kitas naudotojas – 409 (R17). */
+        /** Corrects an expense. If another user has just changed it, the answer is a 409. */
         put: {
             parameters: {
                 query?: never;
@@ -2383,7 +2383,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2399,7 +2399,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2415,7 +2415,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -2443,7 +2443,7 @@ export interface paths {
             };
         };
         post?: never;
-        /** Trynimas (R1, R19): tik savo „Pateikta“ ar „Atmesta“ išlaida; kartu šalinami dokumentų failai. */
+        /** Deletes the user's own "Submitted" or "Rejected" expense together with its document files. */
         delete: {
             parameters: {
                 query?: never;
@@ -2464,7 +2464,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2480,7 +2480,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2496,7 +2496,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -2526,7 +2526,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Aktyvūs pardavėjai ir projektai (R16), PVM tarifai ir numatytasis tarifas pagal kategoriją (R13). */
+        /** Active vendors and projects, VAT rates and the default rate of each category. */
         get: {
             parameters: {
                 query?: never;
@@ -2545,7 +2545,7 @@ export interface paths {
                         "application/json": components["schemas"]["ExpenseFormLookups"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2561,7 +2561,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2594,7 +2594,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Projektų filtras „Mano išlaidose“: aktyvūs projektai ir tie, kuriuose turite savo išlaidų. */
+        /** The project filter of "My expenses": active projects and those where the user has expenses. */
         get: {
             parameters: {
                 query?: never;
@@ -2613,7 +2613,7 @@ export interface paths {
                         "application/json": components["schemas"]["ProjectOption"][];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2629,7 +2629,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2662,7 +2662,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Patvirtintos išlaidos, laukiančios apmokėjimo (su IBAN: buhalteriui pilnu, direktoriui maskuotu). */
+        /** Approved expenses waiting for payment (the accountant sees the full IBAN, the director a masked one). */
         get: {
             parameters: {
                 query?: never;
@@ -2681,7 +2681,7 @@ export interface paths {
                         "application/json": components["schemas"]["PaymentItem"][];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2697,7 +2697,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2733,8 +2733,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Apmokėti kelias išlaidas per banką (R7, R11, R17): sistema pati siunčia pavedimus ir įrašo banko mokėjimo numerius.
-         *     Atsakymas visada 200 su kiekvienos išlaidos rezultatu – dalis gali būti apmokėta, dalis atmesta.
+         * Pays several expenses through the bank: the system sends the transfers and writes in the payment numbers itself.
+         *     The answer is always 200 with a result for each expense, because some may be paid and some refused.
          */
         post: {
             parameters: {
@@ -2769,7 +2769,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2785,7 +2785,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2818,7 +2818,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Pažymėti apmokėta ranka, įrašant mokėjimo numerį (R7, R11, R17) – kai mokėta ne per sistemą. */
+        /** Marks an expense as paid with a payment number typed by hand, for payments made outside the system. */
         post: {
             parameters: {
                 query?: never;
@@ -2854,7 +2854,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2870,7 +2870,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2886,7 +2886,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -2926,7 +2926,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Projektų sąrašas (P13) su filtrais: aktyvumas ir paieška. */
+        /** The list of projects, filtered by activity and search. */
         get: {
             parameters: {
                 query?: {
@@ -2948,7 +2948,7 @@ export interface paths {
                         "application/json": components["schemas"]["ProjectDto"][];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -2967,7 +2967,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2983,7 +2983,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3002,7 +3002,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Naujas projektas (tik buhalteris). Sėkmė – 201 Created ir antraštė Location; pasikartojantis kodas – 400 prie lauko „code“. */
+        /** A new project (accountant only). Success is 201 Created with a Location header; a code already in use is a 400 on the field "code". */
         post: {
             parameters: {
                 query?: never;
@@ -3027,7 +3027,7 @@ export interface paths {
                         "application/json": components["schemas"]["ProjectDto"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3046,7 +3046,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3062,7 +3062,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3093,7 +3093,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Vadovų pasirinkimas projekto formoje (tik buhalteris). */
+        /** Managers to choose from in the project form (accountant only). */
         get: {
             parameters: {
                 query?: never;
@@ -3112,7 +3112,7 @@ export interface paths {
                         "application/json": components["schemas"]["ManagerOptionDto"][];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3128,7 +3128,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3161,7 +3161,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Vienas projektas. Jei jo nėra – 404. */
+        /** One project; 404 if there is none. */
         get: {
             parameters: {
                 query?: never;
@@ -3182,7 +3182,7 @@ export interface paths {
                         "application/json": components["schemas"]["ProjectDto"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3198,7 +3198,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3214,7 +3214,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -3232,7 +3232,7 @@ export interface paths {
                 };
             };
         };
-        /** Projekto pakeitimas (tik buhalteris): pakeičiami visi laukai. */
+        /** Changes a project (accountant only): all fields are replaced. */
         put: {
             parameters: {
                 query?: never;
@@ -3259,7 +3259,7 @@ export interface paths {
                         "application/json": components["schemas"]["ProjectDto"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3278,7 +3278,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3294,7 +3294,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3310,7 +3310,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -3329,7 +3329,7 @@ export interface paths {
             };
         };
         post?: never;
-        /** Projekto trynimas (tik buhalteris). 204 No Content – pavyko; jei projektas turi išlaidų – 409 (galima tik deaktyvuoti). */
+        /** Deletes a project (accountant only): 204 No Content on success, 409 if it has expenses (then it can only be made inactive). */
         delete: {
             parameters: {
                 query?: never;
@@ -3350,7 +3350,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3366,7 +3366,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3382,7 +3382,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -3423,7 +3423,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Čekio pridėjimas: JPG, PNG arba PDF iki 5 MB (tipas – pagal turinį), ne daugiau kaip 5 failai išlaidai. */
+        /** Adds a document: JPG, PNG or PDF up to 5 MB (the type is checked by the content), at most 5 files per expense. */
         post: {
             parameters: {
                 query?: never;
@@ -3465,7 +3465,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3481,7 +3481,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3497,7 +3497,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -3538,8 +3538,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Čekio failo atsisiuntimas (R10): autoriui, tvirtinti galinčiam vadovui ir buhalteriui.
-         *         Paveikslėliai rodomi naršyklėje, PDF – atsisiunčiamas.
+         * Downloads a document: for the author, the manager who may approve it and the accountant.
+         *         Pictures open in the browser, a PDF is downloaded.
          */
         get: {
             parameters: {
@@ -3564,7 +3564,7 @@ export interface paths {
                         "application/pdf": unknown;
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3580,7 +3580,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3596,7 +3596,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -3632,7 +3632,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Čekio šalinimas (R1, R19) – tik kol išlaidą galima taisyti. */
+        /** Removes a document, only while the expense can still be corrected. */
         delete: {
             parameters: {
                 query?: never;
@@ -3653,7 +3653,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3669,7 +3669,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3685,7 +3685,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -3716,8 +3716,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Skyriaus suvestinė (P10): pavaldinių išlaidų kiekiai pagal būsenas, patvirtintos ir apmokėtos sumos
-         *         pagal darbuotoją ir mėnesį.
+         * The team report: how many expenses the team has in each status, and the approved and paid amounts
+         *         by employee and month.
          */
         get: {
             parameters: {
@@ -3739,7 +3739,7 @@ export interface paths {
                         "application/json": components["schemas"]["DepartmentSummaryDto"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3758,7 +3758,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3774,7 +3774,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3808,8 +3808,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Mėnesio ataskaita (P15): suvestinė pagal skyrius ir darbuotojus, patvirtintos ir apmokėtos išlaidos,
-         *         atskaitomas PVM (R14, R15).
+         * The monthly report: a summary by department and employee, approved and paid expenses,
+         *         and reclaimable VAT.
          */
         get: {
             parameters: {
@@ -3832,7 +3832,7 @@ export interface paths {
                         "application/json": components["schemas"]["MonthlyReportDto"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3851,7 +3851,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3867,7 +3867,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3900,7 +3900,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Mėnesio ataskaita PDF formatu (QuestPDF). */
+        /** The monthly report as a PDF (QuestPDF). */
         get: {
             parameters: {
                 query?: {
@@ -3923,7 +3923,7 @@ export interface paths {
                         "application/pdf": unknown;
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3942,7 +3942,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3958,7 +3958,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3991,7 +3991,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Eksportas buhalterinei programai: format = csv (UTF-8 su BOM, skirtukas ;) arba xml. */
+        /** Export for accounting software: format = csv (UTF-8 with BOM, separator ;) or xml. */
         get: {
             parameters: {
                 query?: {
@@ -4017,7 +4017,7 @@ export interface paths {
                         "application/xml": unknown;
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4036,7 +4036,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -4052,7 +4052,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -4068,7 +4068,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -4101,7 +4101,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Pardavėjų sąrašas (P12) su neprivalomais filtrais: aktyvumas ir paieška pagal pavadinimą. */
+        /** The list of vendors with optional filters: activity and a search by name. */
         get: {
             parameters: {
                 query?: {
@@ -4123,7 +4123,7 @@ export interface paths {
                         "application/json": components["schemas"]["VendorDto"][];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4142,7 +4142,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -4158,7 +4158,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -4177,7 +4177,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Naujas pardavėjas (tik buhalteris). Sėkmė – 201 Created ir antraštė Location su naujo įrašo adresu; pasikartojantis PVM kodas – 409. */
+        /** A new vendor (accountant only). Success is 201 Created with the address of the new record in the Location header; a VAT code already in use is a 409. */
         post: {
             parameters: {
                 query?: never;
@@ -4202,7 +4202,7 @@ export interface paths {
                         "application/json": components["schemas"]["VendorDto"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4221,7 +4221,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -4237,7 +4237,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -4277,7 +4277,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Vienas pardavėjas. Jei jo nėra – 404. */
+        /** One vendor; 404 if there is none. */
         get: {
             parameters: {
                 query?: never;
@@ -4298,7 +4298,7 @@ export interface paths {
                         "application/json": components["schemas"]["VendorDto"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -4314,7 +4314,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -4330,7 +4330,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -4348,7 +4348,7 @@ export interface paths {
                 };
             };
         };
-        /** Pardavėjo pakeitimas (tik buhalteris): pakeičiami visi laukai. */
+        /** Changes a vendor (accountant only): all fields are replaced. */
         put: {
             parameters: {
                 query?: never;
@@ -4375,7 +4375,7 @@ export interface paths {
                         "application/json": components["schemas"]["VendorDto"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4394,7 +4394,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -4410,7 +4410,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -4426,7 +4426,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -4454,7 +4454,7 @@ export interface paths {
             };
         };
         post?: never;
-        /** Pardavėjo trynimas (tik buhalteris). 204 No Content – pavyko; jei pardavėjas turi išlaidų – 409 (galima tik deaktyvuoti). */
+        /** Deletes a vendor (accountant only): 204 No Content on success, 409 if it has expenses (then it can only be made inactive). */
         delete: {
             parameters: {
                 query?: never;
@@ -4475,7 +4475,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -4491,7 +4491,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -4507,7 +4507,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -4613,7 +4613,7 @@ export interface components {
             pageSize: number;
         };
         /** @enum {unknown} */
-        ApprovalDecision: "Patvirtinta" | "Atmesta";
+        ApprovalDecision: "Approved" | "Rejected";
         ApprovalDto: {
             /** Format: int32 */
             id: number;
@@ -4758,7 +4758,7 @@ export interface components {
             paidAmount: number;
         };
         /** @enum {unknown} */
-        DocumentType: "KasosKvitas" | "PvmSaskaitaFaktura" | "SaskaitaFaktura" | "Kitas";
+        DocumentType: "CashReceipt" | "VatInvoice" | "Invoice" | "Other";
         EmployeeDto: {
             /** Format: int32 */
             id: number;
@@ -4794,7 +4794,7 @@ export interface components {
             managerId: null | number;
         };
         /** @enum {unknown} */
-        ExpenseCategory: "Degalai" | "Maitinimas" | "Transportas" | "Apgyvendinimas" | "Iranga" | "Kita" | "Reprezentacija" | "Rysiai";
+        ExpenseCategory: "Fuel" | "Meals" | "Transport" | "Accommodation" | "Equipment" | "Other" | "ClientEntertainment" | "Communications";
         ExpenseDetailsDto: {
             /** Format: int32 */
             id: number;
@@ -4904,7 +4904,7 @@ export interface components {
             receiptNumber: string;
         };
         /** @enum {unknown} */
-        ExpenseStatus: "Pateikta" | "Patvirtinta" | "Atmesta" | "Apmoketa";
+        ExpenseStatus: "Submitted" | "Approved" | "Rejected" | "Paid";
         /** Format: binary */
         IFormFile: string;
         LinkEmployeeRequest: {
@@ -5131,7 +5131,7 @@ export interface components {
             recognitionStatus: components["schemas"]["RecognitionStatus"];
         };
         /** @enum {unknown} */
-        RecognitionStatus: "Neapdorota" | "Atpazinta" | "Nepavyko";
+        RecognitionStatus: "NotProcessed" | "Recognized" | "Failed";
         RefreshRequest: {
             refreshToken: string;
         };

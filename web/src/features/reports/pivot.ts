@@ -1,16 +1,16 @@
 import type { DepartmentSummary, DepartmentSummaryRow, ExpenseStatus } from '../../api/types.ts';
 
-/** Išlaidų kiekiai pagal būsenas. */
+/** How many expenses each status has. */
 export type StatusCounts = Record<ExpenseStatus, number>;
 
 export interface PivotRow {
   employeeId: number;
   employeeName: string;
-  /** 12 mėnesių sumos be atmestų (indeksas 0 – sausis). */
+  /** The amounts of 12 months without rejected ones (index 0 is January). */
   months: number[];
   total: number;
   counts: StatusCounts;
-  /** Patvirtinta, bet dar neapmokėta suma ir apmokėta suma. */
+  /** The approved but unpaid amount and the paid amount. */
   approvedAmount: number;
   paidAmount: number;
 }
@@ -24,18 +24,18 @@ export interface Pivot {
   paidAmount: number;
 }
 
-const noCounts = (): StatusCounts => ({ Pateikta: 0, Patvirtinta: 0, Apmoketa: 0, Atmesta: 0 });
+const noCounts = (): StatusCounts => ({ Submitted: 0, Approved: 0, Paid: 0, Rejected: 0 });
 
 function addCounts(target: StatusCounts, r: DepartmentSummaryRow) {
-  target.Pateikta += r.submittedCount;
-  target.Patvirtinta += r.approvedCount;
-  target.Apmoketa += r.paidCount;
-  target.Atmesta += r.rejectedCount;
+  target.Submitted += r.submittedCount;
+  target.Approved += r.approvedCount;
+  target.Paid += r.paidCount;
+  target.Rejected += r.rejectedCount;
 }
 
 /**
- * Skyriaus suvestinė: serverio eilutės „darbuotojas + mėnuo“ → lentelė „darbuotojai × mėnesiai“,
- * o kiekvienam darbuotojui ir visam skyriui – kiekiai pagal būsenas ir patvirtintos bei apmokėtos sumos.
+ * The team report: rows "employee + month" from the server → a table "employees × months",
+ * and for each employee and the whole team the counts by status and the approved and paid amounts.
  */
 export function pivotByEmployee(summary: DepartmentSummary): Pivot {
   const byEmployee = new Map<number, PivotRow>();
@@ -67,7 +67,7 @@ export function pivotByEmployee(summary: DepartmentSummary): Pivot {
   }
 
   const rows = [...byEmployee.values()].sort((a, b) => a.employeeName.localeCompare(b.employeeName, 'lt'));
-  // Sumos apvalinamos iki centų, kad slankiojo kablelio paklaidos (0,1 + 0,2) nepatektų į lentelę.
+  // Amounts are rounded to cents, so that floating point errors (0.1 + 0.2) do not reach the table.
   const round = (n: number) => Math.round(n * 100) / 100;
   return {
     rows: rows.map((r) => ({

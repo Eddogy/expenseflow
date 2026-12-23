@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace ExpenseFlow.Tests.Unit;
 
-// Foninės užklausos (X-Background-Refresh: 1) sesijos nepratęsia, naudotojo veiksmai – pratęsia (NF17).
+// Background requests (X-Background-Refresh: 1) do not extend the session, actions of the user do.
 public class BackgroundRefreshTests
 {
     private static readonly AuthenticationScheme Scheme = new("Identity.Application", null, typeof(CookieAuthenticationHandler));
@@ -26,15 +26,15 @@ public class BackgroundRefreshTests
     }
 
     [Theory]
-    [InlineData(true, false)]  // foninis – nepratęsiama
-    [InlineData(false, true)]  // naudotojo veiksmas – pratęsiama
+    [InlineData(true, false)]  // background: not extended
+    [InlineData(false, true)]  // an action of the user: extended
     public async Task SlidingExpiration_IsSkippedOnlyForBackgroundRequests(bool background, bool expectedRenew)
     {
         var options = new CookieAuthenticationOptions();
         BackgroundRefresh.Apply(options);
         var context = new CookieSlidingExpirationContext(Request(background), Scheme, options, Ticket(), TimeSpan.FromMinutes(20), TimeSpan.FromMinutes(10))
         {
-            ShouldRenew = true, // praėjo daugiau nei pusė laiko – įprastai slapukas būtų pratęstas
+            ShouldRenew = true, // more than half of the time has passed: normally the cookie would be renewed
         };
 
         await options.Events.CheckSlidingExpiration(context);
@@ -49,7 +49,7 @@ public class BackgroundRefreshTests
     {
         var options = new CookieAuthenticationOptions();
         var identityCheckRan = false;
-        // Taip elgiasi Identity patikra (SecurityStampValidator): patikrina paskyrą ir paprašo perrašyti slapuką
+        // This is what the check of Identity (SecurityStampValidator) does: it checks the account and asks to write the cookie again
         options.Events.OnValidatePrincipal = context =>
         {
             identityCheckRan = true;
@@ -61,7 +61,7 @@ public class BackgroundRefreshTests
 
         await options.Events.ValidatePrincipal(context);
 
-        Assert.True(identityCheckRan); // saugumo patikra (vaidmenys, nutraukta sesija) neišjungta
+        Assert.True(identityCheckRan); // the security check (roles, ended session) is not switched off
         Assert.Equal(expectedRenew, context.ShouldRenew);
     }
 }

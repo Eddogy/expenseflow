@@ -4,21 +4,21 @@ using ExpenseFlow.Application.Enums;
 
 namespace ExpenseFlow.Tests.Unit;
 
-// Išlaidos esybės taisyklės: kiekvienai – bent vienas testas.
+// Rules of the expense entity: at least one test for each.
 public class ExpenseTests
 {
     private const int Author = 1;
     private const int Manager = 2;
     private const int Accountant = 3;
 
-    // Fiksuotas laikas, kad testas visada duotų tą patį rezultatą
+    // A fixed time, so that the test always gives the same result
     private static readonly DateTime Now = new(2026, 9, 15, 9, 0, 0, DateTimeKind.Utc);
 
-    // Tinkamos išlaidos laukai; testas keičia tik tai, kas jam svarbu
+    // The fields of a valid expense; a test changes only what matters to it
     private static ExpenseDetails Details(decimal amount = 50m, int vatRate = 21, decimal? vat = null,
-        ExpenseCategory category = ExpenseCategory.Degalai, string? participants = null) =>
-        new(1, 1, new DateOnly(2026, 9, 14), amount, vatRate, vat, category, DocumentType.PvmSaskaitaFaktura,
-            "Kuras komandiruotei", participants, "ck-0001");
+        ExpenseCategory category = ExpenseCategory.Fuel, string? participants = null) =>
+        new(1, 1, new DateOnly(2026, 9, 14), amount, vatRate, vat, category, DocumentType.VatInvoice,
+            "Fuel for a business trip", participants, "ck-0001");
 
     private static Expense WithReceipt(Expense expense)
     {
@@ -26,16 +26,16 @@ public class ExpenseTests
         return expense;
     }
 
-    // ---- Kūrimas ir PVM ----
+    // ---- Creating and VAT ----
 
     [Fact]
     public void Create_StartsAsSubmitted_AndCalculatesVat()
     {
         var expense = Expense.Create(Author, Details(12.10m));
 
-        Assert.Equal(ExpenseStatus.Pateikta, expense.Status);
+        Assert.Equal(ExpenseStatus.Submitted, expense.Status);
         Assert.Equal(2.10m, expense.VatAmount);
-        Assert.Equal("CK-0001", expense.ReceiptNumber); // čekio numeris išsaugomas didžiosiomis
+        Assert.Equal("CK-0001", expense.ReceiptNumber); // the receipt number is saved in capitals
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public class ExpenseTests
 
     [Fact]
     public void Create_VatAboveMax_Throws() =>
-        // Daugiausia leistina PVM iš 12,10 € yra 2,10 €, todėl 2,11 € – per daug
+        // The largest VAT from €12.10 is €2.10, so €2.11 is too much
         Assert.Throws<BusinessRuleException>(() => Expense.Create(Author, Details(12.10m, vat: 2.11m)));
 
     [Theory]
@@ -59,9 +59,9 @@ public class ExpenseTests
 
     [Fact]
     public void Create_RepresentationWithoutParticipants_Throws() =>
-        Assert.Throws<BusinessRuleException>(() => Expense.Create(Author, Details(category: ExpenseCategory.Reprezentacija)));
+        Assert.Throws<BusinessRuleException>(() => Expense.Create(Author, Details(category: ExpenseCategory.ClientEntertainment)));
 
-    // ---- Tvirtinimas ----
+    // ---- Approving ----
 
     [Fact]
     public void Approve_WithoutReceipt_Throws() =>
@@ -78,7 +78,7 @@ public class ExpenseTests
 
         expense.Approve(Manager, "Tinka", Now);
 
-        Assert.Equal(ExpenseStatus.Patvirtinta, expense.Status);
+        Assert.Equal(ExpenseStatus.Approved, expense.Status);
         Assert.Single(expense.Approvals);
     }
 
@@ -88,19 +88,19 @@ public class ExpenseTests
         var expense = WithReceipt(Expense.Create(Author, Details()));
         expense.Approve(Manager, null, Now);
 
-        // Antrą kartą patvirtinti negalima: išlaida jau nebe „Pateikta“
+        // It cannot be approved twice: the expense is no longer "Submitted"
         Assert.Throws<BusinessRuleException>(() => expense.Approve(Manager, null, Now));
     }
 
-    // ---- Atmetimas ----
+    // ---- Rejecting ----
 
     [Theory]
     [InlineData("")]
-    [InlineData("Ne")] // per trumpa: reikia 5–300 simbolių
+    [InlineData("Ne")] // too short: 5–300 characters are needed
     public void Reject_ShortComment_Throws(string comment) =>
         Assert.Throws<BusinessRuleException>(() => Expense.Create(Author, Details()).Reject(Manager, comment, Now));
 
-    // Ribinės reikšmės: 5 ir 300 simbolių tinka, 4 ir 301 – ne (R4)
+    // Edge values: 5 and 300 characters are fine, 4 and 301 are not
     [Theory]
     [InlineData(4, false)]
     [InlineData(5, true)]
@@ -114,18 +114,18 @@ public class ExpenseTests
         if (allowed)
         {
             expense.Reject(Manager, comment, Now);
-            Assert.Equal(ExpenseStatus.Atmesta, expense.Status);
+            Assert.Equal(ExpenseStatus.Rejected, expense.Status);
         }
         else
         {
             Assert.Throws<BusinessRuleException>(() => expense.Reject(Manager, comment, Now));
-            Assert.Equal(ExpenseStatus.Pateikta, expense.Status); // nepavykęs atmetimas būsenos nekeičia
+            Assert.Equal(ExpenseStatus.Submitted, expense.Status); // a failed rejection does not change the status
         }
     }
 
     [Fact]
     public void Reject_CommentIsTrimmedBeforeCounting() =>
-        // „  Ne  “ po apkarpymo yra 2 simboliai, o tarpai komentaro ilgio neprideda
+        // "  Ne  " has 2 characters after trimming, and spaces do not make a comment longer
         Assert.Throws<BusinessRuleException>(() => Expense.Create(Author, Details()).Reject(Manager, "   Ne   ", Now));
 
     [Fact]
@@ -134,20 +134,20 @@ public class ExpenseTests
         var expense = WithReceipt(Expense.Create(Author, Details()));
         expense.Approve(Manager, null, Now);
 
-        Assert.Throws<BusinessRuleException>(() => expense.Reject(Manager, "Per vėlu", Now));
+        Assert.Throws<BusinessRuleException>(() => expense.Reject(Manager, "Too late", Now));
     }
 
-    // ---- Taisymas ----
+    // ---- Correcting ----
 
     [Fact]
     public void UpdateDetails_RejectedExpense_BecomesSubmitted()
     {
         var expense = Expense.Create(Author, Details());
-        expense.Reject(Manager, "Trūksta čekio", Now);
+        expense.Reject(Manager, "The receipt is missing", Now);
 
         expense.UpdateDetails(Details(60m), Author);
 
-        Assert.Equal(ExpenseStatus.Pateikta, expense.Status);
+        Assert.Equal(ExpenseStatus.Submitted, expense.Status);
         Assert.Equal(60m, expense.Amount);
     }
 
@@ -163,7 +163,7 @@ public class ExpenseTests
 
     [Fact]
     public void UpdateDetails_ByOtherEmployee_ThrowsForbidden() =>
-        // Svetima išlaida: tai teisių klausimas (403), todėl kita klaidos rūšis nei netinkama būsena (400)
+        // Somebody else's expense is a matter of rights (403), so the error is of another kind than a wrong status (400)
         Assert.Throws<ForbiddenException>(() => Expense.Create(Author, Details()).UpdateDetails(Details(), 99));
 
     [Fact]
@@ -173,11 +173,11 @@ public class ExpenseTests
 
         Assert.Throws<BusinessRuleException>(() => expense.UpdateDetails(Details(0m), Author));
 
-        // Nepavykus patikrai išlaida nepasikeitė (nelieka „pusiau pakeista“)
+        // After a failed check the expense has not changed (it is not half changed)
         Assert.Equal(50m, expense.Amount);
     }
 
-    // ---- Apmokėjimas ----
+    // ---- Payment ----
 
     [Fact]
     public void MarkPaid_NotApproved_Throws() =>
@@ -189,7 +189,7 @@ public class ExpenseTests
         var expense = WithReceipt(Expense.Create(Author, Details()));
         expense.Approve(Manager, null, Now);
 
-        // Keturių akių principas: tvirtinęs vadovas pinigų neišmoka
+        // Four eyes: the manager who approved it does not pay out the money
         Assert.Throws<BusinessRuleException>(() => expense.MarkPaid(Manager, "PAV-2026-1", Now));
     }
 
@@ -199,7 +199,7 @@ public class ExpenseTests
         var expense = WithReceipt(Expense.Create(Author, Details()));
         expense.Approve(Manager, null, Now);
 
-        Assert.Throws<BusinessRuleException>(() => expense.MarkPaid(Accountant, "pav 1", Now)); // mažosios ir tarpas netinka
+        Assert.Throws<BusinessRuleException>(() => expense.MarkPaid(Accountant, "pav 1", Now)); // small letters and a space are not allowed
     }
 
     [Fact]
@@ -210,13 +210,13 @@ public class ExpenseTests
 
         expense.MarkPaid(Accountant, "PAV-2026-1", Now);
 
-        Assert.Equal(ExpenseStatus.Apmoketa, expense.Status);
+        Assert.Equal(ExpenseStatus.Paid, expense.Status);
         Assert.Equal(Accountant, expense.PaidById);
         Assert.Equal("PAV-2026-1", expense.PaymentReference);
         Assert.Equal(Now, expense.PaidAt);
     }
 
-    // ---- Dokumentų failai ----
+    // ---- Document files ----
 
     [Fact]
     public void AddReceipt_SixthFile_Throws()
@@ -234,11 +234,11 @@ public class ExpenseTests
     public void AddReceipt_ToRejectedExpense_ResubmitsIt()
     {
         var expense = Expense.Create(Author, Details());
-        expense.Reject(Manager, "Trūksta čekio", Now);
+        expense.Reject(Manager, "The receipt is missing", Now);
 
         expense.AddReceipt(new Receipt { FileName = "c.jpg" }, Author);
 
-        Assert.Equal(ExpenseStatus.Pateikta, expense.Status);
+        Assert.Equal(ExpenseStatus.Submitted, expense.Status);
     }
 
     [Fact]

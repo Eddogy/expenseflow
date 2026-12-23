@@ -4,17 +4,17 @@ import { isStatus } from '../../lib/labels.ts';
 import { readPageSize } from '../../lib/pagination.ts';
 import { emptyFilters, isSort, type ExpenseFilters } from './filterExpenses.ts';
 
-// Sąrašo filtrai ir puslapis laikomi adrese: išlieka perkrovus, veikia „Atgal“, galima pasidalinti nuoroda.
-// Kiekviena adreso reikšmė tikrinama (leidžiami sąrašai, regex, tikros datos); netinkama ignoruojama.
+// The filters and the page of a list live in the address: they survive a reload, "Back" works and the link can be shared.
+// Every value is checked (allowed lists, regex, real dates); an invalid one is ignored.
 
-/** Kokie numeriai šiame sąraše egzistuoja (kad adrese įrašytas neegzistuojantis darbuotojas ar projektas būtų ignoruotas). */
+/** Which numbers exist in this list (so that an employee or project that does not exist is ignored). */
 export interface ListIds {
   employees: ReadonlySet<number>;
   vendors: ReadonlySet<number>;
   projects: ReadonlySet<number>;
 }
 
-/** Kiek išlaidų puslapyje pagal nutylėjimą (žmogus gali pasirinkti kitą: ?size=25). */
+/** How many expenses are on a page by default (a person can choose another size: ?size=25). */
 export const EXPENSE_PAGE_SIZE = 50;
 
 export interface ListState {
@@ -23,7 +23,7 @@ export interface ListState {
   pageSize: number;
 }
 
-const positiveInteger = /^[1-9][0-9]{0,8}$/; // be pliuso, nulio priekyje, eksponentės („1e2“, „007“) – kaip lib/params.ts
+const positiveInteger = /^[1-9][0-9]{0,8}$/; // no plus, leading zero or exponent ("1e2", "007"), as in lib/params.ts
 
 function readId(value: string | null, valid: ReadonlySet<number>): number | null {
   if (value === null || !positiveInteger.test(value)) return null;
@@ -31,12 +31,12 @@ function readId(value: string | null, valid: ReadonlySet<number>): number | null
   return valid.has(id) ? id : null;
 }
 
-// Tik tikra data („2026-02-30“ – ne)
+// Only a real date ("2026-02-30" is not)
 function readDate(value: string | null): string {
   return value !== null && parseIso(value) !== null ? value : '';
 }
 
-/** Adreso parametrai → filtrai ir puslapis (gryna funkcija). */
+/** Address parameters → filters and page (a pure function). */
 export function parseListState(params: URLSearchParams, ids: ListIds): ListState {
   const status = params.get('status') ?? '';
   const sort = params.get('sort') ?? '';
@@ -57,7 +57,7 @@ export function parseListState(params: URLSearchParams, ids: ListIds): ListState
   };
 }
 
-/** Filtrai ir puslapis → adreso parametrai. Numatytosios reikšmės nerašomos, todėl nefiltruotas sąrašas turi švarų adresą. */
+/** Filters and page → address parameters. Default values are not written, so an unfiltered list has a clean address. */
 export function toSearchParams({ filters: f, page, pageSize }: ListState): URLSearchParams {
   const params = new URLSearchParams();
   if (f.search.trim() !== '') params.set('q', f.search);
@@ -74,8 +74,8 @@ export function toSearchParams({ filters: f, page, pageSize }: ListState): URLSe
 }
 
 /**
- * Sąrašo būsena iš adreso: update() keičia filtrus ir grąžina į 1 puslapį, setPage(), clear().
- * replace: true – filtrų keitimas nekuria naujų „Atgal“ žingsnių.
+ * The state of the list from the address: update() changes the filters and returns to page 1, setPage(), clear().
+ * replace: true – changing filters does not add new "Back" steps.
  */
 export function useExpenseListState(ids: ListIds) {
   const [params, setParams] = useSearchParams();
@@ -89,9 +89,9 @@ export function useExpenseListState(ids: ListIds) {
     pageSize,
     update: (patch: Partial<ExpenseFilters>) => write({ filters: { ...filters, ...patch }, page: 1, pageSize }),
     setPage: (next: number) => write({ filters, page: next, pageSize }),
-    // Pakeitus dydį – į 1 puslapį
+    // A new size returns to page 1
     setPageSize: (size: number) => write({ filters, page: 1, pageSize: size }),
-    // Valomi tik filtrai: rikiavimas ir puslapio dydis lieka
+    // Only the filters are cleared: the sorting and the page size stay
     clear: () => write({ filters: { ...emptyFilters, sort: filters.sort }, page: 1, pageSize }),
   };
 }

@@ -1,0 +1,33 @@
+import { expect, test } from '@playwright/test';
+import { people, shot, signedInPage } from './helpers.ts';
+
+// Typing the address of a page of another role shows "Access denied".
+test.describe('Access by role', () => {
+  test('an employee cannot open payments or the audit log', async ({ browser }) => {
+    const worker = await signedInPage(browser, people.employee);
+
+    await worker.goto('/payments');
+    await expect(worker.getByRole('heading', { name: 'Access denied' })).toBeVisible();
+    await shot(worker, '20_access_denied');
+
+    await worker.goto('/admin/audit');
+    await expect(worker.getByRole('heading', { name: 'Access denied' })).toBeVisible();
+  });
+
+  test('a manager sees the approvals, but not the payments', async ({ browser }) => {
+    const manager = await signedInPage(browser, people.manager);
+
+    await manager.goto('/approvals');
+    await expect(manager.getByRole('heading', { name: 'Access denied' })).toHaveCount(0);
+    await manager.goto('/payments');
+    await expect(manager.getByRole('heading', { name: 'Access denied' })).toBeVisible();
+  });
+
+  test('an administrator sees the list of employees', async ({ browser }) => {
+    const admin = await signedInPage(browser, people.admin);
+
+    await admin.goto('/employees');
+    await expect(admin.getByRole('heading', { name: 'Access denied' })).toHaveCount(0);
+    await shot(admin, '21_admin_employees');
+  });
+});

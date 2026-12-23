@@ -8,8 +8,8 @@ using Microsoft.Extensions.Logging;
 namespace ExpenseFlow.Infrastructure.Seed;
 
 /// <summary>
-/// Testiniai duomenys iš db/seed_data.json (≥ 25 įrašų lentelėse). Veikia tik tuščioje DB, vienoje transakcijoje.
-/// Id lieka kaip JSON, todėl naudojamas SET IDENTITY_INSERT ON (galioja tik toje pačioje jungtyje).
+/// Sample data from db/seed_data.json. Works only with an empty database, in one transaction.
+/// The Ids stay as in the JSON, so SET IDENTITY_INSERT ON is used (it works only within one connection).
 /// </summary>
 public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeeder> logger)
 {
@@ -22,7 +22,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
     {
         if (await db.Employees.AnyAsync(ct))
         {
-            logger.LogInformation("Testiniai duomenys jau įkelti – praleidžiama.");
+            logger.LogInformation("The demo data is already loaded.");
             return;
         }
 
@@ -30,7 +30,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
         var today = LtTime.Today(time);
         var data = SeedDates.Shift(original, today);
 
-        // Po laikinos klaidos blokas kartojamas – kiekvienas bandymas turi būti švarus
+        // After a temporary error the block runs again, so every attempt must start clean
         var strategy = db.Database.CreateExecutionStrategy();
         var attempt = 0;
         await strategy.ExecuteAsync(async () =>
@@ -54,8 +54,8 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
         });
 
         logger.LogInformation(
-            "Įkelti testiniai duomenys: {Employees} darbuotojai, {Vendors} pardavėjai, {Projects} projektai, {Expenses} išlaidos, " +
-            "{Receipts} dokumentai, {Approvals} sprendimai. Datos perstumtos {Days} d.",
+            "Demo data loaded: {Employees} employees, {Vendors} vendors, {Projects} projects, {Expenses} expenses, " +
+            "{Receipts} documents, {Approvals} decisions. Dates moved by {Days} days.",
             data.Employees.Count, data.Vendors.Count, data.Projects.Count, data.Expenses.Count,
             data.Receipts.Count, data.Approvals.Count, SeedDates.ShiftDays(original, today));
     }
@@ -75,7 +75,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
                 Iban = s.Iban,
                 HireDate = s.HireDate,
                 IsActive = s.IsActive,
-                ManagerId = s.ManagerId, // Id žinomi iš anksto, todėl vadovą nurodome tiesiog Id
+                ManagerId = s.ManagerId, // The Ids are known in advance, so the manager is given simply by Id
             }, s.Id));
         }
 
@@ -129,13 +129,13 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
                 s.VendorId, s.ProjectId, s.ExpenseDate, s.Amount, vatRate, VatCalculator.FromGross(s.Amount, vatRate),
                 s.Category, s.DocumentType, s.Description, s.Participants, s.ReceiptNumber);
 
-            // Create patikrina taisykles – blogų duomenų neįleistų
+            // Create checks the rules, so bad data would not get in
             var expense = WithId(Expense.Create(s.EmployeeId, details), s.Id);
             expense.CreatedAt = Utc(s.CreatedAt);
             expense.UpdatedAt = s.UpdatedAt is { } updatedAt ? Utc(updatedAt) : null;
             db.Expenses.Add(expense);
 
-            // Vienintelė išimtis iš „būseną keičia tik Expense metodai“: JSON turi galutines istorines būsenas
+            // The only exception to "only the methods of Expense change the status": the JSON has the final statuses of the past
             var entry = db.Entry(expense);
             entry.Property(e => e.Status).CurrentValue = s.Status;
             if (s.PaidAt is { } paidAt)
@@ -156,8 +156,8 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
         foreach (var s in data.Receipts)
         {
             var expense = expenses[s.ExpenseId];
-            var isPhoto = expense.DocumentType == DocumentType.KasosKvitas;
-            var recognized = s.RecognitionStatus == RecognitionStatus.Atpazinta;
+            var isPhoto = expense.DocumentType == DocumentType.CashReceipt;
+            var recognized = s.RecognitionStatus == RecognitionStatus.Recognized;
             db.Receipts.Add(WithId(new Receipt
             {
                 ExpenseId = s.ExpenseId,
@@ -194,7 +194,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
     }
 
     /// <summary>
-    /// Išsaugo esybes su JSON Id: IDENTITY_INSERT įjungiamas vienai lentelei ir po jos išjungiamas.
+    /// Saves entities with the Ids of the JSON: IDENTITY_INSERT is switched on for one table and off after it.
     /// </summary>
     private async Task SaveWithExplicitIdsAsync<TEntity>(CancellationToken ct) where TEntity : Entity
     {
@@ -204,7 +204,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
             return;
         }
 
-        // Lentelės pavadinimas iš EF modelio, ne iš naudotojo – SQL įterpimo pavojaus nėra
+        // The table name comes from the EF model and not from a user, so there is no danger of SQL injection
 #pragma warning disable EF1002
         var table = $"[{db.Model.FindEntityType(typeof(TEntity))!.GetTableName()}]";
         await db.Database.ExecuteSqlRawAsync($"SET IDENTITY_INSERT {table} ON", ct);
@@ -225,6 +225,6 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
         return entity;
     }
 
-    // Duomenų bazėje laikas – tik UTC; JSON laikas neturi juostos, todėl pažymime kaip UTC
+    // The database holds only UTC; time in the JSON has no zone, so it is marked as UTC
     private static DateTime Utc(DateTime value) => DateTime.SpecifyKind(value, DateTimeKind.Utc);
 }

@@ -5,8 +5,8 @@ using Microsoft.EntityFrameworkCore.Storage;
 namespace ExpenseFlow.Application.Interfaces;
 
 /// <summary>
-/// Duomenų bazė verslo logikai; įgyvendina Infrastructure (AppDbContext). Servisai LINQ rašo tiesiogiai,
-/// be atskirų repository klasių.
+/// The database as the business logic sees it; Infrastructure implements it (AppDbContext). The services write LINQ directly,
+/// without separate repository classes.
 /// </summary>
 public interface IAppDbContext
 {
@@ -20,19 +20,19 @@ public interface IAppDbContext
     DbSet<AuditLog> AuditLogs { get; }
     DbSet<RefreshToken> RefreshTokens { get; }
 
-    /// <summary>Transakcijos ir vykdymo strategija (laikinų SQL klaidų kartojimas).</summary>
+    /// <summary>Transactions and the execution strategy (repeating after temporary SQL errors).</summary>
     DatabaseFacade Database { get; }
 
     /// <summary>
-    /// Transakcija „patikrink, tada įrašyk“ atvejams (pvz., dublikatams): SERIALIZABLE neleidžia dviem lygiagrečioms
-    /// užklausoms abiem nerasti dublikato ir abiem įrašyti.
+    /// A transaction for "check, then write" (e.g. duplicates): SERIALIZABLE does not let two parallel
+    /// requests both find no duplicate and both write.
     /// </summary>
     Task<IDbContextTransaction> BeginSerializableTransactionAsync(CancellationToken ct = default);
 
-    /// <summary>Kartojant bandymą po laikinos klaidos, nepavykusio bandymo objektai pamirštami (Clear).</summary>
+    /// <summary>When an attempt is repeated after a temporary error, the objects of the failed one are forgotten (Clear).</summary>
     ChangeTracker ChangeTracker { get; }
 
-    /// <summary>Optimistiniam lygiagretumui: originali versija nustatoma iš kliento atsiųstos.</summary>
+    /// <summary>For optimistic concurrency: the original version is the one the client sent.</summary>
     EntityEntry<TEntity> Entry<TEntity>(TEntity entity) where TEntity : class;
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

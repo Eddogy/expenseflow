@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { allExpensesQuery } from '../../api/queries.ts';
 import { ActiveFilters } from '../../components/ActiveFilters.tsx';
 import { Combobox } from '../../components/Combobox.tsx';
@@ -18,10 +19,10 @@ import { parseId } from '../../lib/params.ts';
 import { pageRange } from '../../lib/pagination.ts';
 import type { AllExpenseRow } from '../../api/types.ts';
 
-// P11: „Visos išlaidos“ – JOIN puslapis: išlaidos + darbuotojai + pardavėjai + projektai (INNER JOIN serveryje).
-// Paieška, filtrai, rikiavimas ir puslapiai po 50 – naršyklėje, filtrai laikomi adrese.
+// "All expenses": expenses + employees + vendors + projects, joined on the server.
+// Search, filters, sorting and pages of 50 work in the browser, and the filters live in the address.
 
-// Filtrų pasirinkimai – iš pačių gautų eilučių
+// The choices of the filters come from the rows themselves
 type Option = { value: string; label: string };
 const optionLabel = (options: readonly Option[], id: number) => options.find((o) => o.value === String(id))?.label ?? '';
 
@@ -40,29 +41,31 @@ function buildOptions(rows: readonly AllExpenseRow[]) {
     employeeOptions: toOptions(employees),
     vendorOptions: toOptions(vendors),
     projectOptions: toOptions(projects),
-    // Netinkamas ?vendor=999 tyliai ignoruojamas
+    // An invalid ?vendor=999 is silently ignored
     ids: { employees: new Set(employees.keys()), vendors: new Set(vendors.keys()), projects: new Set(projects.keys()) },
   };
 }
 
 export function AllExpensesPage() {
+  const { t } = useTranslation();
   const query = useQuery(allExpensesQuery());
-  if (query.isPending) return <><PageHeader title="Visos išlaidos" /><Loading /></>;
-  if (query.isError) return <><PageHeader title="Visos išlaidos" /><ErrorNotice error={query.error} onRetry={() => void query.refetch()} /></>;
+  if (query.isPending) return <><PageHeader title={t('All expenses')} /><Loading /></>;
+  if (query.isError) return <><PageHeader title={t('All expenses')} /><ErrorNotice error={query.error} onRetry={() => void query.refetch()} /></>;
   return <AllExpensesView rows={query.data.items} />;
 }
 
 function AllExpensesView({ rows }: { rows: readonly AllExpenseRow[] }) {
+  const { t } = useTranslation();
   const { employeeOptions, vendorOptions, projectOptions, ids } = useMemo(() => buildOptions(rows), [rows]);
   const { filters, page, pageSize, update, setPage, setPageSize, clear } = useExpenseListState(ids);
 
   const filtered = filterExpenses(rows, filters);
   const { current, first, last } = pageRange(page, pageSize, filtered.length);
-  const pageItems = filtered.slice(first - 1, last); // slice(nuo, iki) – „iki“ nepriklauso; first skaičiuojamas nuo 1
+  const pageItems = filtered.slice(first - 1, last); // slice(from, to): "to" is not included; first counts from 1
 
-  // Skirtukų skaičiai su visais filtrais, išskyrus būseną
+  // The numbers of the tabs use all filters except the status
   const counts = countByStatus(filterExpenses(rows, { ...filters, status: '' }));
-  const total = counts.Pateikta + counts.Patvirtinta + counts.Atmesta + counts.Apmoketa;
+  const total = counts.Submitted + counts.Approved + counts.Rejected + counts.Paid;
 
   const activeFilters = countActiveFilters(filters);
   const chips = expenseFilterChips(filters, update, {
@@ -70,33 +73,33 @@ function AllExpensesView({ rows }: { rows: readonly AllExpenseRow[] }) {
     vendor: (id) => optionLabel(vendorOptions, id),
     project: (id) => optionLabel(projectOptions, id),
   });
-  // „Nuo“ vėlesnė už „Iki“ – pasakome aiškiai
+  // "From" is later than "To": say it clearly
   const invalidRange = filters.from !== '' && filters.to !== '' && filters.from > filters.to;
 
   return (
     <>
-      <PageHeader title="Visos išlaidos" />
+      <PageHeader title={t('All expenses')} />
 
       <StatusTabs value={filters.status} counts={counts} total={total} onChange={(status) => update({ status })} />
 
       <FilterPanel activeCount={activeFilters - (filters.status === '' ? 0 : 1)}>
-        <form className="filters" aria-label="Išlaidų filtrai" onSubmit={(e) => e.preventDefault()}>
-          <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder="Nr., pardavėjas, darbuotojas, projektas" />
-          <Combobox label="Darbuotojas" value={filters.employeeId === null ? '' : String(filters.employeeId)} options={employeeOptions} onChange={(value) => update({ employeeId: parseId(value) })} />
-          <Combobox label="Pardavėjas" value={filters.vendorId === null ? '' : String(filters.vendorId)} options={vendorOptions} onChange={(value) => update({ vendorId: parseId(value) })} />
-          <Combobox label="Projektas" value={filters.projectId === null ? '' : String(filters.projectId)} options={projectOptions} onChange={(value) => update({ projectId: parseId(value) })} />
-          {/* min / max – negalimos dienos kalendoriuje; ranka įvestą intervalą tikriname atskirai */}
-          <DateField label="Nuo" value={filters.from} max={filters.to} invalid={invalidRange} onChange={(value) => update({ from: value })} />
-          <DateField label="Iki" value={filters.to} min={filters.from} invalid={invalidRange} onChange={(value) => update({ to: value })} />
+        <form className="filters" aria-label={t('Expense filters')} onSubmit={(e) => e.preventDefault()}>
+          <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder={t('No., vendor, employee, project')} />
+          <Combobox label={t('Employee')} value={filters.employeeId === null ? '' : String(filters.employeeId)} options={employeeOptions} onChange={(value) => update({ employeeId: parseId(value) })} />
+          <Combobox label={t('Vendor')} value={filters.vendorId === null ? '' : String(filters.vendorId)} options={vendorOptions} onChange={(value) => update({ vendorId: parseId(value) })} />
+          <Combobox label={t('Project')} value={filters.projectId === null ? '' : String(filters.projectId)} options={projectOptions} onChange={(value) => update({ projectId: parseId(value) })} />
+          {/* min / max are the days not available in the calendar; a range typed by hand is checked separately */}
+          <DateField label={t('From')} value={filters.from} max={filters.to} invalid={invalidRange} onChange={(value) => update({ from: value })} />
+          <DateField label={t('To')} value={filters.to} min={filters.from} invalid={invalidRange} onChange={(value) => update({ to: value })} />
         </form>
       </FilterPanel>
 
       <ActiveFilters chips={chips} onClear={clear} />
 
       {invalidRange ? (
-        <Empty>Data „Nuo“ yra vėlesnė už datą „Iki“. Pakeiskite laikotarpį.</Empty>
+        <Empty>{t('"From" is later than "To". Change the period.')}</Empty>
       ) : filtered.length === 0 ? (
-        <Empty>Pagal pasirinktus filtrus išlaidų nerasta. Pakeiskite arba išvalykite filtrus.</Empty>
+        <Empty>{t('No expenses match these filters. Change or clear them.')}</Empty>
       ) : (
         <AllExpensesTable items={pageItems} sort={filters.sort} onSort={(sort) => update({ sort })} showStatus={filters.status === ''} />
       )}

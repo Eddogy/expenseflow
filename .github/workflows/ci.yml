@@ -1,5 +1,5 @@
-# Patikros kiekvienam PR ir main šakai: serveris, svetainė, programėlė, Docker.
-# Našumo testai čia nepaleidžiami – bendro naudojimo serveryje jų laikai nieko nereiškia.
+# Checks for every PR and for main: server, website, mobile app, Docker.
+# Performance tests do not run here: on a shared machine their times mean nothing.
 name: CI
 
 on:
@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 
-# Naujas pakeitimas tame pačiame PR nutraukia seną, dar neužbaigtą patikrą
+# A new change in the same PR stops the old check that has not finished
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -26,10 +26,10 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet restore ExpenseFlow.slnx
-      # Įspėjimai = klaidos (Directory.Build.props)
+      # Warnings are errors (Directory.Build.props)
       - run: dotnet build ExpenseFlow.slnx --no-restore -c Release
       - run: dotnet format ExpenseFlow.slnx --verify-no-changes --no-restore
-      # Integraciniai testai paleidžia SQL Server per Testcontainers; našumo testai praleidžiami.
+      # Integration tests start SQL Server through Testcontainers; performance tests are skipped.
       - run: dotnet test --solution ExpenseFlow.slnx --no-build -c Release --filter-not-trait "Category=Performance"
 
   web:
@@ -46,7 +46,7 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: web/package-lock.json
-      # npm ci – tiksliai pagal package-lock.json (tiekimo grandinė, OWASP A03)
+      # npm ci installs exactly what package-lock.json says (supply chain)
       - run: npm ci
       - run: npm run lint
       # The TypeScript types must match the API description in git; a server test checks that description itself
@@ -109,7 +109,7 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci
-      # expo-env.d.ts kuria `expo start` ir jis neįtrauktas į git – CI sukuria pats
+      # expo-env.d.ts is made by `expo start` and is not in git, so CI creates it
       - run: echo '/// <reference types="expo/types" />' > expo-env.d.ts
       - run: npm run typecheck
       - run: npm run lint
@@ -121,16 +121,16 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      # Atvaizdai tik surenkami, niekur nesiunčiami.
+      # The images are only built and not sent anywhere.
       - run: docker build -t expenseflow-api .
       - run: docker build -f web/Dockerfile -t expenseflow-web .
-      # Tikrinama su netikromis reikšmėmis – tikrų paslapčių CI nereikia
+      # Checked with fake values: CI needs no real secrets
       - run: docker compose config --quiet
         env:
           SA_PASSWORD: ci-netikras
           JWT_KEY: ci-netikras
           DEMO_PASSWORD: ci-netikras
-      # Tas pats serverio variantui (su Caddy)
+      # The same for the server version (with Caddy)
       - run: docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml config --quiet
         env:
           SA_PASSWORD: ci-netikras

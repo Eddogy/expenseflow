@@ -2,17 +2,17 @@
 
   <PropertyGroup>
     <UserSecretsId>39721b30-b746-415d-a207-a9e6fb044924</UserSecretsId>
-    <!-- Rodoma serverio pradžios puslapyje -->
+    <!-- Shown on the home page of the server -->
     <Version>2.0.0</Version>
-    <!-- /// komentarai patenka į OpenAPI aprašą -->
+    <!-- /// comments go into the OpenAPI description -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <!-- CS1591 (viešas narys be /// komentaro): ne kiekvienam DTO laukui reikia komentaro -->
+    <!-- CS1591 (a public member without a /// comment): not every DTO field needs one -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
-  <!-- TargetFramework ir kiti bendri nustatymai – Directory.Build.props -->
+  <!-- TargetFramework and other shared settings are in Directory.Build.props -->
   <ItemGroup>
-    <!-- Application ateina per Infrastructure: Api → Infrastructure → Application -->
+    <!-- Application comes through Infrastructure: Api → Infrastructure → Application -->
     <ProjectReference Include="..\ExpenseFlow.Infrastructure\ExpenseFlow.Infrastructure.csproj" />
   </ItemGroup>
 
@@ -21,7 +21,7 @@
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
     <PackageReference Include="Scalar.AspNetCore" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
-    <!-- Tik dotnet ef migracijoms; į publikuotą programą nepatenka -->
+    <!-- Only for dotnet ef migrations; it does not get into the published program -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

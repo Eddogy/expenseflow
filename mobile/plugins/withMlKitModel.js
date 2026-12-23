@@ -1,6 +1,6 @@
-// ML Kit teksto atpažinimas (FR-14). Modelis įmontuojamas į APK, nes „plonoji“ versija jį siunčiasi iš
-// Google Play paslaugų ir Samsung telefone neveikė. R8 taisyklės būtinos: ML Kit komponentus randa per
-// refleksiją, todėl be jų release versija telefone lūžta.
+// ML Kit text recognition. The model is built into the APK: the "thin" version downloads it from
+// Google Play services, and that did not work on a Samsung phone. The R8 rules are required: ML Kit finds its
+// components by reflection, so without them the release version crashes on a phone.
 const fs = require('fs');
 const path = require('path');
 const { withDangerousMod, withProjectBuildGradle } = require('expo/config-plugins');
@@ -22,8 +22,8 @@ function withBundledModel(config) {
       cfg.modResults.contents += `
 ${MARK}
 subprojects { p ->
-  // expo-text-extractor gauna įmontuotą modelį: jis priklauso nuo plonosios versijos (sąsaja) ir prideda patį modelį,
-  // todėl ML Kit naudoja modelį iš APK, o ne laukia Google Play paslaugų.
+  // expo-text-extractor gets the bundled model: it depends on the thin version (the interface) and adds the model itself,
+  // so ML Kit uses the model from the APK and does not wait for Google Play services.
   if (p.name == 'expo-text-extractor') {
     p.plugins.withId('com.android.library') {
       p.dependencies.add('implementation', 'com.google.mlkit:text-recognition:16.0.1')

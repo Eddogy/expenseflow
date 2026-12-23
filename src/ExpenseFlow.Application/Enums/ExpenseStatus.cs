@@ -1,12 +1,12 @@
 namespace ExpenseFlow.Application.Enums;
 
 /// <summary>
-/// Pateikta → Patvirtinta → Apmokėta arba Pateikta → Atmesta → (pataisyta) → Pateikta. Keičiama tik Expense metodais.
+/// Submitted → Approved → Paid, or Submitted → Rejected → (corrected) → Submitted. Changed only by the methods of Expense.
 /// </summary>
 public enum ExpenseStatus
 {
-    Pateikta = 0,
-    Patvirtinta = 1,
-    Atmesta = 2,
-    Apmoketa = 3,
+    Submitted = 0,
+    Approved = 1,
+    Rejected = 2,
+    Paid = 3,
 }

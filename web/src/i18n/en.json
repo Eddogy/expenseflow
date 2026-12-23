@@ -1,0 +1,16 @@
+{
+  "{{count}} expenses_one": "{{count}} expense",
+  "{{count}} expenses_other": "{{count}} expenses",
+  "{{count}} accounts_one": "{{count}} account",
+  "{{count}} accounts_other": "{{count}} accounts",
+  "Approved: {{count}} expenses._one": "Approved: {{count}} expense.",
+  "Approved: {{count}} expenses._other": "Approved: {{count}} expenses.",
+  "Approve {{count}} expenses, {{total}} in total? All have a document and no warnings. Accounting pays them next._one": "Approve {{count}} expense for {{total}}? It has a document and no warnings. Accounting pays it next.",
+  "Approve {{count}} expenses, {{total}} in total? All have a document and no warnings. Accounting pays them next._other": "Approve {{count}} expenses, {{total}} in total? All have a document and no warnings. Accounting pays them next.",
+  "Send {{count}} payments to the bank, {{total}} in total? The bank returns the payment numbers and the expenses become paid._one": "Send {{count}} payment of {{total}} to the bank? The bank returns the payment number and the expense becomes paid.",
+  "Send {{count}} payments to the bank, {{total}} in total? The bank returns the payment numbers and the expenses become paid._other": "Send {{count}} payments to the bank, {{total}} in total? The bank returns the payment numbers and the expenses become paid.",
+  "The bank accepted {{count}} payments, {{total}} in total{{numbers}}._one": "The bank accepted {{count}} payment of {{total}}{{numbers}}.",
+  "The bank accepted {{count}} payments, {{total}} in total{{numbers}}._other": "The bank accepted {{count}} payments, {{total}} in total{{numbers}}.",
+  "team of {{count}}_one": "team of {{count}}",
+  "team of {{count}}_other": "team of {{count}}"
+}

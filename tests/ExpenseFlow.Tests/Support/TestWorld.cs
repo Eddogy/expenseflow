@@ -11,10 +11,10 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace ExpenseFlow.Tests.Support;
 
-/// <summary>Servisų testų aplinka: InMemory DB, sustabdytas laikas ir keli darbuotojai; kiekvienam testui – nauja.</summary>
+/// <summary>The world of the service tests: an InMemory database, stopped time and a few employees; a new one for each test.</summary>
 public sealed class TestWorld : IDisposable
 {
-    /// <summary>„Dabar“ visuose testuose – 2026-09-15 12:00 Lietuvos laiku (09:00 UTC).</summary>
+    /// <summary>"Now" in all tests is 2026-09-15 12:00 in Lithuania (09:00 UTC).</summary>
     public static readonly DateTimeOffset Now = new(2026, 9, 15, 9, 0, 0, TimeSpan.Zero);
     public static readonly DateOnly Today = new(2026, 9, 15);
 
@@ -22,12 +22,12 @@ public sealed class TestWorld : IDisposable
     {
         Time = new FakeTimeProvider(Now);
 
-        // Kiekvienam testui – atskira DB atmintyje
+        // Each test has its own database in memory
         _options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.InMemoryEventId.TransactionIgnoredWarning)).Options;
         Db = new AppDbContext(_options, Time);
         User = new FakeCurrentUser();
 
-        // Organizacijos schema: direktorius → vadovai → darbuotojai
+        // The structure: director → managers → employees
         Director = AddEmployee("Tomas", "Kazlauskas", managerId: null);
         Manager = AddEmployee("Eglė", "Petrauskienė", Director.Id);
         OtherManager = AddEmployee("Mantas", "Jankauskas", Director.Id);
@@ -36,11 +36,11 @@ public sealed class TestWorld : IDisposable
         Accountant = AddEmployee("Gabija", "Žukauskienė", Director.Id);
         Admin = AddEmployee("Lukas", "Butkus", Director.Id);
 
-        Vendor = new Vendor { Name = "Oktana, UAB", VatCode = "LT100000001", CompanyCode = "100000001", City = "Kaunas", Category = ExpenseCategory.Degalai };
+        Vendor = new Vendor { Name = "Oktana, UAB", VatCode = "LT100000001", CompanyCode = "100000001", City = "Kaunas", Category = ExpenseCategory.Fuel };
         Project = new Project
         {
             Code = "PRJ-2026-001",
-            Name = "Bandomasis projektas",
+            Name = "Test project",
             ClientName = "Klientas",
             BudgetLimit = 1000m,
             StartDate = new DateOnly(2026, 1, 1),
@@ -50,11 +50,11 @@ public sealed class TestWorld : IDisposable
         Db.Projects.Add(Project);
         Db.SaveChanges();
 
-        GiveRole(Accountant, AppRoles.Buhalteris); // buhalterė ir tada, kai prisijungęs kitas
-        // Kitų vadovu galima paskirti tik turintį vaidmenį „Vadovas“
-        GiveRole(Director, AppRoles.Vadovas);
-        GiveRole(Manager, AppRoles.Vadovas);
-        GiveRole(OtherManager, AppRoles.Vadovas);
+        GiveRole(Accountant, AppRoles.Accountant); // she is the accountant even when somebody else is signed in
+        // Only a person with the "Manager" role can be somebody's manager
+        GiveRole(Director, AppRoles.Manager);
+        GiveRole(Manager, AppRoles.Manager);
+        GiveRole(OtherManager, AppRoles.Manager);
     }
 
     private readonly DbContextOptions<AppDbContext> _options;
@@ -77,15 +77,15 @@ public sealed class TestWorld : IDisposable
 
     public MemoryReceiptStorage Storage { get; } = new();
 
-    /// <summary>Naujas kontekstas į tą pačią DB, kaip tikroje užklausoje: pagauna trūkstamą Include.</summary>
+    /// <summary>A new context for the same database, as in a real request: it catches a missing Include.</summary>
     public AppDbContext FreshDb() => new(_options, Time);
 
     public FakeUserDirectory Directory { get; } = new();
 
-    /// <summary>Susieja darbuotoją su paskyra ir suteikia vaidmenį, kad servisai galėtų jį patikrinti.</summary>
+    /// <summary>Links an employee with an account and gives a role, so that the services can check it.</summary>
     public void GiveRole(Employee employee, string role)
     {
-        employee.IdentityUserId = $"user-{employee.Id}"; // toks pat Id, kokį grąžina FakeCurrentUser
+        employee.IdentityUserId = $"user-{employee.Id}"; // the same Id as FakeCurrentUser returns
         Db.SaveChanges();
         Directory.Roles.Add((employee.IdentityUserId, role));
     }
@@ -106,26 +106,26 @@ public sealed class TestWorld : IDisposable
     public ExpenseService ExpenseService() => new(Db, User, Audit, Storage, Time);
     public ReceiptService ReceiptService() => new(Db, User, Storage, Audit, Time);
 
-    /// <summary>Tinkama išlaidos kūrimo užklausa, kaip ją atsiųstų svetainė.</summary>
+    /// <summary>A valid request to create an expense, as the website would send it.</summary>
     public ExpenseRequest Request(decimal amount = 50m, DateOnly? date = null, string receipt = "CK-0001",
         int? vendorId = null, int? projectId = null, int vatRate = 21,
-        ExpenseCategory category = ExpenseCategory.Degalai, string? participants = null) =>
+        ExpenseCategory category = ExpenseCategory.Fuel, string? participants = null) =>
         new(vendorId ?? Vendor.Id, projectId ?? Project.Id, date ?? Today.AddDays(-1), amount, vatRate, null,
-            category, DocumentType.KasosKvitas, "Kuras komandiruotei", participants, receipt);
+            category, DocumentType.CashReceipt, "Fuel for a business trip", participants, receipt);
 
-    /// <summary>Tinkama taisymo užklausa; versija tuščia, nes InMemory DB jos netikrina.</summary>
+    /// <summary>A valid request to correct one; the version is empty, because the InMemory database does not check it.</summary>
     public UpdateExpenseRequest UpdateRequest(decimal amount = 50m, DateOnly? date = null, string receipt = "CK-0001",
         int? vendorId = null, int? projectId = null, int vatRate = 21,
-        ExpenseCategory category = ExpenseCategory.Degalai, string? participants = null) =>
+        ExpenseCategory category = ExpenseCategory.Fuel, string? participants = null) =>
         new(Request(amount, date, receipt, vendorId, projectId, vatRate, category, participants), []);
 
-    /// <summary>Tinkamos išlaidos laukai: kiekvienas testas pakeičia tik tai, kas jam svarbu.</summary>
+    /// <summary>The fields of a valid expense: each test changes only what matters to it.</summary>
     public ExpenseDetails Details(decimal amount = 50m, DateOnly? date = null, string receipt = "CK-0001",
-        ExpenseCategory category = ExpenseCategory.Degalai, DocumentType document = DocumentType.KasosKvitas) =>
+        ExpenseCategory category = ExpenseCategory.Fuel, DocumentType document = DocumentType.CashReceipt) =>
         new(Vendor.Id, Project.Id, date ?? Today.AddDays(-1), amount, 21, null, category,
-            document, "Kuras komandiruotei", null, receipt);
+            document, "Fuel for a business trip", null, receipt);
 
-    /// <summary>Išlaida duomenų bazėje: pagal nutylėjimą – darbuotojo, su vienu čekiu, būsena „Pateikta“.</summary>
+    /// <summary>An expense in the database: by default the employee's, with one document and the status "Submitted".</summary>
     public Expense AddExpense(Employee? author = null, ExpenseDetails? details = null, bool withReceipt = true)
     {
         var who = author ?? Worker;
@@ -134,7 +134,7 @@ public sealed class TestWorld : IDisposable
         {
             var storedName = Guid.NewGuid() + ".jpg";
             expense.AddReceipt(new Receipt { FileName = "c.jpg", StoredName = storedName, ContentType = "image/jpeg", UploadedAt = Time.GetUtcNow().UtcDateTime }, who.Id);
-            Storage.Files.Add(storedName); // „failas“ yra netikroje saugykloje
+            Storage.Files.Add(storedName); // the "file" is in the fake store
         }
 
         Db.Expenses.Add(expense);
@@ -142,7 +142,7 @@ public sealed class TestWorld : IDisposable
         return expense;
     }
 
-    /// <summary>Prisijungia kaip nurodytas darbuotojas su nurodytais vaidmenimis.</summary>
+    /// <summary>Signs in as the given employee with the given roles.</summary>
     public void LoginAs(Employee employee, params string[] roles) => User.Set(employee, roles);
 
     private Employee AddEmployee(string first, string last, int? managerId)
@@ -163,7 +163,7 @@ public sealed class TestWorld : IDisposable
     public void Dispose() => Db.Dispose();
 }
 
-/// <summary>Netikras prisijungęs naudotojas: testas pats nurodo, kas jis ir kokie jo vaidmenys.</summary>
+/// <summary>A fake signed-in user: the test says who it is and with what roles.</summary>
 public sealed class FakeCurrentUser : ICurrentUser
 {
     private CurrentEmployee? _employee;
@@ -182,7 +182,7 @@ public sealed class FakeCurrentUser : ICurrentUser
         _roles.AddRange(roles);
     }
 
-    /// <summary>Paskyra, nesusieta su darbuotoju.</summary>
+    /// <summary>An account not linked with an employee.</summary>
     public void Clear()
     {
         _employee = null;
@@ -190,7 +190,7 @@ public sealed class FakeCurrentUser : ICurrentUser
     }
 }
 
-/// <summary>Netikras paskyrų katalogas: žino tik tai, kam testas suteikė vaidmenį (pora „paskyros Id + vaidmuo“).</summary>
+/// <summary>A fake directory of accounts: knows only the roles the test has given (pairs of account Id + role).</summary>
 public sealed class FakeUserDirectory : IUserDirectory
 {
     public HashSet<(string UserId, string Role)> Roles { get; } = [];
@@ -210,7 +210,7 @@ public sealed class FakeUserDirectory : IUserDirectory
         Task.FromResult<IReadOnlyList<string>>([.. Roles.Where(r => r.Role == role).Select(r => r.UserId)]);
 }
 
-/// <summary>Netikra failų saugykla: saugo tik vardus, kad būtų galima patikrinti trynimą.</summary>
+/// <summary>A fake file store: keeps only the names, so that deleting can be checked.</summary>
 public sealed class MemoryReceiptStorage : IReceiptStorage
 {
     public HashSet<string> Files { get; } = [];
@@ -255,7 +255,7 @@ public sealed class FakeBankGateway : IBankGateway
         {
             if (RejectIbans.Contains(order.BeneficiaryIban))
             {
-                answer = TransferAnswer.Rejected("Bankas atmetė: neteisinga gavėjo sąskaita.");
+                answer = TransferAnswer.Rejected("The bank refused the payment: the recipient's IBAN is not valid.");
             }
             else
             {
@@ -270,7 +270,7 @@ public sealed class FakeBankGateway : IBankGateway
     }
 }
 
-/// <summary>Netikras sesijų nutraukimas: tik užsirašo, kam buvo iškviestas.</summary>
+/// <summary>Fake ending of sessions: only writes down for whom it was called.</summary>
 public sealed class FakeAccountSessions : IAccountSessions
 {
     public List<string> Invalidated { get; } = [];

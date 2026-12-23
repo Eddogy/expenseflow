@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { api, ensureOk } from '../../api/client.ts';
 import { errorMessage } from '../../api/errors.ts';
 import { usePersonId, useRole } from '../../auth/useAuth.ts';
@@ -15,7 +16,7 @@ import { readBackTarget } from '../../lib/backTarget.ts';
 import { useIdParam } from '../../lib/params.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
 
-// P6: vienos išlaidos peržiūra. Duomenis ir galimus veiksmus atsiunčia serveris; svetima išlaida – 404.
+// One expense. The server sends the data and the allowed actions; somebody else's expense is a 404.
 export function ExpenseDetailsPage() {
   const id = useIdParam();
   if (id === null) return <NotFoundPage />;
@@ -26,33 +27,34 @@ function LoadedExpense({ id }: { id: number }) {
   const query = useQuery(expenseQuery(id));
   if (query.isPending) return <Loading />;
   if (query.isError) {
-    // 404 – „nerasta“; kitos klaidos – su mygtuku „Bandyti dar kartą“
+    // 404 is "not found"; other errors have a "Try again" button
     return 'status' in query.error && query.error.status === 404 ? <NotFoundPage /> : <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />;
   }
   return <ExpenseDetailsView expense={query.data} />;
 }
 
 function ExpenseDetailsView({ expense }: { expense: ExpenseDetailsDto }) {
-  const isOwn = expense.employeeId === usePersonId(); // savo išlaidoje eilutės „Darbuotojas“ nereikia
+  const { t } = useTranslation();
+  const isOwn = expense.employeeId === usePersonId(); // my own expense does not need the "Employee" line
   const role = useRole();
-  // „Atgal“ – ten, iš kur atėjai; atėjus tiesiai – į sąrašą pagal vaidmenį
-  const otherList = role === 'Vadovas' ? { to: '/approvals', label: 'Tvirtinimo eilė' } : { to: '/all-expenses', label: 'Visos išlaidos' };
-  const back = readBackTarget(useLocation().state, isOwn ? { to: '/expenses', label: 'Mano išlaidos' } : otherList);
+  // "Back" leads to where the user came from; without that, to the list of their role
+  const otherList = role === 'Manager' ? { to: '/approvals', label: t('Approval queue') } : { to: '/all-expenses', label: t('All expenses') };
+  const back = readBackTarget(useLocation().state, isOwn ? { to: '/expenses', label: t('My expenses') } : otherList);
 
-  // Mygtukus lemia serverio expense.permissions; teisę kiekvienam veiksmui vis tiek tikrina serveris
+  // The buttons follow expense.permissions from the server, and it still checks the right for every action
   const { canEdit, canDelete, canApprove, canPay } = expense.permissions;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ['expense', expense.id] }), queryClient.invalidateQueries({ queryKey: ['expenses'] })]);
 
-  // Serveris pašalina ir dokumentų failus; patvirtintų ir apmokėtų trinti neleidžia (R19)
+  // The server removes the document files too; it does not let anyone delete approved or paid expenses
   const removeExpense = useMutation({
     mutationFn: () => ensureOk(api.DELETE('/api/v1/expenses/{id}', { params: { path: { id: expense.id } } })),
     onSuccess: async () => {
       queryClient.removeQueries({ queryKey: ['expense', expense.id] });
       await queryClient.invalidateQueries({ queryKey: ['expenses'] });
-      void navigate('/expenses', { state: { flash: `Išlaida #${expense.id} ištrinta.` } });
+      void navigate('/expenses', { state: { flash: t('Expense #{{id}} deleted.', { id: expense.id }) } });
     },
   });
 
@@ -68,25 +70,25 @@ function ExpenseDetailsView({ expense }: { expense: ExpenseDetailsDto }) {
       </Link>
 
       <PageHeader
-        title={`Išlaida #${expense.id}`}
+        title={t('Expense #{{id}}', { id: expense.id })}
         actions={
           <>
             {canApprove && (
               <Link to={`/approvals/${expense.id}`} className="btn btn-primary">
-                Tvirtinti arba atmesti
+                {t('Approve or reject')}
               </Link>
             )}
-            {/* Apmokėti galima čia pat, neieškant sąraše */}
+            {/* It can be paid right here, without looking for it in the list */}
             {canPay && <PayNowButton expenseId={expense.id} rowVersion={expense.rowVersion} amount={expense.amount} employeeName={expense.employeeName} />}
             {canEdit && (
               <Link to={`/expenses/${expense.id}/edit`} className="btn btn-ghost">
-                Taisyti
+                {t('Edit')}
               </Link>
             )}
             {canDelete && (
               <ConfirmButton
-                label="Ištrinti"
-                question={`Ištrinti išlaidą #${expense.id}? Šio veiksmo atšaukti negalima.`}
+                label={t('Delete')}
+                question={t('Delete expense #{{id}}? This cannot be undone.', { id: expense.id })}
                 disabled={removeExpense.isPending}
                 onConfirm={() => removeExpense.mutate()}
               />
@@ -95,7 +97,7 @@ function ExpenseDetailsView({ expense }: { expense: ExpenseDetailsDto }) {
         }
       />
       {(removeExpense.isError || removeReceipt.isError) && (
-        <Notice kind="danger" title="Veiksmas nepavyko">
+        <Notice kind="danger" title={t('The action failed')}>
           {errorMessage(removeExpense.error ?? removeReceipt.error)}
         </Notice>
       )}

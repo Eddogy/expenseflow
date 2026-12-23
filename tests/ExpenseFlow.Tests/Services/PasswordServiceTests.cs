@@ -14,8 +14,8 @@ public class PasswordServiceTests
     {
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
-        var account = await identity.AddAccountAsync(world.Worker, AppRoles.Darbuotojas);
-        world.LoginAs(world.Worker, AppRoles.Darbuotojas);
+        var account = await identity.AddAccountAsync(world.Worker, AppRoles.Employee);
+        world.LoginAs(world.Worker, AppRoles.Employee);
 
         await identity.Passwords().ChangeAsync(new ChangePasswordRequest(IdentityWorld.Password, NewPassword), Ct);
 
@@ -29,8 +29,8 @@ public class PasswordServiceTests
     {
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
-        var account = await identity.AddAccountAsync(world.Worker, AppRoles.Darbuotojas);
-        world.LoginAs(world.Worker, AppRoles.Darbuotojas);
+        var account = await identity.AddAccountAsync(world.Worker, AppRoles.Employee);
+        world.LoginAs(world.Worker, AppRoles.Employee);
 
         for (var i = 0; i < 5; i++)
         {
@@ -48,9 +48,9 @@ public class PasswordServiceTests
     {
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
-        var account = await identity.AddAccountAsync(world.Worker, AppRoles.Darbuotojas);
+        var account = await identity.AddAccountAsync(world.Worker, AppRoles.Employee);
         await identity.Users.SetLockoutEndDateAsync(account, DateTimeOffset.UtcNow.AddMinutes(10));
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
 
         var link = await identity.Passwords().CreateResetLinkAsync(account.Id, Ct);
         await identity.Passwords().ResetAsync(new ResetPasswordRequest(link.UserId, link.Token, NewPassword), Ct);
@@ -66,9 +66,9 @@ public class PasswordServiceTests
     {
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
-        var worker = await identity.AddAccountAsync(world.Worker, AppRoles.Darbuotojas);
-        var director = await identity.AddAccountAsync(world.Director, AppRoles.Vadovas);
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        var worker = await identity.AddAccountAsync(world.Worker, AppRoles.Employee);
+        var director = await identity.AddAccountAsync(world.Director, AppRoles.Manager);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         var link = await identity.Passwords().CreateResetLinkAsync(worker.Id, Ct);
 
         await Assert.ThrowsAsync<BusinessRuleException>(() =>
@@ -82,13 +82,13 @@ public class PasswordServiceTests
     {
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
-        var worker = await identity.AddAccountAsync(world.Worker, AppRoles.Darbuotojas);
-        var admin = await identity.AddAccountAsync(world.Admin, AppRoles.Administratorius);
+        var worker = await identity.AddAccountAsync(world.Worker, AppRoles.Employee);
+        var admin = await identity.AddAccountAsync(world.Admin, AppRoles.Administrator);
 
-        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        world.LoginAs(world.Accountant, AppRoles.Accountant);
         await Assert.ThrowsAsync<ForbiddenException>(() => identity.Passwords().CreateResetLinkAsync(worker.Id, Ct));
 
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
         await Assert.ThrowsAsync<BusinessRuleException>(() => identity.Passwords().CreateResetLinkAsync(admin.Id, Ct));
     }
 }

@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { listenToasts, showToast, type ToastMessage } from '../lib/toast.ts';
 import { Icon } from './Icon.tsx';
 
-// Trumpas pranešimas apačioje („Išlaida #66 patvirtinta.“), dingsta pats.
-// Ateina per navigate(..., { state: { flash } }) arba showToast().
+// A short message at the bottom ("Expense #66 approved."), it disappears by itself.
+// It comes through navigate(..., { state: { flash } }) or showToast().
 
-const SHOW_MS = 5000; // tiek laiko pranešimas matomas (klaidos – dvigubai ilgiau, kad spėtum perskaityti)
+const SHOW_MS = 5000; // how long the message is visible (errors twice as long, to leave time to read them)
 
 export function ToastHost() {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -22,7 +24,7 @@ export function ToastHost() {
     });
   }, []);
 
-  // Parodžius flash išimamas iš būsenos – perkrovus neatsiras dar kartą
+  // Once shown, flash is removed from the state, so it does not come back after a reload
   const state: unknown = location.state;
   const flash = typeof state === 'object' && state !== null && 'flash' in state && typeof state.flash === 'string' ? state.flash : null;
   useEffect(() => {
@@ -51,7 +53,7 @@ export function ToastHost() {
     >
       <Icon name={toast.kind === 'danger' ? 'alert' : 'approve'} className="toast-icon" />
       <span>{toast.text}</span>
-      <button type="button" className="toast-close" aria-label="Uždaryti pranešimą" onClick={() => setLeaving(true)}>
+      <button type="button" className="toast-close" aria-label={t('Close message')} onClick={() => setLeaving(true)}>
         <Icon name="close" />
       </button>
     </div>

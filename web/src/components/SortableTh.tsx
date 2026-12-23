@@ -1,9 +1,9 @@
-// Rikiuojamo stulpelio antraštė: <button> (klaviatūra) ir aria-sort skaitytuvui; rodyklės ↑ ↓ ↕.
+// The header of a sortable column: <button> for the keyboard and aria-sort for screen readers; arrows ↑ ↓ ↕.
 interface SortableThProps {
   label: string;
-  direction: 'asc' | 'desc' | null; // null – lentelė pagal šį stulpelį nerikiuota
+  direction: 'asc' | 'desc' | null; // null – the table is not sorted by this column
   onSort: () => void;
-  className?: string; // pvz., „num“ skaičių stulpeliui (lygiuoja dešinėje)
+  className?: string; // e.g. "num" for a column of numbers (aligned to the right)
 }
 
 export function SortableTh({ label, direction, onSort, className }: SortableThProps) {

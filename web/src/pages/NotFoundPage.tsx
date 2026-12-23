@@ -1,18 +1,20 @@
 import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../components/PageHeader.tsx';
 
-// Nežinomas adresas. Serveris SPA visada grąžina 200, todėl „nerastą“ nustato maršrutas „*“.
+// An unknown address. The server always answers 200 for the app, so the route "*" decides that a page was not found.
 export function NotFoundPage() {
+  const { t } = useTranslation();
   return (
     <>
-      <PageHeader title="Puslapis nerastas" />
+      <PageHeader title={t('Page not found')} />
       <p>
-        Puslapio rasti nepavyko. Gali būti, kad adresas įvestas netiksliai arba puslapio nebėra.
+        {t('The address may be mistyped, or the page no longer exists.')}
       </p>
-      {/* Kodas padeda nurodyti problemą palaikymo tarnybai */}
-      <p className="muted">Klaidos kodas: 404</p>
+      {/* The code helps to report the problem to support */}
+      <p className="muted">{t('Error code: 404')}</p>
       <Link to="/" className="btn btn-primary">
-        Grįžti į pradžią
+        {t('Go to the home page')}
       </Link>
     </>
   );

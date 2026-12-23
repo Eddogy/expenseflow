@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Controller, useForm, useWatch, type SubmitHandler } from 'react-hook-form';
 import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { myExpensesQuery } from '../../api/queries.ts';
 import { Combobox } from '../../components/Combobox.tsx';
 import { DateField } from '../../components/DateField.tsx';
@@ -10,23 +11,21 @@ import { Notice } from '../../components/Feedback.tsx';
 import { Field } from '../../components/Field.tsx';
 import { validateExpenseDate } from '../../lib/dates.ts';
 import { scrollToFirstError } from '../../lib/scrollToError.ts';
-import { formatMoney, parseAmount } from '../../lib/format.ts';
-import { categoryLabels, documentTypeLabels } from '../../lib/labels.ts';
+import { formatMoney, formatPercent, parseAmount } from '../../lib/format.ts';
+import { categoryLabel, categoryValues, documentTypeLabel, documentTypeValues } from '../../lib/labels.ts';
 import { RECEIPT_NUMBER } from '../../lib/patterns.ts';
 import { cashReceiptLimit, defaultVatRate, invoiceRecommended, maxVat, VAT_RATES, vatFromGross } from '../../lib/vat.ts';
 import type { ExpenseCategory } from '../../api/types.ts';
 import { toExpenseRequest, type ExpenseFormValues, type ExpenseRequest } from './expenseFormValues.ts';
 
-// Išlaidos forma (P5, P7). Laukai priklauso vienas nuo kito: kategorija → PVM tarifas (R13), reprezentacija →
-// dalyviai (R15), kasos kvitas virš ribos → įspėjimas (R14). Patikros tos pačios kaip serveryje.
+// The expense form. Its fields depend on each other: category → VAT rate, client entertainment →
+// participants, a till receipt over the limit → a warning. The checks are the same as on the server.
 
-const categoryOptions = Object.entries(categoryLabels) as [ExpenseCategory, string][];
-const documentOptions = Object.entries(documentTypeLabels);
 
-// Laukai, kuriems serveris gali grąžinti klaidą (rodoma prie lauko)
+// Fields that the server can return an error for (shown next to the field)
 const fieldNames = ['expenseDate', 'vendorId', 'projectId', 'category', 'amount', 'vatRate', 'vatAmount', 'documentType', 'description', 'participants', 'receiptNumber'] as const;
 
-/** Pardavėjas ir projektas, iš kurių renkamasi: tik tai, ko reikia pasirinkimui ir datos patikrai. */
+/** Vendors and projects to choose from: only what the choice and the date check need. */
 export interface FormVendor {
   id: number;
   name: string;
@@ -43,26 +42,27 @@ export interface FormProject {
 
 interface ExpenseFormProps {
   defaultValues: ExpenseFormValues;
-  /** Pardavėjai ir projektai, iš kurių renkamasi (aktyvūs; taisant – ir dabartinis, net jei jau neaktyvus, R16). */
+  /** Vendors and projects to choose from (active ones; when correcting, also the current one even if it is no longer active). */
   vendors: readonly FormVendor[];
   projects: readonly FormProject[];
-  /** „Šiandien“ Lietuvos laiku ir įdarbinimo data – datos patikrai (R8). */
+  /** "Today" in Lithuanian time and the hire date, for checking the date. */
   today: string;
   hireDate: string;
-  /** Taisant – pradinė data: nepakeistai datai 90 dienų riba netaikoma (R1). Naujai išlaidai – null. */
+  /** When correcting: the original date, because the 90-day limit does not apply to an unchanged date. null for a new expense. */
   originalDate: string | null;
   submitLabel: string;
   cancelTo: string;
-  /** Siunčia užklausą. Jei serveris atmeta (ApiError), forma parodo klaidas prie laukų arba virš formos. */
+  /** Sends the request. If the server refuses (ApiError), the form shows the errors next to the fields or above the form. */
   onSubmit: (request: ExpenseRequest) => void | Promise<unknown>;
-  /** Papildomas tekstas virš mygtukų (pvz., kad pataisyta išlaida vėl keliaus vadovui). */
+  /** Extra text above the buttons (e.g. that a corrected expense goes to the manager again). */
   note?: ReactNode;
-  /** Taisomos išlaidos numeris – dublikatų paieškoje ji pati neskaičiuojama (R5b). Naujai – nėra. */
+  /** The number of the expense being corrected: the search for duplicates skips it. A new one has none. */
   expenseId?: number;
 }
 
 export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate, originalDate, submitLabel, cancelTo, onSubmit, note, expenseId }: ExpenseFormProps) {
-  // Klaidos rodomos paspaudus mygtuką, vėliau – iš karto pataisius lauką
+  const { t } = useTranslation();
+  // Errors appear after clicking the button, and later as soon as the field is corrected
   const {
     register,
     handleSubmit,
@@ -75,7 +75,7 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
 
   const [category, amountText, vatRate, documentType] = useWatch({ control, name: ['category', 'amount', 'vatRate', 'documentType'] });
 
-  // Dublikato įspėjimas jau pildant: tas pats pardavėjas ir data, sutampa suma arba dokumento Nr. (R5b)
+  // A duplicate warning while the form is being filled in: the same vendor and date, and the same amount or document no.
   const mine = useQuery(myExpensesQuery()).data?.items;
   const [dupVendor, dupDate, dupNumber] = useWatch({ control, name: ['vendorId', 'expenseDate', 'receiptNumber'] });
   const dupCents = parseAmount(amountText);
@@ -91,12 +91,12 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
   const computedVat = amount === null ? null : vatFromGross(amount, Number(vatRate));
   const showInvoiceWarning = amount !== null && category !== '' && invoiceRecommended(documentType, category, amount);
 
-  // Pakeitus sumą ar tarifą ranka įvestas PVM išvalomas (R13)
+  // After a new amount or rate, the VAT typed by hand is cleared
   function resetManualVat() {
     if (getValues('vatAmount') !== '') setValue('vatAmount', '', { shouldValidate: true });
   }
 
-  // Pasirinkus kategoriją – jos numatytasis PVM tarifas (R13)
+  // A new category brings its default VAT rate
   function applyCategoryDefaults(value: string) {
     if (value === '') return;
     const rate = String(defaultVatRate(value as ExpenseCategory));
@@ -106,36 +106,36 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
     }
   }
 
-  // Klaidos, kurių negalima priskirti vienam laukui (pvz., dublikatas, R5b), rodomos virš formos
+  // Errors that belong to no single field (e.g. a duplicate) are shown above the form
   const [formErrors, setFormErrors] = useState<string[]>([]);
 
-  // Siunčiant mygtukas išjungtas – dvigubas paspaudimas nesukurs dviejų išlaidų
+  // The button is off while sending, so a double click does not create two expenses
   const submit: SubmitHandler<ExpenseFormValues> = async (values) => {
     setFormErrors([]);
     try {
       await onSubmit(toExpenseRequest(values));
     } catch (error) {
-      // Serverio laukų klaidos – prie laukų; likusios – virš formos
+      // The server's field errors go next to the fields, the rest above the form
       const unmatched = error instanceof ApiError ? applyFieldErrors(error, setError, fieldNames) : [];
       setFormErrors(error instanceof ApiError && Object.keys(error.fieldErrors).length > 0 ? unmatched : [errorMessage(error)]);
-      scrollToFirstError(); // nuslenkame prie klaidos, kad naudotojas ją pamatytų
+      scrollToFirstError(); // scroll to the error, so that the user sees it
     }
   };
 
   return (
     <section className="form-page">
-      {/* noValidate – klaidos lietuviškai prie lauko, ne naršyklės „burbulai“ (NF8) */}
-      {/* Su klaidomis nuslenkame iki pirmos – kitaip ji liktų už ekrano */}
+      {/* noValidate: our own errors next to the fields, not the bubbles of the browser */}
+      {/* With errors, scroll to the first one; otherwise it would stay off the screen */}
       <form noValidate onSubmit={handleSubmit(submit, () => scrollToFirstError())}>
         {formErrors.length > 0 && (
-          <Notice kind="danger" title="Nepavyko išsaugoti">
+          <Notice kind="danger" title={t('Could not save')}>
             {formErrors.join(' ')}
           </Notice>
         )}
         <div className="form-section" role="group" aria-labelledby="sec-purchase">
           <div className="form-section-head">
-            <h2 id="sec-purchase">Pirkinys</h2>
-            <p>Kada, kur ir kam išleista.</p>
+            <h2 id="sec-purchase">{t('Purchase')}</h2>
+            <p>{t('When, where and for what the money was spent.')}</p>
           </div>
           <div className="form-grid">
             <div className="field">
@@ -146,16 +146,16 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
                   validate: (value, values) => {
                     const result = validateExpenseDate(value, today, originalDate, hireDate);
                     if (result !== true) return result;
-                    // Data turi būti projekto laikotarpyje (R8)
+                    // The date must be within the project's dates
                     const project = projects.find((p) => String(p.id) === values.projectId);
                     if (project && (value < project.startDate || (project.endDate !== null && value > project.endDate))) {
-                      return `Data turi būti projekto laikotarpyje (${project.startDate} – ${project.endDate ?? '…'}).`;
+                      return t('The date must be within the project period ({{startDate}} – {{endDate}}).', { startDate: project.startDate, endDate: project.endDate ?? '…' });
                     }
                     return true;
                   },
                 }}
                 render={({ field }) => (
-                  <DateField label="Data" required value={field.value} onChange={field.onChange} max={today} invalid={errors.expenseDate !== undefined} />
+                  <DateField label={t('Date')} required value={field.value} onChange={field.onChange} max={today} invalid={errors.expenseDate !== undefined} />
                 )}
               />
               {errors.expenseDate && (
@@ -169,20 +169,20 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
               <Controller
                 name="vendorId"
                 control={control}
-                rules={{ required: 'Pasirinkite pardavėją.' }}
+                rules={{ required: t('Choose a vendor.') }}
                 render={({ field }) => (
                   <Combobox
                     id="vendorId"
-                    label="Pardavėjas"
+                    label={t('Vendor')}
                     required
-                    allLabel="– pasirinkite –"
+                    allLabel={t('– choose –')}
                     value={field.value}
                     invalid={errors.vendorId !== undefined}
                     describedBy={errors.vendorId ? 'vendorId-error' : undefined}
                     options={vendors.map((v) => ({ value: String(v.id), label: v.name }))}
                     onChange={(value) => {
                       field.onChange(value);
-                      // Pasirinkus pardavėją pasiūloma jo kategorija
+                      // Choosing a vendor suggests its category
                       const vendor = vendors.find((v) => String(v.id) === value);
                       if (vendor && getValues('category') === '') {
                         setValue('category', vendor.category, { shouldValidate: true });
@@ -203,14 +203,14 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
               <Controller
                 name="projectId"
                 control={control}
-                // Pakeitus projektą data patikrinama iš naujo (R8)
-                rules={{ required: 'Pasirinkite projektą.', deps: ['expenseDate'] }}
+                // A new project means checking the date again
+                rules={{ required: t('Choose a project.'), deps: ['expenseDate'] }}
                 render={({ field }) => (
                   <Combobox
                     id="projectId"
-                    label="Projektas"
+                    label={t('Project')}
                     required
-                    allLabel="– pasirinkite –"
+                    allLabel={t('– choose –')}
                     value={field.value}
                     invalid={errors.projectId !== undefined}
                     describedBy={errors.projectId ? 'projectId-error' : undefined}
@@ -226,21 +226,21 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
               )}
             </div>
 
-            <Field label="Kategorija" htmlFor="category" required error={errors.category?.message}>
+            <Field label={t('Category')} htmlFor="category" required error={errors.category?.message}>
               {(a11y) => (
                 <select
                   {...a11y}
                   className="input"
                   {...register('category', {
-                    required: 'Pasirinkite kategoriją.',
+                    required: t('Choose a category.'),
                     deps: ['participants'],
                     onChange: (event: { target: { value: string } }) => applyCategoryDefaults(event.target.value),
                   })}
                 >
-                  <option value="">– pasirinkite –</option>
-                  {categoryOptions.map(([value, label]) => (
+                  <option value="">{t('– choose –')}</option>
+                  {categoryValues.map((value) => (
                     <option key={value} value={value}>
-                      {label}
+                      {categoryLabel(value)}
                     </option>
                   ))}
                 </select>
@@ -252,11 +252,11 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
 
         <div className="form-section" role="group" aria-labelledby="sec-amount">
           <div className="form-section-head">
-            <h2 id="sec-amount">Suma ir PVM</h2>
-            <p>Kaip parašyta dokumente.</p>
+            <h2 id="sec-amount">{t('Amount and VAT')}</h2>
+            <p>{t('As written on the document.')}</p>
           </div>
           <div className="form-grid">
-            <Field label="Suma su PVM, €" htmlFor="amount" required error={errors.amount?.message} hint="Pvz., 12,40">
+            <Field label={t('Amount incl. VAT, €')} htmlFor="amount" required error={errors.amount?.message} hint={t('E.g. 12.40')}>
               {(a11y) => (
                 <input
                   {...a11y}
@@ -265,10 +265,10 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
                   autoComplete="off"
                   {...register('amount', {
                     validate: (value) => {
-                      if (value.trim() === '') return 'Įveskite sumą.';
+                      if (value.trim() === '') return t('Enter the amount.');
                       const parsed = parseAmount(value);
-                      if (parsed === null) return 'Suma – skaičius su ne daugiau kaip 2 skaitmenimis po kablelio, pvz., 12,40.';
-                      return (parsed >= 0.01 && parsed <= 100000) || 'Suma – nuo 0,01 iki 100 000 €.';
+                      if (parsed === null) return t('The amount is a number with up to 2 decimals, e.g. 12.40.');
+                      return (parsed >= 0.01 && parsed <= 100000) || t('The amount must be between €0.01 and €100,000.');
                     },
                     deps: ['vatAmount'],
                     onChange: resetManualVat,
@@ -277,24 +277,30 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
               )}
             </Field>
 
-            <Field label="Dokumento tipas" htmlFor="documentType" required hint="PVM atskaitomas tik iš PVM sąskaitos faktūros">
+            {/* Without the buyer on it, a fuel receipt is not accepted as an expense of the company at all */}
+            <Field
+              label={t('Document type')}
+              htmlFor="documentType"
+              required
+              hint={category === 'Fuel' && documentType === 'CashReceipt' ? t('A fuel receipt must name the buyer: ask for the company on it') : t('VAT can be reclaimed only from a VAT invoice')}
+            >
               {(a11y) => (
                 <select {...a11y} className="input" {...register('documentType')}>
-                  {documentOptions.map(([value, label]) => (
+                  {documentTypeValues.map((value) => (
                     <option key={value} value={value}>
-                      {label}
+                      {documentTypeLabel(value)}
                     </option>
                   ))}
                 </select>
               )}
             </Field>
 
-            <Field label="PVM tarifas" htmlFor="vatRate" required>
+            <Field label={t('VAT rate')} htmlFor="vatRate" required>
               {(a11y) => (
                 <select {...a11y} className="input" {...register('vatRate', { deps: ['vatAmount'], onChange: resetManualVat })}>
                   {VAT_RATES.map((rate) => (
                     <option key={rate} value={rate}>
-                      {rate} %
+                      {formatPercent(rate)}
                     </option>
                   ))}
                 </select>
@@ -302,13 +308,13 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
             </Field>
 
             <Field
-              label="PVM suma, €"
+              label={t('VAT amount, €')}
               htmlFor="vatAmount"
               error={errors.vatAmount?.message}
               hint={
                 computedVat === null
-                  ? 'Palikus tuščią, apskaičiuojama pagal tarifą.'
-                  : `Palikus tuščią, bus ${formatMoney(computedVat)}. Pildykite tik jei dokumente kitaip.`
+                  ? t('If left empty, it is calculated from the rate.')
+                  : t('If left empty, it will be {{computedVat}}. Fill in only if the document says otherwise.', { computedVat: formatMoney(computedVat) })
               }
             >
               {(a11y) => (
@@ -318,15 +324,15 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
                   inputMode="decimal"
                   autoComplete="off"
                   {...register('vatAmount', {
-                    // 0 ≤ PVM ≤ 21 %; kai tarifas 0 % – PVM tik 0 (R13)
+                    // 0 ≤ VAT ≤ 21%; with a 0% rate VAT can only be 0
                     validate: (value, values) => {
                       if (value.trim() === '') return true;
                       const vat = parseAmount(value);
-                      if (vat === null) return 'PVM – skaičius, pvz., 2,10.';
-                      if (values.vatRate === '0' && vat !== 0) return 'Kai tarifas 0 %, PVM turi būti 0.';
+                      if (vat === null) return t('VAT is a number, e.g. 2.10.');
+                      if (values.vatRate === '0' && vat !== 0) return t('With a 0% rate, VAT must be 0.');
                       const gross = parseAmount(values.amount);
                       if (gross !== null && Math.round(vat * 100) > Math.round(maxVat(gross) * 100)) {
-                        return `PVM negali būti didesnis nei ${formatMoney(maxVat(gross))}.`;
+                        return t('VAT cannot be more than {{gross}}.', { gross: formatMoney(maxVat(gross)) });
                       }
                       return true;
                     },
@@ -336,45 +342,49 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
             </Field>
           </div>
           {duplicate && (
-            <Notice kind="danger" title={`Tokia išlaida jau yra – #${duplicate.id}`}>
-              {duplicate.vendorName}, {duplicate.expenseDate}, {formatMoney(duplicate.amount)}, Nr. {duplicate.receiptNumber}. Tos pačios
-              išlaidos pateikti dar kartą negalima – patikrinkite sumą ir dokumento numerį arba{' '}
-              <Link to={`/expenses/${duplicate.id}`}>atidarykite esamą</Link>.
+            <Notice kind="danger" title={t('This expense already exists – #{{id}}', { id: duplicate.id })}>
+              {t('{{vendor}}, {{date}}, {{amount}}, no. {{number}}. The same expense cannot be submitted twice: check the amount and the document number.', {
+                vendor: duplicate.vendorName,
+                date: duplicate.expenseDate,
+                amount: formatMoney(duplicate.amount),
+                number: duplicate.receiptNumber,
+              })}{' '}
+              <Link to={`/expenses/${duplicate.id}`}>{t('Open the existing one')}</Link>
             </Notice>
           )}
-          {/* Įspėjimas netrukdo pateikti (R14) */}
+          {/* The warning does not stop the user from submitting */}
           {showInvoiceWarning && (
             <Notice kind="warning">
-              Kasos kvitas virš {formatMoney(cashReceiptLimit(category))} apskaitai netinka – paprašykite pardavėjo sąskaitos faktūros.
+              {t('A till receipt over {{limit}} is not enough for accounting. Ask the seller for an invoice.', { limit: formatMoney(cashReceiptLimit(category)) })}
             </Notice>
           )}
         </div>
 
         <div className="form-section" role="group" aria-labelledby="sec-document">
           <div className="form-section-head">
-            <h2 id="sec-document">Dokumentas ir aprašymas</h2>
-            <p>Pagal numerį ir failą vadovas bei buhalterija sutikrina išlaidą.</p>
+            <h2 id="sec-document">{t('Document and description')}</h2>
+            <p>{t('Your manager and accounting check the expense against the number and the file.')}</p>
           </div>
           <div className="form-grid">
-            <Field label="Dokumento Nr." htmlFor="receiptNumber" required error={errors.receiptNumber?.message} hint="Pvz., 190/098">
+            <Field label={t('Document no.')} htmlFor="receiptNumber" required error={errors.receiptNumber?.message} hint={t('E.g. 190/098')}>
               {(a11y) => (
                 <input
                   {...a11y}
                   className="input upper mono"
                   autoComplete="off"
                   spellCheck={false}
-                  autoCapitalize="characters" /* iPhone: didžiosios raidės be Shift */
+                  autoCapitalize="characters" /* iPhone: capital letters without Shift */
                   autoCorrect="off"
                   {...register('receiptNumber', {
                     validate: (value) =>
-                      RECEIPT_NUMBER.test(value.trim().toUpperCase()) || 'Dokumento Nr.: 3–30 raidžių, skaitmenų, „-“ arba „/“.',
+                      RECEIPT_NUMBER.test(value.trim().toUpperCase()) || t('Document no.: 3–30 letters, digits, "-" or "/".'),
                   })}
                 />
               )}
             </Field>
 
             <div className="span-2">
-              <Field label="Aprašymas" htmlFor="description" required error={errors.description?.message} hint="Kam ir kodėl išleista, pvz., „Degalai kelionei pas klientą į Klaipėdą“">
+              <Field label={t('Description')} htmlFor="description" required error={errors.description?.message} hint={t('For what and why, e.g. "Fuel for a trip to a client in Klaipėda"')}>
                 {(a11y) => (
                   <textarea
                     {...a11y}
@@ -382,10 +392,10 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
                     rows={3}
                     maxLength={300}
                     {...register('description', {
-                      // Ilgis be tarpų kraštuose – kaip serveryje
+                      // The length without spaces at the ends, as on the server
                       validate: (value) => {
                         const length = value.trim().length;
-                        return (length >= 5 && length <= 300) || 'Aprašymas – nuo 5 iki 300 ženklų.';
+                        return (length >= 5 && length <= 300) || t('The description must be 5 to 300 characters long.');
                       },
                     })}
                   />
@@ -393,15 +403,15 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
               </Field>
             </div>
 
-            {/* Reprezentacijai privaloma nurodyti dalyvius ir tikslą (R15) */}
-            {category === 'Reprezentacija' && (
+            {/* Client entertainment must name the participants and the purpose */}
+            {category === 'ClientEntertainment' && (
               <div className="span-2">
                 <Field
-                  label="Dalyviai ir tikslas"
+                  label={t('Participants and purpose')}
                   htmlFor="participants"
                   required
                   error={errors.participants?.message}
-                  hint="Kas dalyvavo ir koks susitikimo tikslas, pvz., „UAB Klientas – J. Jonaitis; sutarties aptarimas“"
+                  hint={t('Who took part and what the meeting was about, e.g. "Client Ltd – J. Smith; contract terms"')}
                 >
                   {(a11y) => (
                     <textarea
@@ -410,7 +420,7 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
                       rows={2}
                       maxLength={300}
                       {...register('participants', {
-                        validate: (value, values) => values.category !== 'Reprezentacija' || value.trim().length >= 5 || 'Nurodykite dalyvius ir tikslą.',
+                        validate: (value, values) => values.category !== 'ClientEntertainment' || value.trim().length >= 5 || t('Enter the participants and the purpose.'),
                       })}
                     />
                   )}
@@ -423,9 +433,9 @@ export function ExpenseForm({ defaultValues, vendors, projects, today, hireDate,
         </div>
 
         <div className="form-actions">
-          {/* „Atšaukti“ – konkretus adresas, ne „atgal“ (NF7) */}
+          {/* "Cancel" leads to a fixed address, not "back" */}
           <Link to={cancelTo} className="btn btn-quiet">
-            Atšaukti
+            {t('Cancel')}
           </Link>
           <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
             {submitLabel}

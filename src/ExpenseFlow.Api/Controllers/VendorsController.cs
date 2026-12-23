@@ -8,25 +8,25 @@ using Microsoft.AspNetCore.Mvc;
 namespace ExpenseFlow.Api.Controllers;
 
 /// <summary>
-/// Pardavėjai: keturios operacijos (CRUD). REST taisyklė: adresas – daiktavardis (/vendors), o veiksmą nusako HTTP metodas:
-/// GET = skaityti (SQL SELECT), POST = sukurti (INSERT), PUT = pakeisti (UPDATE), DELETE = ištrinti (DELETE).
+/// Vendors: four operations (CRUD). In REST the address is a noun (/vendors) and the HTTP method says what to do:
+/// GET = read (SQL SELECT), POST = create (INSERT), PUT = change (UPDATE), DELETE = delete (DELETE).
 /// </summary>
 [Route("api/v1/vendors")]
-// Vaidmuo tikrinamas čia ir dar kartą servise (defense in depth)
+// The role is checked here and once more in the service (defence in depth)
 [Authorize(Roles = AppRoles.CatalogViewers)]
 public sealed class VendorsController(IVendorService vendors) : ApiControllerBase
 {
-    /// <summary>Pardavėjų sąrašas (P12) su neprivalomais filtrais: aktyvumas ir paieška pagal pavadinimą.</summary>
+    /// <summary>The list of vendors with optional filters: activity and a search by name.</summary>
     [HttpGet]
     public async Task<IReadOnlyList<VendorDto>> List([FromQuery] bool? active, [FromQuery] string? search, CancellationToken ct) =>
         await vendors.ListAsync(active, search, ct);
 
-    /// <summary>Vienas pardavėjas. Jei jo nėra – 404.</summary>
+    /// <summary>One vendor; 404 if there is none.</summary>
     [HttpGet("{id:int}")]
     public async Task<VendorDto> Get(int id, CancellationToken ct) => await vendors.GetAsync(id, ct);
 
-    /// <summary>Naujas pardavėjas (tik buhalteris). Sėkmė – 201 Created ir antraštė Location su naujo įrašo adresu; pasikartojantis PVM kodas – 409.</summary>
-    [Authorize(Roles = AppRoles.Buhalteris)]
+    /// <summary>A new vendor (accountant only). Success is 201 Created with the address of the new record in the Location header; a VAT code already in use is a 409.</summary>
+    [Authorize(Roles = AppRoles.Accountant)]
     [HttpPost]
     [ProducesResponseType<VendorDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
@@ -36,16 +36,16 @@ public sealed class VendorsController(IVendorService vendors) : ApiControllerBas
         return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
     }
 
-    /// <summary>Pardavėjo pakeitimas (tik buhalteris): pakeičiami visi laukai.</summary>
-    [Authorize(Roles = AppRoles.Buhalteris)]
+    /// <summary>Changes a vendor (accountant only): all fields are replaced.</summary>
+    [Authorize(Roles = AppRoles.Accountant)]
     [HttpPut("{id:int}")]
     [ProducesResponseType<VendorDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<VendorDto> Update(int id, VendorRequest request, CancellationToken ct) =>
         await vendors.UpdateAsync(id, request, ct);
 
-    /// <summary>Pardavėjo trynimas (tik buhalteris). 204 No Content – pavyko; jei pardavėjas turi išlaidų – 409 (galima tik deaktyvuoti).</summary>
-    [Authorize(Roles = AppRoles.Buhalteris)]
+    /// <summary>Deletes a vendor (accountant only): 204 No Content on success, 409 if it has expenses (then it can only be made inactive).</summary>
+    [Authorize(Roles = AppRoles.Accountant)]
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

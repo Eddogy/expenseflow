@@ -1,7 +1,8 @@
-// Nauja išlaida: sukuriama išlaida, tada įkeliama čekio nuotrauka (jei yra).
+// A new expense: first the expense is created, then the photo of the receipt is uploaded (if there is one).
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
 
 import { api, unwrap } from '@/api/client';
@@ -16,6 +17,7 @@ import { formatMoney, todayLt } from '@/lib/format';
 import { makeStyles, useTheme } from '@/theme';
 
 export default function NewExpenseScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useStyles();
   const lookups = useQuery({
@@ -35,7 +37,7 @@ export default function NewExpenseScreen() {
       <View style={styles.center}>
         <StateMessage
           icon="alert-circle-outline"
-          title="Nepavyko įkelti formos"
+          title={t('Could not load the form')}
           text={errorMessage(lookups.error)}
           onRetry={() => void lookups.refetch()}
         />
@@ -46,12 +48,13 @@ export default function NewExpenseScreen() {
 }
 
 function NewExpense({ lookups }: { lookups: ExpenseFormLookups }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { toast } = useFeedback();
   const [today] = useState(todayLt);
 
-  /** Atidarius per nuorodą, ankstesnio ekrano gali nebūti – tada grįžtame į sąrašą. */
+  /** Opened from a link, there may be no previous screen; then go back to the list. */
   function goBack() {
     if (router.canGoBack()) router.back();
     else router.replace('/');
@@ -59,26 +62,26 @@ function NewExpense({ lookups }: { lookups: ExpenseFormLookups }) {
 
   async function create(request: ExpenseRequest, photo: ReceiptPhoto | null) {
     const created = await unwrap(api.POST('/api/v1/expenses', { body: request }));
-    // Išlaida jau sukurta; jei nuotraukos įkelti nepavyko – tai pasakome, o išlaidos nekartojame.
+    // The expense already exists. If the photo fails to upload, we say so, but do not create the expense again.
     let receiptProblem: string | null = null;
     if (photo) {
       try {
         await uploadReceipt(created.id, photo);
       } catch (e) {
-        receiptProblem = `Išlaida pateikta, bet čekio įkelti nepavyko: ${errorMessage(e)} Pridėkite jį taisydami išlaidą.`;
+        receiptProblem = t('The expense is submitted, but the receipt could not be uploaded: {{e}} Add it by editing the expense.', { e: errorMessage(e) });
       }
     }
-    // `refetchType: 'all'`, nes pradžios ekranas uždengtas ir jo užklausos neaktyvios.
+    // `refetchType: 'all'`, because the home screen is covered and its queries are inactive.
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['expenses'], refetchType: 'all' }),
       queryClient.invalidateQueries({ queryKey: ['dashboard'], refetchType: 'all' }),
     ]);
-    toast(receiptProblem ?? `Išlaida #${created.id} (${formatMoney(created.amount)}) pateikta vadovui.`, receiptProblem ? 'danger' : 'success');
+    toast(receiptProblem ?? t('Expense #{{id}} ({{amount}}) is submitted to your manager.', { id: created.id, amount: formatMoney(created.amount) }), receiptProblem ? 'danger' : 'success');
     goBack();
   }
 
   return (
-    <ExpenseForm title="Nauja išlaida" back="Mano išlaidos" lookups={lookups} defaultValues={emptyExpenseForm(today)} today={today} submitTitle="Pateikti išlaidą" onSubmit={create} />
+    <ExpenseForm title={t('New expense')} back={t('My expenses')} lookups={lookups} defaultValues={emptyExpenseForm(today)} today={today} submitTitle={t('Submit expense')} onSubmit={create} />
   );
 }
 

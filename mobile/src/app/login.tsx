@@ -1,9 +1,10 @@
-// Prisijungimo ekranas.
+// The sign-in screen.
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,6 +13,7 @@ import { apiBaseUrl } from '@/api/session';
 import { useAuth } from '@/auth/useAuth';
 import { Button } from '@/components/Button';
 import { FormCard, TextField } from '@/components/FormFields';
+import { LanguageButton } from '@/components/LanguageButton';
 import { Logo } from '@/components/Logo';
 import { Notice } from '@/components/Notice';
 import { makeStyles, useTheme } from '@/theme';
@@ -22,10 +24,11 @@ interface LoginValues {
 }
 
 export default function LoginScreen() {
+  const { t } = useTranslation();
   const { colors, common, scheme, toggle } = useTheme();
   const styles = useStyles();
   const { signIn } = useAuth();
-  // Ekranas be antraštės, todėl atitraukiame nuo sistemos juostų.
+  // This screen has no header, so it keeps its own distance from the system bars.
   const insets = useSafeAreaInsets();
   const [error, setError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<LoginValues>({ defaultValues: { email: '', password: '' } });
@@ -34,14 +37,14 @@ export default function LoginScreen() {
     setError(null);
     try {
       await signIn(values.email, values.password);
-      // Sėkmės atveju AuthProvider pakeičia būseną, o Stack.Protected parodo pradžios ekraną.
+      // On success AuthProvider changes the state, and Stack.Protected shows the home screen.
     } catch (e) {
       setError(errorMessage(e));
     }
   });
 
   return (
-    // „padding“ ir Android'e: nuo Android 15 langas su klaviatūra nebemažėja, todėl ji uždengtų laukus.
+    // "padding" on Android too: since Android 15 the window no longer shrinks for the keyboard, and it would cover the fields.
     <KeyboardAvoidingView style={common.screen} behavior="padding">
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <ScrollView
@@ -51,7 +54,7 @@ export default function LoginScreen() {
         <View style={styles.form}>
           <Logo size={40} textSize={22} onLight />
           <Text style={styles.title} accessibilityRole="header">
-            Prisijungimas
+            {t('Sign in to ExpenseFlow')}
           </Text>
           {error && (
             <Notice text={error} />
@@ -60,40 +63,41 @@ export default function LoginScreen() {
             <TextField
               control={control}
               name="email"
-              label="El. paštas"
-              rules={{ required: 'El. paštas privalomas.' }}
+              label={t('Email')}
+              rules={{ required: t('Enter your email.') }}
               input={{ keyboardType: 'email-address', autoCapitalize: 'none', autoComplete: 'email', placeholder: 'vardas.pavarde@logitera.lt' }}
             />
             <TextField
               control={control}
               name="password"
-              label="Slaptažodis"
-              rules={{ required: 'Slaptažodis privalomas.' }}
+              label={t('Password')}
+              rules={{ required: t('Enter a password.') }}
               input={{ secureTextEntry: true, autoCapitalize: 'none', autoComplete: 'password' }}
             />
           </FormCard>
-          <Button title="Prisijungti" onPress={submit} busy={formState.isSubmitting} />
+          <Button title={t('Sign in')} onPress={submit} busy={formState.isSubmitting} />
 
-          {/* Registracija vyksta svetainėje: naujas paskyras tvirtina administratorius. */}
+          {/* Accounts are created on the website, and an administrator approves them. */}
           <Text style={styles.register}>
-            Neturite paskyros?{' '}
+            {t('No account yet?')}
             <Text style={styles.link} onPress={() => void Linking.openURL(`${apiBaseUrl}/register`)} accessibilityRole="link">
-              Registruotis
+              {t('Create an account')}
             </Text>
           </Text>
         </View>
 
-        {/* Versija iš app.json – matyti, kuris APK įdiegtas. */}
+        {/* The version from app.json shows which APK is installed. */}
         <View style={styles.footer}>
           <Text style={styles.footerText}>ExpenseFlow v{Constants.expoConfig?.version ?? ''}</Text>
           <Text style={[styles.footerText, styles.footerLink]} onPress={() => void Linking.openURL(`${apiBaseUrl}/privacy`)} accessibilityRole="link">
-            Privatumo pranešimas
+            {t('Privacy notice')}
           </Text>
+          <LanguageButton color={colors.muted} />
           <Pressable
             onPress={toggle}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel={scheme === 'dark' ? 'Įjungti šviesią temą' : 'Įjungti tamsią temą'}
+            accessibilityLabel={scheme === 'dark' ? t('Switch to the light theme') : t('Switch to the dark theme')}
           >
             <Ionicons name={scheme === 'dark' ? 'sunny-outline' : 'moon-outline'} size={20} color={colors.muted} />
           </Pressable>

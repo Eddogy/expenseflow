@@ -1,8 +1,10 @@
-// Išlaidos formos reikšmės: tuščia forma naujai išlaidai ir užpildyta taisymui.
+// The values of the expense form: an empty form for a new expense and a filled one for correcting.
 import type { components } from '@/api/schema';
 import type { ExpenseDetails } from '@/api/types';
+import { t } from '@/i18n';
+import { amountToInput } from '@/lib/format';
 
-/** Formos laukai – tekstai, nes taip juos laiko įvesties laukai; į skaičius verčiama tik siunčiant. */
+/** The form fields are texts, because that is what inputs hold; they become numbers only when sent. */
 export interface ExpenseFormValues {
   expenseDate: string;
   vendorId: string;
@@ -16,10 +18,10 @@ export interface ExpenseFormValues {
   participants: string;
 }
 
-/** Serverio užklausos kūnas (tas pats naujai išlaidai ir taisymui). */
+/** The request body (the same for creating and correcting). */
 export type ExpenseRequest = components['schemas']['ExpenseRequest'];
 
-/** Tuščia forma naujai išlaidai: data – šiandien, dažniausias dokumentas – kasos kvitas, PVM – 21 %. */
+/** An empty form for a new expense: today's date, the most common document (a till receipt) and 21% VAT. */
 export function emptyExpenseForm(today: string): ExpenseFormValues {
   return {
     expenseDate: today,
@@ -28,21 +30,21 @@ export function emptyExpenseForm(today: string): ExpenseFormValues {
     category: '',
     amount: '',
     vatRate: '21',
-    documentType: 'KasosKvitas',
+    documentType: 'CashReceipt',
     receiptNumber: '',
     description: '',
     participants: '',
   };
 }
 
-/** Taisymui – laukai užpildomi tuo, kas jau išsaugota (suma – su kableliu, kaip žmogus ją rašytų). */
+/** For correcting: the fields are filled with what is saved (the amount as the person would type it). */
 export function expenseFormFromDetails(e: ExpenseDetails): ExpenseFormValues {
   return {
     expenseDate: e.expenseDate,
     vendorId: String(e.vendorId),
     projectId: String(e.projectId),
     category: e.category,
-    amount: e.amount.toFixed(2).replace('.', ','),
+    amount: amountToInput(e.amount),
     vatRate: String(e.vatRate),
     documentType: e.documentType,
     receiptNumber: e.receiptNumber,
@@ -51,14 +53,14 @@ export function expenseFormFromDetails(e: ExpenseDetails): ExpenseFormValues {
   };
 }
 
-/** Pardavėjas iš formos sąrašo: kategorija leidžia kartu pasiūlyti ir išlaidos kategoriją. */
+/** A vendor from the list of the form: its category lets us suggest the expense category too. */
 interface VendorChoice {
   id: number;
   name: string;
   category: string;
 }
 
-/** Atpažinimo pasiūlymas (žr. receiptParser.ts). */
+/** A suggestion of the recognition (see receiptParser.ts). */
 interface Guess {
   amount: number | null;
   date: string | null;
@@ -67,8 +69,8 @@ interface Guess {
 }
 
 /**
- * Ką iš čekio įrašyti į formą (FR-14). Pildomi tik tušti laukai; data – tik jei tebėra „šiandien“
- * ir atpažinta data tinka (ne ateityje, ne senesnė nei 90 d.).
+ * What to copy from the receipt into the form. Only empty fields are filled; the date only if it is still "today"
+ * and the recognised one is allowed (not in the future, not older than 90 days).
  */
 export function valuesFromReceipt(
   current: ExpenseFormValues,
@@ -81,26 +83,26 @@ export function valuesFromReceipt(
   const updates: Partial<ExpenseFormValues> = {};
   const filled: string[] = [];
   if (guess.amount !== null && guess.amount > 0 && current.amount.trim() === '') {
-    updates.amount = guess.amount.toFixed(2).replace('.', ',');
-    filled.push('suma');
+    updates.amount = amountToInput(guess.amount);
+    filled.push(t('amount'));
   }
   if (guess.date && guess.date !== current.expenseDate && current.expenseDate === today && isValidDate(guess.date)) {
     updates.expenseDate = guess.date;
-    filled.push('data');
+    filled.push(t('date'));
   }
   const vendor = vendors.find((v) => v.id === guess.vendorId);
   if (vendor && current.vendorId === '') {
     updates.vendorId = String(vendor.id);
-    filled.push('pardavėjas');
-    // Pardavėjo kategorija (pvz., degalinė → Degalai) – dažniausiai teisinga išlaidos kategorija.
+    filled.push(t('vendor'));
+    // The category of the vendor (e.g. a petrol station → Fuel) is usually the right one for the expense.
     if (current.category === '') {
       updates.category = vendor.category;
-      filled.push('kategorija');
+      filled.push(t('category'));
     }
   }
   if (guess.receiptNumber && current.receiptNumber.trim() === '' && isValidNumber(guess.receiptNumber)) {
     updates.receiptNumber = guess.receiptNumber;
-    filled.push('dokumento numeris');
+    filled.push(t('document number'));
   }
   return { updates, filled };
 }

@@ -3,9 +3,9 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ExpenseFlow.Infrastructure.Persistence;
 
 /// <summary>
-/// Duomenų bazės tipas datetime2 nežino laiko juostos, todėl DB'je saugome tik UTC.
-/// Rašant: vietinis laikas perskaičiuojamas į UTC, o laikas be juostos – klaida (geriau klaida nei tyliai blogas laikas).
-/// Skaitant: reikšmė pažymima kaip UTC, todėl JSON gauna „Z“ ir naršyklė teisingai parodo Lietuvos laiką.
+/// The datetime2 type of the database does not know time zones, so it holds only UTC.
+/// Writing: local time is converted to UTC, and time without a zone is an error (better an error than a silently wrong time).
+/// Reading: the value is marked as UTC, so JSON gets a "Z" and the browser shows the right Lithuanian time.
 /// </summary>
 public sealed class UtcDateTimeConverter() : ValueConverter<DateTime, DateTime>(
     value => ToUtc(value),
@@ -16,6 +16,6 @@ public sealed class UtcDateTimeConverter() : ValueConverter<DateTime, DateTime>(
         DateTimeKind.Utc => value,
         DateTimeKind.Local => value.ToUniversalTime(),
         _ => throw new InvalidOperationException(
-            $"Laikas {value:O} be laiko juostos – DB'je saugomas tik UTC. Naudokite TimeProvider."),
+            $"The time {value:O} has no time zone. Only UTC is stored: use TimeProvider."),
     };
 }

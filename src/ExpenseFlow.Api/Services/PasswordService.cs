@@ -20,40 +20,40 @@ public sealed class PasswordService(
     IAppDbContext db)
 {
     // One text for a wrong account, a used link and an old link: a stranger learns nothing from the difference
-    private const string InvalidLink = "Nuoroda nebegalioja arba jau panaudota. Paprašykite administratoriaus naujos.";
+    private const string InvalidLink = "The link has expired or was already used. Ask your administrator for a new one.";
 
     /// <summary>Returns the account so the caller can keep the current browser signed in.</summary>
     public async Task<IdentityUser> ChangeAsync(ChangePasswordRequest request, CancellationToken ct)
     {
         var user = await users.FindByIdAsync(currentUser.UserId ?? string.Empty)
-            ?? throw new AuthenticationFailedException("Sesija baigėsi – prisijunkite iš naujo.");
+            ?? throw new AuthenticationFailedException("Your session has ended. Sign in again.");
 
         // Wrong guesses count towards the lockout: a stolen session must not become a way to guess the password
         var check = await signIn.CheckPasswordSignInAsync(user, request.CurrentPassword, lockoutOnFailure: true);
         if (!check.Succeeded)
         {
             throw new BusinessRuleException(
-                check.IsLockedOut ? "Per daug bandymų. Pabandykite po 15 minučių." : "Dabartinis slaptažodis neteisingas.",
+                check.IsLockedOut ? "Too many attempts. Try again in 15 minutes." : "The current password is wrong.",
                 "currentPassword");
         }
 
         ThrowIfFailed(await users.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword));
-        await FinishAsync(user, AuditActions.PasswordChanged, "Slaptažodį pakeitė pats naudotojas", ct);
+        await FinishAsync(user, AuditActions.PasswordChanged, "Changed by the account owner", ct);
         return user;
     }
 
     /// <summary>A new link cancels the earlier one. Valid for 24 hours and for one use.</summary>
     public async Task<PasswordResetLink> CreateResetLinkAsync(string userId, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Administratorius);
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Administrator);
         if (userId == currentUser.UserId)
         {
-            throw new BusinessRuleException("Savo slaptažodį keiskite naudotojo meniu.");
+            throw new BusinessRuleException("Change your own password in the user menu.");
         }
 
-        var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException("Paskyra nerasta.");
+        var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException("Account not found.");
         await sessions.InvalidateAsync(user.Id, ct); // also changes the stamp, which kills older links
-        audit.Add(AuditActions.PasswordResetStarted, "User", user.Id, "Sukurta vienkartinė nuoroda naujam slaptažodžiui");
+        audit.Add(AuditActions.PasswordResetStarted, "User", user.Id);
         await db.SaveChangesAsync(ct);
         return new PasswordResetLink(user.Id, await users.GeneratePasswordResetTokenAsync(user));
     }
@@ -70,7 +70,7 @@ public sealed class PasswordService(
         ThrowIfFailed(result);
         await users.SetLockoutEndDateAsync(user, null); // a forgotten password usually means a locked account too
         await users.ResetAccessFailedCountAsync(user);
-        await FinishAsync(user, AuditActions.PasswordChanged, "Slaptažodis pakeistas per vienkartinę nuorodą", ct);
+        await FinishAsync(user, AuditActions.PasswordChanged, "Changed with a one-time link", ct);
     }
 
     private async Task FinishAsync(IdentityUser user, string action, string details, CancellationToken ct)

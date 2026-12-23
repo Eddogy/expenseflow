@@ -4,6 +4,7 @@ using ExpenseFlow.Api.Services;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ExpenseFlow.Application;
+using ExpenseFlow.Application.Common;
 using ExpenseFlow.Application.Interfaces;
 using ExpenseFlow.Application.Options;
 using ExpenseFlow.Infrastructure;
@@ -11,8 +12,10 @@ using ExpenseFlow.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using System.Globalization;
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -21,93 +24,106 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Išvardijimai JSON'e – tekstu („Degalai“), ne skaičiumi
+// Enums are text in JSON ("Fuel"), not numbers
 builder.Services
-    .AddControllers(o => o.Filters.Add<CookieAntiforgeryFilter>()) // CSRF: žr. CookieAntiforgeryFilter
+    .AddControllers(o => o.Filters.Add<CookieAntiforgeryFilter>()) // CSRF: see CookieAntiforgeryFilter
     .AddJsonOptions(o =>
     {
         o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         o.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict;
-        // Laukų vardai klaidose – camelCase („vatCode“), kaip visame JSON
+        // Field names in errors are camelCase ("vatCode"), as in all JSON
         o.JsonSerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase;
-        // Neteisingas JSON – bendras pranešimas be vidinių detalių (A10)
+        // Broken JSON gets a general message without internal details
         o.AllowInputFormatterExceptionMessages = false;
-    });
+    })
+    // Messages of [Required], [Range] and others are looked up in the same file as all other texts
+    .AddDataAnnotationsLocalization(o => o.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(Texts)));
 
-// Tie patys JSON nustatymai OpenAPI aprašui, kad sugeneruoti tipai būtų teisingi
+// The language comes from Accept-Language: the website and the app send the one the person has chosen.
+// Only the texts follow it. Numbers in requests are always read the same way, otherwise "12.40" would break in Lithuanian.
+builder.Services.Configure<RequestLocalizationOptions>(o =>
+{
+    o.DefaultRequestCulture = new RequestCulture(CultureInfo.InvariantCulture, CultureInfo.GetCultureInfo("en"));
+    o.SupportedCultures = [CultureInfo.InvariantCulture];
+    o.SupportedUICultures = [CultureInfo.GetCultureInfo("en"), CultureInfo.GetCultureInfo("lt")];
+    o.RequestCultureProviders = [new AcceptLanguageHeaderRequestCultureProvider()];
+});
+
+// The same JSON settings for the OpenAPI description, so that the generated types are right
 builder.Services.ConfigureHttpJsonOptions(o =>
 {
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
     o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
 });
 
-// Visos klaidos – vienodo formato ProblemDetails
+// All errors have the same ProblemDetails format
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
-// Laiką visur imame iš TimeProvider, kad testuose jį būtų galima pakeisti
+// Time always comes from TimeProvider, so that tests can change it
 builder.Services.AddSingleton(TimeProvider.System);
 
-// Pilnas kelias, kad nepriklausytų nuo paleidimo aplanko
+// The full path, so that it does not depend on the folder the program starts from
 builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection(StorageOptions.Section));
 builder.Services.PostConfigure<StorageOptions>(o =>
     o.ReceiptsPath = Path.GetFullPath(o.ReceiptsPath, builder.Environment.ContentRootPath));
 
-// Duomenų apsaugos raktai saugomi diske – kitaip po perkrovimo visi naudotojai atjungiami
+// Data protection keys are kept on disk, otherwise every restart would sign everyone out
 var dataProtectionKeysPath = builder.Configuration["DataProtection:KeysPath"];
 if (!string.IsNullOrWhiteSpace(dataProtectionKeysPath))
 {
     builder.Services.AddDataProtection()
         .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysPath))
-        .SetApplicationName("ExpenseFlow"); // vienodas pavadinimas – raktai tinka ir po atvaizdo perkūrimo
+        .SetApplicationName("ExpenseFlow"); // a fixed name, so that the keys still work after the image is built again
 }
 
-// Be pakankamai ilgo JWT rakto programa nepasileidžia (raktas – tik iš paslapčių)
+// Without a long enough JWT key the program does not start (the key comes only from secrets)
 builder.Services.AddOptions<JwtOptions>()
     .Bind(builder.Configuration.GetSection(JwtOptions.Section))
-    .Validate(o => Encoding.UTF8.GetByteCount(o.Key) >= 32, "Jwt:Key nenurodytas arba trumpesnis nei 32 baitai.")
+    .Validate(o => Encoding.UTF8.GetByteCount(o.Key) >= 32, "Jwt:Key is missing or shorter than 32 bytes.")
     .ValidateOnStart();
 
-// Kūrime – Windows prisijungimas, slaptažodžio ryšio eilutėje nėra
+// Development uses the Windows account, so the connection string has no password
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Nėra nustatymo ConnectionStrings:DefaultConnection.");
+    ?? throw new InvalidOperationException("The setting ConnectionStrings:DefaultConnection is missing.");
 builder.Services.AddInfrastructure(connectionString);
 if (builder.Configuration.GetValue<bool>("Seed:Enabled") && builder.Configuration.GetValue("Seed:Documents", true))
 {
     builder.Services.AddSampleDocuments(); // receipt photos and invoices for the demo expenses
 }
 
-builder.Services.AddApplication(); // verslo logikos servisai
+builder.Services.AddApplication(); // services with the business logic
 
-// Identity: paskyros, slaptažodžių maišos (PBKDF2), vaidmenys, užrakinimas
+// Identity: accounts, password hashes (PBKDF2), roles, lockout
 builder.Services.AddIdentity<IdentityUser, IdentityRole>(o =>
     {
-        // Bent 8 simboliai, didžioji ir mažoji raidė, skaitmuo, simbolis (NF16)
+        // At least 8 characters, a capital and a small letter, a digit and a symbol
         o.Password.RequiredLength = 8;
         o.Password.RequireDigit = true;
         o.Password.RequireUppercase = true;
         o.Password.RequireLowercase = true;
         o.Password.RequireNonAlphanumeric = true;
         o.User.RequireUniqueEmail = true;
-        // Po 5 klaidų – užrakinama 15 min. (NF17)
+        // Locked for 15 minutes after 5 failures
         o.Lockout.AllowedForNewUsers = true;
         o.Lockout.MaxFailedAccessAttempts = 5;
         o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
     })
-    .AddEntityFrameworkStores<AppDbContext>()           // paskyros saugomos mūsų duomenų bazėje (AspNetUsers ir kt.)
+    .AddEntityFrameworkStores<AppDbContext>()           // accounts are kept in our own database (AspNetUsers and others)
     .AddDefaultTokenProviders()
-    .AddErrorDescriber<LithuanianIdentityErrorDescriber>(); // klaidos lietuviškai
+    .AddErrorDescriber<LocalizedIdentityErrorDescriber>();
 
-// HttpOnly – nepasiekiamas JavaScript; SameSite=Strict – nesiunčiamas iš svetimų svetainių (CSRF)
+// HttpOnly: JavaScript cannot reach it; SameSite=Strict: it is not sent from other websites (CSRF)
 builder.Services.ConfigureApplicationCookie(o =>
 {
+    o.Cookie.Name = "ExpenseFlow.SignIn"; // every cookie name is explained in the privacy notice
     o.Cookie.HttpOnly = true;
     o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     o.Cookie.SameSite = SameSiteMode.Strict;
-    o.ExpireTimeSpan = TimeSpan.FromMinutes(30); // sesija baigiasi po 30 min. be veiklos (NF17)
-    o.SlidingExpiration = true;                  // kiekviena veikla pratęsia sesiją
-    ExpenseFlow.Api.Auth.BackgroundRefresh.Apply(o); // ...bet ne varpelio foniniai atnaujinimai (kitaip sesija nesibaigtų niekada)
-    // API neperadresuoja į prisijungimo puslapį: 401 arba 403
+    o.ExpireTimeSpan = TimeSpan.FromMinutes(30); // the session ends after 30 minutes without activity
+    o.SlidingExpiration = true;                  // every activity extends the session
+    ExpenseFlow.Api.Auth.BackgroundRefresh.Apply(o); // ...but not the background refresh of the bell (otherwise the session would never end)
+    // The API does not redirect to a sign-in page: it answers 401 or 403
     o.Events.OnRedirectToLogin = ctx =>
     {
         ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
@@ -120,7 +136,7 @@ builder.Services.ConfigureApplicationCookie(o =>
     };
 });
 
-// Svetainė – slapukas, programėlė – JWT: schema parenkama pagal Authorization antraštę
+// A cookie for the website, a JWT for the app: the Authorization header decides which one
 builder.Services
     .AddAuthentication(o =>
     {
@@ -128,7 +144,7 @@ builder.Services
         o.DefaultChallengeScheme = "Smart";
         o.DefaultForbidScheme = "Smart";
     })
-    .AddPolicyScheme("Smart", "Slapukas arba JWT", o => o.ForwardDefaultSelector = ctx =>
+    .AddPolicyScheme("Smart", "Cookie or JWT", o => o.ForwardDefaultSelector = ctx =>
         ctx.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.Ordinal)
             ? JwtBearerDefaults.AuthenticationScheme
             : IdentityConstants.ApplicationScheme)
@@ -137,8 +153,8 @@ builder.Services
 builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
     .Configure<IOptions<JwtOptions>>((o, jwt) =>
     {
-        o.MapInboundClaims = false; // vaidmenų ir el. pašto laukų pavadinimų nekeisti („role“, „email“)
-        // Deaktyvuotas darbuotojas ar pakeisti vaidmenys nutraukia JWT sesiją iškart
+        o.MapInboundClaims = false; // do not rename the role and email fields ("role", "email")
+        // An inactive employee or changed roles end the JWT session at once
         o.Events = new JwtBearerEvents
         {
             OnTokenValidated = async ctx =>
@@ -149,7 +165,7 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
                 var stamp = ctx.Principal?.FindFirst("stamp")?.Value;
                 if (user is null || stamp != await users.GetSecurityStampAsync(user) || !await guard.IsAllowedAsync(user))
                 {
-                    ctx.Fail("Žetonas nebegalioja.");
+                    ctx.Fail("The token is no longer valid.");
                 }
             },
         };
@@ -162,23 +178,23 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Value.Key)),
-            ClockSkew = TimeSpan.FromMinutes(1), // leidžiamas 1 min. laikrodžių neatitikimas tarp serverio ir telefono
+            ClockSkew = TimeSpan.FromMinutes(1), // allow a difference of 1 minute between the clocks of the server and the phone
             NameClaimType = "email",
             RoleClaimType = "role",
         };
     });
 builder.Services.AddScoped<TokenService>();
 
-// CSRF: žetonas slapuke XSRF-TOKEN, grąžinamas antraštėje X-XSRF-TOKEN
+// CSRF: the token is in the cookie XSRF-TOKEN and comes back in the header X-XSRF-TOKEN
 builder.Services.AddAntiforgery(o =>
 {
     o.HeaderName = "X-XSRF-TOKEN";
     o.Cookie.Name = "ExpenseFlow.Antiforgery";
-    o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // kaip ir prisijungimo slapukas (veikia ir per http Docker'yje)
+    o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // like the sign-in cookie (works over http in Docker too)
     o.Cookie.SameSite = SameSiteMode.Strict;
 });
 
-// Ne daugiau kaip 10 prisijungimo bandymų per minutę iš vieno IP (A07)
+// At most 10 attempts to sign in per minute from one IP
 var loginPermitLimit = builder.Configuration.GetValue("RateLimiting:LoginPermitLimit", 10);
 builder.Services.AddRateLimiter(o =>
 {
@@ -186,14 +202,14 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = loginPermitLimit, Window = TimeSpan.FromMinutes(1) }));
-    // Žetono atnaujinimui – laisvesnė riba
+    // A looser limit for refreshing a token
     o.AddPolicy("refresh", ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1) }));
 });
 
-// Už tarpinio serverio tikrasis IP imamas iš X-Forwarded-For.
-// Įjungti tik kai API pasiekiamas vien per tarpinį serverį – kitaip IP galima suklastoti.
+// Behind a proxy the real IP comes from X-Forwarded-For.
+// Switch on only when the API can be reached through the proxy alone, otherwise the IP can be forged.
 if (builder.Configuration.GetValue<bool>("Proxy:ForwardedHeaders"))
 {
     builder.Services.Configure<ForwardedHeadersOptions>(o =>
@@ -204,13 +220,13 @@ if (builder.Configuration.GetValue<bool>("Proxy:ForwardedHeaders"))
     });
 }
 
-// Prieiga draudžiama pagal nutylėjimą: atviri tik [AllowAnonymous] adresai (A01)
+// Access is denied by default: only addresses with [AllowAnonymous] are open
 builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
 builder.Services.Configure<RegistrationOptions>(builder.Configuration.GetSection(RegistrationOptions.Section));
 
-// Pakeitus vaidmenis ar deaktyvavus paskyrą, sesija nutrūksta per ~1 min. (R16, R20)
+// After a change of roles or a deactivated account the session ends within about 1 minute
 builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(1));
 
 builder.Services.AddHttpContextAccessor();
@@ -222,10 +238,10 @@ builder.Services.AddScoped<IUserDirectory>(p => p.GetRequiredService<IdentityGat
 builder.Services.AddScoped<AdminUserService>();
 builder.Services.AddScoped<PasswordService>();
 
-// /api/v1/health tikrina ir duomenų bazę
+// /api/v1/health checks the database too
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 
-// OpenAPI aprašas (Swagger UI, Scalar); aprašymai – iš /// komentarų
+// The OpenAPI description (Swagger UI, Scalar); its texts come from the /// comments
 builder.Services.AddOpenApi(o =>
 {
     o.AddDocumentTransformer<ApiInfoTransformer>();
@@ -235,38 +251,39 @@ builder.Services.AddOpenApi(o =>
 
 var app = builder.Build();
 
-// Turi būti pirmas – jį naudoja užklausų ribojimas
+// Must be first, because the rate limiter uses it
 if (app.Configuration.GetValue<bool>("Proxy:ForwardedHeaders"))
 {
     app.UseForwardedHeaders();
 }
 
-// Saugos antraštės ir klaidų atsakymams: OnStarting suveikia net po UseExceptionHandler
+// Security headers for error answers too: OnStarting runs even after UseExceptionHandler
 app.Use(async (context, next) =>
 {
     context.Response.OnStarting(() =>
     {
         var headers = context.Response.Headers;
-        headers.XContentTypeOptions = "nosniff";                       // naršyklė neturi „atspėti“ failo tipo (apsauga nuo paslėpto scenarijaus)
-        headers.XFrameOptions = "DENY";                                // puslapio negalima įdėti į svetimą rėmą (clickjacking)
-        headers["Referrer-Policy"] = "strict-origin-when-cross-origin"; // į kitas svetaines nesiunčiamas pilnas adresas
+        headers.XContentTypeOptions = "nosniff";                       // the browser must not guess the type of a file (protection from a hidden script)
+        headers.XFrameOptions = "DENY";                                // the page cannot be put into somebody else's frame (clickjacking)
+        headers["Referrer-Policy"] = "strict-origin-when-cross-origin"; // other websites do not get the full address
         return Task.CompletedTask;
     });
     await next(context);
 });
 
+app.UseRequestLocalization(); // before the error handler, so that errors are translated too
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-// API aprašas tik kai OpenApi:Enabled – viešame serveryje adresų neatskleidžiame
+// The API description only with OpenApi:Enabled: a public server does not give away its addresses
 if (app.Configuration.GetValue<bool>("OpenApi:Enabled"))
 {
-    app.MapOpenApi().AllowAnonymous();                // /openapi/v1.json – aprašas (tik kūrimo aplinkoje)
+    app.MapOpenApi().AllowAnonymous();                // /openapi/v1.json: the description (development only)
     app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "ExpenseFlow API v1")); // /swagger
     app.MapScalarApiReference().AllowAnonymous();     // /scalar
 }
 
-// HSTS ne kūrimo aplinkoje (A02)
+// HSTS outside development
 if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
@@ -274,7 +291,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Pirma autentifikacija, tada autorizacija; maršrutas – prieš ribojimą
+// First authentication, then authorization; routing goes before rate limiting
 app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
@@ -282,12 +299,12 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.MapHealthChecks("/api/v1/health").AllowAnonymous(); // sveikatą turi galėti tikrinti ir Docker be prisijungimo
+app.MapHealthChecks("/api/v1/health").AllowAnonymous(); // Docker must be able to check the health without signing in
 
-// Pradžios puslapis vietoj tuščio 401
+// The home page instead of a bare 401
 app.MapApiHomePage();
 
-// Migracijos tik kai Database:MigrateOnStartup – serveryje DB keičiama sąmoningai
+// Migrations only with Database:MigrateOnStartup: on a server the database is changed deliberately
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
     await app.Services.InitializeDatabaseAsync(
@@ -296,5 +313,5 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 
 app.Run();
 
-// Reikalinga WebApplicationFactory<Program> integraciniuose testuose
+// Needed by WebApplicationFactory<Program> in the integration tests
 public partial class Program;

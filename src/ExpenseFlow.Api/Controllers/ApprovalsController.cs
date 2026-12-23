@@ -7,16 +7,16 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ExpenseFlow.Api.Controllers;
 
-/// <summary>Vadovo tvirtinimas (P8, P9; UC5). Vaidmuo tikrinamas čia, o teisė tvirtinti KONKRETŲ išlaidą – servise.</summary>
+/// <summary>Approval by a manager. The role is checked here, the right to approve THIS expense in the service.</summary>
 [Route("api/v1/approvals")]
-[Authorize(Roles = AppRoles.Vadovas)]
+[Authorize(Roles = AppRoles.Manager)]
 public sealed class ApprovalsController(IApprovalService approvals) : ApiControllerBase
 {
-    /// <summary>Tvirtinimo eilė: pavaldinių pateiktos išlaidos (R2) ir autorių be aktyvaus vadovo (R12), su įspėjimais.</summary>
+    /// <summary>The approval queue with warnings: submitted expenses of the manager's team and of employees without an active manager.</summary>
     [HttpGet]
     public async Task<IReadOnlyList<ApprovalQueueItem>> GetQueue(CancellationToken ct) => await approvals.GetQueueAsync(ct);
 
-    /// <summary>Patvirtinti (R3 – su dokumentu, R11 – ne savo, R17 – su RowVersion).</summary>
+    /// <summary>Approve: the expense needs a document, must not be the manager's own, and must be the version the manager saw.</summary>
     [HttpPost("{expenseId:int}/approve")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
@@ -26,7 +26,7 @@ public sealed class ApprovalsController(IApprovalService approvals) : ApiControl
         return NoContent();
     }
 
-    /// <summary>Atmesti su privalomu komentaru (R4).</summary>
+    /// <summary>Reject with a comment, which is required.</summary>
     [HttpPost("{expenseId:int}/reject")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]

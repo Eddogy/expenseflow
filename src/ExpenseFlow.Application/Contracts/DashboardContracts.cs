@@ -1,20 +1,20 @@
 namespace ExpenseFlow.Application.Contracts;
 
-// Pradžios puslapis, audito žurnalas ir „Mano duomenys“.
+// The home page, the audit log and "My data".
 
-/// <summary>Savo išlaidų kiekis ir suma pagal būseną (pradžios kortelės).</summary>
+/// <summary>The number and total of a person's own expenses in one status (cards of the home page).</summary>
 public sealed record StatusTotal(ExpenseStatus Status, int Count, decimal Sum);
 
 /// <summary>
-/// „Reikia jūsų dėmesio“ eilutė: konkretus įrašas, kuriam reikia šio žmogaus veiksmo. To – kur nuveda paspaudus,
-/// Note – kodėl reikia dėmesio.
+/// A row of "Needs your attention": one item that waits for this person's action. To is where a click leads,
+/// Note is why it needs attention.
 /// </summary>
 public sealed record AttentionItemDto(string Key, string To, string Label, string Text, decimal? Amount, string Note);
 
-/// <summary>Mėnesio sumos diagramai: Done – patvirtinta ar apmokėta, Waiting – pateikta, dar nespręsta. Month – „2026-11“.</summary>
+/// <summary>Monthly amounts for the chart: Done is approved or paid, Waiting is submitted but not decided. Month is "2026-11".</summary>
 public sealed record MonthTotalDto(string Month, decimal Done, decimal Waiting);
 
-/// <summary>Skaičiai prie meniu punktų ir varpelio. Nulis reiškia, kad nieko nelaukia.</summary>
+/// <summary>The numbers next to menu items and on the bell. Zero means that nothing waits.</summary>
 public sealed record MenuCounts(int ToFix, int Approvals, int Payments, int PendingAccounts);
 
 public sealed record ManagerDashboard(int PendingApprovals, int WithWarnings, IReadOnlyList<MonthTotalDto> Months);
@@ -28,7 +28,7 @@ public sealed record AccountantDashboard(
 
 public sealed record AdminDashboard(int ActiveEmployees, int TotalEmployees, int ActiveProjects, int TotalProjects, int PendingAccounts);
 
-/// <summary>Pradžios puslapis: kiekviena dalis užpildoma tik turintiems atitinkamą vaidmenį (kitiems – null).</summary>
+/// <summary>The home page: each part is filled in only for those who have the role (null for the others).</summary>
 public sealed record DashboardDto(
     string DisplayName,
     IReadOnlyList<StatusTotal> MyExpenses,
@@ -39,7 +39,7 @@ public sealed record DashboardDto(
     AccountantDashboard? Accountant,
     AdminDashboard? Admin);
 
-/// <summary>Audito žurnalo eilutė. Žurnale – tik KAS pasikeitė, be asmens duomenų (pats IBAN ar failo vardas nerašomi).</summary>
+/// <summary>A row of the audit log. The log has only WHAT changed, without personal data (no IBAN or file name).</summary>
 public sealed record AuditLogDto(
     long Id,
     DateTime OccurredAt,
@@ -50,15 +50,15 @@ public sealed record AuditLogDto(
     string EntityId,
     string? Details);
 
-/// <summary>Naudotojas, palikęs bent vieną audito įrašą (filtro „Naudotojas“ sąrašui).</summary>
+/// <summary>A user who has at least one entry in the audit log (for the "User" filter).</summary>
 public sealed record AuditUserDto(string Id, string Email);
 
 public sealed record AuditPage(IReadOnlyList<AuditLogDto> Items, int TotalCount, int Page, int PageSize);
 
-/// <summary>Audito filtrai. Tuščias (null) filtras reiškia „be apribojimo“. From ir To – Lietuvos dienos.</summary>
+/// <summary>Filters of the audit log. An empty (null) filter means "no limit". From and To are Lithuanian days.</summary>
 public sealed record AuditFilter(DateOnly? From, DateOnly? To, string? UserId, string? Action, int Page = 1, int PageSize = 50);
 
-/// <summary>„Mano duomenys“: ką sistema saugo apie prisijungusį žmogų (BDAR: susipažinimo ir perkėlimo teisės).</summary>
+/// <summary>"My data": what the system keeps about the signed-in person (GDPR: the rights of access and portability).</summary>
 public sealed record MyDataDto(
     string Email,
     IReadOnlyList<string> Roles,

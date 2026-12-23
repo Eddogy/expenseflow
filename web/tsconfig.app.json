@@ -15,7 +15,7 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
-    /* Griežtas tikrinimas (TypeScript – strict, be any) */
+    /* Strict checks, no any */
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,

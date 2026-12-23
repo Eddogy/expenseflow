@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import type { TextKey } from '../../i18n/index.ts';
 import { api, ensureOk } from '../../api/client.ts';
 import { ApiError, errorMessage } from '../../api/errors.ts';
 import { paymentsQuery } from '../../api/queries.ts';
@@ -22,26 +24,27 @@ import { cameFrom } from '../../lib/backTarget.ts';
 import { formatDate, formatDateTime, formatIban, formatMoney } from '../../lib/format.ts';
 import { parseId } from '../../lib/params.ts';
 
-// P12: patvirtintos, bet dar neapmokėtos išlaidos. Apmokama per banką arba įrašant mokėjimo Nr. ranka.
-// Taisykles (R7, R11, R17) tikrina serveris; filtrai laikomi adrese, kad išliktų grįžus.
+// Approved but unpaid expenses. Paid through the bank or by typing in a payment number.
+// The server checks the rules; the filters live in the address, so that they survive "Back".
 export function PaymentsPage() {
+  const { t } = useTranslation();
   const query = useQuery(paymentsQuery());
-  if (query.isPending) return <><PageHeader title="Apmokėjimai" /><Loading /></>;
-  // Paprastas vadovas (ne direktorius) gauna 403
+  if (query.isPending) return <><PageHeader title={t('Payments')} /><Loading /></>;
+  // An ordinary manager (not the director) gets a 403
   if (query.error instanceof ApiError && query.error.status === 403) return <AccessDenied />;
-  if (query.isError) return <><PageHeader title="Apmokėjimai" /><ErrorNotice error={query.error} onRetry={() => void query.refetch()} /></>;
+  if (query.isError) return <><PageHeader title={t('Payments')} /><ErrorNotice error={query.error} onRetry={() => void query.refetch()} /></>;
   return <PaymentsView items={query.data} />;
 }
 
-const sortLabels: Record<PaymentSort, string> = {
-  oldest: 'Seniausios pirmos',
-  newest: 'Naujausios pirmos',
-  amountDesc: 'Didžiausia suma',
-  amountAsc: 'Mažiausia suma',
+const sortLabels: Record<PaymentSort, TextKey> = {
+  oldest: 'Oldest first',
+  newest: 'Newest first',
+  amountDesc: 'Highest amount',
+  amountAsc: 'Lowest amount',
 };
 const isSort = (v: string | null): v is PaymentSort => v !== null && v in sortLabels;
 
-/** Filtrai iš adreso (?q=…&emp=…) ir jų keitimas. replace: true – paieškos raidės nekuria naujų „Atgal“ žingsnių. */
+/** Filters from the address (?q=…&emp=…) and changing them. replace: true – letters of the search do not add "Back" steps. */
 function usePaymentFilters() {
   const [params, setParams] = useSearchParams();
   const sort = params.get('sort');
@@ -68,11 +71,12 @@ function usePaymentFilters() {
 }
 
 function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
-  const location = useLocation(); // išlaidos puslapis pagal tai žinos, kur grąžinti (lib/backTarget.ts) – kartu ir su filtrais adrese
+  const { t } = useTranslation();
+  const location = useLocation(); // the expense page will know where to return (lib/backTarget.ts), together with the filters in the address
   const personId = usePersonId();
   const { filters, update, clear } = usePaymentFilters();
 
-  // Darbuotojų sąrašas filtrui – tik tie, kurių išlaidos laukia apmokėjimo
+  // The employees in the filter: only those whose expenses wait for payment
   const employeeOptions = useMemo(() => {
     const map = new Map<number, string>();
     for (const p of items) map.set(p.employeeId, p.employeeName);
@@ -80,10 +84,10 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
   }, [items]);
 
   const shown = filterPayments(items, filters);
-  // Antraštėje – tik tos, kurias šis žmogus gali apmokėti (kaip meniu skaičius)
+  // The header counts only those this person may pay (like the number in the menu)
   const toPay = items.filter((p) => p.canPay);
 
-  // Žymimos tik rodomos ir galimos apmokėti – paslėpta filtru išlaida į banką neišeis
+  // Only shown and payable expenses can be selected, so an expense hidden by a filter never goes to the bank
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<number>>(new Set());
   const payable = shown.filter((p) => p.canPay);
   const selected = payable.filter((p) => selectedIds.has(p.id));
@@ -100,134 +104,134 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
   const employeeName = employeeOptions.find((o) => o.value === String(filters.employeeId))?.label ?? '';
 
   const chips: FilterChip[] = [];
-  if (filters.search.trim() !== '') chips.push({ key: 'q', label: 'Paieška', value: filters.search, onRemove: () => update({ search: '' }) });
-  if (filters.employeeId !== null) chips.push({ key: 'emp', label: 'Darbuotojas', value: employeeName, onRemove: () => update({ employeeId: null }) });
-  if (filters.payableOnly) chips.push({ key: 'mine', label: 'Rodoma', value: 'tik galimos apmokėti', onRemove: () => update({ payableOnly: false }) });
-  if (filters.warningsOnly) chips.push({ key: 'warn', label: 'Rodoma', value: 'tik su įspėjimais', onRemove: () => update({ warningsOnly: false }) });
+  if (filters.search.trim() !== '') chips.push({ key: 'q', label: t('Search'), value: filters.search, onRemove: () => update({ search: '' }) });
+  if (filters.employeeId !== null) chips.push({ key: 'emp', label: t('Employee'), value: employeeName, onRemove: () => update({ employeeId: null }) });
+  if (filters.payableOnly) chips.push({ key: 'mine', label: t('Showing'), value: t('only those I can pay'), onRemove: () => update({ payableOnly: false }) });
+  if (filters.warningsOnly) chips.push({ key: 'warn', label: t('Showing'), value: t('only with warnings'), onRemove: () => update({ warningsOnly: false }) });
 
   return (
     <>
       <PageHeader
-        title="Apmokėjimai"
-        subtitle={toPay.length === 0 ? 'Patvirtintos išlaidos, laukiančios apmokėjimo' : `Laukia apmokėjimo: ${toPay.length}, iš viso ${formatMoney(totalCents(toPay) / 100)}`}
+        title={t('Payments')}
+        subtitle={toPay.length === 0 ? t('Approved expenses waiting for payment') : t('Waiting for payment: {{count}}, {{toPay}} in total', { count: toPay.length, toPay: formatMoney(totalCents(toPay) / 100) })}
         actions={
-          // Pažymi visas rodomas išlaidas; siunčiama tik patvirtinus juostoje apačioje
+          // Selects all the shown expenses; they are sent only after a confirmation in the bar at the bottom
           payable.length > 0 && (
             <button type="button" className="btn btn-primary" onClick={() => setSelectedIds(new Set(payable.map((d) => d.id)))}>
               <Icon name="wallet" />
-              Apmokėti per banką
+              {t('Pay through the bank')}
             </button>
           )
         }
       />
 
       {items.length === 0 ? (
-        <Empty>Visos patvirtintos išlaidos apmokėtos. Kai vadovai patvirtins naujų, jos atsiras čia.</Empty>
+        <Empty>{t('All approved expenses are paid. New ones will appear here once managers approve them.')}</Empty>
       ) : (
         <>
           <FilterPanel activeCount={countPaymentFilters(filters)}>
-            <form className="filters" aria-label="Apmokėjimų filtrai" onSubmit={(e) => e.preventDefault()}>
-              <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder="Nr., darbuotojas, IBAN, pardavėjas" />
-              <Combobox label="Darbuotojas" value={filters.employeeId === null ? '' : String(filters.employeeId)} options={employeeOptions} onChange={(value) => update({ employeeId: parseId(value) })} />
+            <form className="filters" aria-label={t('Payment filters')} onSubmit={(e) => e.preventDefault()}>
+              <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder={t('No., employee, IBAN, vendor')} />
+              <Combobox label={t('Employee')} value={filters.employeeId === null ? '' : String(filters.employeeId)} options={employeeOptions} onChange={(value) => update({ employeeId: parseId(value) })} />
               <label>
-                Rikiuoti
+                {t('Sort by')}
                 <select className="input" value={filters.sort} onChange={(e) => update({ sort: isSort(e.target.value) ? e.target.value : 'oldest' })}>
                   {Object.entries(sortLabels).map(([value, label]) => (
-                    <option key={value} value={value}>{label}</option>
+                    <option key={value} value={value}>{t(label)}</option>
                   ))}
                 </select>
               </label>
               <label className="checkbox filters-check">
                 <input type="checkbox" checked={filters.payableOnly} onChange={(e) => update({ payableOnly: e.target.checked })} />
-                Tik galimos apmokėti
+                {t('Only those I can pay')}
               </label>
               <label className="checkbox filters-check">
                 <input type="checkbox" checked={filters.warningsOnly} onChange={(e) => update({ warningsOnly: e.target.checked })} />
-                Tik su įspėjimais
+                {t('Only with warnings')}
               </label>
             </form>
           </FilterPanel>
 
           <ActiveFilters chips={chips} onClear={clear} />
 
-          {/* Rasta ir suma; skaitytuvas praneša pakeitus filtrą */}
+          {/* How many were found and their total; a screen reader announces a changed filter */}
           <p className="queue-count" aria-live="polite">
-            {shown.length === items.length ? '' : `Rasta ${shown.length} iš ${items.length}, suma ${formatMoney(totalCents(shown) / 100)}`}
+            {shown.length === items.length ? '' : t('{{count}} of {{count2}} found, {{shown}} in total', { count: shown.length, count2: items.length, shown: formatMoney(totalCents(shown) / 100) })}
           </p>
 
-          {/* Pažymėjus eilutes apačioje atsiranda apmokėjimo per banką juosta */}
+          {/* Selecting rows brings up the bar for paying through the bank */}
           <BankPayBar selected={selected} onClear={() => setSelectedIds(new Set())} onDone={() => setSelectedIds(new Set())} />
 
           {shown.length === 0 ? (
-            <Empty>Pagal pasirinktus filtrus išlaidų nerasta. Pakeiskite arba išvalykite filtrus.</Empty>
+            <Empty>{t('No expenses match these filters. Change or clear them.')}</Empty>
           ) : (
-          <div className="table-wrap" role="region" aria-label="Apmokėjimų lentelė">
+          <div className="table-wrap" role="region" aria-label={t('Payment table')}>
             <table className="data table-cards">
               <thead>
                 <tr>
                   <th scope="col" className="check-col">
                     <input
                       type="checkbox"
-                      aria-label="Pažymėti visas rodomas išlaidas"
+                      aria-label={t('Select all shown expenses')}
                       checked={allSelected}
                       disabled={payable.length === 0}
                       onChange={(e) => toggleAll(e.target.checked)}
                     />
                   </th>
-                  <th scope="col">Nr.</th>
-                  <th scope="col">Data</th>
-                  <th scope="col">Darbuotojas</th>
-                  <th scope="col">IBAN</th>
-                  <th scope="col">Patvirtino</th>
+                  <th scope="col">{t('No.')}</th>
+                  <th scope="col">{t('Date')}</th>
+                  <th scope="col">{t('Employee')}</th>
+                  <th scope="col">{t('IBAN')}</th>
+                  <th scope="col">{t('Approved by')}</th>
                   <th scope="col" className="num">
-                    Suma
+                    {t('Amount')}
                   </th>
-                  <th scope="col">Įspėjimai</th>
-                  <th scope="col">Ranka</th>
+                  <th scope="col">{t('Warnings')}</th>
+                  <th scope="col">{t('By hand')}</th>
                 </tr>
               </thead>
               <tbody>
                 {shown.map((d) => (
                   <ClickableRow key={d.id} to={`/expenses/${d.id}`} state={cameFrom(location)}>
-                    {/* Varnelė tik tai išlaidai, kurią šis žmogus gali apmokėti (R11) */}
-                    <td className="check-col" data-label="Per banką">
+                    {/* A checkbox only for an expense this person may pay */}
+                    <td className="check-col" data-label={t('Through the bank')}>
                       {d.canPay && (
-                        <input type="checkbox" aria-label={`Pažymėti išlaidą #${d.id} apmokėjimui per banką`} checked={selectedIds.has(d.id)} onChange={(e) => toggle(d.id, e.target.checked)} />
+                        <input type="checkbox" aria-label={t('Select expense #{{id}} to pay through the bank', { id: d.id })} checked={selectedIds.has(d.id)} onChange={(e) => toggle(d.id, e.target.checked)} />
                       )}
                     </td>
-                    <td data-label="Nr.">
-                      <Link to={`/expenses/${d.id}`} state={cameFrom(location)} className="id-link" aria-label={`Išlaida #${d.id}`}>
+                    <td data-label={t('No.')}>
+                      <Link to={`/expenses/${d.id}`} state={cameFrom(location)} className="id-link" aria-label={t('Expense #{{id}}', { id: d.id })}>
                         #{d.id}
                       </Link>
                     </td>
-                    <td className="nowrap" data-label="Data">{formatDate(d.expenseDate)}</td>
-                    <td data-label="Darbuotojas">{d.employeeName}</td>
-                    {/* IBAN grupėmis po 4 – lengviau palyginti su banko pavedimu */}
+                    <td className="nowrap" data-label={t('Date')}>{formatDate(d.expenseDate)}</td>
+                    <td data-label={t('Employee')}>{d.employeeName}</td>
+                    {/* The IBAN in groups of 4 is easier to compare with a bank transfer */}
                     <td className="iban" data-copy data-label="IBAN">{formatIban(d.iban)}</td>
-                    <td data-label="Patvirtino">
+                    <td data-label={t('Approved by')}>
                       <div>
                         {d.approverName ?? '–'}
                         <span className="muted block">{d.approvedAt ? formatDateTime(d.approvedAt) : ''}</span>
                       </div>
                     </td>
-                    <td className="num" data-label="Suma">{formatMoney(d.amount)}</td>
-                    <td data-label="Įspėjimai">
+                    <td className="num" data-label={t('Amount')}>{formatMoney(d.amount)}</td>
+                    <td data-label={t('Warnings')}>
                       {d.transferSentAt && (
                         <p className="transfer-open">
                           <Icon name="history" />
-                          Bankas dar neatsakė (išsiųsta {formatDateTime(d.transferSentAt)})
+                          {t('The bank has not answered yet (sent {{transferSentAt}})', { transferSentAt: formatDateTime(d.transferSentAt) })}
                         </p>
                       )}
                       <WarningList warnings={d.warnings} />
                     </td>
-                    <td data-label="Ranka">
+                    <td data-label={t('By hand')}>
                       {d.canPay && d.transferSentAt ? (
-                        <span className="muted">Pažymėkite ir siųskite dar kartą: bankas patikslins tą patį pavedimą, antrą kartą nesumokės.</span>
+                        <span className="muted">{t('Select it and send again: the bank will confirm the same payment and will not pay twice.')}</span>
                       ) : d.canPay ? (
                         <PayForm item={d} />
                       ) : (
                         <span className="muted">
-                          {d.employeeId === personId ? 'Jūsų išlaida – ją pažymi apmokėta kitas apmokėtojas.' : 'Šios išlaidos apmokėti negalite: ją patvirtinote jūs.'}
+                          {d.employeeId === personId ? t('Your own expense – someone else has to mark it as paid.') : t('You approved this expense, so you cannot pay it.')}
                         </span>
                       )}
                     </td>
@@ -238,8 +242,7 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
           </div>
           )}
           <p className="field-hint">
-            Įprastai – „Apmokėti per banką“: numerį įrašo pati sistema. Ranka – tik jei sumokėta kitaip (pvz., grynaisiais):
-            numerį perrašykite iš banko pavedimo (3–50 didžiųjų raidžių, skaitmenų, „-“ arba „/“).
+            {t('Normally use "Pay through the bank": the system records the number itself. Enter it by hand only if the money was paid another way, for example in cash (3–50 capital letters, digits, "-" or "/").')}
           </p>
         </>
       )}
@@ -247,8 +250,9 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
   );
 }
 
-/** Rankinis mokėjimo Nr. eilutėje (FR-9); suskleistas, nes įprastai moka bankas. */
+/** A payment number typed by hand in the row; folded, because usually the bank pays. */
 function PayForm({ item }: { item: PaymentItem }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [reference, setReference] = useState('');
   const [open, setOpen] = useState(false);
@@ -262,12 +266,12 @@ function PayForm({ item }: { item: PaymentItem }) {
       ensureOk(
         api.POST('/api/v1/payments/{expenseId}', {
           params: { path: { expenseId: item.id } },
-          // Versija – ta, kurią matė buhalteris (R17)
+          // The version is the one the accountant saw
           body: { paymentReference: reference.trim().toUpperCase(), rowVersion: item.rowVersion },
         }),
       ),
     onSuccess: async () => {
-      // Apmokėta išlaida dingsta iš sąrašo – atnaujiname susijusias užklausas
+      // A paid expense leaves the list, so the related queries are refreshed
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['payments'] }),
         queryClient.invalidateQueries({ queryKey: ['expense', item.id] }),
@@ -282,9 +286,9 @@ function PayForm({ item }: { item: PaymentItem }) {
 
   if (!open) {
     return (
-      <button type="button" className="btn btn-sm btn-quiet pay-open" aria-label={`Įrašyti Nr. išlaidai #${item.id}`} onClick={() => setOpen(true)}>
+      <button type="button" className="btn btn-sm btn-quiet pay-open" aria-label={t('Enter no. for expense #{{id}}', { id: item.id })} onClick={() => setOpen(true)}>
         <Icon name="pen" />
-        Įrašyti Nr.
+        {t('Enter no.')}
       </button>
     );
   }
@@ -303,18 +307,18 @@ function PayForm({ item }: { item: PaymentItem }) {
         type="text"
         maxLength={50}
         autoComplete="off"
-        autoCapitalize="characters" // iPhone: didžiosios raidės be Shift, be taisymo ir žodyno
+        autoCapitalize="characters" // iPhone: capital letters without Shift, no autocorrect and no dictionary
         autoCorrect="off"
         spellCheck={false}
-        aria-label={`Mokėjimo Nr. išlaidai #${item.id}`}
+        aria-label={t('Payment no. for expense #{{id}}', { id: item.id })}
         aria-invalid={fieldError !== undefined}
-        placeholder="Mokėjimo Nr."
+        placeholder={t('Payment no.')}
         ref={input}
         value={reference}
         onChange={(e) => setReference(e.target.value)}
       />
       <button type="submit" className="btn btn-sm btn-ghost" disabled={pay.isPending}>
-        Pažymėti apmokėta
+        {t('Mark as paid')}
       </button>
       {fieldError && (
         <p className="field-error" role="alert">
@@ -328,7 +332,7 @@ function PayForm({ item }: { item: PaymentItem }) {
             <>
               {' '}
               <button type="button" className="btn btn-sm btn-ghost" onClick={() => { pay.reset(); void queryClient.invalidateQueries({ queryKey: ['payments'] }); }}>
-                Atnaujinti
+                {t('Refresh')}
               </button>
             </>
           )}

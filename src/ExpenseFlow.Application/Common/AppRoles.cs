@@ -2,22 +2,22 @@ namespace ExpenseFlow.Application.Common;
 
 public static class AppRoles
 {
-    public const string Darbuotojas = "Darbuotojas";
-    public const string Vadovas = "Vadovas";
-    public const string Buhalteris = "Buhalteris";
-    public const string Administratorius = "Administratorius";
+    public const string Employee = "Employee";
+    public const string Manager = "Manager";
+    public const string Accountant = "Accountant";
+    public const string Administrator = "Administrator";
 
     /// <summary>
-    /// Savo išlaidas registruoja visi, ir administratorius. Pareigų atskyrimas išlieka: savo išlaidų niekas
-    /// netvirtina ir neapmoka.
+    /// Everyone submits their own expenses, the administrator too. Duties are still separate: nobody approves
+    /// or pays their own expenses.
     /// </summary>
-    public const string Staff = Darbuotojas + "," + Vadovas + "," + Buhalteris + "," + Administratorius;
+    public const string Staff = Employee + "," + Manager + "," + Accountant + "," + Administrator;
 
-    /// <summary>Naudotojas be vaidmens (laukia administratoriaus) šių veiksmų negauna.</summary>
-    public const string AnyRole = Darbuotojas + "," + Vadovas + "," + Buhalteris + "," + Administratorius;
+    /// <summary>A user without a role (waiting for the administrator) cannot do these actions.</summary>
+    public const string AnyRole = Employee + "," + Manager + "," + Accountant + "," + Administrator;
 
-    /// <summary>Pardavėjus, projektus ir visas išlaidas mato buhalteris (tvarko) ir administratorius (tik peržiūri).</summary>
-    public const string CatalogViewers = Buhalteris + "," + Administratorius;
+    /// <summary>Vendors, projects and all expenses are visible to the accountant (who manages them) and the administrator (who only looks).</summary>
+    public const string CatalogViewers = Accountant + "," + Administrator;
 
-    public static readonly string[] All = [Darbuotojas, Vadovas, Buhalteris, Administratorius];
+    public static readonly string[] All = [Employee, Manager, Accountant, Administrator];
 }

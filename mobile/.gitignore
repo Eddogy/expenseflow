@@ -40,17 +40,17 @@ yarn-error.*
 /ios
 /android
 
-# Sugeneruoti native projektai (expo prebuild / run:android) – kuriami iš app.json
+# Native projects are generated from app.json (expo prebuild / run:android)
 android/
 ios/
-# Surinkti diegimo failai ir pasirašymo raktai – į git nekeliami
+# Built installers and signing keys never go to git
 *.apk
 *.aab
 *.keystore
 *.jks
 *.p12
 credentials.json
-# Aplinkos kintamieji: .env – vietinis, į git keliamas tik .env.example
+# Environment variables: .env stays on the computer, only .env.example goes to git
 .env
 .env.*
 !.env.example

@@ -1,43 +1,43 @@
 import type { ApprovalQueueItem, ExpenseCategory } from '../../api/types.ts';
-import { categoryLabels } from '../../lib/labels.ts';
+import { categoryLabel } from '../../lib/labels.ts';
 import { fold } from '../../lib/text.ts';
 
-// Tvirtinimo eilės paieška, filtrai ir rikiavimas – naršyklėje (eilė maža).
+// Search, filters and sorting of the approval queue, done in the browser (the queue is short).
 
 export type QueueSort = 'oldest' | 'newest' | 'amountDesc' | 'amountAsc';
 
 export interface QueueFilters {
-  search: string; // Nr., darbuotojas, pardavėjas, projektas, kategorija
+  search: string; // No., employee, vendor, project, category
   employeeId: number | null;
-  project: string; // projekto kodas ('' – visi)
+  project: string; // project code ('' – all)
   category: ExpenseCategory | '';
-  warningsOnly: boolean; // tik su įspėjimais (galimas dublikatas, viršytas biudžetas…)
+  warningsOnly: boolean; // only with warnings (possible duplicate, budget exceeded…)
   sort: QueueSort;
 }
 
 export const emptyQueueFilters: QueueFilters = { search: '', employeeId: null, project: '', category: '', warningsOnly: false, sort: 'oldest' };
 
-// Paieškos tekstas be diakritikų: „zukauskiene“ randa „Žukauskienė“
+// The searched text without diacritics: "zukauskiene" finds "Žukauskienė"
 function haystack(i: ApprovalQueueItem): string {
-  return fold([`#${i.id}`, i.employeeName, i.vendorName, i.projectCode, categoryLabels[i.category]].join(' '));
+  return fold([`#${i.id}`, i.employeeName, i.vendorName, i.projectCode, categoryLabel(i.category)].join(' '));
 }
 
-// „#63“ – tikslus numeris (kitaip „#6“ rastų ir #63); kiti žodžiai – teksto dalis
+// "#63" is an exact number (otherwise "#6" would find #63 too); other words match a part of the text
 function matches(i: ApprovalQueueItem, text: string, token: string): boolean {
   if (/^#\d+$/.test(token)) return i.id === Number(token.slice(1));
   return text.includes(token);
 }
 
-// Rikiavimo taisyklės. Kai lygu (ta pati data ar suma) – pagal numerį, kad tvarka nešokinėtų
+// Sorting rules. When equal (the same date or amount), by number, so that the order does not jump
 const comparers: Record<QueueSort, (a: ApprovalQueueItem, b: ApprovalQueueItem) => number> = {
-  oldest: (a, b) => a.expenseDate.localeCompare(b.expenseDate) || a.id - b.id, // seniausios pirmos – ilgiausiai laukia
+  oldest: (a, b) => a.expenseDate.localeCompare(b.expenseDate) || a.id - b.id, // the oldest first: they have waited the longest
   newest: (a, b) => b.expenseDate.localeCompare(a.expenseDate) || b.id - a.id,
   amountDesc: (a, b) => b.amount - a.amount || a.id - b.id,
   amountAsc: (a, b) => a.amount - b.amount || a.id - b.id,
 };
 
 export function filterQueue(items: readonly ApprovalQueueItem[], f: QueueFilters): ApprovalQueueItem[] {
-  // Visi paieškos žodžiai turi rastis (bet kokia tvarka): „agne ibis“ randa Agnės išlaidą Ibis viešbutyje
+  // All words must be found, in any order: "agne ibis" finds Agnė's expense at the Ibis hotel
   const tokens = fold(f.search).split(/\s+/).filter((t) => t !== '');
   return items
     .filter((i) => {
@@ -52,10 +52,10 @@ export function filterQueue(items: readonly ApprovalQueueItem[], f: QueueFilters
         (!f.warningsOnly || i.warnings.length > 0)
       );
     })
-    .sort(comparers[f.sort]); // filter jau grąžino naują masyvą, todėl sort originalaus sąrašo nekeičia
+    .sort(comparers[f.sort]); // filter has already returned a new array, so sort does not change the original list
 }
 
-/** Kiek filtrų įjungta (rikiavimas – ne filtras). Rodoma ant telefono mygtuko „Filtrai“. */
+/** How many filters are on (sorting is not a filter). Shown on the "Filters" button on a phone. */
 export function countQueueFilters(f: QueueFilters): number {
   return [f.search.trim() !== '', f.employeeId !== null, f.project !== '', f.category !== '', f.warningsOnly].filter(Boolean).length;
 }

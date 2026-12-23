@@ -7,7 +7,7 @@ namespace ExpenseFlow.Application.Entities;
 /// </summary>
 public class BankTransfer : Entity
 {
-    // EF Core
+    // for EF Core
     private BankTransfer()
     {
     }
