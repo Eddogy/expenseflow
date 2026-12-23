@@ -5,7 +5,7 @@ import { api, ensureOk } from '../../api/client.ts';
 import { errorMessage } from '../../api/errors.ts';
 import { usePersonId, useRole } from '../../auth/useAuth.ts';
 import { BackLink } from '../../components/BackLink.tsx';
-import { StatusStamp } from '../../components/Badges.tsx';
+import { StatusBadge } from '../../components/Badges.tsx';
 import { ConfirmButton } from '../../components/ConfirmButton.tsx';
 import { expenseQuery } from '../../api/queries.ts';
 import type { ExpenseDetailsDto } from '../../api/types.ts';
@@ -120,7 +120,9 @@ function ExpenseDetailsView({ expense }: { expense: ExpenseDetailsDto }) {
           {canEdit && expense.receipts.length < MAX_FILES && <ReceiptUploader expenseId={expense.id} />}
         </section>
         <div className="sheet">
-          <StatusStamp status={expense.status} className="sheet-stamp" />
+          <div className="sheet-status">
+            <StatusBadge status={expense.status} />
+          </div>
           <ExpenseFacts expense={expense} isOwn={isOwn} />
           {canPay && <PayByHand expense={expense} />}
           <h2>{t('Progress')}</h2>

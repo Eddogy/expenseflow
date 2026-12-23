@@ -1,20 +1,19 @@
 import type { ReactNode } from 'react';
 
 // Our own icons, drawn for this website; no library.
-// They come from the logo: things are cut out of paper with scissors (straight ends, sharp corners, torn teeth like on
-// a receipt), and marks – a tick, a cross, an arrow – are strokes of a pen, thick in the middle and thin at the end.
+// Things are cut out of paper with scissors (straight ends, sharp corners), and marks – a tick, a cross, an arrow –
+// are strokes of a pen, thick in the middle and thin at the end. Only one icon is a receipt, the one of "My expenses".
 // Icons are decoration (aria-hidden): there is always text next to them.
 
 // Three ways to use the colour of the text: a solid shape, a pale one under the lines, and lines themselves (the default)
 const ink = { fill: 'currentColor', stroke: 'none' } as const;
 const pale = { fill: 'currentColor', stroke: 'none', fillOpacity: 0.2 } as const;
 
-/** The receipt of the logo: torn at the top and at the bottom. Statuses stand on it too. */
-export const RECEIPT = 'M4.5 4.8 7 2.4l2.5 2.4L12 2.4l2.5 2.4L17 2.4l2.5 2.4v14.4L17 21.6l-2.5-2.4-2.5 2.4-2.5-2.4L7 21.6l-2.5-2.4Z';
+const RECEIPT = 'M4.5 4.8 7 2.4l2.5 2.4L12 2.4l2.5 2.4L17 2.4l2.5 2.4v14.4L17 21.6l-2.5-2.4-2.5 2.4-2.5-2.4L7 21.6l-2.5-2.4Z';
 
 // Strokes of a pen
-export const TICK = 'M2.9 13.1 5.7 11c1.3 1.2 2.4 2.7 3.3 4.4C11.6 10.5 15.4 6.3 20.6 3l.9 1.2C16.3 8.6 12.4 14.2 10 21H8.2C7 17.9 5.3 15.3 2.9 13.1Z';
-export const CROSS = 'M3.8 6 6.5 3.4c4.1 4.9 8.8 10.1 14.2 15.2l-1.5 1.7C13.6 15.7 8.5 11 3.8 6ZM18.5 3.2l1.8 1.5C15.4 9.5 10.7 14.9 6.5 20.9l-2.9-2.1C8.1 12.9 13.2 7.7 18.5 3.2Z';
+const TICK = 'M2.9 13.1 5.7 11c1.3 1.2 2.4 2.7 3.3 4.4C11.6 10.5 15.4 6.3 20.6 3l.9 1.2C16.3 8.6 12.4 14.2 10 21H8.2C7 17.9 5.3 15.3 2.9 13.1Z';
+const CROSS = 'M3.8 6 6.5 3.4c4.1 4.9 8.8 10.1 14.2 15.2l-1.5 1.7C13.6 15.7 8.5 11 3.8 6ZM18.5 3.2l1.8 1.5C15.4 9.5 10.7 14.9 6.5 20.9l-2.9-2.1C8.1 12.9 13.2 7.7 18.5 3.2Z';
 const chevron = <path {...ink} d="M3.9 8.3 6.7 6.2 12 12.7l5.3-6.5 2.8 2.1L12 18.3Z" />;
 const smallChevron = <path {...ink} d="M6.1 5.7 8.3 4l4.9 8-4.9 8-2.2-1.7L9.5 12Z" />;
 const arrow = <path {...ink} d="M2.6 10.3 15.4 10.8 10.9 6.1 13.2 3.9 21.4 12l-8.2 8.1-2.3-2.2 4.5-4.7-12.8.5L4.2 12Z" />;
@@ -46,44 +45,65 @@ const drawings = {
       <path d="M8.2 9.3h7.6M8.2 12.6h7.6M8.2 15.9h4" />
     </>
   ),
-  // A receipt with the tick of a manager
+  // A box with the tick of a manager
   approve: (
     <>
-      <path {...pale} d={RECEIPT} />
-      <path d="M19.5 12.8v6.4L17 21.6l-2.5-2.4-2.5 2.4-2.5-2.4L7 21.6l-2.5-2.4V4.8L7 2.4l2.5 2.4L12 2.4l2.3 2.2" />
-      <path {...ink} transform="translate(4.7 -.8) scale(.78)" d={TICK} />
+      <path {...pale} d="M3 5h16v16H3Z" />
+      <path d="M19 12.5V21H3V5h10.5" />
+      <path {...ink} transform="translate(5.2 .6) scale(.8)" d={TICK} />
     </>
   ),
-  // All receipts: one behind another
+  // All expenses: a list
   table: (
     <>
-      <path d="M8 5V2.5h13v14.3h-2.5" />
-      <path {...pale} d="M3 5.2h13V19l-2.2 2.5L11.7 19l-2.2 2.5L7.3 19l-2.1 2.5L3 19Z" />
-      <path d="M3 5.2h13V19l-2.2 2.5L11.7 19l-2.2 2.5L7.3 19l-2.1 2.5L3 19Z" />
-      <path d="M6.3 9.5h6.4M6.3 13h4" />
+      <path {...ink} d="M2.5 3.5H7V8H2.5ZM2.5 9.8H7v4.4H2.5ZM2.5 16H7v4.5H2.5Z" />
+      <path d="M10 5.7h11.5M10 12h11.5M10 18.3h7" />
     </>
   ),
-  // A report: months hang from a rail, as on the page itself
+  // A report: months on a line, as on the page itself
   report: (
     <>
-      <path d="M2 4h20" />
-      <path {...ink} d="M4 4h4v7.5l-2-1.6-2 1.6ZM10 4h4v17l-2-1.6-2 1.6ZM16 4h4v11.5l-2-1.6-2 1.6Z" />
+      <path d="M2 21h20" />
+      <path {...ink} d="M4 13h4v8H4ZM10 3.5h4V21h-4ZM16 9h4v12h-4Z" />
     </>
   ),
   chart: (
     <>
-      <path d="M2 4h20" />
-      <path {...pale} d="M4 4h4v12.5l-2-1.6-2 1.6ZM16 4h4v7.5l-2-1.6-2 1.6Z" />
-      <path {...ink} d="M10 4h4v17l-2-1.6-2 1.6Z" />
+      <path d="M2 21h20" />
+      <path {...pale} d="M4 13h4v8H4ZM16 9h4v12h-4Z" />
+      <path {...ink} d="M10 3.5h4V21h-4Z" />
     </>
   ),
-  // A page torn off a calendar
+  // Files: a page with a folded corner, a photo, a camera
+  document: (
+    <>
+      <path {...pale} d="M4.5 2.5H14l5.5 5.5v13.5h-15Z" />
+      <path d="M4.5 2.5H14l5.5 5.5v13.5h-15ZM8 12.5h8M8 16.5h5" />
+      <path {...ink} d="M13 2h1.5l5.5 5.5V9h-7Z" />
+    </>
+  ),
+  photo: (
+    <>
+      <path {...pale} d="M2.5 4.5h19v15h-19Z" />
+      <path d="M2.5 4.5h19v15h-19Z" />
+      <path {...ink} d="M4 18.5 9.5 10.5l3.6 4.6 2.3-2.6 4.6 6ZM15 7h3v3h-3Z" />
+    </>
+  ),
+  camera: (
+    <>
+      <path {...pale} d="M2.5 7h19v13h-19Z" />
+      <path d="M2.5 7h4.7l2-3.5h5.6l2 3.5h4.7v13h-19Z" />
+      <circle cx="12" cy="13.2" r="3.5" />
+      <path {...ink} d="M17.3 9h2.5v2h-2.5Z" />
+    </>
+  ),
   calendar: (
     <>
-      <path d="M3.5 5h17v14.5L17.7 21.7l-2.9-2.2L12 21.7l-2.8-2.2-2.9 2.2-2.8-2.2Z" />
+      <path {...pale} d="M3.5 5h17v15.5h-17Z" />
+      <path d="M3.5 5h17v15.5h-17Z" />
       <path {...ink} d="M3.5 5h17v5h-17Z" />
       <path d="M8 2v3.5M16 2v3.5" />
-      <path {...ink} d="M13.5 13h3.5v3.5h-3.5Z" />
+      <path {...ink} d="M13.5 13.5H17V17h-3.5Z" />
     </>
   ),
   folder: (
@@ -93,13 +113,23 @@ const drawings = {
     </>
   ),
 
-  // Money: a receipt goes into the wallet
+  // Money: a coin falls into the wallet
   wallet: (
     <>
-      <path d="M6 10V4.4l2-1.9 2 1.9 2-1.9 2 1.9 2-1.9 2 1.9V10" />
+      <path d="M7.6 9.6a4.4 4.4 0 1 1 8.8 0" />
+      <path d="M12 5.8v3" />
       <path {...pale} d="M2.5 10h19v11h-19Z" />
       <path d="M2.5 10h19v11h-19Z" />
       <path {...ink} d="M14 13.5h7.5v4H14l1.5-2Z" />
+    </>
+  ),
+  euro: <path d="M19 5.2A8.2 8.2 0 1 0 19 18.8M2.5 10h11.5M2.5 14h10.5" strokeWidth="2.7" />,
+  // Waiting: a clock
+  clock: (
+    <>
+      <circle {...pale} cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="9" />
+      <path {...ink} d="M10.8 6h2.4l-.2 5.6 4 2.4-1.2 1.9-5.2-3.2Z" />
     </>
   ),
   // A shop with a striped awning
@@ -178,7 +208,6 @@ const drawings = {
       <path {...ink} d="M15.8 2.8 21.2 8.2l-3 3-5.4-5.4ZM3 21l.9-4 3.1 3.1Z" />
     </>
   ),
-  // The menu: lines of a receipt
   menu: <path d="M3 6h18M3 12h18M3 18h11" strokeWidth="2.4" />,
   globe: (
     <>

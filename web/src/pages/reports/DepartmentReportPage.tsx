@@ -7,7 +7,7 @@ import { StatusBadge } from '../../components/Badges.tsx';
 import { Empty, ErrorNotice, Loading } from '../../components/Feedback.tsx';
 import { teamMonths, teamReport } from '../../features/reports/team.ts';
 import { useReportPeriod } from '../../features/reports/useReportPeriod.ts';
-import { YearTapes } from '../../features/reports/YearTapes.tsx';
+import { YearMonths } from '../../features/reports/YearMonths.tsx';
 import { formatMoney } from '../../lib/format.ts';
 import { monthName } from '../../lib/labels.ts';
 
@@ -27,7 +27,7 @@ export function DepartmentReportPage() {
 
   return (
     <>
-      <YearTapes title={t('Team report')} period={period} totals={summary ? teamMonths(summary) : []} linkOf={(m) => (m === month ? `?year=${year}` : `?year=${year}&month=${m}`)} />
+      <YearMonths title={t('Team report')} period={period} totals={summary ? teamMonths(summary) : []} linkOf={(m) => (m === month ? `?year=${year}` : `?year=${year}&month=${m}`)} />
       {query.isPending && <Loading />}
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
       {team !== undefined && (

@@ -1,0 +1,117 @@
+/* Spending of the months (MonthBars.tsx): bars on a black line, the current or the chosen month glows. */
+
+.months {
+  position: relative; /* the hidden text of a bar stays inside when the bars scroll sideways */
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.month {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.month b {
+  color: var(--text-strong);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.month-bar {
+  width: min(62%, 4.6rem);
+  border-radius: 7px 7px 0 0;
+  background: linear-gradient(var(--bar-top), var(--bar-end));
+
+  --bar-top: #1f6b4d;
+  --bar-end: #123527;
+}
+
+/* All names together draw the line under the bars */
+.month-name {
+  width: 100%;
+  margin-top: -0.45rem;
+  padding-top: 0.55rem;
+  border-top: 2px solid var(--rule);
+  text-align: center;
+}
+
+.month-name > :last-child {
+  display: none;
+}
+
+:is(.month, .night .month).is-now .month-bar {
+  box-shadow: 0 0 22px rgb(61 220 151 / 45%);
+
+  --bar-top: var(--mint);
+  --bar-end: #1aae72;
+}
+
+.month.is-now .month-name {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.month.is-empty b {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+a.month:hover:not(.is-now) .month-bar {
+  --bar-top: #2b8a64;
+  --bar-end: #1a4a36;
+}
+
+a.month:hover .month-name {
+  color: var(--text-strong);
+}
+
+/* On the black top of a report */
+.night .month-bar {
+  --bar-top: #2b8a64;
+  --bar-end: #1a4a36;
+}
+
+.night .month-name {
+  border-color: #3b5a4c;
+}
+
+.night a.month:hover:not(.is-now) .month-bar {
+  --bar-top: #35a578;
+  --bar-end: #226048;
+}
+
+/* On the first visit the bars grow from the line */
+@media (prefers-reduced-motion: no-preference) {
+  .is-first .month-bar {
+    transform-origin: bottom;
+    animation: bar-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+@keyframes bar-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .month b {
+    font-size: 0.86rem;
+  }
+
+  .month-name > :first-child {
+    display: none;
+  }
+
+  .month-name > :last-child {
+    display: inline;
+  }
+}

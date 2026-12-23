@@ -303,9 +303,10 @@
   width: min(34rem, calc(100% - 2rem));
   max-width: none;
   max-height: calc(100% - 2rem);
-  padding: 2rem 2rem 2.6rem;
+  padding: 2rem;
   overflow-y: auto;
   border: 0;
+  border-radius: var(--radius-l);
   background: var(--surface);
   color: var(--text);
 }

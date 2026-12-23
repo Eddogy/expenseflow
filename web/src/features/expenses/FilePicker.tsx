@@ -37,7 +37,7 @@ export function FilePicker({ files, onChange }: { files: readonly File[]; onChan
       <ul className="file-list">
         {files.map((f, i) => (
           <li key={`${f.name}-${i}`} className={files.length > 1 && f === shown ? 'is-shown' : undefined}>
-            <Icon name={isPdf(f) ? 'report' : 'receipt'} className="file-list-icon" />
+            <Icon name={isPdf(f) ? 'document' : 'photo'} className="file-list-icon" />
             <span className="file-name">
               {f.name}
               <small>{formatFileSize(f.size)}</small>
