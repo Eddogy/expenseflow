@@ -48,7 +48,7 @@ public sealed class AuthApiTests(ApiFactory factory)
     public async Task Login_WrongPassword_Returns401WithLithuanianMessage()
     {
         var response = await factory.CreateBrowserClient().PostAsJsonAsync("/api/v1/auth/login",
-            new LoginRequest("paulius.jankauskas@expenseflow.lt", "Neteisingas1!"));
+            new LoginRequest("paulius.jankauskas@logitera.lt", "Neteisingas1!"));
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Contains("Neteisingas el. paštas arba slaptažodis", await response.Content.ReadAsStringAsync());
@@ -58,14 +58,14 @@ public sealed class AuthApiTests(ApiFactory factory)
     public async Task Login_After5WrongPasswords_AccountIsLocked_EvenWithCorrectPassword() // NF17, A07
     {
         var client = factory.CreateBrowserClient();
-        var wrong = new LoginRequest("darius.stonkus@expenseflow.lt", "Neteisingas1!");
+        var wrong = new LoginRequest("darius.stonkus@logitera.lt", "Neteisingas1!");
         for (var i = 0; i < 5; i++)
         {
             await client.PostAsJsonAsync("/api/v1/auth/login", wrong);
         }
 
         var correct = await client.PostAsJsonAsync("/api/v1/auth/login",
-            new LoginRequest("darius.stonkus@expenseflow.lt", ApiFactory.DemoPassword));
+            new LoginRequest("darius.stonkus@logitera.lt", ApiFactory.DemoPassword));
 
         // Užrakinta paskyra gauna tą pačią žinutę, kad pagal atsakymą nebūtų galima sužinoti, ar paskyra yra
         Assert.Equal(HttpStatusCode.Unauthorized, correct.StatusCode);
@@ -75,7 +75,7 @@ public sealed class AuthApiTests(ApiFactory factory)
     [Fact]
     public async Task Me_AfterLogin_ReturnsRoles()
     {
-        var client = await factory.LoginBrowserAsync("egle.petrauskiene@expenseflow.lt");
+        var client = await factory.LoginBrowserAsync("egle.petrauskiene@logitera.lt");
 
         var me = await client.GetFromJsonAsync<MeDto>("/api/v1/auth/me", Json.Options);
 
@@ -87,7 +87,7 @@ public sealed class AuthApiTests(ApiFactory factory)
     [Fact]
     public async Task Post_WithCookieButWithoutXsrfHeader_Returns400() // A01/CSRF: slapukas pats savaime neleidžia keisti duomenų
     {
-        var client = await factory.LoginBrowserAsync("paulius.jankauskas@expenseflow.lt");
+        var client = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
         client.DefaultRequestHeaders.Remove("X-XSRF-TOKEN");
 
         var response = await client.PostAsync("/api/v1/auth/logout", null);
@@ -98,7 +98,7 @@ public sealed class AuthApiTests(ApiFactory factory)
     [Fact]
     public async Task Post_WithXsrfHeader_Succeeds()
     {
-        var client = await factory.LoginBrowserAsync("paulius.jankauskas@expenseflow.lt");
+        var client = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
 
         var response = await client.PostAsync("/api/v1/auth/logout", null);
 
@@ -108,7 +108,7 @@ public sealed class AuthApiTests(ApiFactory factory)
     [Fact]
     public async Task Payments_AsEmployee_Returns403() // R10: darbuotojas apmokėjimų eilės nemato
     {
-        var client = await factory.LoginBrowserAsync("paulius.jankauskas@expenseflow.lt");
+        var client = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
 
         var response = await client.GetAsync("/api/v1/payments");
 
@@ -118,7 +118,7 @@ public sealed class AuthApiTests(ApiFactory factory)
     [Fact]
     public async Task MonthlyReport_AsManager_Returns403() // mėnesio ataskaita – tik buhalteriui ir administratoriui
     {
-        var client = await factory.LoginBrowserAsync("egle.petrauskiene@expenseflow.lt");
+        var client = await factory.LoginBrowserAsync("egle.petrauskiene@logitera.lt");
 
         var response = await client.GetAsync("/api/v1/reports/monthly?year=2026&month=9");
 
@@ -128,7 +128,7 @@ public sealed class AuthApiTests(ApiFactory factory)
     [Fact]
     public async Task OwnExpenses_AsAdmin_Allowed() // administratorius irgi darbuotojas: teikia savo išlaidas
     {
-        var client = await factory.LoginBrowserAsync("lukas.butkus@expenseflow.lt");
+        var client = await factory.LoginBrowserAsync("lukas.butkus@logitera.lt");
 
         var mine = await client.GetAsync("/api/v1/expenses");
         var form = await client.GetAsync("/api/v1/lookups/expense-form");
@@ -149,11 +149,11 @@ public sealed class ExpenseApiTests(ApiFactory factory)
     [Fact]
     public async Task OtherEmployeesExpense_Returns404() // R10: svetimų įrašų egzistavimas neatskleidžiamas
     {
-        var worker = await factory.LoginBrowserAsync("paulius.jankauskas@expenseflow.lt");
+        var worker = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
         var mine = await worker.GetFromJsonAsync<ExpensePage>("/api/v1/expenses?pageSize=100", Json.Options);
         Assert.NotNull(mine);
 
-        var accountant = await factory.LoginBrowserAsync("gabija.zukauskiene@expenseflow.lt");
+        var accountant = await factory.LoginBrowserAsync("gabija.zukauskiene@logitera.lt");
         var all = await accountant.GetFromJsonAsync<AllExpensesPage>("/api/v1/expenses/all?pageSize=100", Json.Options);
         Assert.NotNull(all);
         var foreign = all.Items.First(e => mine.Items.All(m => m.Id != e.Id));
@@ -166,7 +166,7 @@ public sealed class ExpenseApiTests(ApiFactory factory)
     [Fact]
     public async Task CreateExpense_Valid_Returns201_AndDuplicate409() // R5b: sutampa darbuotojas, pardavėjas, data ir suma
     {
-        var client = await factory.LoginBrowserAsync("paulius.jankauskas@expenseflow.lt");
+        var client = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
         var request = await ValidRequestAsync(client, 23.45m, "TEST-0001");
 
         var created = await client.PostAsJsonAsync("/api/v1/expenses", request, Json.Options);
@@ -180,7 +180,7 @@ public sealed class ExpenseApiTests(ApiFactory factory)
     [Fact]
     public async Task ReceiptFile_OfColleague_Returns404_ButAuthorGetsIt() // R10: svetimo čekio failo atsisiųsti negalima
     {
-        var author = await factory.LoginBrowserAsync("paulius.jankauskas@expenseflow.lt");
+        var author = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
         var created = await author.PostAsJsonAsync("/api/v1/expenses", await ValidRequestAsync(author, 31.20m, "TEST-0100"), Json.Options);
         var expense = await created.Content.ReadFromJsonAsync<ExpenseDetailsDto>(Json.Options);
         Assert.NotNull(expense);
@@ -194,7 +194,7 @@ public sealed class ExpenseApiTests(ApiFactory factory)
         var receipt = await upload.Content.ReadFromJsonAsync<ReceiptDto>(Json.Options);
         Assert.NotNull(receipt);
 
-        var colleague = await factory.LoginBrowserAsync("greta.rimkute@expenseflow.lt");
+        var colleague = await factory.LoginBrowserAsync("greta.rimkute@logitera.lt");
 
         Assert.Equal(HttpStatusCode.OK, (await author.GetAsync($"/api/v1/receipts/{receipt.Id}/file")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await colleague.GetAsync($"/api/v1/receipts/{receipt.Id}/file")).StatusCode);
@@ -203,7 +203,7 @@ public sealed class ExpenseApiTests(ApiFactory factory)
     [Fact]
     public async Task Approve_WithStaleRowVersion_Returns409() // R17: kas nors kitas išlaidą pakeitė, kol vadovas ją žiūrėjo
     {
-        var manager = await factory.LoginBrowserAsync("egle.petrauskiene@expenseflow.lt");
+        var manager = await factory.LoginBrowserAsync("egle.petrauskiene@logitera.lt");
         var item = await NextApprovableAsync(manager);
         var details = await manager.GetFromJsonAsync<ExpenseDetailsDto>($"/api/v1/expenses/{item.Id}", Json.Options);
         Assert.NotNull(details);
@@ -221,8 +221,8 @@ public sealed class ExpenseApiTests(ApiFactory factory)
     [Fact]
     public async Task Approve_TwoManagersAtTheSameTime_OnlyOneSucceeds() // R17: lygiagretus tvirtinimas – tikras SQL Server RowVersion
     {
-        var first = await factory.LoginBrowserAsync("egle.petrauskiene@expenseflow.lt");
-        var second = await factory.LoginBrowserAsync("egle.petrauskiene@expenseflow.lt");
+        var first = await factory.LoginBrowserAsync("egle.petrauskiene@logitera.lt");
+        var second = await factory.LoginBrowserAsync("egle.petrauskiene@logitera.lt");
         var item = await NextApprovableAsync(first);
         var details = await first.GetFromJsonAsync<ExpenseDetailsDto>($"/api/v1/expenses/{item.Id}", Json.Options);
         Assert.NotNull(details);
@@ -277,7 +277,7 @@ public sealed class BankPaymentApiTests(ApiFactory factory)
     [Fact]
     public async Task PayBatch_BankGivesReference_AndStaleVersionIsSkipped()
     {
-        var accountant = await factory.LoginBrowserAsync("gabija.zukauskiene@expenseflow.lt");
+        var accountant = await factory.LoginBrowserAsync("gabija.zukauskiene@logitera.lt");
         var queue = await accountant.GetFromJsonAsync<List<PaymentItem>>("/api/v1/payments", Json.Options);
         Assert.NotNull(queue);
         // Dvi paskutinės (naujausios) – kad nesusidurtų su kitais testais, kurie ima pirmas
@@ -309,7 +309,7 @@ public sealed class BankPaymentApiTests(ApiFactory factory)
     [Fact]
     public async Task PayBatch_AsEmployee_Returns403()
     {
-        var worker = await factory.LoginBrowserAsync("paulius.jankauskas@expenseflow.lt");
+        var worker = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
 
         var response = await worker.PostAsJsonAsync("/api/v1/payments/batch", new BatchPaymentRequest([new BatchPaymentItem(1, [1])]), Json.Options);
 

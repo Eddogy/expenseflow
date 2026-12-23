@@ -12,8 +12,8 @@ test('išlaida nueina visą kelią: pateikta → patvirtinta → apmokėta → a
   await worker.goto('/expenses/new');
   await worker.getByRole('textbox', { name: /^Data/ }).fill(todayLt());
   // Laukai su paieška: įrašome tekstą ir pasirenkame iš sąrašo.
-  await worker.getByRole('combobox', { name: 'Pardavėjas' }).fill('Circle K');
-  await worker.getByRole('option', { name: 'Circle K Kaunas Savanorių' }).click();
+  await worker.getByRole('combobox', { name: 'Pardavėjas' }).fill('Oktana');
+  await worker.getByRole('option', { name: 'Oktana, UAB' }).click();
   await worker.getByRole('combobox', { name: 'Projektas' }).click();
   await worker.getByRole('option').nth(1).click(); // 0 – „– pasirinkite –“
   await worker.getByLabel('Kategorija').selectOption({ label: 'Degalai' });

@@ -1,6 +1,7 @@
 using ExpenseFlow.Application.Interfaces;
 using ExpenseFlow.Infrastructure.Persistence;
 using ExpenseFlow.Infrastructure.Seed;
+using ExpenseFlow.Infrastructure.Seed.Documents;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -31,6 +32,14 @@ public static class DependencyInjection
         services.AddSingleton<IBankGateway, ExpenseFlow.Infrastructure.Bank.SimulatedBankGateway>();
         services.AddScoped<DbSeeder>();
         services.AddScoped<AccountSeeder>();
+        return services;
+    }
+
+    /// <summary>Receipt photos and invoices for demo expenses. Registered only when demo data is on.</summary>
+    public static IServiceCollection AddSampleDocuments(this IServiceCollection services)
+    {
+        services.AddSingleton<SampleDocuments>();
+        services.AddHostedService<SampleDocumentWriter>();
         return services;
     }
 }

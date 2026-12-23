@@ -51,7 +51,7 @@ for ($i = 0; $i -lt 90; $i++) {
         $demo = ((Get-Content $envPath | Where-Object { $_ -like 'DEMO_PASSWORD=*' }) -split '=', 2)[1]
         Write-Host ''
         Write-Host 'ExpenseFlow veikia: http://localhost:8080'
-        Write-Host "Prisijungimas, pvz.: paulius.jankauskas@expenseflow.lt (darbuotojas), slaptažodis visoms paskyroms: $demo"
+        Write-Host "Prisijungimas, pvz.: paulius.jankauskas@logitera.lt (darbuotojas), slaptažodis visoms paskyroms: $demo"
         Write-Host 'Kitos paskyros – README.md. Sustabdyti: docker compose stop'
         exit 0
     }

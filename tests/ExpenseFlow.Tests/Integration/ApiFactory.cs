@@ -44,6 +44,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Database:MigrateOnStartup", "true");
         builder.UseSetting("Seed:Enabled", "true");
         builder.UseSetting("Seed:DemoPassword", DemoPassword);
+        builder.UseSetting("Seed:Documents", "false"); // drawing is covered by its own tests
         builder.UseSetting("Storage:ReceiptsPath", _receipts);
         // Atsitiktinis JWT raktas kiekvienam paleidimui, niekur nesaugomas
         builder.UseSetting("Jwt:Key", JwtKey);

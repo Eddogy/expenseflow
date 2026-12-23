@@ -14,7 +14,7 @@ public class SignInGuardTests
         await identity.AddAccountAsync(world.Worker, AppRoles.Darbuotojas);
         var guard = identity.Guard();
 
-        var unknown = await Assert.ThrowsAsync<AuthenticationFailedException>(() => guard.CheckPasswordAsync("nera@expenseflow.lt", "Bandymas123!"));
+        var unknown = await Assert.ThrowsAsync<AuthenticationFailedException>(() => guard.CheckPasswordAsync("nera@logitera.lt", "Bandymas123!"));
         var wrong = await Assert.ThrowsAsync<AuthenticationFailedException>(() => guard.CheckPasswordAsync(world.Worker.Email, "Bandymas123!"));
 
         Assert.Equal(unknown.Message, wrong.Message);
@@ -35,7 +35,7 @@ public class SignInGuardTests
 
         // Užrakinta paskyra net su teisingu slaptažodžiu gauna tą patį pranešimą kaip nežinomas el. paštas
         var locked = await Assert.ThrowsAsync<AuthenticationFailedException>(() => guard.CheckPasswordAsync(world.Worker.Email, IdentityWorld.Password));
-        var unknown = await Assert.ThrowsAsync<AuthenticationFailedException>(() => guard.CheckPasswordAsync("nera@expenseflow.lt", "Bandymas123!"));
+        var unknown = await Assert.ThrowsAsync<AuthenticationFailedException>(() => guard.CheckPasswordAsync("nera@logitera.lt", "Bandymas123!"));
         Assert.Equal(unknown.Message, locked.Message);
     }
 

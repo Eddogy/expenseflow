@@ -56,7 +56,7 @@ public class AccountRuleTests
         using var world = new TestWorld();
         world.LoginAs(world.Admin, AppRoles.Administratorius);
         var service = world.EmployeeService();
-        var created = await service.CreateAsync(Request("naujas@expenseflow.lt"), Ct);
+        var created = await service.CreateAsync(Request("naujas@logitera.lt"), Ct);
         var employee = world.Db.Employees.Single(e => e.Id == created.Id);
         world.GiveRole(employee, AppRoles.Darbuotojas);
 
@@ -74,7 +74,7 @@ public class AccountRuleTests
         // Pauliui paskyra su vaidmeniu „Darbuotojas“ – vadovu būti negali
         world.GiveRole(world.Worker, AppRoles.Darbuotojas);
         var error = await Assert.ThrowsAsync<BusinessRuleException>(() =>
-            world.EmployeeService().CreateAsync(Request("naujas@expenseflow.lt", managerId: world.Worker.Id), Ct));
+            world.EmployeeService().CreateAsync(Request("naujas@logitera.lt", managerId: world.Worker.Id), Ct));
 
         Assert.Equal("managerId", error.Field);
     }
@@ -86,7 +86,7 @@ public class AccountRuleTests
         world.LoginAs(world.Admin, AppRoles.Administratorius);
 
         await Assert.ThrowsAsync<BusinessRuleException>(() =>
-            world.EmployeeService().CreateAsync(Request("naujas@expenseflow.lt", managerId: world.Colleague.Id), Ct));
+            world.EmployeeService().CreateAsync(Request("naujas@logitera.lt", managerId: world.Colleague.Id), Ct));
     }
 }
 

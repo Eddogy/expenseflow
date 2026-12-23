@@ -4,5 +4,5 @@ namespace ExpenseFlow.Api.Auth;
 public sealed class RegistrationOptions
 {
     public const string Section = "Registration";
-    public string AllowedEmailDomain { get; set; } = "expenseflow.lt";
+    public string AllowedEmailDomain { get; set; } = "logitera.lt";
 }

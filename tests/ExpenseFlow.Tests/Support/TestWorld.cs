@@ -36,7 +36,7 @@ public sealed class TestWorld : IDisposable
         Accountant = AddEmployee("Gabija", "Žukauskienė", Director.Id);
         Admin = AddEmployee("Lukas", "Butkus", Director.Id);
 
-        Vendor = new Vendor { Name = "Circle K", VatCode = "LT100000001", CompanyCode = "100000001", City = "Kaunas", Category = ExpenseCategory.Degalai };
+        Vendor = new Vendor { Name = "Oktana, UAB", VatCode = "LT100000001", CompanyCode = "100000001", City = "Kaunas", Category = ExpenseCategory.Degalai };
         Project = new Project
         {
             Code = "PRJ-2026-001",
@@ -151,7 +151,7 @@ public sealed class TestWorld : IDisposable
         {
             FirstName = first,
             LastName = last,
-            Email = $"{first}.{last}@expenseflow.lt".ToLowerInvariant(),
+            Email = $"{first}.{last}@logitera.lt".ToLowerInvariant(),
             ManagerId = managerId,
             HireDate = new DateOnly(2020, 1, 1),
         };

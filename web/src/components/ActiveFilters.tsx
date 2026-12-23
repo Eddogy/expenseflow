@@ -2,7 +2,7 @@
 export interface FilterChip {
   key: string;
   label: string; // pvz., „Pardavėjas“
-  value: string; // pvz., „Circle K Kaunas Savanorių“
+  value: string; // pvz., „Oktana, UAB“
   onRemove: () => void;
 }
 

@@ -63,9 +63,9 @@ describe('reguliariosios išraiškos', () => {
     [EMAIL, 'vardas pastas@x.lt', false], // tarpas
 
     // Užsienio (ES) PVM kodas: 2 šalies raidės ir 2–12 raidžių ar skaitmenų
-    [EU_VAT_CODE, 'EE102345619', true], // Bolt (Estija)
-    [EU_VAT_CODE, 'IE9876543W', true], // Ryanair (Airija) – su raide gale
-    [EU_VAT_CODE, 'LV40003245999', true], // airBaltic (Latvija)
+    [EU_VAT_CODE, 'EE102345619', true], // Estija
+    [EU_VAT_CODE, 'IE9876543W', true], // Airija – su raide gale
+    [EU_VAT_CODE, 'LV40003245999', true], // Latvija
     [EU_VAT_CODE, 'E102345619', false], // tik viena šalies raidė
     [EU_VAT_CODE, 'EE 1023', false], // tarpas
 
@@ -75,10 +75,10 @@ describe('reguliariosios išraiškos', () => {
     [FOREIGN_COMPANY_CODE, 'A', false], // per trumpas
     [FOREIGN_COMPANY_CODE, '123 456', false], // tarpas
 
-    // Darbo el. paštas (R20): tik expenseflow.lt
-    [WORK_EMAIL, 'vardas.pavarde@expenseflow.lt', true],
+    // Darbo el. paštas (R20): tik logitera.lt
+    [WORK_EMAIL, 'vardas.pavarde@logitera.lt', true],
     [WORK_EMAIL, 'vardas@gmail.com', false],
-    [WORK_EMAIL, 'vardas@expenseflow.lt.evil.com', false], // „prikabintas“ svetimas domenas
+    [WORK_EMAIL, 'vardas@logitera.lt.evil.com', false], // „prikabintas“ svetimas domenas
     [WORK_EMAIL, 'vardas@expenseflowXlt', false], // taškas turi būti tikras taškas
   ])('%s: „%s“ → %s', (pattern, value, expected) => {
     expect(pattern.test(value)).toBe(expected);

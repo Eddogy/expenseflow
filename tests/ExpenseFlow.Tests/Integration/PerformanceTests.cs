@@ -106,9 +106,9 @@ public sealed class PerformanceFixture : IAsyncLifetime
 [Trait("Category", "Performance")]
 public sealed class PerformanceTests(PerformanceFixture fixture) : IClassFixture<PerformanceFixture>
 {
-    private const string Worker = "paulius.jankauskas@expenseflow.lt";
-    private const string Manager = "egle.petrauskiene@expenseflow.lt";
-    private const string Accountant = "gabija.zukauskiene@expenseflow.lt";
+    private const string Worker = "paulius.jankauskas@logitera.lt";
+    private const string Manager = "egle.petrauskiene@logitera.lt";
+    private const string Accountant = "gabija.zukauskiene@logitera.lt";
     private static readonly byte[] JpegStart = [0xFF, 0xD8, 0xFF, 0xE0];
 
     /// <summary>Matuoja 4 kvietimus, įskaitant pirmą šaltą, ir vertina lėčiausią.</summary>

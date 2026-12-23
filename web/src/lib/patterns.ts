@@ -55,6 +55,6 @@ export const PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8
 export const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /** R20: registruotis galima tik darbo el. paštu. Turi sutapti su serverio nustatymu. */
-export const WORK_EMAIL_DOMAIN = 'expenseflow.lt';
+export const WORK_EMAIL_DOMAIN = 'logitera.lt';
 // Domeno taškas ekranuojamas, kitaip regex jis reikštų bet kokį ženklą.
 export const WORK_EMAIL = new RegExp(`^[^@\\s]+@${WORK_EMAIL_DOMAIN.replaceAll('.', '\\.')}$`, 'i');

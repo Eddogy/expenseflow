@@ -41,7 +41,7 @@ describe('LoginPage', () => {
     vi.mocked(ensureOk).mockRejectedValue(new ApiError(401, 'Neteisingas el. paštas arba slaptažodis.'));
     renderPage(<LoginPage />);
 
-    await userEvent.type(screen.getByLabelText('El. paštas'), 'paulius.jankauskas@expenseflow.lt');
+    await userEvent.type(screen.getByLabelText('El. paštas'), 'paulius.jankauskas@logitera.lt');
     await userEvent.type(screen.getByLabelText('Slaptažodis'), 'Neteisingas1!');
     await userEvent.click(screen.getByRole('button', { name: 'Prisijungti' }));
 

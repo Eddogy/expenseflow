@@ -51,7 +51,7 @@ public sealed class IdentityWorld : IDisposable
     public async Task<IdentityUser> AddAccountAsync(Employee employee, params string[] roles)
     {
         // Testų darbuotojų el. paštuose gali būti lietuviškų raidžių, kurių Identity naudotojo varde neleidžia
-        var email = employee.Email.All(char.IsAscii) ? employee.Email : $"darbuotojas{employee.Id}@expenseflow.lt";
+        var email = employee.Email.All(char.IsAscii) ? employee.Email : $"darbuotojas{employee.Id}@logitera.lt";
         var user = new IdentityUser { Id = $"user-{employee.Id}", UserName = email, Email = email };
         var created = await Users.CreateAsync(user, Password);
         Assert.True(created.Succeeded, string.Join("; ", created.Errors.Select(e => e.Description)));

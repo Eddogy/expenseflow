@@ -60,14 +60,16 @@ public class DbSeederTests
     }
 
     [Fact]
-    public async Task Seed_ShiftsDatesSoNewestExpenseIs3DaysAgo()
+    public async Task Seed_ShiftsDatesByWholeWeeks_NewestExpenseIs3To9DaysOld()
     {
         await using var db = NewDb();
 
         await NewSeeder(db).SeedAsync();
 
         var today = LtTime.Today(Time);
-        Assert.Equal(today.AddDays(-SeedDates.NewestExpenseAgeDays), await db.Expenses.MaxAsync(e => e.ExpenseDate));
+        var age = today.DayNumber - (await db.Expenses.MaxAsync(e => e.ExpenseDate)).DayNumber;
+        Assert.InRange(age, SeedDates.NewestExpenseMinAgeDays, SeedDates.NewestExpenseMinAgeDays + 6);
+        Assert.Equal(0, SeedDates.ShiftDays(await SeedData.LoadAsync(), today) % 7);
     }
 
     [Fact]

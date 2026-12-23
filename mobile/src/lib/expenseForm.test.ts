@@ -58,7 +58,7 @@ describe('emptyExpenseForm', () => {
 });
 
 describe('valuesFromReceipt', () => {
-  const vendors = [{ id: 7, name: 'Circle K', category: 'Degalai' }];
+  const vendors = [{ id: 7, name: 'Oktana, UAB', category: 'Degalai' }];
   const guess = { amount: 49.97, date: '2026-12-03', vendorId: 7, receiptNumber: '0412' };
   const ok = () => true;
 

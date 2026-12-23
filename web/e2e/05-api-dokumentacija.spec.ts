@@ -27,7 +27,7 @@ test('Swagger UI: prisijungimas su tuščiu laukeliu → 400, su neteisingu slap
   await shotOf(login, '41_swagger_400');
 
   // 401: tinkamas formatas, bet neteisingas slaptažodis
-  await body.fill('{ "email": "paulius.jankauskas@expenseflow.lt", "password": "Neteisingas1!" }');
+  await body.fill('{ "email": "paulius.jankauskas@logitera.lt", "password": "Neteisingas1!" }');
   await login.getByRole('button', { name: 'Execute' }).click();
   await expect(status).toContainText('401', { timeout: 15_000 });
   await shotOf(login, '42_swagger_401');

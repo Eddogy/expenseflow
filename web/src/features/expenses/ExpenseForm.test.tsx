@@ -29,7 +29,7 @@ describe('ExpenseForm', () => {
     renderPage(
       <ExpenseForm
         defaultValues={empty}
-        vendors={[{ id: 1, name: 'Circle K', category: 'Degalai' }]}
+        vendors={[{ id: 1, name: 'Oktana, UAB', category: 'Degalai' }]}
         projects={[{ id: 1, code: 'PRJ-1', name: 'Projektas', startDate: '2026-01-01', endDate: null }]}
         today="2026-11-28"
         hireDate="2020-01-01"

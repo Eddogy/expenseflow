@@ -1,4 +1,3 @@
-using System.Text.Json;
 using ExpenseFlow.Application.Common;
 using ExpenseFlow.Application.Entities;
 using ExpenseFlow.Application.Enums;
@@ -14,7 +13,10 @@ namespace ExpenseFlow.Infrastructure.Seed;
 /// </summary>
 public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeeder> logger)
 {
-    private const int AccountantSeedId = 5; // vyriausioji buhalterė: pagal duomenis ji pažymėjo išlaidas apmokėtomis
+    /// <summary>Marks receipt files that are drawn by <see cref="Documents.SampleDocumentWriter"/>.</summary>
+    internal const string StoredNamePrefix = "seed-";
+
+    private const int AccountantSeedId = 5; // the chief accountant: she paid the expenses in the demo data
 
     public async Task SeedAsync(CancellationToken ct = default)
     {
@@ -24,7 +26,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
             return;
         }
 
-        var original = await LoadAsync(ct);
+        var original = await SeedData.LoadAsync(ct);
         var today = LtTime.Today(time);
         var data = SeedDates.Shift(original, today);
 
@@ -56,17 +58,6 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
             "{Receipts} dokumentai, {Approvals} sprendimai. Datos perstumtos {Days} d.",
             data.Employees.Count, data.Vendors.Count, data.Projects.Count, data.Expenses.Count,
             data.Receipts.Count, data.Approvals.Count, SeedDates.ShiftDays(original, today));
-    }
-
-    // JSON įdėtas į programą kaip resursas
-    private static async Task<SeedData> LoadAsync(CancellationToken ct)
-    {
-        await using var stream = typeof(DbSeeder).Assembly.GetManifestResourceStream("ExpenseFlow.Seed.seed_data.json")
-            ?? throw new InvalidOperationException("Resursas seed_data.json nerastas.");
-        using var reader = new StreamReader(stream); // StreamReader praleidžia UTF-8 BOM
-        var json = await reader.ReadToEndAsync(ct);
-        return JsonSerializer.Deserialize<SeedData>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
-            ?? throw new InvalidOperationException("Nepavyko perskaityti seed_data.json.");
     }
 
     private async Task SeedEmployeesAsync(SeedData data, CancellationToken ct)
@@ -101,7 +92,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
                 VatCode = s.VatCode,
                 CompanyCode = s.CompanyCode,
                 City = s.City,
-                Category = (ExpenseCategory)s.Category,
+                Category = s.Category,
                 IsActive = s.IsActive,
             }, s.Id));
         }
@@ -133,15 +124,10 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
     {
         foreach (var s in data.Expenses)
         {
-            // Jei JSON nenurodo – tarifas pagal kategoriją, dokumentas pagal sumą
-            var category = (ExpenseCategory)s.Category;
-            var vatRate = s.VatRate ?? VatCalculator.DefaultRate(category);
-            var documentType = s.DocumentType is { } type
-                ? (DocumentType)type
-                : s.Amount <= 100m ? DocumentType.KasosKvitas : DocumentType.PvmSaskaitaFaktura;
+            var vatRate = s.VatRate ?? VatCalculator.DefaultRate(s.Category);
             var details = new ExpenseDetails(
                 s.VendorId, s.ProjectId, s.ExpenseDate, s.Amount, vatRate, VatCalculator.FromGross(s.Amount, vatRate),
-                category, documentType, s.Description, s.Participants, s.ReceiptNumber);
+                s.Category, s.DocumentType, s.Description, s.Participants, s.ReceiptNumber);
 
             // Create patikrina taisykles – blogų duomenų neįleistų
             var expense = WithId(Expense.Create(s.EmployeeId, details), s.Id);
@@ -151,7 +137,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
 
             // Vienintelė išimtis iš „būseną keičia tik Expense metodai“: JSON turi galutines istorines būsenas
             var entry = db.Entry(expense);
-            entry.Property(e => e.Status).CurrentValue = (ExpenseStatus)s.Status;
+            entry.Property(e => e.Status).CurrentValue = s.Status;
             if (s.PaidAt is { } paidAt)
             {
                 entry.Property(e => e.PaidAt).CurrentValue = Utc(paidAt);
@@ -165,21 +151,25 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
 
     private async Task SeedReceiptsAsync(SeedData data, CancellationToken ct)
     {
+        var expenses = data.Expenses.ToDictionary(e => e.Id);
+        var vendors = data.Vendors.ToDictionary(v => v.Id);
         foreach (var s in data.Receipts)
         {
+            var expense = expenses[s.ExpenseId];
+            var isPhoto = expense.DocumentType == DocumentType.KasosKvitas;
+            var recognized = s.RecognitionStatus == RecognitionStatus.Atpazinta;
             db.Receipts.Add(WithId(new Receipt
             {
                 ExpenseId = s.ExpenseId,
-                FileName = s.FileName,
-                StoredName = $"seed-{s.Id}.jpg", // tikras failas atsiras įkėlimo žingsnyje
-                ContentType = "image/jpeg",
-                FileSize = s.FileSize,
-                Sha256 = null,
+                // Named the way a phone names photos and sellers name invoices
+                FileName = isPhoto ? $"IMG_{s.UploadedAt:yyyyMMdd_HHmmss}.jpg" : $"{expense.ReceiptNumber}.pdf",
+                StoredName = $"{StoredNamePrefix}{s.Id}{(isPhoto ? ".jpg" : ".pdf")}",
+                ContentType = isPhoto ? "image/jpeg" : "application/pdf",
                 UploadedAt = Utc(s.UploadedAt),
-                RecognizedAmount = s.RecognizedAmount,
-                RecognizedDate = s.RecognizedDate,
-                RecognizedVendor = s.RecognizedVendor,
-                RecognitionStatus = (RecognitionStatus)s.RecognitionStatus,
+                RecognizedAmount = recognized ? expense.Amount : null,
+                RecognizedDate = recognized ? expense.ExpenseDate : null,
+                RecognizedVendor = recognized ? vendors[expense.VendorId].Name : null,
+                RecognitionStatus = s.RecognitionStatus,
             }, s.Id));
         }
 
@@ -194,7 +184,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
             {
                 ExpenseId = s.ExpenseId,
                 ApproverId = s.ApproverId,
-                Decision = (ApprovalDecision)s.Decision,
+                Decision = s.Decision,
                 Comment = s.Comment,
                 DecidedAt = Utc(s.DecidedAt),
             }, s.Id));

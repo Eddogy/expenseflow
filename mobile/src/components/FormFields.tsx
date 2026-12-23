@@ -189,7 +189,7 @@ interface OptionListProps {
   onPick: (value: string) => void;
 }
 
-/** Be diakritikų ir didžiųjų raidžių: „cili“ randa „Čili pica“. */
+/** Be diakritikų ir didžiųjų raidžių: „sviezia“ randa „Šviežia lentyna“. */
 const plain = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 // Ilgiems sąrašams (pardavėjai, projektai) rodoma paieška; trumpiems (PVM tarifas) jos nereikia.

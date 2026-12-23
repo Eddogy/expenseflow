@@ -81,7 +81,7 @@ public class ExpenseReadTests
         var details = await world.ExpenseService().GetAsync(expense.Id, CancellationToken.None);
 
         Assert.Equal("Paulius Jankauskas", details.EmployeeName);
-        Assert.Equal("Circle K", details.VendorName);
+        Assert.Equal("Oktana, UAB", details.VendorName);
         Assert.Single(details.Receipts);
         Assert.True(details.Permissions.CanEdit);
         Assert.False(details.Permissions.CanApprove); // savo išlaidos netvirtina

@@ -3,7 +3,7 @@ import { people, signedInPage, todayLt } from './helpers.ts';
 
 // R11 (keturių akių taisyklė): buhalterės išlaidą tvirtina ir apmoka direktorius.
 // Pati buhalterė savo išlaidos apmokėti negali, o paprastas vadovas apmokėjimų puslapio nemato.
-const TOMAS = 'tomas.kazlauskas@expenseflow.lt';
+const TOMAS = 'tomas.kazlauskas@logitera.lt';
 const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x07, 0xff, 0xd9]); // kitoks turinys nei 02 teste: tas pats failas dviem išlaidoms atmetamas (R5a)
 
 test('buhalterės išlaidą apmoka direktorius, o ne ji pati', async ({ browser }) => {
@@ -12,8 +12,8 @@ test('buhalterės išlaidą apmoka direktorius, o ne ji pati', async ({ browser 
   await accountant.goto('/expenses/new');
   await accountant.getByRole('textbox', { name: /^Data/ }).fill(todayLt());
   // Laukai su paieška: įrašome tekstą ir pasirenkame iš sąrašo.
-  await accountant.getByRole('combobox', { name: 'Pardavėjas' }).fill('Circle K');
-  await accountant.getByRole('option', { name: 'Circle K Kaunas Savanorių' }).click();
+  await accountant.getByRole('combobox', { name: 'Pardavėjas' }).fill('Oktana');
+  await accountant.getByRole('option', { name: 'Oktana, UAB' }).click();
   await accountant.getByRole('combobox', { name: 'Projektas' }).click();
   await accountant.getByRole('option').nth(1).click(); // 0 – „– pasirinkite –“
   await accountant.getByLabel('Kategorija').selectOption({ label: 'Degalai' });

@@ -279,7 +279,7 @@ export function ExpenseForm({ title, back, subtitle, lookups, defaultValues, tod
               validate: (value) =>
                 RECEIPT_NUMBER.test(value.trim().toUpperCase()) || 'Dokumento Nr.: 3–30 raidžių, skaitmenų, „-“ arba „/“.',
             }}
-            input={{ autoCapitalize: 'characters', placeholder: 'Pvz., CK-2026-0412' }}
+            input={{ autoCapitalize: 'characters', placeholder: 'Pvz., 190/098' }}
           />
           <SelectField control={control} name="vatRate" label="PVM tarifas *" options={rateOptions} rules={{ required: true }} />
         </FormCard>
