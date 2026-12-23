@@ -49,7 +49,7 @@ public sealed class DashboardService(
                 .OrderByDescending(e => e.CreatedAt).ThenByDescending(e => e.Id)
                 .Take(5)
                 .Select(e => new ExpenseListItem(
-                    e.Id, e.ExpenseDate, e.VendorId, e.Vendor.Name, e.ProjectId, e.Project.Code, e.Project.Name, e.Category,
+                    e.Id, e.ExpenseDate, e.VendorId, ExpenseTitle.Of(e.Vendor!.Name, e.Trip!.CountryCode), e.ProjectId, e.Project.Code, e.Project.Name, e.Category,
                     e.Amount, e.VatAmount, e.Status, e.Receipts.Count(), e.Description, e.ReceiptNumber,
                     e.QuestionAskedAt != null))
                 .ToListAsync(ct);
@@ -92,7 +92,7 @@ public sealed class DashboardService(
                 {
                     e.Id,
                     EmployeeName = e.Employee.FirstName + " " + e.Employee.LastName,
-                    VendorName = e.Vendor.Name,
+                    VendorName = ExpenseTitle.Of(e.Vendor!.Name, e.Trip!.CountryCode),
                     e.Amount,
                     Last = e.Approvals
                         .Where(a => a.Decision == ApprovalDecision.Approved)
@@ -174,7 +174,7 @@ public sealed class DashboardService(
             .Select(e => new
             {
                 e.Id,
-                VendorName = e.Vendor.Name,
+                VendorName = ExpenseTitle.Of(e.Vendor!.Name, e.Trip!.CountryCode),
                 e.Amount,
                 e.Status,
                 e.DocumentType,
@@ -205,7 +205,7 @@ public sealed class DashboardService(
             {
                 reason = Texts.Get("Your manager asks: \"{0}\"", r.Question);
             }
-            else if (r.ReceiptCount == 0)
+            else if (r.ReceiptCount == 0 && r.Category != ExpenseCategory.PerDiem)
             {
                 reason = Texts.Get("Add a document: without it your manager cannot approve");
             }

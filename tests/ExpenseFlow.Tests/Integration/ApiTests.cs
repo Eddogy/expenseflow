@@ -268,6 +268,51 @@ public sealed class ExpenseApiTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Trip_IsPrivate_AndTheSameDaysAreNotPaidTwice_EvenFromTwoTabs()
+    {
+        var author = await factory.LoginBrowserAsync("greta.rimkute@logitera.lt");
+        var form = await author.GetFromJsonAsync<TripFormLookups>("/api/v1/trips/form", Json.Options);
+        var today = LtTime.Today(TimeProvider.System);
+        var project = form!.Projects.First(p => p.StartDate < today.AddDays(-20) && p.EndDate is null);
+        var request = new TripRequest(new TripDates("LV", today.AddDays(-12), new TimeOnly(7, 0), today.AddDays(-11), new TimeOnly(19, 0)), project.Id, "Meeting with the client in Riga");
+
+        // Several clicks at the same moment: only one gets through
+        var answers = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => author.PostAsJsonAsync("/api/v1/trips", request, Json.Options)));
+        var created = Assert.Single(answers, a => a.StatusCode == HttpStatusCode.Created);
+        Assert.All(answers.Except([created]), a => Assert.Equal(HttpStatusCode.Conflict, a.StatusCode));
+        var trip = await created.Content.ReadFromJsonAsync<ExpenseDetailsDto>(Json.Options);
+        Assert.Equal(88m, trip!.Amount);
+
+        // The amount cannot be slipped in, and a colleague cannot change the trip
+        var forged = await author.PostAsJsonAsync("/api/v1/trips", new { request.Dates, request.ProjectId, request.Purpose, amount = 9999, officialRate = 999 }, Json.Options);
+        Assert.NotEqual(HttpStatusCode.Created, forged.StatusCode);
+        var colleague = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");
+        var change = new UpdateTripRequest(request with { Purpose = "Somebody else's trip" }, trip.RowVersion);
+        Assert.Equal(HttpStatusCode.NotFound, (await colleague.PutAsJsonAsync($"/api/v1/trips/{trip.Id}", change, Json.Options)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await factory.CreateBrowserClient().GetAsync("/api/v1/trips/form")).StatusCode);
+
+        // A new version after every change, also when only the country changes: a manager with an old page must not approve something else
+        var moved = await author.PutAsJsonAsync($"/api/v1/trips/{trip.Id}", new UpdateTripRequest(request with { Dates = request.Dates with { CountryCode = "PL" } }, trip.RowVersion), Json.Options);
+        Assert.Equal(HttpStatusCode.OK, moved.StatusCode);
+        var stale = await author.PutAsJsonAsync($"/api/v1/trips/{trip.Id}", new UpdateTripRequest(request, trip.RowVersion), Json.Options);
+        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+    }
+
+    [Theory] // a list or a report with a per diem in it: SQL Server must understand every one of these queries
+    [InlineData("gabija.zukauskiene@logitera.lt", "/api/v1/expenses/all?search=dienpinigiai", "/api/v1/payments", "/api/v1/reports/monthly?year={0}&month={1}", "/api/v1/dashboard", "/api/v1/me/data")]
+    [InlineData("egle.petrauskiene@logitera.lt", "/api/v1/approvals", "/api/v1/dashboard", "/api/v1/expenses")]
+    public async Task ListsWithPerDiems_Work(string email, params string[] addresses)
+    {
+        var client = await factory.LoginBrowserAsync(email);
+        var today = LtTime.Today(TimeProvider.System);
+        foreach (var address in addresses)
+        {
+            var url = string.Format(System.Globalization.CultureInfo.InvariantCulture, address, today.Year, today.Month);
+            Assert.Equal((url, HttpStatusCode.OK), (url, (await client.GetAsync(url)).StatusCode));
+        }
+    }
+
+    [Fact]
     public async Task ReceiptFile_OfColleague_Returns404_ButAuthorGetsIt() // somebody else's document cannot be downloaded
     {
         var author = await factory.LoginBrowserAsync("paulius.jankauskas@logitera.lt");

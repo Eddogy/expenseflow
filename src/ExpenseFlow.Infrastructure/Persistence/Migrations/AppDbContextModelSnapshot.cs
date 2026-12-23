@@ -332,7 +332,7 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
                     b.Property<int>("VatRate")
                         .HasColumnType("int");
 
-                    b.Property<int>("VendorId")
+                    b.Property<int?>("VendorId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -934,14 +934,52 @@ namespace ExpenseFlow.Infrastructure.Persistence.Migrations
                     b.HasOne("ExpenseFlow.Application.Entities.Vendor", "Vendor")
                         .WithMany()
                         .HasForeignKey("VendorId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.OwnsOne("ExpenseFlow.Application.Entities.BusinessTrip", "Trip", b1 =>
+                        {
+                            b1.Property<int>("ExpenseId")
+                                .HasColumnType("int");
+
+                            b1.Property<TimeOnly>("BackAt")
+                                .HasColumnType("time");
+
+                            b1.Property<string>("CountryCode")
+                                .IsRequired()
+                                .HasMaxLength(5)
+                                .IsUnicode(false)
+                                .HasColumnType("varchar(5)");
+
+                            b1.Property<DateOnly>("From")
+                                .HasColumnType("date");
+
+                            b1.Property<TimeOnly>("LeftAt")
+                                .HasColumnType("time");
+
+                            b1.Property<int>("OfficialRate")
+                                .HasColumnType("int");
+
+                            b1.Property<int>("Percent")
+                                .HasColumnType("int");
+
+                            b1.Property<DateOnly>("To")
+                                .HasColumnType("date");
+
+                            b1.HasKey("ExpenseId");
+
+                            b1.ToTable("BusinessTrips", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("ExpenseId");
+                        });
 
                     b.Navigation("Employee");
 
                     b.Navigation("PaidBy");
 
                     b.Navigation("Project");
+
+                    b.Navigation("Trip");
 
                     b.Navigation("Vendor");
                 });

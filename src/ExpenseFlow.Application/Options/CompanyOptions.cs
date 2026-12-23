@@ -18,5 +18,11 @@ public sealed class CompanyOptions
     /// <summary>The code of the company's bank (BIC). Needed only by banks that want it in a payment file, for example SEB.</summary>
     public string Bic { get; set; } = string.Empty;
 
+    /// <summary>Whether the company pays less than the official per diem, and on what ground.</summary>
+    public PerDiemBasis PerDiemBasis { get; set; }
+    public int PerDiemPercent { get; set; } = 100;
+
+    public PerDiemPolicy PerDiem => new(PerDiemBasis, PerDiemPercent);
+
     public bool HasAccount => IbanValidator.IsValid(Iban) && !string.IsNullOrWhiteSpace(Name);
 }

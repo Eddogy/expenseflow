@@ -6,12 +6,13 @@ namespace ExpenseFlow.Application.Services;
 /// the log says only that it was changed.
 /// </summary>
 internal sealed record ExpenseSnapshot(
-    ExpenseStatus Status, int VendorId, int ProjectId, DateOnly Date, decimal Amount, int VatRate, decimal VatAmount,
-    ExpenseCategory Category, DocumentType DocumentType, string Description, string? Participants, string ReceiptNumber, bool BuyerNamed)
+    ExpenseStatus Status, int? VendorId, int ProjectId, DateOnly Date, decimal Amount, int VatRate, decimal VatAmount,
+    ExpenseCategory Category, DocumentType DocumentType, string Description, string? Participants, string ReceiptNumber, bool BuyerNamed, string? Trip)
 {
     public static ExpenseSnapshot Of(Expense e) => new(
         e.Status, e.VendorId, e.ProjectId, e.ExpenseDate, e.Amount, e.VatRate, e.VatAmount,
-        e.Category, e.DocumentType, e.Description, e.Participants, e.ReceiptNumber, e.BuyerNamed);
+        e.Category, e.DocumentType, e.Description, e.Participants, e.ReceiptNumber, e.BuyerNamed,
+        e.Trip is { } t ? $"{t.CountryCode} {t.From:yyyy-MM-dd} {t.LeftAt:HH:mm} – {t.To:yyyy-MM-dd} {t.BackAt:HH:mm}" : null);
 
     public async Task<LocalizedText?> ChangesToAsync(ExpenseSnapshot now, IAppDbContext db, CancellationToken ct)
     {
@@ -30,10 +31,12 @@ internal sealed record ExpenseSnapshot(
         Compare(VatAmount == now.VatAmount, new("VAT: {0} → {1}", VatAmount, now.VatAmount));
         Compare(Date == now.Date, new("Date: {0} → {1}", Date, now.Date));
 
-        if (VendorId != now.VendorId)
+        Compare(Trip == now.Trip, new("Trip: {0} → {1}", Trip ?? "–", now.Trip ?? "–"));
+
+        if (VendorId is { } oldVendor && now.VendorId is { } newVendor && oldVendor != newVendor)
         {
-            var names = await db.Vendors.Where(v => v.Id == VendorId || v.Id == now.VendorId).ToDictionaryAsync(v => v.Id, v => v.Name, ct);
-            changes.Add(new("Vendor: {0} → {1}", names[VendorId], names[now.VendorId]));
+            var names = await db.Vendors.Where(v => v.Id == oldVendor || v.Id == newVendor).ToDictionaryAsync(v => v.Id, v => v.Name, ct);
+            changes.Add(new("Vendor: {0} → {1}", names[oldVendor], names[newVendor]));
         }
 
         if (ProjectId != now.ProjectId)

@@ -13,7 +13,9 @@ public static class DependencyInjection
         services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IExpenseQueryService, ExpenseQueryService>();
+        services.AddScoped<ExpenseDateRules>();
         services.AddScoped<IExpenseService, ExpenseService>();
+        services.AddScoped<ITripService, TripService>();
         services.AddScoped<ILookupService, LookupService>();
         services.AddScoped<IReceiptService, ReceiptService>();
         services.AddScoped<ExpenseWarningCalculator>();

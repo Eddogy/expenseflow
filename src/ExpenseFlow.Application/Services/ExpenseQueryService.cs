@@ -16,11 +16,12 @@ public sealed class ExpenseQueryService(IAppDbContext db, ICurrentUser currentUs
     public async Task<AllExpensesPage> ListAllAsync(AllExpensesFilter filter, CancellationToken ct)
     {
         await currentUser.EnsureRoleAsync(ct, AppRoles.Accountant);
-        // Explicit joins: each becomes an SQL INNER JOIN
+        // Explicit joins, so that one query brings data from four tables
         var query =
             from e in db.Expenses.AsNoTracking()
             join emp in db.Employees on e.EmployeeId equals emp.Id
-            join v in db.Vendors on e.VendorId equals v.Id
+            join v in db.Vendors on e.VendorId equals v.Id into vendors
+            from v in vendors.DefaultIfEmpty() // a per diem has no vendor
             join p in db.Projects on e.ProjectId equals p.Id
             select new { e, emp, v, p };
 
@@ -77,7 +78,7 @@ public sealed class ExpenseQueryService(IAppDbContext db, ICurrentUser currentUs
             .Select(x => new AllExpenseRow(
                 x.e.Id, x.e.ExpenseDate, x.e.Amount, x.e.VatAmount, x.e.Category, x.e.DocumentType, x.e.Status,
                 x.e.Description, x.emp.Id, x.emp.FirstName + " " + x.emp.LastName, x.emp.Department,
-                x.v.Id, x.v.Name, x.p.Id, x.p.Code, x.p.Name, x.e.ReceiptNumber, x.e.Receipts.Count))
+                x.e.VendorId, ExpenseTitle.Of(x.v.Name, x.e.Trip!.CountryCode), x.p.Id, x.p.Code, x.p.Name, x.e.ReceiptNumber, x.e.Receipts.Count))
             .ToListAsync(ct);
 
         return new AllExpensesPage(items, total, page, pageSize);

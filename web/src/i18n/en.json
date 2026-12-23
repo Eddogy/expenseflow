@@ -7,6 +7,8 @@
   "Reminds you: waiting {{count}} days_other": "Reminds you: waiting {{count}} days",
   "Waiting for the manager's decision, {{count}} days already_one": "Waiting for the manager's decision, {{count}} day already",
   "Waiting for the manager's decision, {{count}} days already_other": "Waiting for the manager's decision, {{count}} days already",
+  "{{count}} days_one": "{{count}} day",
+  "{{count}} days_other": "{{count}} days",
   "{{count}} expenses are paid, {{total}} in total._one": "{{count}} expense is paid, {{total}}.",
   "{{count}} expenses are paid, {{total}} in total._other": "{{count}} expenses are paid, {{total}} in total.",
   "{{count}} expenses wait for you, and only then the money moves on._one": "{{count}} expense waits for you, and only then the money moves on.",
@@ -15,6 +17,8 @@
   "{{count}} expenses wait for you_other": "{{count}} expenses wait for you",
   "{{count}} expenses_one": "{{count}} expense",
   "{{count}} expenses_other": "{{count}} expenses",
+  "{{count}} full days_one": "{{count}} full day",
+  "{{count}} full days_other": "{{count}} full days",
   "{{count}} new accounts to activate_one": "{{count}} new account to activate",
   "{{count}} new accounts to activate_other": "{{count}} new accounts to activate",
   "{{count}} payments wait for you_one": "{{count}} payment waits for you",
@@ -27,6 +31,8 @@
   "{{count}} people work here, and no new account is waiting._other": "{{count}} people work here, and no new account is waiting.",
   "{{count}} people_one": "{{count}} person",
   "{{count}} people_other": "{{count}} people",
+  "{{count}} short days_one": "{{count}} short day",
+  "{{count}} short days_other": "{{count}} short days",
   "{{total}} from {{count}} people, the oldest of {{date}}._one": "{{total}} from {{count}} person, the oldest of {{date}}.",
   "{{total}} from {{count}} people, the oldest of {{date}}._other": "{{total}} from {{count}} people, the oldest of {{date}}."
 }

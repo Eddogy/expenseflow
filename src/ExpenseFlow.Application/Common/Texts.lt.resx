@@ -7,7 +7,10 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name=" of " xml:space="preserve"><value> iš </value></data>
   <data name="A Lithuanian company code has 9 digits." xml:space="preserve"><value>Lietuvos įmonės kodas – 9 skaitmenys.</value></data>
+  <data name="A per diem is corrected by changing the trip." xml:space="preserve"><value>Dienpinigiai taisomi keičiant kelionę.</value></data>
+  <data name="A per diem is worked out from a trip and cannot be typed in." xml:space="preserve"><value>Dienpinigiai apskaičiuojami iš kelionės, jų įvesti ranka negalima.</value></data>
   <data name="A project with this code already exists." xml:space="preserve"><value>Projektas su tokiu kodu jau yra.</value></data>
+  <data name="A trip can be up to {0} days long." xml:space="preserve"><value>Kelionė gali trukti iki {0} dienų.</value></data>
   <data name="A vendor with this name already exists." xml:space="preserve"><value>Pardavėjas tokiu pavadinimu jau yra.</value></data>
   <data name="A vendor with this VAT number already exists." xml:space="preserve"><value>Pardavėjas su tokiu PVM kodu jau yra.</value></data>
   <data name="Accommodation" xml:space="preserve"><value>Apgyvendinimas</value></data>
@@ -36,6 +39,7 @@
   <data name="Change your own password in the user menu." xml:space="preserve"><value>Savo slaptažodį keiskite naudotojo meniu.</value></data>
   <data name="Changed by the account owner" xml:space="preserve"><value>Pakeitė pats naudotojas</value></data>
   <data name="Changed with a one-time link" xml:space="preserve"><value>Pakeistas per vienkartinę nuorodą</value></data>
+  <data name="Choose a country." xml:space="preserve"><value>Pasirinkite šalį.</value></data>
   <data name="Choose a file." xml:space="preserve"><value>Pasirinkite failą.</value></data>
   <data name="Choose a project." xml:space="preserve"><value>Pasirinkite projektą.</value></data>
   <data name="Choose a vendor." xml:space="preserve"><value>Pasirinkite pardavėją.</value></data>
@@ -44,6 +48,7 @@
   <data name="Choose an active project." xml:space="preserve"><value>Pasirinkite aktyvų projektą.</value></data>
   <data name="Choose an active vendor." xml:space="preserve"><value>Pasirinkite aktyvų pardavėją.</value></data>
   <data name="Choose an employee." xml:space="preserve"><value>Pasirinkite darbuotoją.</value></data>
+  <data name="Choose another category." xml:space="preserve"><value>Pasirinkite kitą kategoriją.</value></data>
   <data name="Choose the project manager." xml:space="preserve"><value>Pasirinkite projekto vadovą.</value></data>
   <data name="Choose the roles." xml:space="preserve"><value>Nurodykite vaidmenis.</value></data>
   <data name="Client entertainment" xml:space="preserve"><value>Reprezentacija</value></data>
@@ -71,6 +76,7 @@
   <data name="Enter the city." xml:space="preserve"><value>Įveskite miestą.</value></data>
   <data name="Enter the client." xml:space="preserve"><value>Įveskite klientą.</value></data>
   <data name="Enter the code." xml:space="preserve"><value>Įveskite kodą.</value></data>
+  <data name="Enter the dates of the trip." xml:space="preserve"><value>Įveskite kelionės datas.</value></data>
   <data name="Enter the department." xml:space="preserve"><value>Įveskite skyrių.</value></data>
   <data name="Enter the document number." xml:space="preserve"><value>Įveskite dokumento numerį.</value></data>
   <data name="Enter the first name." xml:space="preserve"><value>Įveskite vardą.</value></data>
@@ -79,6 +85,7 @@
   <data name="Enter the payment number." xml:space="preserve"><value>Įveskite mokėjimo numerį.</value></data>
   <data name="Enter the phone number." xml:space="preserve"><value>Įveskite telefoną.</value></data>
   <data name="Enter the position." xml:space="preserve"><value>Įveskite pareigas.</value></data>
+  <data name="Enter the purpose of the trip." xml:space="preserve"><value>Įveskite kelionės tikslą.</value></data>
   <data name="Enter the VAT number." xml:space="preserve"><value>Įveskite PVM kodą.</value></data>
   <data name="Enter your current password." xml:space="preserve"><value>Įveskite dabartinį slaptažodį.</value></data>
   <data name="Equipment and office supplies" xml:space="preserve"><value>Įranga ir biuro prekės</value></data>
@@ -94,12 +101,14 @@
   <data name="Give the reason for rejecting." xml:space="preserve"><value>Nurodykite atmetimo priežastį.</value></data>
   <data name="Go to the start page of the server" xml:space="preserve"><value>Eiti į serverio pradžios puslapį</value></data>
   <data name="IBAN: LT and 18 digits." xml:space="preserve"><value>IBAN: LT ir 18 skaitmenų.</value></data>
+  <data name="In Lithuania a per diem is paid only for a trip longer than one day." xml:space="preserve"><value>Lietuvoje dienpinigiai mokami tik už ilgesnę nei vienos dienos kelionę.</value></data>
   <data name="Invoice" xml:space="preserve"><value>Sąskaita faktūra</value></data>
   <data name="Is everything working, the database included." xml:space="preserve"><value>Ar viskas veikia, įskaitant duomenų bazę.</value></data>
   <data name="Lithuanian VAT number: LT and 9 or 12 digits." xml:space="preserve"><value>Lietuvos PVM kodas: LT ir 9 arba 12 skaitmenų.</value></data>
   <data name="Manager" xml:space="preserve"><value>Vadovas</value></data>
   <data name="Manager not found." xml:space="preserve"><value>Vadovas nerastas.</value></data>
   <data name="Meals" xml:space="preserve"><value>Maitinimas</value></data>
+  <data name="Meals of the same days are submitted too: no. {0}" xml:space="preserve"><value>Pateiktas ir tų pačių dienų maitinimas: Nr. {0}</value></data>
   <data name="Monthly expense report" xml:space="preserve"><value>Mėnesio išlaidų ataskaita</value></data>
   <data name="New account" xml:space="preserve"><value>Nauja paskyra</value></data>
   <data name="No role" xml:space="preserve"><value>Be vaidmens</value></data>
@@ -127,6 +136,9 @@
   <data name="Payment no." xml:space="preserve"><value>Mokėjimo Nr.</value></data>
   <data name="Payment no.: 3–50 capital letters, digits, &quot;-&quot; or &quot;/&quot;." xml:space="preserve"><value>Mokėjimo Nr.: 3–50 didžiųjų raidžių, skaitmenų, „-“ arba „/“.</value></data>
   <data name="Payment order not found." xml:space="preserve"><value>Mokėjimo pavedimas nerastas.</value></data>
+  <data name="Per diem" xml:space="preserve"><value>Dienpinigiai</value></data>
+  <data name="Per diem calculation" xml:space="preserve"><value>Dienpinigių skaičiavimas</value></data>
+  <data name="Per diem: {0}" xml:space="preserve"><value>Dienpinigiai: {0}</value></data>
   <data name="Period: {0}. Created: {1} (Lithuanian time)." xml:space="preserve"><value>Laikotarpis: {0}. Sugeneruota: {1} (Lietuvos laiku).</value></data>
   <data name="Phone and internet" xml:space="preserve"><value>Ryšiai</value></data>
   <data name="Phone: +370 and 8 digits." xml:space="preserve"><value>Telefonas: +370 ir 8 skaitmenys.</value></data>
@@ -142,6 +154,7 @@
   <data name="Running" xml:space="preserve"><value>Veikia</value></data>
   <data name="Select at least one expense." xml:space="preserve"><value>Pažymėkite bent vieną išlaidą.</value></data>
   <data name="Server error" xml:space="preserve"><value>Serverio klaida</value></data>
+  <data name="Some of these days are already in another trip (no. {0})." xml:space="preserve"><value>Kai kurios iš šių dienų jau yra kitoje kelionėje (Nr. {0}).</value></data>
   <data name="Someone else has just changed this expense. Refresh the page." xml:space="preserve"><value>Išlaidą ką tik pakeitė kitas naudotojas. Atnaujinkite puslapį.</value></data>
   <data name="Something went wrong on the server. Try again." xml:space="preserve"><value>Įvyko netikėta klaida. Bandykite dar kartą.</value></data>
   <data name="Status" xml:space="preserve"><value>Būsena</value></data>
@@ -211,10 +224,12 @@
   <data name="The password must contain a lower case letter." xml:space="preserve"><value>Slaptažodyje turi būti bent viena mažoji raidė.</value></data>
   <data name="The password must contain a special character." xml:space="preserve"><value>Slaptažodyje turi būti bent vienas specialusis simbolis.</value></data>
   <data name="The payment for this expense was already sent to the bank and is waiting for an answer." xml:space="preserve"><value>Pavedimas už šią išlaidą jau išsiųstas į banką ir laukia atsakymo.</value></data>
+  <data name="The per diem no. {0} already pays for food on this day" xml:space="preserve"><value>Šios dienos maistą jau apmoka dienpinigiai Nr. {0}</value></data>
   <data name="The photo is damaged or was not uploaded completely. Try again." xml:space="preserve"><value>Nuotrauka sugadinta arba įkelta ne iki galo. Pabandykite dar kartą.</value></data>
   <data name="The position contains characters that are not allowed." xml:space="preserve"><value>Pareigose yra neleistinų simbolių.</value></data>
   <data name="The position must be 2 to 60 characters long." xml:space="preserve"><value>Pareigos – nuo 2 iki 60 simbolių.</value></data>
   <data name="The project has expenses, so it can only be deactivated, not deleted." xml:space="preserve"><value>Projektas turi išlaidų, todėl jį galima tik deaktyvuoti, bet ne ištrinti.</value></data>
+  <data name="The purpose must be 5 to 300 characters long." xml:space="preserve"><value>Tikslas turi būti nuo 5 iki 300 simbolių.</value></data>
   <data name="The question must be 5 to 300 characters long." xml:space="preserve"><value>Klausimas turi būti nuo 5 iki 300 ženklų.</value></data>
   <data name="The reason must be 5 to 300 characters long." xml:space="preserve"><value>Atmetimo priežastis – nuo 5 iki 300 simbolių.</value></data>
   <data name="The receipt does not name the company" xml:space="preserve"><value>Kvite įmonė nenurodyta</value></data>
@@ -233,6 +248,7 @@
   <data name="The security token has expired. Refresh the page." xml:space="preserve"><value>Saugumo žetonas nebegalioja. Atnaujinkite puslapį.</value></data>
   <data name="The server could not answer" xml:space="preserve"><value>Serveris negalėjo atsakyti</value></data>
   <data name="The server is running" xml:space="preserve"><value>Serveris veikia</value></data>
+  <data name="The trip cannot end before it starts." xml:space="preserve"><value>Kelionė negali baigtis anksčiau, nei prasidėjo.</value></data>
   <data name="The VAT amount can have up to 2 decimals." xml:space="preserve"><value>PVM suma – ne daugiau kaip 2 skaitmenys po kablelio.</value></data>
   <data name="The VAT amount cannot be negative." xml:space="preserve"><value>PVM suma negali būti neigiama.</value></data>
   <data name="The vendor has expenses, so it can only be deactivated, not deleted." xml:space="preserve"><value>Pardavėjas turi išlaidų, todėl jį galima tik deaktyvuoti, bet ne ištrinti.</value></data>
@@ -247,6 +263,7 @@
   <data name="This email address is not valid." xml:space="preserve"><value>Neteisingas el. pašto adresas.</value></data>
   <data name="This employee is already linked to another account." xml:space="preserve"><value>Šis darbuotojas jau susietas su kita paskyra.</value></data>
   <data name="This employee manages other people. First give them another manager on the &quot;People&quot; page." xml:space="preserve"><value>Šis darbuotojas vadovauja kitiems. Pirmiausia puslapyje „Žmonės“ jiems priskirkite kitą vadovą.</value></data>
+  <data name="This expense is not a per diem." xml:space="preserve"><value>Ši išlaida nėra dienpinigiai.</value></data>
   <data name="This expense was already approved once, so it stays in the records. Correct it instead." xml:space="preserve"><value>Ši išlaida jau buvo patvirtinta, todėl lieka apskaitoje. Ją galima tik pataisyti.</value></data>
   <data name="This export format is not supported." xml:space="preserve"><value>Toks eksporto formatas nepalaikomas.</value></data>
   <data name="This file has already been added." xml:space="preserve"><value>Šis failas jau pridėtas.</value></data>
@@ -270,6 +287,7 @@
   <data name="Too many attempts. Try again in 15 minutes." xml:space="preserve"><value>Per daug bandymų. Pabandykite po 15 minučių.</value></data>
   <data name="Total" xml:space="preserve"><value>Iš viso</value></data>
   <data name="Transport" xml:space="preserve"><value>Transportas</value></data>
+  <data name="Trip: {0} → {1}" xml:space="preserve"><value>Kelionė: {0} → {1}</value></data>
   <data name="Try again in a minute." xml:space="preserve"><value>Pabandykite po minutės.</value></data>
   <data name="Unknown role." xml:space="preserve"><value>Nežinomas vaidmuo.</value></data>
   <data name="Unknown sort order." xml:space="preserve"><value>Nežinomas rikiavimas.</value></data>

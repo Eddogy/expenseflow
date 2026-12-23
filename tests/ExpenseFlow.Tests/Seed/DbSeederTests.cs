@@ -48,6 +48,19 @@ public class DbSeederTests
     }
 
     [Fact]
+    public async Task Seed_HasTripsInDifferentStates_WithAmountsByTheRules()
+    {
+        await using var db = NewDb();
+
+        await NewSeeder(db).SeedAsync();
+
+        var trips = await db.Expenses.Where(e => e.Trip != null).ToListAsync();
+        Assert.Equal(3, trips.Select(t => t.Status).Distinct().Count());
+        Assert.All(trips, t => Assert.Equal(t.Trip!.Total, t.Amount));
+        Assert.Contains(trips, t => t.Trip!.Lines.Any(l => l.IsShort)); // one of them left late in the evening
+    }
+
+    [Fact]
     public async Task Seed_KeepsIdsFromJson()
     {
         await using var db = NewDb();

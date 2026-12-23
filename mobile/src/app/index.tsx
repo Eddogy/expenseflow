@@ -19,7 +19,7 @@ import { StateMessage } from '@/components/StateMessage';
 import { StatusBadge, StatusIcon } from '@/components/StatusBadge';
 import type { TextKey } from '@/i18n';
 import { formatMoney, greetingName } from '@/lib/format';
-import { monthTitle, statusLabel } from '@/lib/labels';
+import { lacksDocument, monthTitle, statusLabel } from '@/lib/labels';
 import { makeStyles, useTheme } from '@/theme';
 
 const PAGE_SIZE = 20;
@@ -301,7 +301,7 @@ function ExpenseRow({ expense: e, first, last, onPress }: { expense: ExpenseList
       </Text>
       <View style={styles.rowStatus}>
         <StatusBadge status={e.status} />
-        {e.receiptCount === 0 && (
+        {lacksDocument(e) && (
           <View style={styles.missing}>
             <View style={styles.warnRing} />
             <Text style={styles.meta}>{t('No document')}</Text>

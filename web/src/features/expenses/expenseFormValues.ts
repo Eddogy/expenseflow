@@ -6,7 +6,7 @@ import type { DocumentType, ExpenseCategory } from '../../api/types.ts';
 /** The fields of an expense that fill the form for correcting (an answer of the server fits too). */
 export interface ExpenseFormSource {
   expenseDate: string;
-  vendorId: number;
+  vendorId: number | null;
   projectId: number;
   category: ExpenseCategory;
   amount: number;

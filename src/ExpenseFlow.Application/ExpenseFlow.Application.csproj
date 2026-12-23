@@ -8,6 +8,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Common/per-diem-rates.json" LogicalName="ExpenseFlow.PerDiemRates.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
   </ItemGroup>
 

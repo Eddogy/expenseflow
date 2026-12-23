@@ -19,6 +19,7 @@ import { SendBack } from '../../features/payments/SendBack.tsx';
 import { Documents } from '../../features/expenses/Documents.tsx';
 import { ExpenseFacts, ExpenseHistory } from '../../features/expenses/ExpenseParts.tsx';
 import { ManagerQuestion } from '../../features/expenses/ManagerQuestion.tsx';
+import { PerDiemSlip } from '../../features/trips/PerDiemSlip.tsx';
 import { readBackTarget } from '../../lib/backTarget.ts';
 import { useIdParam } from '../../lib/params.ts';
 import { NotFoundPage } from '../NotFoundPage.tsx';
@@ -124,8 +125,14 @@ function ExpenseDetailsView({ expense }: { expense: ExpenseDetailsDto }) {
       {/* The document on the left, its data on the right, so the two can be compared */}
       <div className="expense">
         <section className="expense-doc" aria-label={t('Document')}>
-          <Documents receipts={expense.receipts} canOpen={canViewReceipts} onDelete={canEdit ? (receiptId) => removeReceipt.mutate(receiptId) : undefined} />
-          {canEdit && expense.receipts.length < MAX_FILES && <ReceiptUploader expenseId={expense.id} />}
+          {expense.trip ? (
+            <PerDiemSlip trip={expense.trip} />
+          ) : (
+            <>
+              <Documents receipts={expense.receipts} canOpen={canViewReceipts} onDelete={canEdit ? (receiptId) => removeReceipt.mutate(receiptId) : undefined} />
+              {canEdit && expense.receipts.length < MAX_FILES && <ReceiptUploader expenseId={expense.id} />}
+            </>
+          )}
         </section>
         <div className="sheet">
           <div className="sheet-status">

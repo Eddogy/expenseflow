@@ -45,6 +45,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
             await SeedVendorsAsync(data, ct);
             await SeedProjectsAsync(data, ct);
             await SeedExpensesAsync(data, ct);
+            await SeedTripsAsync(data, ct);
             await SeedReceiptsAsync(data, ct);
             await SeedApprovalsAsync(data, ct);
             await SeedMessagesAsync(data, ct);
@@ -57,7 +58,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
         logger.LogInformation(
             "Demo data loaded: {Employees} employees, {Vendors} vendors, {Projects} projects, {Expenses} expenses, " +
             "{Receipts} documents, {Approvals} decisions. Dates moved by {Days} days.",
-            data.Employees.Count, data.Vendors.Count, data.Projects.Count, data.Expenses.Count,
+            data.Employees.Count, data.Vendors.Count, data.Projects.Count, data.Expenses.Count + data.Trips.Count,
             data.Receipts.Count, data.Approvals.Count, SeedDates.ShiftDays(original, today));
     }
 
@@ -140,23 +141,43 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
             expense.StampSubmission(Utc(s.Status == ExpenseStatus.Submitted && s.UpdatedAt is { } corrected ? corrected : s.CreatedAt));
             db.Expenses.Add(expense);
 
-            // The only exception to "only the methods of Expense change the status": the JSON has the final statuses of the past
-            var entry = db.Entry(expense);
-            entry.Property(e => e.Status).CurrentValue = s.Status;
+            SetPast(expense, s.Status, s.PaidAt, s.PaymentReference);
             if (data.Messages.LastOrDefault(m => m.ExpenseId == s.Id && m.Kind != MessageKind.Reminder) is { Kind: MessageKind.Question } open)
             {
-                entry.Property(e => e.QuestionAskedAt).CurrentValue = Utc(open.SentAt);
-            }
-
-            if (s.PaidAt is { } paidAt)
-            {
-                entry.Property(e => e.PaidAt).CurrentValue = Utc(paidAt);
-                entry.Property(e => e.PaymentReference).CurrentValue = s.PaymentReference;
-                entry.Property(e => e.PaidById).CurrentValue = AccountantSeedId;
+                db.Entry(expense).Property(e => e.QuestionAskedAt).CurrentValue = Utc(open.SentAt);
             }
         }
 
         await SaveWithExplicitIdsAsync<Expense>(ct);
+    }
+
+    private async Task SeedTripsAsync(SeedData data, CancellationToken ct)
+    {
+        foreach (var s in data.Trips)
+        {
+            var rate = PerDiemRates.Find(s.CountryCode)!.Rate;
+            var trip = new BusinessTrip(s.CountryCode, s.From, s.LeftAt, s.To, s.BackAt, rate, percent: 100);
+            var expense = WithId(Expense.CreateTrip(s.EmployeeId, s.ProjectId, s.Purpose, trip), s.Id);
+            expense.CreatedAt = Utc(s.CreatedAt);
+            expense.StampSubmission(expense.CreatedAt);
+            db.Expenses.Add(expense);
+            SetPast(expense, s.Status, s.PaidAt, s.PaymentReference);
+        }
+
+        await SaveWithExplicitIdsAsync<Expense>(ct);
+    }
+
+    /// <summary>The only exception to "only the methods of Expense change the status": the JSON has the final statuses of the past.</summary>
+    private void SetPast(Expense expense, ExpenseStatus status, DateTime? paidAt, string? paymentReference)
+    {
+        var entry = db.Entry(expense);
+        entry.Property(e => e.Status).CurrentValue = status;
+        if (paidAt is { } paid)
+        {
+            entry.Property(e => e.PaidAt).CurrentValue = Utc(paid);
+            entry.Property(e => e.PaymentReference).CurrentValue = paymentReference;
+            entry.Property(e => e.PaidById).CurrentValue = AccountantSeedId;
+        }
     }
 
     private async Task SeedReceiptsAsync(SeedData data, CancellationToken ct)

@@ -25,8 +25,9 @@ public class Expense : AuditableEntity
 
     public int EmployeeId { get; private set; }
     public Employee Employee { get; private set; } = null!;
-    public int VendorId { get; private set; }
-    public Vendor Vendor { get; private set; } = null!;
+    /// <summary>Empty for a per diem: nothing was bought from anybody.</summary>
+    public int? VendorId { get; private set; }
+    public Vendor? Vendor { get; private set; }
     public int ProjectId { get; private set; }
     public Project Project { get; private set; } = null!;
 
@@ -44,6 +45,9 @@ public class Expense : AuditableEntity
 
     /// <summary>Is our company printed on a fuel receipt? Without it the receipt proves neither the cost nor the VAT.</summary>
     public bool BuyerNamed { get; private set; }
+
+    /// <summary>Only for a per diem: the amount comes from here.</summary>
+    public BusinessTrip? Trip { get; private set; }
 
     public ExpenseStatus Status { get; private set; } = ExpenseStatus.Submitted;
     public DateTime? PaidAt { get; private set; }
@@ -85,6 +89,28 @@ public class Expense : AuditableEntity
         return expense;
     }
 
+    /// <summary>A per diem. It is dated by the day of coming back, and its number is made from that day.</summary>
+    public static Expense CreateTrip(int employeeId, int projectId, string purpose, BusinessTrip trip)
+    {
+        var expense = new Expense { EmployeeId = employeeId };
+        expense.ApplyTrip(projectId, purpose, trip);
+        return expense;
+    }
+
+    public void UpdateTrip(int projectId, string purpose, BusinessTrip trip, int editorEmployeeId)
+    {
+        EnsureCanBeModifiedBy(editorEmployeeId);
+        if (!IsPerDiem)
+        {
+            throw new BusinessRuleException("This expense is not a per diem.");
+        }
+
+        ApplyTrip(projectId, purpose, trip);
+        HandBackToManager();
+    }
+
+    public bool IsPerDiem => Category == ExpenseCategory.PerDiem;
+
     /// <summary>May the employee correct or delete this expense? Only the author, and only while it is "Submitted" or "Rejected".</summary>
     public bool CanBeModifiedBy(int employeeId) =>
         EmployeeId == employeeId && Status is ExpenseStatus.Submitted or ExpenseStatus.Rejected;
@@ -96,6 +122,11 @@ public class Expense : AuditableEntity
     public void UpdateDetails(ExpenseDetails details, int editorEmployeeId)
     {
         EnsureCanBeModifiedBy(editorEmployeeId);
+        if (IsPerDiem)
+        {
+            throw new BusinessRuleException("A per diem is corrected by changing the trip.");
+        }
+
         Apply(details);
         HandBackToManager();
     }
@@ -189,7 +220,7 @@ public class Expense : AuditableEntity
             throw new BusinessRuleException("You cannot approve your own expense.");
         }
 
-        if (_receipts.Count == 0)
+        if (_receipts.Count == 0 && !IsPerDiem)
         {
             throw new BusinessRuleException("An expense without a document cannot be approved.");
         }
@@ -416,8 +447,37 @@ public class Expense : AuditableEntity
         }
     }
 
+    private void ApplyTrip(int projectId, string purpose, BusinessTrip trip)
+    {
+        var description = CheckDescription(purpose, "purpose");
+        ProjectId = projectId;
+        Trip = trip;
+        ExpenseDate = trip.To;
+        Amount = trip.Total;
+        VatRate = 0;
+        VatAmount = 0m;
+        Category = ExpenseCategory.PerDiem;
+        DocumentType = DocumentType.PerDiemCalculation;
+        Description = description;
+        ReceiptNumber = $"PD-{trip.To:yyyyMMdd}";
+    }
+
+    /// <summary>The length is checked after Trim, so that spaces do not make the text longer.</summary>
+    private static string CheckDescription(string? text, string field)
+    {
+        var trimmed = (text ?? string.Empty).Trim();
+        return trimmed.Length is >= 5 and <= 300
+            ? trimmed
+            : throw new BusinessRuleException("The description must be 5 to 300 characters long.", field);
+    }
+
     private void Apply(ExpenseDetails d)
     {
+        if (d.Category == ExpenseCategory.PerDiem || d.DocumentType == DocumentType.PerDiemCalculation)
+        {
+            throw new BusinessRuleException("A per diem is worked out from a trip and cannot be typed in.", "category");
+        }
+
         if (d.Amount is < 0.01m or > 100000m)
         {
             throw new BusinessRuleException("The amount must be between €0.01 and €100,000.", "amount");
@@ -439,12 +499,7 @@ public class Expense : AuditableEntity
             throw new BusinessRuleException("This VAT rate is not allowed.", "vatRate");
         }
 
-        // The length is checked after Trim, so that spaces do not make the text longer
-        var description = (d.Description ?? string.Empty).Trim();
-        if (description.Length is < 5 or > 300)
-        {
-            throw new BusinessRuleException("The description must be 5 to 300 characters long.", "description");
-        }
+        var description = CheckDescription(d.Description, "description");
 
         // VAT that was not given is calculated from the rate; with a 0% rate VAT is always 0
         var vat = d.VatRate == 0 ? 0m : d.VatAmount ?? VatCalculator.FromGross(d.Amount, d.VatRate);

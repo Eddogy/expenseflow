@@ -81,6 +81,7 @@ public sealed class MyDataService(IAppDbContext db, ICurrentUser currentUser, Ti
         EmployeeDto? employeeDto = null;
         IReadOnlyList<ExpenseListItem> expenses = [];
         IReadOnlyList<MyMessageDto> messages = [];
+        IReadOnlyList<MyTripDto> trips = [];
 
         if (employee is not null)
         {
@@ -88,7 +89,7 @@ public sealed class MyDataService(IAppDbContext db, ICurrentUser currentUser, Ti
                 .Where(e => e.EmployeeId == employee.Id)
                 .OrderByDescending(e => e.ExpenseDate).ThenByDescending(e => e.Id)
                 .Select(e => new ExpenseListItem(
-                    e.Id, e.ExpenseDate, e.VendorId, e.Vendor.Name, e.ProjectId, e.Project.Code, e.Project.Name, e.Category,
+                    e.Id, e.ExpenseDate, e.VendorId, ExpenseTitle.Of(e.Vendor!.Name, e.Trip!.CountryCode), e.ProjectId, e.Project.Code, e.Project.Name, e.Category,
                     e.Amount, e.VatAmount, e.Status, e.Receipts.Count(), e.Description, e.ReceiptNumber,
                     e.QuestionAskedAt != null))
                 .ToListAsync(ct);
@@ -97,6 +98,12 @@ public sealed class MyDataService(IAppDbContext db, ICurrentUser currentUser, Ti
                 .Where(m => m.AuthorId == employee.Id)
                 .OrderBy(m => m.SentAt).ThenBy(m => m.Id)
                 .Select(m => new MyMessageDto(m.ExpenseId, m.Kind, m.Text, m.SentAt))
+                .ToListAsync(ct);
+
+            trips = await db.Expenses.AsNoTracking()
+                .Where(e => e.EmployeeId == employee.Id && e.Trip != null)
+                .OrderByDescending(e => e.ExpenseDate)
+                .Select(e => new MyTripDto(e.Id, e.Trip!.CountryCode, e.Trip.From, e.Trip.LeftAt, e.Trip.To, e.Trip.BackAt))
                 .ToListAsync(ct);
 
             employeeDto = await db.Employees.AsNoTracking()
@@ -112,6 +119,6 @@ public sealed class MyDataService(IAppDbContext db, ICurrentUser currentUser, Ti
                 .FirstOrDefaultAsync(ct);
         }
 
-        return new MyDataDto(currentUser.Email ?? string.Empty, currentUser.Roles, employeeDto, expenses, messages, LtTime.UtcNow(time));
+        return new MyDataDto(currentUser.Email ?? string.Empty, currentUser.Roles, employeeDto, expenses, messages, trips, LtTime.UtcNow(time));
     }
 }

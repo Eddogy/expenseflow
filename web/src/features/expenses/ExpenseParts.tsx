@@ -14,16 +14,20 @@ export function ExpenseFacts({ expense: e, isOwn = false }: { expense: ExpenseDe
   return (
     <>
       <p className="sheet-amount">{formatMoney(e.amount)}</p>
-      <p className="sheet-vat">{t('VAT {{amount}} ({{rate}})', { amount: formatMoney(e.vatAmount), rate: formatPercent(e.vatRate) })}</p>
+      <p className="sheet-vat">
+        {e.trip
+          ? `${t('{{count}} days', { count: e.trip.days })}, ${e.trip.countryName}`
+          : t('VAT {{amount}} ({{rate}})', { amount: formatMoney(e.vatAmount), rate: formatPercent(e.vatRate) })}
+      </p>
       <dl className="lines">
         {!isOwn && <Line name={t('Employee')} value={e.employeeName} />}
-        <Line name={t('Vendor')} value={e.vendorName} />
-        <Line name={t('Date')} value={formatDate(e.expenseDate)} />
+        {!e.trip && <Line name={t('Vendor')} value={e.vendorName} />}
+        <Line name={e.trip ? t('Return') : t('Date')} value={formatDate(e.expenseDate)} />
         <Line name={t('Category')} value={categoryLabel(e.category)} />
         <Line name={t('Project')} value={`${e.projectCode} ${e.projectName}`} />
         <Line name={documentTypeLabel(e.documentType)} value={`${t('no.')} ${e.receiptNumber}`} />
         {canNameBuyer(e.documentType, e.category, e.amount) && <Line name={t('Company on the receipt')} value={e.buyerNamed ? t('Yes') : t('No')} />}
-        <Line name={t('Description')} value={e.description} />
+        <Line name={e.trip ? t('Purpose of the trip') : t('Description')} value={e.description} />
         {/* Only for client entertainment */}
         {e.participants && <Line name={t('Participants and purpose')} value={e.participants} />}
       </dl>

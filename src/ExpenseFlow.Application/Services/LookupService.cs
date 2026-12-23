@@ -33,6 +33,7 @@ public sealed class LookupService(IAppDbContext db, ICurrentUser currentUser, IO
 
         // Every category has a default VAT rate, and only VatCalculator knows it
         var categories = Enum.GetValues<ExpenseCategory>()
+            .Where(c => c != ExpenseCategory.PerDiem) // has its own form
             .Select(c => new CategoryOption(c, VatCalculator.DefaultRate(c)))
             .ToList();
 

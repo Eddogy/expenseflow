@@ -20,6 +20,7 @@ const rejected: ExpenseDetails = {
   category: 'ClientEntertainment',
   documentType: 'CashReceipt',
   buyerNamed: false,
+  trip: null,
   description: 'Lunch with a client',
   participants: null,
   receiptNumber: 'CK-2026-0412',

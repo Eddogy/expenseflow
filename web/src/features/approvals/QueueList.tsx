@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import type { ApprovalQueueItem } from '../../api/types.ts';
+import { lacksDocument } from '../../lib/documents.ts';
 import { formatDate, formatMoney } from '../../lib/format.ts';
 import { daysSince } from '../expenses/expenseHistory.ts';
 import { totalAmount } from '../queue/filterQueue.ts';
@@ -56,7 +57,7 @@ export function QueueList({ items, activeId, leavingIds, selectedIds, onSelect }
           const leaving = leavingIds.has(d.id);
           const isActive = d.id === activeId;
           // A missing document is the first thing to know: such an expense cannot be approved
-          const notes = d.receiptCount > 0 ? d.warnings.map((w) => w.message) : [t('No document – cannot be approved'), ...d.warnings.map((w) => w.message)];
+          const notes = [...(lacksDocument(d) ? [t('No document – cannot be approved')] : []), ...d.warnings.map((w) => w.message)];
           return (
             <Fragment key={d.id}>
             {d === asked[0] && <li className="queue-part">{t('You asked and wait for an answer')}</li>}

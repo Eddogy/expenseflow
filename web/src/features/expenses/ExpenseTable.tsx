@@ -6,6 +6,7 @@ import { StatusBadge } from '../../components/Badges.tsx';
 import { CategoryIcon } from '../../components/CategoryIcon.tsx';
 import { Empty } from '../../components/Feedback.tsx';
 import { cameFrom } from '../../lib/backTarget.ts';
+import { lacksDocument } from '../../lib/documents.ts';
 import { formatDate, formatMoney } from '../../lib/format.ts';
 import { categoryLabel } from '../../lib/labels.ts';
 import type { ExpenseCategory, ExpenseStatus } from '../../api/types.ts';
@@ -84,7 +85,7 @@ export function ExpenseTable({ items, empty, sort, onSort, showStatus = true }: 
                 {e.vendorName}
                 <span className="card-sub"><span className="nowrap">{formatDate(e.expenseDate)}</span> · #{e.id}</span>
                 {/* Shown only when the document is missing */}
-                {e.receiptCount === 0 && <span className="cell-sub text-danger">{t('no document')}</span>}
+                {lacksDocument(e) && <span className="cell-sub text-danger">{t('no document')}</span>}
                 {e.waitsForAnswer && <span className="cell-sub">{t('your manager asks')}</span>}
               </td>
               <td className="nowrap">{e.projectCode}</td>

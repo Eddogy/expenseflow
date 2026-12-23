@@ -276,7 +276,7 @@ public sealed class PaymentOrderService(
         MayDecide(order, payer),
         BankContact.Answered,
         [.. order.Transfers.OrderBy(t => t.BeneficiaryName, StringComparer.CurrentCulture).ThenBy(t => t.ExpenseId).Select(t => new PaymentOrderLine(
-            t.ExpenseId, t.BeneficiaryName, payer.IsAccountant ? t.BeneficiaryIban : IbanMask.Mask(t.BeneficiaryIban), t.Expense.Vendor.Name,
+            t.ExpenseId, t.BeneficiaryName, payer.IsAccountant ? t.BeneficiaryIban : IbanMask.Mask(t.BeneficiaryIban), ExpenseTitle.Of(t.Expense.Vendor?.Name, t.Expense.Trip?.CountryCode),
             t.Amount, t.Status, t.Reference, t.RejectReason is { } reason ? Texts.Get(reason) : null))]);
 
     /// <summary>For example EF-20261223-K7P2QX. The random part keeps numbers apart when the database is created anew.</summary>

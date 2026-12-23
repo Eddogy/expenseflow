@@ -4,7 +4,7 @@ import { execFileSync, spawn } from 'node:child_process';
 // CI and a slower computer use "npm run e2e", which does the same one after another.
 const PARTS = [
   ['01', '02', '03', '04', '05', '12'],
-  ['06', '07', '10'],
+  ['06', '07', '10', '13'],
   ['08', '09', '11'],
 ];
 

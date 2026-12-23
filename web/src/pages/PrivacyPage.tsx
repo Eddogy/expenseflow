@@ -17,7 +17,7 @@ export function PrivacyPage() {
 
   return (
     <>
-      <PageHeader title={t('Privacy notice')} subtitle={t('Updated 2026-12-23')} />
+      <PageHeader title={t('Privacy notice')} subtitle={t('Updated 2026-12-24')} />
 
       <article className="sheet privacy">
         <h2>{t('Who is responsible')}</h2>
@@ -25,7 +25,7 @@ export function PrivacyPage() {
 
         <h2>{t('What data we keep')}</h2>
         <p>
-          {t('Your name, work email, phone, position and department, the bank account (IBAN) for reimbursements, and your expenses with their documents. The change log keeps who changed what and when. We do not collect personal ID numbers, dates of birth or home addresses.')}
+          {t('Your name, work email, phone, position and department, the bank account (IBAN) for reimbursements, your expenses with their documents, and the country, dates and hours of your business trips. The change log keeps who changed what and when. We do not collect personal ID numbers, dates of birth or home addresses.')}
         </p>
 
         <h2>{t('Why we need it')}</h2>

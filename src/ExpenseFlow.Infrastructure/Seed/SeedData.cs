@@ -22,6 +22,7 @@ public sealed class SeedData
     public List<SeedVendor> Vendors { get; init; } = [];
     public List<SeedProject> Projects { get; init; } = [];
     public List<SeedExpense> Expenses { get; init; } = [];
+    public List<SeedTrip> Trips { get; init; } = [];
     public List<SeedReceipt> Receipts { get; init; } = [];
     public List<SeedApproval> Approvals { get; init; } = [];
     public List<SeedMessage> Messages { get; init; } = [];
@@ -62,6 +63,11 @@ public sealed record SeedExpense(
     ExpenseCategory Category, DocumentType DocumentType, string Description, string ReceiptNumber, ExpenseStatus Status,
     DateTime CreatedAt, IReadOnlyList<SampleLine> Items, TimeOnly? SoldAt = null, int? VatRate = null, string? Participants = null,
     DateTime? UpdatedAt = null, DateTime? PaidAt = null, string? PaymentReference = null, bool BuyerNamed = false);
+
+/// <summary>A per diem. It is an expense too, so its Id continues the numbers of the expenses.</summary>
+public sealed record SeedTrip(
+    int Id, int EmployeeId, int ProjectId, string CountryCode, DateOnly From, TimeOnly LeftAt, DateOnly To, TimeOnly BackAt,
+    string Purpose, ExpenseStatus Status, DateTime CreatedAt, DateTime? PaidAt = null, string? PaymentReference = null);
 
 public sealed record SeedRegistryEntry(string Name, string Address, string City, string VatCode);
 
