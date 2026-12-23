@@ -17,7 +17,10 @@ public static class DependencyInjection
         services.AddScoped<IReceiptService, ReceiptService>();
         services.AddScoped<ExpenseWarningCalculator>();
         services.AddScoped<IApprovalService, ApprovalService>();
+        services.AddScoped<PayerRules>();
         services.AddScoped<IPaymentService, PaymentService>();
+        services.AddScoped<PaymentOrderUpdater>();
+        services.AddScoped<IPaymentOrderService, PaymentOrderService>();
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IAuditQueryService, AuditQueryService>();

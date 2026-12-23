@@ -1,0 +1,17 @@
+namespace ExpenseFlow.Application.Options;
+
+/// <summary>The company that pays: its name and account go into every payment order.</summary>
+public sealed class CompanyOptions
+{
+    public const string Section = "Company";
+
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>The account the money leaves from. Without it there is nothing to pay from, so expenses are only marked as paid by hand.</summary>
+    public string Iban { get; set; } = string.Empty;
+
+    /// <summary>The code of the company's bank (BIC). Needed only by banks that want it in a payment file, for example SEB.</summary>
+    public string Bic { get; set; } = string.Empty;
+
+    public bool HasAccount => IbanValidator.IsValid(Iban) && !string.IsNullOrWhiteSpace(Name);
+}

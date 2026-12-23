@@ -200,6 +200,13 @@ public class Expense : AuditableEntity
         TransferSentAt = null;
     }
 
+    /// <summary>Step two, nobody confirmed it in the bank. No money has left, so the expense can be paid again.</summary>
+    public void CancelTransfer(DateTime utcNow)
+    {
+        RequireOpenTransfer().Cancel(utcNow);
+        TransferSentAt = null;
+    }
+
     private BankTransfer RequireOpenTransfer() =>
         OpenTransfer ?? throw new InvalidOperationException($"Expense {Id} has no transfer in progress.");
 

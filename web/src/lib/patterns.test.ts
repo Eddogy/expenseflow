@@ -96,7 +96,7 @@ describe('isLithuanianVat', () => {
   });
 });
 
-// IBAN check digits (mod 97): the same examples as in the server test (SimulatedBankTests)
+// IBAN check digits (mod 97)
 describe('hasValidIbanChecksum', () => {
   it.each([
     ['LT121000011101001000', true],

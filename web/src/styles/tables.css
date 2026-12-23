@@ -330,22 +330,28 @@ table.data tr.is-leaving,
 
 .selection-bar {
   position: fixed;
-  bottom: 1.25rem;
-  left: 50%;
+  inset: auto 1rem 1.25rem;
   z-index: 60;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  max-width: calc(100vw - 2rem);
+  width: fit-content;
+  margin-inline: auto;
   padding: 0.8rem 0.9rem 0.95rem 1.4rem;
   border-radius: var(--radius);
   background: var(--night);
   box-shadow: var(--lift);
   color: #fff;
-  transform: translateX(-50%);
-  animation: toast-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: selection-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes selection-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
 }
 
 .selection-bar-text {
@@ -374,9 +380,8 @@ html.has-selection .app-main {
 
 @media (max-width: 640px) {
   .selection-bar {
-    bottom: 0;
-    width: 100%;
-    max-width: none;
+    inset: auto 0 0;
+    width: auto;
     padding: 0.8rem 1rem calc(0.95rem + env(safe-area-inset-bottom));
     border-radius: 0;
   }
@@ -389,6 +394,11 @@ html.has-selection .app-main {
 
   .selection-bar .button {
     flex: 1;
+  }
+
+  /* A file for the bank is a job for a computer: on a phone the way to the bank is enough */
+  .selection-bar .button-second:has(+ .button-main) {
+    display: none;
   }
 
   html.has-selection .app-main {

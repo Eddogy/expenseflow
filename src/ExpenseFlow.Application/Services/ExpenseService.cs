@@ -78,6 +78,7 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
             .Include(e => e.PaidBy)
             .Include(e => e.Receipts)
             .Include(e => e.Approvals).ThenInclude(a => a.Approver)
+            .Include(e => e.Transfers)
             .VisibleTo(viewer)
             .FirstOrDefaultAsync(e => e.Id == id, ct)
             ?? throw new NotFoundException("Expense not found."); // somebody else's expense is "not found" too
@@ -254,7 +255,7 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
 
         // The manager who is responsible for the expense approves it; the accountant pays, but not as the author or the approver (four eyes)
         var canApprove = e.Status == ExpenseStatus.Submitted && ExpenseAccess.IsInApproverScope(e, viewer);
-        var canPay = e.Status == ExpenseStatus.Approved && viewer.IsAccountant &&
+        var canPay = e is { Status: ExpenseStatus.Approved, TransferSentAt: null } && viewer.IsAccountant &&
                      me != e.EmployeeId && me != e.LastApproverId;
 
         return new ExpenseDetailsDto(
@@ -269,6 +270,7 @@ public sealed class ExpenseService(IAppDbContext db, ICurrentUser currentUser, I
                 r.RecognizedAmount, r.RecognizedDate, r.RecognizedVendor, r.RecognitionStatus)).ToList(),
             e.Approvals.OrderBy(a => a.DecidedAt)
                 .Select(a => new ApprovalDto(a.Id, a.Approver.FullName, a.Decision, a.Comment, a.DecidedAt)).ToList(),
+            viewer.IsAccountant ? e.OpenTransfer?.PaymentOrderId : null,
             e.RowVersion,
             new ExpensePermissions(canEdit, canEdit, canApprove, canPay, ExpenseAccess.CanViewReceipts(e, viewer)));
     }

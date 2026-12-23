@@ -65,7 +65,15 @@ export const approvalQueueQuery = () =>
 
 /** Approved expenses waiting for payment (for the accountant and the director). The accountant sees the full IBAN, the director a masked one. */
 export const paymentsQuery = () =>
-  queryOptions({ queryKey: ['payments'], queryFn: () => unwrap(api.GET('/api/v1/payments')) });
+  queryOptions({ queryKey: ['payments', 'list'], queryFn: () => unwrap(api.GET('/api/v1/payments')) });
+
+/** The ways this person can pay (the bank, a file) and the orders that are not finished yet. */
+export const paymentDeskQuery = () =>
+  queryOptions({ queryKey: ['payments', 'desk'], queryFn: () => unwrap(api.GET('/api/v1/payments/orders')) });
+
+/** One order. The server asks the bank about it first, so this is a POST: the answer may change the order. */
+export const paymentOrderQuery = (id: number) =>
+  queryOptions({ queryKey: ['payment-order', id], queryFn: () => unwrap(api.POST('/api/v1/payments/orders/{id}/check', { params: { path: { id } } })) });
 
 /** The team report: expenses of the manager's team by employee and month; the server adds them up (GROUP BY). */
 export const departmentReportQuery = (year: number) =>

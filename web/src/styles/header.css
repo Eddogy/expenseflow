@@ -160,7 +160,7 @@
 
 /* On a narrow page the words take the whole width, so the money shows only at the right */
 @media (max-width: 900px) {
-  .flow-bg.is-quiet {
+  .page-head .flow-bg {
     -webkit-mask: linear-gradient(90deg, #0000 35%, #000 80%);
     mask: linear-gradient(90deg, #0000 35%, #000 80%);
   }

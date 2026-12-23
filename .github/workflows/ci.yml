@@ -75,6 +75,7 @@ jobs:
       - run: npm ci
       - run: dotnet dev-certs https # the tests talk to the API over HTTPS
       - run: dotnet build ../src/ExpenseFlow.Api
+      - run: dotnet build ../src/ExpenseFlow.TestBank
       - run: npx playwright install --with-deps msedge
       - run: npx playwright test
       - uses: actions/upload-artifact@v7
@@ -124,16 +125,19 @@ jobs:
       # The images are only built and not sent anywhere.
       - run: docker build -t expenseflow-api .
       - run: docker build -f web/Dockerfile -t expenseflow-web .
+      - run: docker build -f src/ExpenseFlow.TestBank/Dockerfile -t expenseflow-bank .
       # Checked with fake values: CI needs no real secrets
       - run: docker compose config --quiet
         env:
           SA_PASSWORD: ci-netikras
           JWT_KEY: ci-netikras
           DEMO_PASSWORD: ci-netikras
+          BANK_KEY: ci-netikras
       # The same for the server version (with Caddy)
       - run: docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml config --quiet
         env:
           SA_PASSWORD: ci-netikras
           JWT_KEY: ci-netikras
           DEMO_PASSWORD: ci-netikras
+          BANK_KEY: ci-netikras
           DOMAIN: pavyzdys.example

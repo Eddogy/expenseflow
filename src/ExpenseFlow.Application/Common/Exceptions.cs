@@ -26,5 +26,8 @@ public sealed class NotFoundException(LocalizedText text) : UserVisibleException
 /// <summary>Signed in, but not allowed to do this (403).</summary>
 public sealed class ForbiddenException(LocalizedText text) : UserVisibleException(text);
 
+/// <summary>Another system that is needed right now does not answer (503). Nothing has changed, so it can be tried again.</summary>
+public sealed class UnavailableException(LocalizedText text) : UserVisibleException(text);
+
 /// <summary>Wrong email or password, or the session has ended (401).</summary>
 public sealed class AuthenticationFailedException(LocalizedText text) : UserVisibleException(text);

@@ -1,0 +1,66 @@
+@page "/pay/{id}"
+@model PayModel
+@{
+    ViewData["Title"] = Model.Say("Confirm the payment", "Mokėjimo patvirtinimas");
+    var request = Model.Payment.Request;
+}
+<article class="order">
+    @if (!Model.IsOpen)
+    {
+        <h1>@Model.Say("This payment is already decided", "Dėl šio mokėjimo jau nuspręsta")</h1>
+        <p>@Model.Say(
+            "It was confirmed or cancelled earlier, or the link is older than 30 minutes.",
+            "Jis anksčiau patvirtintas arba atšauktas, o gal nuoroda senesnė nei 30 minučių.")</p>
+        <p><a class="button" href="@Model.ReturnUrl">@Model.Say("Go back to ExpenseFlow", "Grįžti į „ExpenseFlow“")</a></p>
+    }
+    else
+    {
+        <h1>@Model.Say("Confirm the payment", "Patvirtinkite mokėjimą")</h1>
+        <p class="total">@BankText.Euro(Model.Payment.Total, Model.Language)</p>
+        <dl>
+            <div>
+                <dt>@Model.Say("From", "Moka")</dt>
+                <dd>@request.PayerName<small>@Iban.Grouped(request.PayerIban)</small></dd>
+            </div>
+            <div>
+                <dt>@Model.Say("Payment no.", "Mokėjimo Nr.")</dt>
+                <dd>@request.MessageId</dd>
+            </div>
+        </dl>
+
+        <h2>@Model.Say("Who gets the money", "Kas gauna pinigus")</h2>
+        <ul class="transfers">
+            @foreach (var transfer in request.Transfers)
+            {
+                <li>
+                    <span>@transfer.Name<small>@Iban.Grouped(transfer.Iban)</small><small>@transfer.Purpose</small></span>
+                    <b>@BankText.Euro(transfer.Amount, Model.Language)</b>
+                </li>
+            }
+        </ul>
+
+        <form method="post">
+            <input type="hidden" name="lang" value="@Model.Language">
+            <fieldset>
+                <legend>@Model.Say("What should the bank do?", "Ką bankui daryti?")</legend>
+                <p>@Model.Say(
+                    "A real bank would not ask. Here you choose, so that every ending can be tried.",
+                    "Tikras bankas to neklaustų. Čia renkatės jūs, kad būtų galima išbandyti kiekvieną pabaigą.")</p>
+                @for (var i = 0; i < Model.Scenarios.Count; i++)
+                {
+                    var scenario = Model.Scenarios[i];
+                    <div class="choice">
+                        <input type="radio" name="scenario" id="@scenario.Key" value="@scenario.Key" checked="@(i == 0)" aria-describedby="@(scenario.Key)-text">
+                        <label for="@scenario.Key">@scenario.Title.In(Model.Language)</label>
+                        <code>@scenario.Codes</code>
+                        <small id="@(scenario.Key)-text">@scenario.Explanation.In(Model.Language)</small>
+                    </div>
+                }
+            </fieldset>
+            <div class="actions">
+                <button type="submit" class="button" asp-page-handler="Confirm">@Model.Say("Confirm", "Patvirtinti")</button>
+                <button type="submit" class="button quiet" asp-page-handler="Cancel">@Model.Say("Cancel the payment", "Atšaukti mokėjimą")</button>
+            </div>
+        </form>
+    }
+</article>

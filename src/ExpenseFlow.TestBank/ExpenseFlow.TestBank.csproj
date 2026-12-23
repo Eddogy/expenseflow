@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- A pretend bank, a program of its own. It shares no code with ExpenseFlow on purpose: they talk only over HTTP,
+       as with a real bank. No packages, only ASP.NET Core. -->
+
+</Project>

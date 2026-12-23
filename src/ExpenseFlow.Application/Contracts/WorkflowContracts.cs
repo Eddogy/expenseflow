@@ -44,27 +44,54 @@ public sealed record PaymentItem(
     DateTime? ApprovedAt,
     bool CanPay,
     IReadOnlyList<WarningDto> Warnings,
-    DateTime? TransferSentAt, // set while the bank has not answered yet
+    string? LastRefusal, // why the bank refused it the last time
     byte[] RowVersion);
 
-/// <summary>Paying several expenses through the bank: the number of each and the version the accountant saw.</summary>
-public sealed record BatchPaymentRequest(
+/// <summary>Expenses to pay together: the number of each and the version the accountant saw.</summary>
+public sealed record StartPaymentRequest(
+    PaymentChannel Channel,
     [Required(ErrorMessage = "Select at least one expense.")]
     [MinLength(1, ErrorMessage = "Select at least one expense.")]
-    [MaxLength(50, ErrorMessage = "At most 50 expenses can be paid at once.")] IReadOnlyList<BatchPaymentItem> Items);
+    [MaxLength(50, ErrorMessage = "At most 50 expenses can be paid at once.")] IReadOnlyList<PaymentOrderItem> Items);
 
-public sealed record BatchPaymentItem(
+public sealed record PaymentOrderItem(
     int ExpenseId,
     [Required(ErrorMessage = "The record version is missing. Refresh the page.")] byte[] RowVersion);
 
+/// <summary>The ways this person can pay, and the orders that are not finished yet.</summary>
+public sealed record PaymentDesk(bool CanPayThroughBank, bool CanPayWithFile, IReadOnlyList<PaymentOrderDto> OpenOrders);
+
 /// <summary>
-/// The result of a batch: how many were paid and the total, and for each expense the bank's number OR the reason it failed.
-/// One failed expense does not stop the others (as in a bank: only the wrong transfer is refused).
+/// One payment order. ConfirmUrl is the page of the bank where it is confirmed, only for the person who started it.
+/// Contact says whether the bank answered when it was asked just now.
 /// </summary>
-public sealed record BatchPaymentResult(int PaidCount, int FailedCount, decimal PaidAmount, IReadOnlyList<BatchPaymentLine> Lines);
+public sealed record PaymentOrderDto(
+    int Id,
+    string Number,
+    PaymentChannel Channel,
+    PaymentOrderStatus Status,
+    DateTime RequestedAt,
+    DateTime? FinishedAt,
+    string RequestedByName,
+    decimal Total,
+    decimal PaidTotal,
+    string? ConfirmUrl,
+    bool CanDecide,
+    BankContact Contact,
+    IReadOnlyList<PaymentOrderLine> Lines);
 
-public sealed record BatchPaymentLine(int ExpenseId, bool Paid, string? PaymentReference, string? Error);
+/// <summary>Reference is the payment number once it is paid, Reason is why the bank refused it.</summary>
+public sealed record PaymentOrderLine(
+    int ExpenseId,
+    string EmployeeName,
+    string Iban,
+    string VendorName,
+    decimal Amount,
+    BankTransferStatus Status,
+    string? Reference,
+    string? Reason);
 
+/// <summary>Marking an expense as paid by hand.</summary>
 public sealed record PaymentRequest(
     [Required(ErrorMessage = "Enter the payment number.")]
     [RegularExpression(RegexPatterns.PaymentReference, ErrorMessage = "Payment no.: 3–50 capital letters, digits, \"-\" or \"/\".")] string PaymentReference,

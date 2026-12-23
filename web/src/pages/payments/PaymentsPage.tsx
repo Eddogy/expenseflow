@@ -3,21 +3,21 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../api/errors.ts';
-import { paymentsQuery } from '../../api/queries.ts';
-import type { PaymentItem } from '../../api/types.ts';
+import { paymentDeskQuery, paymentsQuery } from '../../api/queries.ts';
+import type { PaymentDesk, PaymentItem } from '../../api/types.ts';
 import { usePersonId } from '../../auth/useAuth.ts';
 import { WarningList } from '../../components/Badges.tsx';
 import { ClickableRow } from '../../components/ClickableRow.tsx';
 import { Empty, ErrorNotice, Loading } from '../../components/Feedback.tsx';
-import { Icon } from '../../components/Icon.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { AccessDenied } from '../../components/RequireRole.tsx';
-import { PaymentOrder } from '../../features/payments/PaymentOrder.tsx';
+import { NewOrder } from '../../features/payments/NewOrder.tsx';
+import { OpenOrders } from '../../features/payments/OpenOrders.tsx';
 import { filterQueue, totalAmount } from '../../features/queue/filterQueue.ts';
 import { QueueToolbar } from '../../features/queue/QueueToolbar.tsx';
 import { useQueueFilters } from '../../features/queue/useQueueFilters.ts';
 import { cameFrom } from '../../lib/backTarget.ts';
-import { formatDate, formatDateTime, formatDay, formatIban, formatMoney } from '../../lib/format.ts';
+import { formatDate, formatDay, formatIban, formatMoney } from '../../lib/format.ts';
 import { useMediaQuery } from '../../lib/useMediaQuery.ts';
 
 // Approved expenses that wait for money: ticked on the left, they add up in the payment order on the right.
@@ -25,15 +25,17 @@ import { useMediaQuery } from '../../lib/useMediaQuery.ts';
 export function PaymentsPage() {
   const { t } = useTranslation();
   const query = useQuery(paymentsQuery());
+  const desk = useQuery(paymentDeskQuery());
   const header = <PageHeader title={t('Payments')} />;
-  if (query.isPending) return <>{header}<Loading /></>;
+  if (query.isPending || desk.isPending) return <>{header}<Loading /></>;
   // An ordinary manager (not the director) gets a 403
   if (query.error instanceof ApiError && query.error.status === 403) return <AccessDenied />;
   if (query.isError) return <>{header}<ErrorNotice error={query.error} onRetry={() => void query.refetch()} /></>;
-  return <PaymentsView items={query.data} />;
+  if (desk.isError) return <>{header}<ErrorNotice error={desk.error} onRetry={() => void desk.refetch()} /></>;
+  return <PaymentsView items={query.data} desk={desk.data} />;
 }
 
-function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
+function PaymentsView({ items, desk }: { items: readonly PaymentItem[]; desk: PaymentDesk }) {
   const { t } = useTranslation();
   const location = useLocation(); // the expense page will know where to return, together with the filters in the address
   const wide = useMediaQuery('(min-width: 1081px)'); // the same width as in queues.css
@@ -44,7 +46,7 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
   const shown = filterQueue(items, filters);
   const payable = shown.filter((p) => p.canPay);
   const selected = payable.filter((p) => selectedIds.has(p.id));
-  const payment = <PaymentOrder selected={selected} payable={payable} onSelect={setSelectedIds} wide={wide} />;
+  const payment = <NewOrder selected={selected} payable={payable} onSelect={setSelectedIds} ways={desk} wide={wide} />;
   const order = wide ? <div className="pay-side">{payment}</div> : payment;
 
   // The sentence under the title: everybody this person can pay, also when a filter hides them
@@ -62,11 +64,8 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
     return (
       <>
         <PageHeader title={t('Payments')} />
-        {/* After the last payment the answer of the bank stays on the screen */}
-        <div className="pay">
-          <Empty kind="done">{t('All approved expenses are paid. New ones will appear here once managers approve them.')}</Empty>
-          {order}
-        </div>
+        <OpenOrders orders={desk.openOrders} />
+        <Empty kind="done">{desk.openOrders.length > 0 ? t('Nothing else waits for payment.') : t('All approved expenses are paid. New ones will appear here once managers approve them.')}</Empty>
       </>
     );
   }
@@ -79,42 +78,45 @@ function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
         actions={<QueueToolbar label={t('Payment filters')} placeholder={t('No., employee, IBAN, vendor')} items={items} filters={filters} update={update} />}
       />
       <div className="pay">
-        <div className="pay-list">
-          <div className="queue-head">
-            <input
-              type="checkbox"
-              aria-label={t('Select all shown expenses')}
-              checked={payable.length > 0 && selected.length === payable.length}
-              disabled={payable.length === 0}
-              onChange={(e) => setSelectedIds(e.target.checked ? new Set(payable.map((p) => p.id)) : new Set())}
-            />
-            {/* A screen reader announces how many are left after a filter */}
-            <span aria-live="polite">{t('{{count}} expenses', { count: shown.length })}</span>
-            <b>{formatMoney(totalAmount(shown))}</b>
-          </div>
-          {shown.length === 0 ? (
-            <Empty kind="search">{t('No expenses match these filters. Change or clear them.')}</Empty>
-          ) : (
-            <div className="table-wrap" role="region" aria-label={t('Payment table')}>
-              <table className="data table-cards pay-table">
-                <thead className="visually-hidden">
-                  <tr>
-                    <th scope="col">{t('Select')}</th>
-                    <th scope="col">{t('Employee and IBAN')}</th>
-                    <th scope="col" className="pay-vendor">{t('Vendor')}</th>
-                    <th scope="col">{t('Date')}</th>
-                    <th scope="col">{t('No.')}</th>
-                    <th scope="col">{t('Amount')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shown.map((p) => (
-                    <PaymentRow key={p.id} item={p} state={cameFrom(location)} selected={selected.includes(p)} onToggle={(on) => toggle(p.id, on)} />
-                  ))}
-                </tbody>
-              </table>
+        <div className="pay-main">
+          <OpenOrders orders={desk.openOrders} />
+          <div className="pay-list">
+            <div className="queue-head">
+              <input
+                type="checkbox"
+                aria-label={t('Select all shown expenses')}
+                checked={payable.length > 0 && selected.length === payable.length}
+                disabled={payable.length === 0}
+                onChange={(e) => setSelectedIds(e.target.checked ? new Set(payable.map((p) => p.id)) : new Set())}
+              />
+              {/* A screen reader announces how many are left after a filter */}
+              <span aria-live="polite">{t('{{count}} expenses', { count: shown.length })}</span>
+              <b>{formatMoney(totalAmount(shown))}</b>
             </div>
-          )}
+            {shown.length === 0 ? (
+              <Empty kind="search">{t('No expenses match these filters. Change or clear them.')}</Empty>
+            ) : (
+              <div className="table-wrap" role="region" aria-label={t('Payment table')}>
+                <table className="data table-cards pay-table">
+                  <thead className="visually-hidden">
+                    <tr>
+                      <th scope="col">{t('Select')}</th>
+                      <th scope="col">{t('Employee and IBAN')}</th>
+                      <th scope="col" className="pay-vendor">{t('Vendor')}</th>
+                      <th scope="col">{t('Date')}</th>
+                      <th scope="col">{t('No.')}</th>
+                      <th scope="col">{t('Amount')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {shown.map((p) => (
+                      <PaymentRow key={p.id} item={p} state={cameFrom(location)} selected={selected.includes(p)} onToggle={(on) => toggle(p.id, on)} />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         </div>
         {order}
       </div>
@@ -134,14 +136,9 @@ function PaymentRow({ item: p, state, selected, onToggle }: { item: PaymentItem;
       <td className="card-main">
         <strong>{p.employeeName}</strong>
         <span className="iban block">{formatIban(p.iban)}</span>
-        {p.transferSentAt && (
-          <p className="transfer-open">
-            <Icon name="history" />
-            {t('The bank has not answered yet (sent {{transferSentAt}}). Select it and send again: the bank will not pay twice.', { transferSentAt: formatDateTime(p.transferSentAt) })}
-          </p>
-        )}
         {!p.canPay && <span className="muted block">{isOwn ? t('Your own expense – someone else has to mark it as paid.') : t('You approved this expense, so you cannot pay it.')}</span>}
-        <WarningList warnings={p.warnings} />
+        {/* It came back from the bank: without the reason somebody would send it again and get the same answer */}
+        <WarningList warnings={p.lastRefusal === null ? p.warnings : [{ code: 'refused', message: t('Not paid: {{reason}}', { reason: p.lastRefusal }) }, ...p.warnings]} />
       </td>
       <td className="pay-vendor">
         {p.vendorName}

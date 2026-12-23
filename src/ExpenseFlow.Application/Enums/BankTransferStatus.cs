@@ -7,4 +7,7 @@ public enum BankTransferStatus
     Sent = 0,
     Accepted = 1,
     Rejected = 2,
+
+    /// <summary>The order was cancelled before the bank paid anything.</summary>
+    Cancelled = 3,
 }

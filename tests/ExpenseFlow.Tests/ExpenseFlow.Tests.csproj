@@ -13,6 +13,13 @@
     <ProjectReference Include="..\..\src\ExpenseFlow.Infrastructure\ExpenseFlow.Infrastructure.csproj" />
     <!-- Api: for the tests of account rules and the CSRF filter -->
     <ProjectReference Include="..\..\src\ExpenseFlow.Api\ExpenseFlow.Api.csproj" />
+    <!-- The test bank runs inside the tests, so paying is tested against its real answers -->
+    <ProjectReference Include="..\..\src\ExpenseFlow.TestBank\ExpenseFlow.TestBank.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The official schema of the payment file (iso20022.org): a file that does not fit it is refused by every bank -->
+    <EmbeddedResource Include="Support\Schemas\pain.001.001.09.xsd" LogicalName="pain.001.001.09.xsd" />
   </ItemGroup>
 
   <ItemGroup>

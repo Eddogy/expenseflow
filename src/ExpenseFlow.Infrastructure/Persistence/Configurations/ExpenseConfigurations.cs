@@ -77,8 +77,23 @@ public sealed class BankTransferConfiguration : IEntityTypeConfiguration<BankTra
         b.Property(t => t.RejectReason).HasMaxLength(200);
         b.HasOne(t => t.RequestedBy).WithMany().HasForeignKey(t => t.RequestedById).OnDelete(DeleteBehavior.Restrict);
 
-        // The database's own guarantee: at most one transfer per expense that is waiting or accepted (2 = Rejected)
-        b.HasIndex(t => t.ExpenseId).IsUnique().HasFilter("[Status] <> 2");
+        // The database's own guarantee: at most one transfer per expense that is waiting (0) or accepted (1)
+        b.HasIndex(t => t.ExpenseId).IsUnique().HasFilter("[Status] IN (0, 1)");
+    }
+}
+
+public sealed class PaymentOrderConfiguration : IEntityTypeConfiguration<PaymentOrder>
+{
+    public void Configure(EntityTypeBuilder<PaymentOrder> b)
+    {
+        b.Property(o => o.Number).HasMaxLength(24).IsUnicode(false).IsRequired(); // with "-" and an expense number it still fits into the 35 of SEPA
+        b.HasIndex(o => o.Number).IsUnique();
+        b.Property(o => o.BankPaymentId).HasMaxLength(100).IsUnicode(false);
+        b.Property(o => o.ConfirmUrl).HasMaxLength(500);
+        b.HasOne(o => o.RequestedBy).WithMany().HasForeignKey(o => o.RequestedById).OnDelete(DeleteBehavior.Restrict);
+        b.HasMany(o => o.Transfers).WithOne(t => t.PaymentOrder).HasForeignKey(t => t.PaymentOrderId).OnDelete(DeleteBehavior.Restrict);
+        b.Navigation(o => o.Transfers).UsePropertyAccessMode(PropertyAccessMode.Field);
+        b.HasIndex(o => o.Status).HasFilter("[Status] IN (0, 1)"); // the open ones are looked for every half a minute
     }
 }
 

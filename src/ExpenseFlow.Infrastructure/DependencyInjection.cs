@@ -28,8 +28,7 @@ public static class DependencyInjection
         services.AddSingleton<IExportFormat, ExpenseFlow.Infrastructure.Export.CsvExportFormat>();
         services.AddSingleton<IExportFormat, ExpenseFlow.Infrastructure.Export.XmlExportFormat>();
         services.AddSingleton<IPdfReportGenerator, ExpenseFlow.Infrastructure.Reports.PdfReportGenerator>();
-        // The bank is simulated while there is no contract with a real one. For a real bank only this line would change
-        services.AddSingleton<IBankGateway, ExpenseFlow.Infrastructure.Bank.SimulatedBankGateway>();
+        services.AddSingleton<IPaymentFile, ExpenseFlow.Infrastructure.Bank.SepaPaymentFile>(); // for the bank the company already has
         services.AddScoped<DbSeeder>();
         services.AddScoped<AccountSeeder>();
         return services;

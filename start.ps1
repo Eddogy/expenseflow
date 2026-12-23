@@ -36,6 +36,10 @@ if (-not (Test-Path $envPath)) {
     [IO.File]::WriteAllLines($envPath, $lines, (New-Object Text.UTF8Encoding $false))
     Write-Host 'Created .env with new random passwords.'
 }
+# .env made by an older version has no key of the test bank: it is added, everything else stays
+if (-not (Select-String -Path $envPath -Pattern '^BANK_KEY=' -Quiet)) {
+    [IO.File]::AppendAllText($envPath, "`nBANK_KEY=$(New-RandomHex 24)`n", (New-Object Text.UTF8Encoding $false))
+}
 
 Write-Host 'Building and starting the containers (the first time takes 5–10 minutes, images are downloaded)...'
 docker compose up -d --build

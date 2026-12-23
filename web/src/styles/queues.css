@@ -441,14 +441,145 @@ table.data tbody tr.is-selected:hover {
   font-size: 1rem;
 }
 
-.pay-stamp {
-  position: absolute;
-  top: 38%;
-  left: 50%;
-  margin-left: -3.2rem;
-  font-size: 2.6rem;
+/* ---- Orders that are not finished yet, above the list ---- */
+
+.open-orders {
+  margin-bottom: 1.8rem;
+}
+
+.open-orders h2 {
+  margin-bottom: 0.8rem;
+}
+
+.open-orders .ledger a {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.open-orders .icon {
+  color: var(--muted);
+}
+
+.open-orders small {
+  display: block;
+  color: var(--muted);
+  font: 400 0.9rem/1.5 var(--mono);
+}
+
+/* ============================================================================
+   ONE PAYMENT ORDER: what is happening and what to do, next to it the order itself as a receipt
+   ============================================================================ */
+
+.order {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 25rem);
+  align-items: start;
+  gap: 2rem 3.5rem;
+  max-width: 68rem;
+}
+
+.order-now {
+  padding-top: 1.2rem;
+}
+
+.order-now h2 {
+  margin: 0;
+  font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.3rem);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.order-now p {
+  max-width: 34rem;
+  margin: 0.9rem 0 0;
+  font-size: 1.1rem;
+}
+
+/* While the bank is silent or working, a small coin of light turns next to the sentence */
+.order-now.is-waiting h2::after {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-left: 0.45em;
+  border-radius: 50%;
+  background: var(--primary);
+  vertical-align: 0.08em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .order-now.is-waiting h2::after {
+    animation: order-coin 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes order-coin {
+  50% {
+    opacity: 0.35;
+    transform: scaleX(0.12);
+  }
+}
+
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1.7rem;
+}
+
+.order-steps {
+  display: grid;
+  gap: 0.8rem;
+  flex-basis: 100%;
+  max-width: 34rem;
+  margin: 0 0 0.6rem;
+  padding-left: 1.4rem;
+  font-size: 1.1rem;
+}
+
+.order-steps li::marker {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.slip.order-slip {
+  padding: 2.1rem 1.7rem 2.6rem;
+  font-size: 0.95rem;
+  filter: drop-shadow(0 16px 24px rgb(6 26 18 / 18%));
+}
+
+.order-slip .pay-people {
+  overflow: visible;
+}
+
+/* The stamp has its own place under the total, so it covers no words */
+.order-slip .stamp {
+  display: block;
+  width: fit-content;
+  margin: 1.4rem auto 0.4rem;
+  font-size: 1.9rem;
+  transform: rotate(-5deg);
 
   --ink: var(--st-paid);
+}
+
+.order-slip .stamp:is(.stamp-refused, .stamp-cancelled) {
+  --ink: var(--st-rejected);
+}
+
+@media (max-width: 860px) {
+  .order {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .order-now {
+    padding-top: 0;
+  }
+
+  .order-slip {
+    width: min(100%, 27rem);
+  }
 }
 
 /* The number of a payment made another way */

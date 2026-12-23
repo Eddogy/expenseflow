@@ -84,6 +84,11 @@ function ExpenseDetailsView({ expense }: { expense: ExpenseDetailsDto }) {
             )}
             {/* It can be paid right here, without looking for it in the list */}
             {canPay && <PayNowButton expense={expense} />}
+            {expense.openPaymentOrderId !== null && (
+              <Link to={`/payments/orders/${expense.openPaymentOrderId}`} className="button button-second">
+                {t('Payment order')}
+              </Link>
+            )}
             {canEdit && (
               <Link to={`/expenses/${expense.id}/edit`} className="button button-second">
                 {t('Edit')}

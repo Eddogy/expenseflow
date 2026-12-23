@@ -3,6 +3,7 @@ using ExpenseFlow.Application.Contracts;
 using ExpenseFlow.Application.Entities;
 using ExpenseFlow.Application.Enums;
 using ExpenseFlow.Application.Interfaces;
+using ExpenseFlow.Application.Options;
 using ExpenseFlow.Application.Services;
 using ExpenseFlow.Infrastructure.Audit;
 using ExpenseFlow.Infrastructure.Persistence;
@@ -97,7 +98,12 @@ public sealed class TestWorld : IDisposable
     public ExpenseWarningCalculator Warnings => new(Db);
     public ApprovalService ApprovalService() => new(Db, User, Audit, Time, Warnings);
     public FakeBankGateway Bank { get; } = new();
-    public PaymentService PaymentService() => new(Db, User, Directory, Audit, Time, Warnings, Bank);
+    public CompanyOptions Company { get; } = new() { Name = "Logitera, UAB", Iban = "LT781000022202000300" };
+    private PayerRules Payers => new(Db, User, Directory);
+    public PaymentService PaymentService() => new(Db, Payers, Audit, Time, Warnings);
+    public PaymentOrderUpdater PaymentOrderUpdater() => new(Db, Bank, Audit, Time);
+    public PaymentOrderService PaymentOrderService() => new(Db, Payers, PaymentOrderUpdater(), Bank,
+        new ExpenseFlow.Infrastructure.Bank.SepaPaymentFile(), Microsoft.Extensions.Options.Options.Create(Company), Time);
     public DashboardService DashboardService() => new(Db, User, Directory, ApprovalService(), PaymentService(), Time);
     public AuditQueryService AuditQueryService() => new(Db, User, Directory);
     public MyDataService MyDataService() => new(Db, User, Time);
@@ -231,43 +237,69 @@ public sealed class MemoryReceiptStorage : IReceiptStorage
     }
 }
 
-/// <summary>
-/// A bank under the test's control: numbers TEST-1, TEST-2…, refuses IBANs from RejectIbans, and can lose its answer.
-/// </summary>
+/// <summary>A bank under the test's control: the test says what a person did on its page and how the bank answers.</summary>
 public sealed class FakeBankGateway : IBankGateway
 {
-    private readonly Dictionary<string, TransferAnswer> _answers = [];
+    private readonly Dictionary<string, BankOrder> _orders = [];
 
-    /// <summary>Orders the bank really carried out. A repeated order is not added again.</summary>
-    public List<TransferOrder> Sent { get; } = [];
-    public HashSet<string> RejectIbans { get; } = [];
+    public bool IsConnected { get; set; } = true;
 
-    /// <summary>The bank does the work, but the answer never reaches us.</summary>
-    public bool LoseAnswer { get; set; }
+    /// <summary>What the bank says about each transfer. At first nobody has confirmed anything.</summary>
+    public Func<BankOrderLine, TransferAnswerKind> Decide { get; set; } = _ => TransferAnswerKind.NotConfirmed;
 
-    /// <summary>Runs while the order is at the bank, to look at the database in the middle of a payment.</summary>
-    public Action? DuringSend { get; set; }
+    public LocalizedText Reason { get; set; } = "The bank does not know this account. Check the IBAN of the employee.";
 
-    public Task<TransferAnswer> SendAsync(TransferOrder order, CancellationToken ct = default)
+    /// <summary>No answer to anything.</summary>
+    public bool IsDown { get; set; }
+
+    /// <summary>The bank has lost its memory.</summary>
+    public bool HasForgotten { get; set; }
+
+    /// <summary>Runs while an order is being handed over, to look at the database at that moment.</summary>
+    public Action? DuringStart { get; set; }
+
+    /// <summary>Every order the bank has heard about.</summary>
+    public List<BankOrder> Started { get; } = [];
+
+    public void EverybodyIsPaid() => Decide = _ => TransferAnswerKind.Paid;
+
+    public Task<BankPayment> StartAsync(BankOrder order, CancellationToken ct = default)
     {
-        DuringSend?.Invoke();
-        if (!_answers.TryGetValue(order.EndToEndId, out var answer))
+        DuringStart?.Invoke();
+        Started.Add(order);
+        if (IsDown)
         {
-            if (RejectIbans.Contains(order.BeneficiaryIban))
-            {
-                answer = TransferAnswer.Rejected("The bank refused the payment: the recipient's IBAN is not valid.");
-            }
-            else
-            {
-                Sent.Add(order);
-                answer = TransferAnswer.Ok($"TEST-{Sent.Count}");
-            }
-
-            _answers[order.EndToEndId] = answer;
+            throw new BankUnavailableException("No answer.");
         }
 
-        return LoseAnswer ? throw new BankUnavailableException("No answer.") : Task.FromResult(answer);
+        var id = $"P{Started.Count}";
+        _orders[id] = order;
+        return Task.FromResult(new BankPayment(id, $"https://bank.test/pay/{id}"));
     }
+
+    public Task<IReadOnlyList<TransferAnswer>> AskAsync(string bankPaymentId, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<TransferAnswer>>([.. Find(bankPaymentId).Lines.Select(line => Decide(line) switch
+        {
+            TransferAnswerKind.Paid => new TransferAnswer(line.EndToEndId, TransferAnswerKind.Paid, "BANK-" + line.EndToEndId),
+            TransferAnswerKind.Refused => new TransferAnswer(line.EndToEndId, TransferAnswerKind.Refused, Reason: Reason),
+            var other => new TransferAnswer(line.EndToEndId, other),
+        })]);
+
+    public Task<bool> CancelAsync(string bankPaymentId, CancellationToken ct = default)
+    {
+        if (Find(bankPaymentId).Lines.Any(line => Decide(line) != TransferAnswerKind.NotConfirmed))
+        {
+            return Task.FromResult(false);
+        }
+
+        Decide = _ => TransferAnswerKind.Cancelled;
+        return Task.FromResult(true);
+    }
+
+    private BankOrder Find(string id) =>
+        IsDown ? throw new BankUnavailableException("No answer.")
+        : HasForgotten ? throw new BankPaymentUnknownException(id)
+        : _orders[id];
 }
 
 /// <summary>Fake ending of sessions: only writes down for whom it was called.</summary>

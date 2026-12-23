@@ -1,8 +1,13 @@
 using System.Net.Http.Json;
 using ExpenseFlow.Application.Contracts;
+using ExpenseFlow.Application.Interfaces;
+using ExpenseFlow.Infrastructure.Bank;
+using ExpenseFlow.Tests.Support;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.MsSql;
 
 namespace ExpenseFlow.Tests.Integration;
@@ -18,6 +23,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     // The container gets a random port, so it does not clash with the development database
     private readonly MsSqlContainer _db = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2025-latest").Build();
 
+    /// <summary>The bank the server pays through, in the same memory.</summary>
+    public BankHost Bank { get; } = new();
+
     // A temporary folder for documents, deleted after the tests
     private readonly string _receipts = Path.Combine(Path.GetTempPath(), "expenseflow-tests", Guid.NewGuid().ToString("N"));
 
@@ -28,6 +36,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await base.DisposeAsync();
         await _db.DisposeAsync();
+        await Bank.DisposeAsync();
         if (Directory.Exists(_receipts))
         {
             Directory.Delete(_receipts, recursive: true);
@@ -50,6 +59,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Jwt:Key", JwtKey);
         // All requests come from the same IP: with a limit of 10 per minute some tests would get a 429
         builder.UseSetting("RateLimiting:LoginPermitLimit", "1000");
+
+        builder.UseSetting("Company:Name", "Logitera, UAB");
+        builder.UseSetting("Company:Iban", "LT781000022202000300");
+        builder.UseSetting("Bank:BaseUrl", "http://bank.test");
+        builder.UseSetting("Bank:ApiKey", BankHost.ApiKey);
+        builder.UseSetting("Bank:ReturnUrl", BankHost.ReturnUrl);
+        builder.UseSetting("Bank:CheckInBackground", "false"); // the tests ask themselves
+        builder.ConfigureTestServices(services => services.AddHttpClient<IBankGateway, TestBankGateway>()
+            .ConfigurePrimaryHttpMessageHandler(() => Bank.Server.CreateHandler()));
     }
 
     /// <summary>A client with cookies, like a browser. HTTPS, because the cookies are marked Secure.</summary>

@@ -23,7 +23,9 @@ export type VendorOption = Schemas['VendorOption'];
 export type ProjectOption = Schemas['ProjectOption'];
 export type ApprovalQueueItem = Schemas['ApprovalQueueItem'];
 export type PaymentItem = Schemas['PaymentItem'];
-export type BatchPaymentResult = Schemas['BatchPaymentResult'];
+export type PaymentChannel = Schemas['PaymentChannel'];
+export type PaymentDesk = Schemas['PaymentDesk'];
+export type PaymentOrder = Schemas['PaymentOrderDto'];
 
 // Reports
 export type DepartmentSummary = Schemas['DepartmentSummaryDto'];
