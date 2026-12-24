@@ -1,8 +1,15 @@
 # ExpenseFlow
 
-[English](README.md) | [Atidaryti demonstraciją](https://eddogy.github.io/expenseflow/) | [Išbandyti](#kaip-išbandyti) | [Kaip tai veikia](docs/lt/ARCHITEKTURA.md) | [Kas sugedo ir kaip pataisyta](#kas-sugedo-ir-kaip-pataisyta)
+[English](README.md) | [Pažiūrėti filmą](https://eddogy.github.io/expenseflow/film.mp4) | [Atidaryti demonstraciją](https://eddogy.github.io/expenseflow/) | [Išbandyti](#kaip-išbandyti) | [Kaip tai veikia](docs/lt/ARCHITEKTURA.md) | [Kas sugedo ir kaip pataisyta](#kas-sugedo-ir-kaip-pataisyta)
 
-![ExpenseFlow: svetainė ir programėlė](docs/screenshots/v3/lt/cover.jpg)
+<a href="https://eddogy.github.io/expenseflow/film.mp4">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/v3/lt/cover.jpg">
+    <img src="docs/screenshots/v3/film.webp" alt="Čekis tampa išlaida, vadovė ją patvirtina, buhalterija apmoka" width="100%">
+  </picture>
+</a>
+
+**[Pažiūrėti filmą](https://eddogy.github.io/expenseflow/film.mp4)** (55 sek., angliškai, su garsu) arba **[išbandyti pačiam](https://eddogy.github.io/expenseflow/)**.
 
 Mažos įmonės darbuotojas nufotografuoja čekį, vadovas patvirtina, buhalterija grąžina pinigus. Svetainė ir „Android“ programėlė su vienu serveriu.
 Veikia pačios įmonės kompiuteryje, nieko nekainuoja, čekiai niekam kitam nesiunčiami.
