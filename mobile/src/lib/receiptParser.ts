@@ -98,8 +98,7 @@ const pad = (n: string | undefined) => (n ?? '').padStart(2, '0');
  * The date: "2026-12-04", "2026.12.04", "2026/12/04" or "04.12.2026", "04-12-2026", "04/12/2026", also with a stray space
  * ("2026-11 -27"). A receipt prints it two or three times, so one misread digit loses; otherwise the first real day wins.
  */
-function findDate(lines: readonly string[]): string | null {
-  const text = lines.join('\n');
+function findDate(text: string): string | null {
   const found: string[] = [];
   for (const m of text.matchAll(/(20[0-9]{2}) ?[-./] ?([0-9]{1,2}) ?[-./] ?([0-9]{1,2})(?![0-9])/g)) found.push(`${m[1]}-${pad(m[2])}-${pad(m[3])}`);
   for (const m of text.matchAll(/(?<![0-9])([0-9]{1,2}) ?[-./] ?([0-9]{1,2}) ?[-./] ?(20[0-9]{2})/g)) found.push(`${m[3]}-${pad(m[2])}-${pad(m[1])}`);
@@ -108,6 +107,12 @@ function findDate(lines: readonly string[]): string | null {
   const most = Math.max(0, ...days.map(times));
   return days.find((day) => times(day) === most) ?? null;
 }
+
+/**
+ * "2926-12-22": one digit of the century was misread. Every receipt is of this century, so 20 is meant. Only for a sharp photo,
+ * where the number was read too: in a blurred one the other digits are not to be trusted either.
+ */
+const withCentury = (text: string) => text.replace(/(?<![0-9])(?:2[0-9]|[0-9]0)(?=[0-9]{2} ?[-./] ?[0-9]{1,2} ?[-./] ?[0-9])/g, '20');
 
 /** How many characters differ at the place where the code fits best. */
 function distance(text: string, code: string): number {
@@ -200,12 +205,14 @@ export const isBlurred = (guess: ReceiptGuess) => guess.date === null && guess.r
 export function parseReceipt(texts: readonly string[], vendors: readonly KnownVendor[]): ReceiptGuess {
   // ML Kit returns blocks, and a block may have several lines; we work with lines.
   const lines = texts.flatMap((t) => t.split(/\r?\n/)).map((l) => l.trim()).filter((l) => l.length > 0);
+  const text = lines.join('\n');
   const vendorId = findVendor(lines, vendors);
+  const receiptNumber = findReceiptNumber(lines);
   return {
     amount: findAmount(lines),
-    date: findDate(lines),
+    date: findDate(text) ?? (receiptNumber === null ? null : findDate(withCentury(text))),
     vendorId,
     vendorText: vendors.find((v) => v.id === vendorId)?.name ?? firstTextLine(lines),
-    receiptNumber: findReceiptNumber(lines),
+    receiptNumber,
   };
 }

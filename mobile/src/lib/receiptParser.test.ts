@@ -85,6 +85,13 @@ describe('parseReceipt', () => {
     expect(parseReceipt(['PVM kodas LT100003999915'], vendors).vendorId).toBeNull();
   });
 
+  it('a misread digit of the century is corrected, but a proper date comes first', () => {
+    expect(parseReceipt(['Kvito Nr. 812/044', '2926-12-22 12:26'], vendors).date).toBe('2026-12-22');
+    expect(parseReceipt(['Kvito Nr. 812/044', '2926-12-22', '2026-12-23'], vendors).date).toBe('2026-12-23');
+    expect(parseReceipt(['Kvito Nr. 812/044', '1926-12-22'], vendors).date).toBeNull(); // two digits are wrong: better empty than guessed
+    expect(isBlurred(parseReceipt(['2926-12-22 12:26'], vendors))).toBe(true); // no number either: such a date does not prove a sharp photo
+  });
+
   it('neither the date nor the number was read: the photo is blurred', () => {
     expect(isBlurred(parseReceipt(['Nokètina suma', '58,68'], vendors))).toBe(true);
     expect(isBlurred(parseReceipt(fuelReceipt, vendors))).toBe(false);
