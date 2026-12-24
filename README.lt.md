@@ -1,6 +1,6 @@
 # ExpenseFlow
 
-[English](README.md) | [Išbandyti](#kaip-išbandyti) | [Kaip tai veikia](docs/lt/ARCHITEKTURA.md) | [Kas sugedo ir kaip pataisyta](#kas-sugedo-ir-kaip-pataisyta)
+[English](README.md) | [Atidaryti demonstraciją](https://eddogy.github.io/expenseflow/) | [Išbandyti](#kaip-išbandyti) | [Kaip tai veikia](docs/lt/ARCHITEKTURA.md) | [Kas sugedo ir kaip pataisyta](#kas-sugedo-ir-kaip-pataisyta)
 
 ![ExpenseFlow: svetainė ir programėlė](docs/screenshots/v3/lt/cover.jpg)
 
@@ -21,7 +21,10 @@ ją kiekvieno naudotojo akimis. Galiu paaiškinti, kodėl ji veikia taip, o ne k
 
 ## Kaip išbandyti
 
-Reikia tik [„Docker Desktop“](https://www.docker.com/products/docker-desktop/) ir „git“.
+**Iš karto naršyklėje:** [eddogy.github.io/expenseflow](https://eddogy.github.io/expenseflow/). Pasirinkite, kas esate, ir pradėkite. Pačiame puslapyje veikia tas pats C#
+serveris („WebAssembly“, apie 12 MB), todėl niekas neiškeliauja iš jūsų kompiuterio, o atnaujinus puslapį viskas prasideda iš naujo.
+
+**Visa sistema savo kompiuteryje.** Reikia tik [„Docker Desktop“](https://www.docker.com/products/docker-desktop/) ir „git“.
 
 ```bash
 git clone https://github.com/Eddogy/expenseflow.git
@@ -57,8 +60,9 @@ Serverio API aprašas: http://localhost:8080/scalar.
 **Savo įmonei, tuščia:** `start.ps1 -Company` (arba `start.sh --company`) → http://localhost:8090. Trumpas vedlys paklausia įmonės ir jos sąskaitos,
 priima iš „Excel“ nukopijuotą žmonių sąrašą ir paruošia jiems kvietimus.
 
-**„Android“ programėlė:** [kaip surinkti APK](mobile/README.md). Pirmą kartą atidaryta ji paklausia serverio adreso: emuliatoriuje – `http://10.0.2.2:8080`,
-telefone tame pačiame „Wi-Fi“ – `http://<šio kompiuterio adresas>:8080`, prieš tai `.env` faile įrašius `WEB_BIND`.
+**„Android“ programėlė:** [atsisiųsti APK](https://github.com/Eddogy/expenseflow/releases/latest) („Android 7“ ar naujesnis) arba [surinkti pačiam](mobile/README.md). Ji jungiasi prie jūsų
+serverio, todėl pirmą kartą atidaryta paklausia adreso: telefone tame pačiame „Wi-Fi“ – `http://<šio kompiuterio adresas>:8080`, prieš tai `.env` faile įrašius
+`WEB_BIND` (žr. [`.env.example`](.env.example)), emuliatoriuje – `http://10.0.2.2:8080`.
 
 ## Ką ji moka
 
