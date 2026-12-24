@@ -1,0 +1,18 @@
+// The whole system on a computer of GitHub: "Code → Codespaces → Create". Nothing to install, and it stops by itself when nobody uses it.
+{
+  "name": "ExpenseFlow",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  // SQL Server alone takes 2 GB, and four images are built the first time
+  "hostRequirements": { "cpus": 4, "memory": "16gb" },
+  "forwardPorts": [8080, 8081, 8082],
+  "portsAttributes": {
+    "8080": { "label": "ExpenseFlow", "onAutoForward": "openBrowser" },
+    "8081": { "label": "Test bank", "onAutoForward": "silent" },
+    "8082": { "label": "Test accounts of the company", "onAutoForward": "silent" }
+  },
+  // In the terminal that a person sees, because the password is printed there
+  "postAttachCommand": "bash start.sh"
+}
