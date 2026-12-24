@@ -42,6 +42,10 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run build:demo
+      # The film is kept with the release, so that a new version of it does not make the repository larger. From here a browser plays it at once
+      - run: gh release download v3.0.0 --repo "$GITHUB_REPOSITORY" --pattern expenseflow.mp4 --output dist-demo/film.mp4
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist-demo
