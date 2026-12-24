@@ -1,4 +1,4 @@
-import { parseReceipt, type KnownVendor } from './receiptParser';
+import { isBlurred, parseReceipt, type KnownVendor } from './receiptParser';
 
 // Vendors as in the list of the form (the VAT codes are examples).
 const vendors: KnownVendor[] = [
@@ -63,6 +63,31 @@ describe('parseReceipt', () => {
   it('the labels and the amounts read as two columns: loyalty points are not taken for the amount', () => {
     const columns = ['Kvito suma\nMokėtina suma\nMokėta negrynaisiais', 'Iš viso lojalumo pinigų už kvitą 0,27', '27,28\n0,30\n27,58\n27,58'];
     expect(parseReceipt(columns, vendors).amount).toBe(27.58);
+  });
+
+  it('a small receipt: the VAT rate is larger than the amount, but it is not money', () => {
+    const small = ['Mokėtina suma', 'A=21,00%', 'Be PVM\n2,49', 'PVM\n0,52', '3,01', '3,01', '3,01'];
+    expect(parseReceipt(small, vendors).amount).toBe(3.01);
+  });
+
+  it('one amount is misread as a larger one: the amount that adds up with its VAT wins', () => {
+    const misread = ['Mokėtina suma', 'Be PVM\n49,63', 'PVM\n10,42', '68,05', '60,05'];
+    expect(parseReceipt(misread, vendors).amount).toBe(60.05);
+  });
+
+  it('a stray space in the date, and one misread digit among three dates', () => {
+    expect(parseReceipt(['2026-11 -27 09:03'], vendors).date).toBe('2026-11-27');
+    expect(parseReceipt(['2026-12-22 08:15', '2026-12-23 08:15', '2026-12-23'], vendors).date).toBe('2026-12-23');
+  });
+
+  it('one misread digit in the VAT number still finds the vendor, three do not', () => {
+    expect(parseReceipt(['PVM kodas LTI00003914215'], vendors).vendorId).toBe(1);
+    expect(parseReceipt(['PVM kodas LT100003999915'], vendors).vendorId).toBeNull();
+  });
+
+  it('neither the date nor the number was read: the photo is blurred', () => {
+    expect(isBlurred(parseReceipt(['Nokètina suma', '58,68'], vendors))).toBe(true);
+    expect(isBlurred(parseReceipt(fuelReceipt, vendors))).toBe(false);
   });
 
   it('the end of the card slip is not recognised: the number at the bottom is still found', () => {
