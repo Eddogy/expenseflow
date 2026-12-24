@@ -13,7 +13,7 @@ AI wrote most of the code of this project, so it matters that its work was check
 | A person who is both a manager and an accountant did not see approvals | Reading how the menu chooses a role | The menu looks at all rights; there is a browser test |
 | The database listed 70 receipts and not one file existed | Reading the sample data code | The files are drawn when the program starts; there is a test |
 | Sample data had names of real companies with made-up codes and projects | I noticed one of them | Every company is made up, the names were checked in the state register, and the codes are wrong on purpose |
-| Sample receipts looked drawn | My review | They look like photos taken with a phone and carry one stamp, "PAVYZDYS" (sample) |
+| Sample receipts looked drawn | My review | They look like photos taken with a phone and carry one stamp, "PAVYZDYS / SAMPLE" |
 | The stamp on a PDF stretched over half of the page | Looking at it; the tests did not show it | The frame follows the text |
 | Office supplies were "bought" on a Sunday, because dates were moved by any number of days | Looking at the data | Dates move by whole weeks only |
 | Icons in phone lists were out of place in the finished website, though not during development: the build tool rewrote the styles for old browsers and changed which rule wins | I asked to check old browsers, so the finished build was opened | Styles have their own list of browsers, and the finished build is what gets checked |

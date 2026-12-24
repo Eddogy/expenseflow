@@ -135,8 +135,13 @@ internal static class InvoicePdf
     });
 
     private static void Stamp(IContainer container) =>
-        container.Border(3).BorderColor("#CC2632").Padding(3).Border(1).BorderColor("#CC2632").PaddingVertical(2).AlignCenter()
-            .Text(RubberStamp.Text).FontFamily(FontName(SampleLogo.Plain)).FontSize(44).FontColor("#CC2632");
+        container.Border(3).BorderColor("#CC2632").Padding(3).Border(1).BorderColor("#CC2632").PaddingTop(2).PaddingBottom(5).Text(text =>
+        {
+            text.AlignCenter();
+            text.DefaultTextStyle(style => style.FontFamily(FontName(SampleLogo.Plain)).FontColor("#CC2632").LineHeight(1));
+            text.Line(RubberStamp.Text).FontSize(44);
+            text.Span(RubberStamp.EnglishText).FontSize(24);
+        });
 
     // QuestPDF finds a font by the family name stored inside the file
     private static string FontName(SampleLogo logo) => logo switch
