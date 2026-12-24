@@ -207,7 +207,7 @@ public sealed class ReceiptService(
         var name = Path.GetFileName(fileName.Replace('\\', '/')).Trim();
         if (name.Length == 0)
         {
-            name = "cekis";
+            name = "document";
         }
 
         return name.Length > 100 ? name[..100] : name;

@@ -109,6 +109,7 @@ public sealed class EmployeeService(
         var hasRelations =
             await db.Expenses.AnyAsync(e => e.EmployeeId == id || e.PaidById == id, ct) ||
             await db.Approvals.AnyAsync(a => a.ApproverId == id, ct) ||
+            await db.ExpenseMessages.AnyAsync(m => m.AuthorId == id, ct) || // a manager who has only asked a question
             await db.PaymentOrders.AnyAsync(o => o.RequestedById == id, ct) ||
             await db.Projects.AnyAsync(p => p.ManagerId == id, ct) ||
             await db.Employees.AnyAsync(e => e.ManagerId == id, ct);
