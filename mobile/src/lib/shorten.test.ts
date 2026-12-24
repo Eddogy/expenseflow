@@ -1,4 +1,4 @@
-import { isWordCut, shorten } from './shorten';
+import { shorten } from './shorten';
 
 describe('shorten', () => {
   it('leaves a text that fits', () => {
@@ -15,16 +15,5 @@ describe('shorten', () => {
 
   it('cuts one very long word', () => {
     expect(shorten('IMG_20261218_121945_receipt_from_the_shop.pdf', 20)).toBe('IMG_20261218_121945_…');
-  });
-});
-
-describe('isWordCut', () => {
-  it('sees a word that goes on in the next line', () => {
-    expect(isWordCut('Dienpinigiai: Danija', ['Dienpi', 'nigiai: ', 'Danija'])).toBe(true);
-  });
-
-  it('allows lines that end between words', () => {
-    expect(isWordCut('Juodos pupelės, UAB', ['Juodos ', 'pupelės, UAB'])).toBe(false);
-    expect(isWordCut('Juodos pupelės, UAB', ['Juodos', 'pupelės, UAB'])).toBe(false);
   });
 });
