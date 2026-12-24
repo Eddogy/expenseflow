@@ -20,7 +20,11 @@ public static class DatabaseInitializer
     {
         // There is no request at start, so AppDbContext needs its own scope
         await using var scope = services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync(ct);
+        var database = scope.ServiceProvider.GetRequiredService<AppDbContext>().Database;
+        if (database.IsRelational())
+        {
+            await database.MigrateAsync(ct); // a database in memory has no tables to change
+        }
 
         // The roles are always created, not only with sample data: otherwise there would be nothing to give the first administrator
         await EnsureRolesAsync(scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>());
