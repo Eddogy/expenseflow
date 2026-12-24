@@ -300,10 +300,6 @@ dd.mono {
   white-space: pre; /* two lines, as in a table */
 }
 
-.people-lines .tag {
-  margin-left: 0.6rem;
-}
-
 .columns-help h2 {
   margin: 0;
 }

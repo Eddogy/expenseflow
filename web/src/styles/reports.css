@@ -190,7 +190,7 @@
   }
 
   .year-months {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(max(4.4rem, 21%), 1fr)); /* four in a row, three with large letters */
     row-gap: 0.5rem;
   }
 }

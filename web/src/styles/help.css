@@ -153,7 +153,7 @@
   .topbar .help-panel {
     inset: auto 0 0;
     width: auto;
-    max-height: calc(var(--screen) - 5rem);
+    max-height: calc(var(--screen) - var(--bar-h) - var(--strip-h, 0px)); /* under the bar and the strip of the demonstration */
     border-radius: var(--radius-l) var(--radius-l) 0 0;
     transform-origin: 50% 100%;
   }

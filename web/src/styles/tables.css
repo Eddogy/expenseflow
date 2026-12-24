@@ -180,8 +180,8 @@ table.data th abbr {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  margin: -0.4rem 0;
-  padding: 0.4rem 0;
+  margin: -0.65rem 0;
+  padding: 0.65rem 0;
   border: 0;
   background: transparent;
   color: inherit;
@@ -571,10 +571,28 @@ html.has-selection .app-main {
   }
 }
 
-/* Phones up to 400 px: the date makes room for the account number, it is on the page of the expense */
-@container sheet (max-width: 370px) {
+/* From here down the widths are in "em": with larger letters a phone counts as a smaller one.
+   Phones up to 400 px: the date makes room for the account number, it is on the page of the expense */
+@container sheet (max-width: 23em) {
   table.data.table-cards.pay-table tbody td.card-side {
     display: none;
+  }
+
+  /* The name stands next to the amount; the account and a warning have the whole width under them */
+  table.data.table-cards.pay-table tbody tr {
+    grid-template-rows: none;
+  }
+
+  table.data.table-cards.pay-table tbody td.card-main {
+    display: contents;
+  }
+
+  table.data.table-cards.pay-table .card-main > :first-child {
+    grid-area: 1 / 2;
+  }
+
+  table.data.table-cards.pay-table .card-main > :not(:first-child) {
+    grid-column: 2 / -1;
   }
 
   table.data.table-fit :is(th, td),
@@ -585,7 +603,7 @@ html.has-selection .app-main {
 }
 
 /* The audit log on a phone: the date on the right would leave too little for the e-mail address, so it goes under it */
-@container sheet (max-width: 420px) {
+@container sheet (max-width: 26em) {
   table.data.audit-table .card-main {
     grid-area: 1 / 1 / 2 / 4;
   }
@@ -606,7 +624,7 @@ html.has-selection .app-main {
 }
 
 /* 320 px: the icon makes room for the name */
-@container sheet (max-width: 330px) {
+@container sheet (max-width: 20.5em) {
   table.data.table-cards .card-icon .category-icon {
     display: none;
   }
@@ -619,6 +637,97 @@ html.has-selection .app-main {
   table.data.table-fit :is(th, td):is(:first-child, :last-child) {
     padding-inline: 0.3rem;
     font-size: 0.86rem;
+  }
+}
+
+/* Large letters on a small phone: the date or the status and the account number get a line of their own,
+   and in a report the name stands above its amounts */
+@container sheet (max-width: 18em) {
+  table.data.table-cards:not(.audit-table) tbody tr {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: none;
+  }
+
+  table.data.table-cards:not(.audit-table) .card-main {
+    grid-area: 1 / 2;
+  }
+
+  table.data.table-cards:not(.audit-table) .card-side {
+    grid-column: 2 / -1;
+    grid-row: auto;
+    padding-left: 0;
+    text-align: left;
+  }
+
+  table.data.table-cards .iban {
+    white-space: normal;
+  }
+
+  table.data.table-fit,
+  .table-fit :is(thead, tbody, tfoot) {
+    display: block;
+  }
+
+  .table-fit tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0.8rem 1rem;
+    background: var(--dash), var(--ticket);
+    -webkit-mask: var(--cut-top), var(--cut-bottom);
+    -webkit-mask-composite: source-in;
+    mask: var(--cut-top), var(--cut-bottom);
+    mask-composite: intersect;
+  }
+
+  .table-fit thead tr {
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
+    background: var(--surface);
+    -webkit-mask: var(--cut-bottom);
+    mask: var(--cut-bottom);
+  }
+
+  .table-fit > :last-child > tr:last-child {
+    border-radius: 0 0 var(--radius-l) var(--radius-l);
+    -webkit-mask: var(--cut-top);
+    mask: var(--cut-top);
+  }
+
+  table.data.table-fit tr > :is(th, td):is(:first-child, :last-child, :nth-child(n)) {
+    padding: 0;
+    background: none;
+    font-size: 1rem;
+    -webkit-mask: none;
+    mask: none;
+  }
+
+  table.data.table-fit tr > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  table.data.table-fit tr > .num:not(:last-child) {
+    text-align: left;
+  }
+
+  /* The name of a person or a vendor needs no heading */
+  .table-fit thead th:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* The largest letters: the amount goes under the name too */
+@container sheet (max-width: 14.9em) {
+  table.data.table-cards:not(.pay-table, .audit-table) .card-main {
+    grid-column: 2 / -1;
+  }
+
+  table.data.table-cards:not(.pay-table, .audit-table) .card-value {
+    grid-area: 2 / 2 / 3 / -1;
+    padding-left: 0;
+    text-align: left;
   }
 }
 
