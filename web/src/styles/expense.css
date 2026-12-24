@@ -135,6 +135,17 @@
   }
 }
 
+/* The last line of the sheet */
+.sheet-file {
+  margin: 1.4rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.sheet-file .button {
+  margin-left: -1.2rem; /* the words stand under the words above, not the edge of the button */
+}
+
 /* Name on the left, value on the right, a dashed line between the rows: the same as on a receipt */
 .lines {
   margin: 0;

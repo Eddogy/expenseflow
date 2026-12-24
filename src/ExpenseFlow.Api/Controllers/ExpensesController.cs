@@ -14,7 +14,7 @@ namespace ExpenseFlow.Api.Controllers;
 /// Every action has its own list of roles, so [Authorize] is on the methods and not on the class.
 /// </summary>
 [Route("api/v1/expenses")]
-public sealed class ExpensesController(IExpenseService expenses, IExpenseQueryService allExpenses) : ApiControllerBase
+public sealed class ExpensesController(IExpenseService expenses, IExpenseQueryService allExpenses, IExpenseSheetService sheets) : ApiControllerBase
 {
     /// <summary>My expenses with filters, 50 per page. The search looks at the vendor, description, project, document no., category, number (#63) and amount (12.40).</summary>
     [HttpGet]
@@ -40,6 +40,17 @@ public sealed class ExpensesController(IExpenseService expenses, IExpenseQuerySe
     [HttpGet("{id:int}")]
     [Authorize(Roles = AppRoles.AnyRole)]
     public async Task<ExpenseDetailsDto> Get(int id, CancellationToken ct) => await expenses.GetAsync(id, ct);
+
+    /// <summary>One expense as a PDF for the archive: its data, who decided what and when, and its documents.
+    /// For the same people who may open the documents.</summary>
+    [HttpGet("{id:int}/pdf")]
+    [Authorize(Roles = AppRoles.AnyRole)]
+    [Produces("application/pdf")]
+    public async Task<IActionResult> Pdf(int id, CancellationToken ct)
+    {
+        var file = await sheets.GetPdfAsync(id, ct);
+        return File(file.Content, file.ContentType, file.FileName);
+    }
 
     /// <summary>A new expense. Success is 201 Created with a Location header, a duplicate is a 409.</summary>
     [HttpPost]

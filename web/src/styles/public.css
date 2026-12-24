@@ -253,7 +253,7 @@
 @keyframes stamp-in {
   from {
     opacity: 0;
-    transform: scale(1.8) rotate(-18deg);
+    transform: translateX(-16%) scale(1.45) rotate(-18deg); /* a phone would make room for anything that sticks out */
   }
 }
 
@@ -289,7 +289,7 @@
   width: 21rem;
   max-width: 100%;
   margin: -1rem 0 2rem;
-  padding-bottom: 6.5rem; /* the place of the stamp */
+  padding-bottom: 7.1rem; /* the place of the stamp */
   font-size: 0.95rem;
   transform: rotate(2.5deg);
 }

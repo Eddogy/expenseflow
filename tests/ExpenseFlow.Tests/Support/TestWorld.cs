@@ -121,6 +121,7 @@ public sealed class TestWorld : IDisposable
     public ExpenseService ExpenseService() => new(Db, User, Audit, Storage, DateRules, Time);
     public TripService TripService() => new(Db, User, Audit, DateRules, ExpenseService(), CompanyService());
     public ReceiptService ReceiptService() => new(Db, User, Storage, Audit, Time);
+    public ExpenseSheetService ExpenseSheetService(IExpenseSheetPdf pdf) => new(ExpenseService(), ReceiptService(), CompanyService(), pdf, Time);
 
     /// <summary>A valid request to create an expense, as the website would send it.</summary>
     public ExpenseRequest Request(decimal amount = 50m, DateOnly? date = null, string receipt = "CK-0001",

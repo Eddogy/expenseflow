@@ -17,6 +17,8 @@ public static class Formats
     public static string Money(decimal value) =>
         IsLithuanian ? value.ToString("N2", Lithuanian) + " €" : "€" + value.ToString("N2", English);
 
+    public static string Percent(int value) => IsLithuanian ? $"{value} %" : $"{value}%";
+
     /// <summary>Whole euros, for limits: 150 € or €150.</summary>
     public static string RoundMoney(decimal value) =>
         IsLithuanian ? value.ToString("N0", Lithuanian) + " €" : "€" + value.ToString("N0", English);

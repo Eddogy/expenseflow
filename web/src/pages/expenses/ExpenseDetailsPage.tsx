@@ -19,6 +19,7 @@ import { SendBack } from '../../features/payments/SendBack.tsx';
 import { Documents } from '../../features/expenses/Documents.tsx';
 import { ExpenseFacts, ExpenseHistory } from '../../features/expenses/ExpenseParts.tsx';
 import { ManagerQuestion } from '../../features/expenses/ManagerQuestion.tsx';
+import { SheetDownload } from '../../features/expenses/SheetDownload.tsx';
 import { PerDiemSlip } from '../../features/trips/PerDiemSlip.tsx';
 import { readBackTarget } from '../../lib/backTarget.ts';
 import { useIdParam } from '../../lib/params.ts';
@@ -146,6 +147,7 @@ function ExpenseDetailsView({ expense }: { expense: ExpenseDetailsDto }) {
           {canSendBack && <SendBack expense={expense} />}
           <h2>{t('Progress')}</h2>
           <ExpenseHistory expense={expense} canEdit={canEdit} />
+          {canViewReceipts && <SheetDownload expenseId={expense.id} />}
         </div>
       </div>
     </>
