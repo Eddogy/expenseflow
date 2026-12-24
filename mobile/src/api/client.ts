@@ -13,6 +13,12 @@ function bearer(): string | null {
   return token ? `Bearer ${token}` : null;
 }
 
+/** Right after the start there is no token in memory yet: the first requests wait for it instead of collecting a 401 each. */
+async function firstBearer(): Promise<string | null> {
+  if (!getAccessToken() && (await refreshSession()) === 'unavailable') throw new ServerUnavailableError();
+  return bearer(); // null on the sign-in screen
+}
+
 /**
  * After a 401: the Authorization header to repeat the request with (null – do not repeat, the user gets the 401).
  * If another request has already refreshed the token in the meantime, repeat with the current one without a new refresh.
@@ -33,7 +39,7 @@ async function authorizationForRetry(sent: string | null): Promise<string | null
 async function fetchWithBearer(request: Request): Promise<Response> {
   // A copy for repeating the request: the body of the original can be read only once.
   const copy = request.clone();
-  const sent = bearer();
+  const sent = await firstBearer();
   if (sent) request.headers.set('Authorization', sent);
   const response = await send(request);
   if (response.status !== 401) return response;
@@ -46,11 +52,27 @@ async function fetchWithBearer(request: Request): Promise<Response> {
 /** fetch rejects only when the request did not reach the server, so this becomes a clear connection error. */
 async function send(request: Request): Promise<Response> {
   request.headers.set('Accept-Language', currentLanguage()); // the server explains errors in this language
+  const limit = timeLimit(REQUEST_MS, request.signal);
   try {
-    return await fetch(request);
+    return await fetch(request, { signal: limit.signal });
   } catch {
     throw new NetworkError();
+  } finally {
+    limit.clear();
   }
+}
+
+// With a weak signal a request can hang for minutes; the person should rather hear that there is no connection
+const REQUEST_MS = 20_000;
+const UPLOAD_MS = 60_000;
+
+/** A signal that ends the request after a while, or when the screen no longer needs the answer. */
+function timeLimit(ms: number, outer?: AbortSignal | null) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  if (outer?.aborted) controller.abort();
+  outer?.addEventListener('abort', () => controller.abort());
+  return { signal: controller.signal, clear: () => clearTimeout(timer) };
 }
 
 export const api = createClient<paths>({ baseUrl: apiBaseUrl, fetch: fetchWithBearer });
@@ -64,13 +86,16 @@ export async function authorizedFetch(path: string, init: RequestInit): Promise<
     const headers = new Headers(init.headers);
     headers.set('Accept-Language', currentLanguage());
     if (authorization) headers.set('Authorization', authorization);
+    const limit = timeLimit(UPLOAD_MS);
     try {
-      return await fetch(`${apiBaseUrl}${path}`, { ...init, headers });
+      return await fetch(`${apiBaseUrl}${path}`, { ...init, headers, signal: limit.signal });
     } catch {
       throw new NetworkError();
+    } finally {
+      limit.clear();
     }
   };
-  const sent = bearer();
+  const sent = await firstBearer();
   const response = await attempt(sent);
   if (response.status !== 401) return response;
   const authorization = await authorizationForRetry(sent);

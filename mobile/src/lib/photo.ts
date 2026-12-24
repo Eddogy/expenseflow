@@ -16,8 +16,10 @@ export class CameraPermissionError extends Error {
   }
 }
 
-/** Returns the address of the smaller photo on the phone, or null (refused / cancelled). */
-export async function pickReceiptPhoto(source: 'camera' | 'library'): Promise<string | null> {
+export type PhotoSource = 'camera' | 'library';
+
+/** Returns the address of the smaller photo on the phone, or null (cancelled). */
+export async function pickReceiptPhoto(source: PhotoSource): Promise<string | null> {
   if (source === 'camera') {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     // After a refusal the form explains how to allow the camera; otherwise the button would seem broken.
@@ -27,6 +29,16 @@ export async function pickReceiptPhoto(source: 'camera' | 'library'): Promise<st
   const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1, exif: false };
   const result =
     source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
+  return shrunk(result);
+}
+
+/** A phone with little memory may close the app while the camera is open; the photo then waits here for the next start. */
+export async function photoTakenBeforeRestart(): Promise<string | null> {
+  const result = await ImagePicker.getPendingResultAsync();
+  return result && 'canceled' in result ? shrunk(result) : null;
+}
+
+async function shrunk(result: ImagePicker.ImagePickerResult): Promise<string | null> {
   const asset = result.canceled ? undefined : result.assets[0];
   return asset ? shrink(asset.uri, asset.width, asset.height) : null;
 }

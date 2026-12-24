@@ -1,268 +1,276 @@
-import { Ionicons } from '@expo/vector-icons';
+// Form fields: a plain one, and the ones that work with React Hook Form (useController).
 import { useState, type ReactNode } from 'react';
-import { useController, type FieldValues, type UseControllerProps } from 'react-hook-form';
+import { useController, type FieldPath, type FieldValues, type UseControllerProps } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
 
 import { makeStyles, useTheme } from '@/theme';
 
-// Form fields for React Hook Form (useController).
+import { Calendar } from './Calendar';
+import { useFieldPlace } from './fieldPlaces';
+import { Icon } from './Icon';
+import { OptionList, type Option } from './OptionList';
+import { Sheet } from './Sheet';
 
-/** A group of related fields. */
-export function FormCard({ children }: { children: ReactNode }) {
+/** A sheet of paper with a few fields that belong together. */
+export function FormSheet({ title, children }: { title: string; children: ReactNode }) {
+  const { type } = useTheme();
   const styles = useStyles();
-  return <View style={styles.card}>{children}</View>;
+  return (
+    <View style={styles.sheet}>
+      <Text style={type.section} accessibilityRole="header">
+        {title}
+      </Text>
+      {children}
+    </View>
+  );
 }
 
-type TextFieldProps<T extends FieldValues> = UseControllerProps<T> & {
+interface LabelledProps {
   label: string;
-  /** Help under the value (e.g. the format); an error takes its place. */
+  required?: boolean;
+  error?: string;
   hint?: string;
-  input?: Pick<
-    TextInputProps,
-    'keyboardType' | 'autoCapitalize' | 'secureTextEntry' | 'autoComplete' | 'multiline' | 'maxLength' | 'placeholder'
-  >;
-};
+  focused?: boolean;
+  children: ReactNode;
+}
 
-/** A text field: label above the value, error below it. */
-export function TextField<T extends FieldValues>({ label, hint, input, ...controller }: TextFieldProps<T>) {
-  const { t } = useTranslation();
-  const { colors, type, scheme } = useTheme();
+/** The label above a field and, under it, an error or a hint. */
+function Labelled({ label, required = false, error, hint, focused, children }: LabelledProps) {
+  const { common, type } = useTheme();
   const styles = useStyles();
-  const { field, fieldState } = useController(controller);
-  const [focused, setFocused] = useState(false);
-  const isPassword = input?.secureTextEntry === true;
-  const [hidden, setHidden] = useState(true);
-  const error = fieldState.error?.message;
+  const place = useFieldPlace(error, focused);
   return (
-    <View style={styles.row}>
-      <Text style={[type.label, focused && styles.labelFocused, error ? styles.labelError : undefined]}>{label}</Text>
-      <View style={[styles.inputWrap, focused && styles.inputFocused, error ? styles.inputError : undefined]}>
+    // collapsable: Android would drop a View that only holds others, and then it could not be measured
+    <View ref={place} collapsable={false} style={styles.field}>
+      <Text style={type.label}>
+        {label}
+        {required && <Text style={styles.star}> *</Text>}
+      </Text>
+      {children}
+      {error ? (
+        // Read out as soon as it appears
+        <Text style={common.error} accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      ) : (
+        hint && <Text style={type.meta}>{hint}</Text>
+      )}
+    </View>
+  );
+}
+
+type InputOptions = Pick<TextInputProps, 'keyboardType' | 'autoCapitalize' | 'secureTextEntry' | 'autoComplete' | 'multiline' | 'maxLength' | 'placeholder' | 'autoFocus' | 'returnKeyType' | 'onSubmitEditing'>;
+
+interface PlainFieldProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  onBlur?: () => void;
+  required?: boolean;
+  error?: string;
+  /** Help under the field, e.g. the format; an error takes its place. */
+  hint?: string;
+  input?: InputOptions;
+}
+
+/** A text field that belongs to no form. */
+export function PlainField({ label, value, onChange, onBlur, required, error, hint, input }: PlainFieldProps) {
+  const { t } = useTranslation();
+  const { colors, scheme } = useTheme();
+  const styles = useStyles();
+  const [focused, setFocused] = useState(false);
+  const [hidden, setHidden] = useState(true);
+  const isPassword = input?.secureTextEntry === true;
+  return (
+    <Labelled label={label} required={required} error={error} hint={hint} focused={focused}>
+      <View style={[styles.box, focused && styles.boxFocused, error ? styles.boxError : undefined]}>
         <TextInput
           style={[styles.input, input?.multiline && styles.multiline]}
-          value={String(field.value ?? '')}
-          onChangeText={field.onChange}
+          value={value}
+          onChangeText={onChange}
           onFocus={() => setFocused(true)}
           onBlur={() => {
             setFocused(false);
-            field.onBlur();
+            onBlur?.();
           }}
-          accessibilityLabel={label.replace(/\s*\*$/, '')}
+          accessibilityLabel={label}
           placeholderTextColor={colors.placeholder}
-          // The cursor and the selection use the theme colours (the default is Android blue).
+          // Otherwise the cursor and the selection would be Android blue
           cursorColor={colors.accent}
           selectionHandleColor={colors.accent}
-          selectionColor={Platform.OS === 'ios' ? colors.primary : colors.primaryLine}
+          selectionColor={colors.selection}
           keyboardAppearance={scheme}
           {...input}
           secureTextEntry={isPassword && hidden}
         />
         {isPassword && (
-          <Pressable
-            onPress={() => setHidden((h) => !h)}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel={hidden ? t('Show password') : t('Hide password')}
-          >
-            {/* An eye while the password is hidden (a tap will show it), a crossed-out eye while it is visible. */}
-            <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={22} color={colors.muted} />
+          <Pressable onPress={() => setHidden((h) => !h)} hitSlop={12} accessibilityRole="button" accessibilityLabel={hidden ? t('Show password') : t('Hide password')}>
+            {/* The icon says what a tap will do */}
+            <Icon name={hidden ? 'eye' : 'eyeOff'} size={23} color={colors.muted} />
           </Pressable>
         )}
       </View>
-      <FieldFooter error={error} hint={hint} />
-    </View>
+    </Labelled>
   );
 }
 
-/** The error, if any, or the help text under the field. */
-function FieldFooter({ error, hint }: { error?: string; hint?: string }) {
-  const { type } = useTheme();
-  const styles = useStyles();
-  if (error) {
-    return (
-      // A live region: TalkBack reads the error out when it appears.
-      <Text style={styles.error} accessibilityLiveRegion="polite">
-        {error}
-      </Text>
-    );
-  }
-  return hint ? <Text style={type.meta}>{hint}</Text> : null;
-}
+type TextFieldProps<T extends FieldValues, N extends FieldPath<T>> = UseControllerProps<T, N> &
+  Pick<PlainFieldProps, 'label' | 'required' | 'hint' | 'input'> & {
+    /** Called after typing, e.g. to clear a field that depended on this one. */
+    onTyped?: () => void;
+    /** Puts what was typed in order when the person leaves the field: "730" → "07:30". */
+    tidy?: (text: string) => string;
+  };
 
-type AmountFieldProps<T extends FieldValues> = UseControllerProps<T> & { label: string; hint?: string };
-
-/** The amount is the largest element of the form, because "how much" is what people think of first. */
-export function AmountField<T extends FieldValues>({ label, hint, ...controller }: AmountFieldProps<T>) {
-  const { colors, type } = useTheme();
-  const styles = useStyles();
+export function TextField<T extends FieldValues, N extends FieldPath<T>>({ label, required, hint, input, onTyped, tidy, ...controller }: TextFieldProps<T, N>) {
   const { field, fieldState } = useController(controller);
-  const error = fieldState.error?.message;
+  const value = String(field.value ?? '');
   return (
-    <View style={styles.amount}>
-      <Text style={type.label}>{label}</Text>
-      <View style={styles.amountRow}>
-        <TextInput
-          style={styles.amountInput}
-          value={String(field.value ?? '')}
-          onChangeText={field.onChange}
-          onBlur={field.onBlur}
-          keyboardType="decimal-pad"
-          placeholder="0,00"
-          placeholderTextColor={colors.placeholder}
-          accessibilityLabel={label.replace(/\s*\*$/, '')}
-          cursorColor={colors.accent}
-          selectionColor={Platform.OS === 'ios' ? colors.primary : colors.primaryLine}
-          maxLength={10}
-        />
-        <Text style={styles.amountCurrency}>€</Text>
-      </View>
-      <FieldFooter error={error} hint={hint} />
-    </View>
+    <PlainField
+      label={label}
+      required={required}
+      hint={hint}
+      input={input}
+      value={value}
+      error={fieldState.error?.message}
+      onChange={(text) => {
+        field.onChange(text);
+        onTyped?.();
+      }}
+      onBlur={() => {
+        const tidied = tidy?.(value) ?? value;
+        if (tidied !== value) field.onChange(tidied);
+        field.onBlur();
+      }}
+    />
   );
 }
 
-export interface Option {
-  value: string;
+type SelectFieldProps<T extends FieldValues, N extends FieldPath<T>> = UseControllerProps<T, N> & {
   label: string;
-}
-
-type SelectFieldProps<T extends FieldValues> = UseControllerProps<T> & {
-  label: string;
+  required?: boolean;
+  hint?: string;
   options: readonly Option[];
-  /** Called after a choice (e.g. the default VAT rate of the category). */
+  /** Called after a choice, e.g. to suggest the VAT rate of the category. */
   onSelected?: (value: string) => void;
+  /** The last row of the list: what to do when the right one is not there. */
+  other?: { label: string; onPress: () => void };
 };
 
-/** Choosing from a list (vendor, project, category). React Native has no <select>, so it is a window with a list. */
-export function SelectField<T extends FieldValues>({ label, options, onSelected, ...controller }: SelectFieldProps<T>) {
+/** Choosing from a list. React Native has no <select>, so the list opens over the whole screen. */
+export function SelectField<T extends FieldValues, N extends FieldPath<T>>({ label, required, hint, options, onSelected, other, ...controller }: SelectFieldProps<T, N>) {
   const { t } = useTranslation();
-  const { colors, type } = useTheme();
+  const { colors } = useTheme();
   const styles = useStyles();
   const { field, fieldState } = useController(controller);
   const [open, setOpen] = useState(false);
-  const selected = options.find((o) => o.value === field.value);
-  // The spoken label has no asterisk (TalkBack must not read "asterisk").
-  const spoken = label.replace(/\s*\*$/, '');
+  const chosen = options.find((o) => o.value === field.value);
   const error = fieldState.error?.message;
-
   return (
-    <View>
+    <Labelled label={label} required={required} error={error} hint={hint}>
       <Pressable
         accessibilityRole="button"
-        // With the label alone, TalkBack would not say what is already chosen.
-        accessibilityLabel={`${spoken}: ${selected?.label ?? 'nepasirinkta'}`}
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+        // The label alone would not say what is already chosen
+        accessibilityLabel={`${label}: ${chosen?.label ?? t('not chosen')}`}
         onPress={() => setOpen(true)}
+        style={({ pressed }) => [styles.box, error ? styles.boxError : undefined, pressed && styles.boxPressed]}
       >
-        <Text style={[type.label, error ? styles.labelError : undefined]}>{label}</Text>
-        <View style={[styles.inputWrap, error ? styles.inputError : undefined]}>
-          <Text style={[styles.selectText, !selected && styles.placeholder]} numberOfLines={1}>
-            {selected?.label ?? t('Choose')}
-          </Text>
-          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-        </View>
-        <FieldFooter error={error} />
+        <Text style={[styles.chosen, !chosen && styles.empty]} numberOfLines={2}>
+          {chosen?.label ?? t('Choose')}
+        </Text>
+        <Icon name="chevronDown" size={18} color={colors.muted} />
       </Pressable>
-      {/* A Modal is a separate full-screen window: it needs its own SafeAreaProvider to get the right insets. */}
-      <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)} statusBarTranslucent navigationBarTranslucent>
-        <SafeAreaProvider>
-          <OptionList
-            label={spoken}
-            options={options}
-            selected={field.value}
-            onClose={() => setOpen(false)}
-            onPick={(value) => {
-              field.onChange(value);
-              onSelected?.(value);
-              setOpen(false);
-            }}
-          />
-        </SafeAreaProvider>
-      </Modal>
-    </View>
+      <OptionList
+        open={open}
+        label={label}
+        options={options}
+        chosen={String(field.value ?? '')}
+        other={other}
+        onClose={() => setOpen(false)}
+        onChoose={(value) => {
+          setOpen(false);
+          field.onChange(value);
+          onSelected?.(value);
+        }}
+      />
+    </Labelled>
   );
 }
 
-interface OptionListProps {
+type DateFieldProps<T extends FieldValues, N extends FieldPath<T>> = UseControllerProps<T, N> & {
   label: string;
-  options: readonly Option[];
-  selected: unknown;
-  onClose: () => void;
-  onPick: (value: string) => void;
+  required?: boolean;
+  /** Days outside these are shown but cannot be chosen. */
+  min?: string;
+  max: string;
+};
+
+/** A date, chosen in our own calendar: weeks start on Monday, and the date is always written 2026-11-19. */
+export function DateField<T extends FieldValues, N extends FieldPath<T>>({ label, required, min, max, ...controller }: DateFieldProps<T, N>) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const { field, fieldState } = useController(controller);
+  const [open, setOpen] = useState(false);
+  const value = String(field.value ?? '');
+  const error = fieldState.error?.message;
+  return (
+    <Labelled label={label} required={required} error={error}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${label}: ${value || t('not chosen')}`}
+        onPress={() => setOpen(true)}
+        style={({ pressed }) => [styles.box, error ? styles.boxError : undefined, pressed && styles.boxPressed]}
+      >
+        <Text style={[styles.chosen, !value && styles.empty]} numberOfLines={1}>
+          {value || t('Choose')}
+        </Text>
+        <Icon name="calendar" size={21} color={colors.muted} />
+      </Pressable>
+      <Sheet open={open} onClose={() => setOpen(false)} title={label}>
+        <Calendar
+          value={value}
+          min={min}
+          max={max}
+          onChoose={(day) => {
+            setOpen(false);
+            field.onChange(day);
+          }}
+        />
+      </Sheet>
+    </Labelled>
+  );
 }
 
-/** Without diacritics and capitals: "sviezia" finds "Šviežia lentyna". */
-const plain = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+type CheckFieldProps<T extends FieldValues, N extends FieldPath<T>> = UseControllerProps<T, N> & { label: string; hint?: string };
 
-// Long lists (vendors, projects) have a search; short ones (VAT rate) do not need it.
-const SEARCH_FROM = 8;
-
-function OptionList({ label, options, selected, onClose, onPick }: OptionListProps) {
-  const { t } = useTranslation();
+/** Yes or no: a box that gets a tick. The whole line can be tapped. */
+export function CheckField<T extends FieldValues, N extends FieldPath<T>>({ label, hint, ...controller }: CheckFieldProps<T, N>) {
   const { colors, type } = useTheme();
   const styles = useStyles();
-  const insets = useSafeAreaInsets();
-  const [search, setSearch] = useState('');
-  const shown = search.trim() ? options.filter((o) => plain(o.label).includes(plain(search.trim()))) : options;
+  const { field } = useController(controller);
+  const checked = field.value === true;
   return (
-    <View style={styles.modal}>
-      {/* The title starts below the status bar, and the list ends above the navigation bar. */}
-      <View style={[styles.modalHeader, { paddingTop: 14 + insets.top }]}>
-        <Text style={type.title}>{label}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('Close')} onPress={onClose} hitSlop={10} style={styles.closeButton}>
-          <Ionicons name="close" size={22} color={colors.textStrong} />
-        </Pressable>
+    <Pressable onPress={() => field.onChange(!checked)} accessibilityRole="checkbox" accessibilityState={{ checked }} accessibilityLabel={label} accessibilityHint={hint} style={styles.check}>
+      <View style={[styles.checkBox, checked && styles.checkBoxOn]}>{checked && <Icon name="tick" size={18} color={colors.onPrimary} />}</View>
+      <View style={styles.checkWords}>
+        <Text style={styles.checkLabel}>{label}</Text>
+        {hint && <Text style={type.meta}>{hint}</Text>}
       </View>
-      {options.length >= SEARCH_FROM && (
-        <View style={styles.search}>
-          <Ionicons name="search" size={18} color={colors.muted} />
-          <TextInput
-            style={styles.searchInput}
-            value={search}
-            onChangeText={setSearch}
-            placeholder={t('Search')}
-            placeholderTextColor={colors.placeholder}
-            accessibilityLabel={t('Search the list')}
-            cursorColor={colors.accent}
-            autoCorrect={false}
-          />
-        </View>
-      )}
-      <FlatList
-        data={shown}
-        keyExtractor={(o) => o.value}
-        keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={<Text style={styles.noResults}>{t('Nothing found.')}</Text>}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 12 }}
-        renderItem={({ item }) => {
-          const isSelected = item.value === selected;
-          return (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: isSelected }}
-              style={({ pressed }) => [styles.option, isSelected && styles.optionSelected, pressed && styles.pressed]}
-              onPress={() => onPick(item.value)}
-            >
-              <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>{item.label}</Text>
-              {isSelected && <Ionicons name="checkmark" size={22} color={colors.accent} />}
-            </Pressable>
-          );
-        }}
-      />
-    </View>
+    </Pressable>
   );
 }
 
 const useStyles = makeStyles((t) => ({
-  card: { gap: 16 },
-  row: { gap: 6 },
-  pressed: { opacity: 0.7 },
-  // The bottom line has enough contrast (≥ 3:1), and a height ≥ 48 is easy to hit with a finger.
-  inputWrap: {
+  sheet: { gap: 18, padding: 16, paddingTop: 18, paddingBottom: 20, borderRadius: 12, backgroundColor: t.colors.surface },
+  field: { gap: 6 },
+  star: { fontSize: 14, color: t.colors.danger },
+  // The lower line is dark enough to be seen (≥ 3:1), and the height is easy to hit with a finger
+  box: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
     minHeight: 50,
     paddingHorizontal: 14,
     borderRadius: 8,
@@ -271,64 +279,16 @@ const useStyles = makeStyles((t) => ({
     borderBottomColor: t.colors.inputBorder,
     backgroundColor: t.colors.inputBg,
   },
-  inputFocused: { borderColor: t.colors.accent, borderBottomColor: t.colors.accent },
-  inputError: { borderColor: t.colors.danger, borderBottomColor: t.colors.danger },
-  labelFocused: { color: t.colors.primaryText },
-  labelError: { color: t.colors.danger },
+  boxFocused: { borderColor: t.colors.accent, borderBottomColor: t.colors.accent },
+  boxError: { borderColor: t.colors.danger, borderBottomColor: t.colors.danger },
+  boxPressed: { backgroundColor: t.colors.pressed },
   input: { flex: 1, fontSize: 16, color: t.colors.textStrong, paddingVertical: 12, paddingHorizontal: 0 },
-  multiline: { minHeight: 84, textAlignVertical: 'top' },
-  selectText: { flex: 1, fontSize: 16, color: t.colors.textStrong, paddingVertical: 12 },
-  placeholder: { color: t.colors.placeholder },
-  error: { color: t.colors.danger, fontSize: 13, fontWeight: '500' },
-  amount: { alignItems: 'center', gap: 4, paddingVertical: 8 },
-  amountRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 6 },
-  amountInput: {
-    fontSize: 48,
-    fontWeight: '700',
-    letterSpacing: -1,
-    color: t.colors.textStrong,
-    padding: 0,
-    minWidth: 110,
-    textAlign: 'center',
-    fontVariant: ['tabular-nums'],
-  },
-  amountCurrency: { fontSize: 28, fontWeight: '600', color: t.colors.muted },
-  modal: { flex: 1, backgroundColor: t.colors.bg },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingBottom: 14,
-    backgroundColor: t.colors.bg,
-  },
-  search: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginHorizontal: 16,
-    marginBottom: 12,
-    paddingHorizontal: 14,
-    minHeight: 46,
-    borderRadius: 12,
-    backgroundColor: t.colors.surface,
-    borderWidth: 1,
-    borderColor: t.colors.border,
-  },
-  searchInput: { flex: 1, fontSize: 16, color: t.colors.textStrong, padding: 0 },
-  noResults: { color: t.colors.muted, textAlign: 'center', padding: 24 },
-  closeButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: t.colors.surface, alignItems: 'center', justifyContent: 'center' },
-  option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: t.colors.borderStrong,
-    backgroundColor: t.colors.surface,
-  },
-  optionSelected: { backgroundColor: t.colors.primarySoft },
-  optionText: { flex: 1, color: t.colors.text, fontSize: 16 },
-  optionTextSelected: { fontWeight: '600', color: t.colors.textStrong },
+  multiline: { minHeight: 84, lineHeight: 23, textAlignVertical: 'top' },
+  chosen: { flex: 1, fontSize: 16, lineHeight: 22, color: t.colors.textStrong, paddingVertical: 12 },
+  empty: { color: t.colors.placeholder },
+  check: { flexDirection: 'row', gap: 12, paddingVertical: 4 },
+  checkBox: { width: 26, height: 26, borderRadius: 6, borderWidth: 1.5, borderColor: t.colors.inputBorder, backgroundColor: t.colors.inputBg, alignItems: 'center', justifyContent: 'center' },
+  checkBoxOn: { borderColor: t.colors.primary, backgroundColor: t.colors.primary },
+  checkWords: { flex: 1, gap: 2 },
+  checkLabel: { fontSize: 16, lineHeight: 23, color: t.colors.textStrong },
 }));

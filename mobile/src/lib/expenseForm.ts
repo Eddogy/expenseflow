@@ -1,10 +1,12 @@
-// The values of the expense form: an empty form for a new expense and a filled one for correcting.
-import type { components } from '@/api/schema';
-import type { ExpenseDetails } from '@/api/types';
+// The values of the expense form and how they become a request.
+import type { ExpenseDetails, ExpenseRequest } from '@/api/types';
 import { t } from '@/i18n';
-import { amountToInput } from '@/lib/format';
 
-/** The form fields are texts, because that is what inputs hold; they become numbers only when sent. */
+import { amountToInput, parseAmount } from './format';
+import { categoryValues, documentTypeValues } from './labels';
+import { canNameBuyer, vatFromGross } from './vat';
+
+/** The fields are texts, because that is what a person types; they become numbers only when sent. */
 export interface ExpenseFormValues {
   expenseDate: string;
   vendorId: string;
@@ -12,18 +14,17 @@ export interface ExpenseFormValues {
   category: string;
   amount: string;
   vatRate: string;
+  /** Empty – VAT is calculated from the rate; filled in only when the document says otherwise. */
+  vatAmount: string;
   documentType: string;
-  /** The company is printed on a fuel receipt: 'yes' or empty. */
-  buyerNamed: string;
+  /** The company is printed on a fuel receipt. */
+  buyerNamed: boolean;
   receiptNumber: string;
   description: string;
   participants: string;
 }
 
-/** The request body (the same for creating and correcting). */
-export type ExpenseRequest = components['schemas']['ExpenseRequest'];
-
-/** An empty form for a new expense: today's date, the most common document (a till receipt) and 21% VAT. */
+/** An empty form: today, a till receipt and 21% VAT, because these are the most common. */
 export function emptyExpenseForm(today: string): ExpenseFormValues {
   return {
     expenseDate: today,
@@ -32,16 +33,25 @@ export function emptyExpenseForm(today: string): ExpenseFormValues {
     category: '',
     amount: '',
     vatRate: '21',
+    vatAmount: '',
     documentType: 'CashReceipt',
-    buyerNamed: '',
+    buyerNamed: false,
     receiptNumber: '',
     description: '',
     participants: '',
   };
 }
 
-/** For correcting: the fields are filled with what is saved (the amount as the person would type it). */
-export function expenseFormFromDetails(e: ExpenseDetails): ExpenseFormValues {
+/** What fills the form: an expense from the server, or one that still waits on the phone. */
+type FormSource = Pick<ExpenseDetails, 'expenseDate' | 'vendorId' | 'projectId' | 'category' | 'amount' | 'vatRate' | 'documentType' | 'buyerNamed' | 'receiptNumber' | 'description' | 'participants'> & {
+  vatAmount: number | null;
+};
+
+const cents = (value: number) => Math.round(value * 100);
+
+export function expenseFormFrom(e: FormSource): ExpenseFormValues {
+  // Only a VAT typed by hand is shown; a calculated one stays empty, so it follows a new amount or rate
+  const typedVat = e.vatAmount !== null && cents(e.vatAmount) !== cents(vatFromGross(e.amount, e.vatRate));
   return {
     expenseDate: e.expenseDate,
     vendorId: String(e.vendorId),
@@ -49,11 +59,35 @@ export function expenseFormFromDetails(e: ExpenseDetails): ExpenseFormValues {
     category: e.category,
     amount: amountToInput(e.amount),
     vatRate: String(e.vatRate),
+    vatAmount: typedVat ? amountToInput(e.vatAmount ?? 0) : '',
     documentType: e.documentType,
-    buyerNamed: e.buyerNamed ? 'yes' : '',
+    buyerNamed: e.buyerNamed,
     receiptNumber: e.receiptNumber,
     description: e.description,
     participants: e.participants ?? '',
+  };
+}
+
+/** Called after the checks have passed; null only if the form has a value that the API does not know. */
+export function toExpenseRequest(v: ExpenseFormValues): ExpenseRequest | null {
+  const category = categoryValues.find((c) => c === v.category);
+  const documentType = documentTypeValues.find((d) => d === v.documentType);
+  if (!category || !documentType) return null;
+  const amount = parseAmount(v.amount) ?? 0;
+  return {
+    vendorId: Number(v.vendorId),
+    projectId: Number(v.projectId),
+    expenseDate: v.expenseDate,
+    amount,
+    vatRate: Number(v.vatRate),
+    vatAmount: v.vatAmount.trim() === '' ? null : parseAmount(v.vatAmount), // null – the server calculates it from the rate
+    category,
+    documentType,
+    // The box is shown only for a fuel receipt; a mark left from before is not sent
+    buyerNamed: v.buyerNamed && canNameBuyer(documentType, category, amount),
+    description: v.description.trim(),
+    participants: category === 'ClientEntertainment' ? v.participants.trim() : null,
+    receiptNumber: v.receiptNumber.trim().toUpperCase(),
   };
 }
 
@@ -98,8 +132,8 @@ export function valuesFromReceipt(
   if (vendor && current.vendorId === '') {
     updates.vendorId = String(vendor.id);
     filled.push(t('vendor'));
-    // The category of the vendor (e.g. a petrol station → Fuel) is usually the right one for the expense.
-    if (current.category === '') {
+    // What this person usually buys there (e.g. at a petrol station → Fuel); "Other" would say nothing
+    if (current.category === '' && vendor.category !== 'Other') {
       updates.category = vendor.category;
       filled.push(t('category'));
     }

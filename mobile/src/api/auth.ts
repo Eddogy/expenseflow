@@ -27,7 +27,8 @@ export type RefreshResult = 'ok' | 'signedOut' | 'unavailable';
 
 let refreshing: Promise<RefreshResult> | null = null;
 
-export async function signIn(email: string, password: string): Promise<void> {
+/** `onAccepted` runs when the server has accepted the password, before the app shows the first screen. */
+export async function signIn(email: string, password: string, onAccepted?: () => void): Promise<void> {
   // If the server cannot be reached, the user sees a connection error, not an "unexpected" one.
   const result = await authApi
     .POST('/api/v1/auth/token', { body: { email: email.trim(), password } })
@@ -39,6 +40,7 @@ export async function signIn(email: string, password: string): Promise<void> {
     // A 401 while signing in means a wrong email or password, not an ended session, so the text differs from other requests.
     throw failure.status === 401 ? new ApiError(401, t('Wrong email or password.')) : failure;
   }
+  onAccepted?.();
   await saveTokens(data);
 }
 

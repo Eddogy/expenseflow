@@ -1,23 +1,33 @@
-// An error message; a screen reader reads it as soon as it appears.
-import { Ionicons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
 
-import { makeStyles, useTheme } from '@/theme';
+import { fixed, makeStyles, useTheme } from '@/theme';
 
-export function Notice({ text }: { text: string }) {
+import { Icon, type IconName } from './Icon';
+
+interface NoticeProps {
+  text: string;
+  /** An error is in red; a warning only says something. */
+  tone?: 'danger' | 'warning';
+  icon?: IconName;
+  onNight?: boolean;
+}
+
+/** An error or a warning: a mark and words, without a coloured field. A screen reader reads it as soon as it appears. */
+export function Notice({ text, tone = 'danger', icon = 'alert', onNight = false }: NoticeProps) {
   const { colors } = useTheme();
   const styles = useStyles();
+  const ink = tone === 'warning' ? (onNight ? fixed.nightText : colors.warning) : onNight ? fixed.nightDanger : colors.danger;
   return (
     <View style={styles.row} accessibilityLiveRegion="polite" accessibilityRole="alert">
-      <Ionicons name="alert-circle" size={20} color={colors.danger} style={styles.icon} />
-      <Text style={styles.text}>{text}</Text>
+      <Icon name={icon} size={20} color={ink} style={styles.icon} />
+      <Text style={[styles.text, onNight && styles.onNight]}>{text}</Text>
     </View>
   );
 }
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  // The icon is in line with the first line of the text.
-  icon: { marginTop: 1 },
+  icon: { marginTop: 1 }, // level with the first line of the text
   text: { flex: 1, fontSize: 15, lineHeight: 22, color: t.colors.textStrong },
+  onNight: { color: fixed.white },
 }));

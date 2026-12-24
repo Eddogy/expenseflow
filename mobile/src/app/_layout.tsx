@@ -2,7 +2,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { AuthProvider } from '@/auth/AuthProvider';
@@ -11,14 +13,19 @@ import { FeedbackProvider } from '@/components/Feedback';
 import { OfflineScreen } from '@/components/OfflineScreen';
 import { fontFiles, makeStyles, ThemeProvider, useTheme } from '@/theme';
 
+// The receipt of the start stays until there is something to show, so there is no empty screen in between
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
 
-// Only the four font weights in use, to keep the app small.
+// Only the font files in use, to keep the app small.
 const fonts = {
   [fontFiles.regular]: require('@expo-google-fonts/ibm-plex-sans/400Regular/IBMPlexSans_400Regular.ttf'),
   [fontFiles.medium]: require('@expo-google-fonts/ibm-plex-sans/500Medium/IBMPlexSans_500Medium.ttf'),
   [fontFiles.semibold]: require('@expo-google-fonts/ibm-plex-sans/600SemiBold/IBMPlexSans_600SemiBold.ttf'),
   [fontFiles.bold]: require('@expo-google-fonts/ibm-plex-sans/700Bold/IBMPlexSans_700Bold.ttf'),
+  [fontFiles.mono]: require('@expo-google-fonts/ibm-plex-mono/500Medium/IBMPlexMono_500Medium.ttf'),
+  [fontFiles.monoBold]: require('@expo-google-fonts/ibm-plex-mono/700Bold/IBMPlexMono_700Bold.ttf'),
 };
 
 export default function RootLayout() {
@@ -41,9 +48,13 @@ export default function RootLayout() {
 
 /** Screens: home for a signed-in user, only sign-in for others (Stack.Protected). */
 function RootStack() {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const styles = useStyles();
   const { status, retry, signOut } = useAuth();
+
+  useEffect(() => {
+    if (status !== 'loading') SplashScreen.hide();
+  }, [status]);
 
   if (status === 'loading') {
     return (
@@ -58,28 +69,22 @@ function RootStack() {
   const signedIn = status === 'signedIn';
   return (
     <>
-    {/* Screens with a dark header set the status bar colour themselves. */}
-    <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: colors.bg },
-        headerShadowVisible: false,
-        headerTintColor: colors.textStrong,
-        headerTitleStyle: { fontFamily: fontFiles.bold, fontSize: 18 },
-        contentStyle: { backgroundColor: colors.bg },
-      }}
-    >
-      <Stack.Protected guard={signedIn}>
-        {/* The screens have their own header (PageHeader), so the system one is hidden. */}
-        <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="new-expense" options={{ headerShown: false }} />
-        <Stack.Screen name="expenses/[id]" options={{ headerShown: false }} />
-        <Stack.Screen name="edit-expense/[id]" options={{ headerShown: false }} />
-      </Stack.Protected>
-      <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="login" options={{ headerShown: false }} />
-      </Stack.Protected>
-    </Stack>
+      {/* Every screen begins with a black part, so the clock and the battery are light in both themes */}
+      <StatusBar style="light" />
+      {/* The screens draw their own top (Night), so the system one is hidden */}
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="search" options={{ animation: 'fade' }} />
+          <Stack.Screen name="new-expense" />
+          <Stack.Screen name="trip" />
+          <Stack.Screen name="expenses/[id]" />
+          <Stack.Screen name="edit-expense/[id]" />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="login" />
+        </Stack.Protected>
+      </Stack>
     </>
   );
 }

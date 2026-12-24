@@ -30,12 +30,13 @@ describe('translations', () => {
   });
 
   it('leave no Lithuanian text in the code', () => {
-    // Words of paper receipts, month names and the button that offers Lithuanian are Lithuanian on purpose
-    const allowed = /receiptParser|labels\.ts|LanguageButton|format\.ts/;
+    // Words of paper receipts, names of months and days are Lithuanian on purpose
+    const allowed = /receiptParser|labels\.ts|format\.ts/;
     const strings = /(['"`])(?:(?!\1)[^\\\n]|\\.)*\1|>[^<>{}\n]+</g;
     const left = code
       .filter((c) => !allowed.test(c.file))
-      .flatMap((c) => (c.text.replace(/\/\*[\s\S]*?\*\/|(^|\s)\/\/.*$/gm, '').match(strings) ?? []).filter((s) => /[ąčęėįšųūž]/i.test(s)));
+      .flatMap((c) => c.text.replace(/\/\*[\s\S]*?\*\/|(^|\s)\/\/.*$/gm, '').match(strings) ?? [])
+      .filter((s) => /[ąčęėįšųūž]/i.test(s.replace('Klaipėda', ''))); // a city keeps its name in English too
     expect(left).toEqual([]);
   });
 
@@ -44,7 +45,7 @@ describe('translations', () => {
     const english = words(Object.keys(translations));
     const lithuanian = [...words(Object.values(translations))].filter((word) => !english.has(word));
     const left = code
-      .filter((c) => !/receiptParser|LanguageButton/.test(c.file))
+      .filter((c) => !/receiptParser/.test(c.file))
       .flatMap((c) => {
         const used = words([c.text.replace(/\/\*[\s\S]*?\*\/|(^|\s)\/\/.*$/gm, '')]);
         return lithuanian.filter((word) => used.has(word)).map((word) => `${c.file}: ${word}`);
@@ -69,7 +70,9 @@ describe('numbers of things', () => {
   it('English has two forms', () => {
     expect(t('{{count}} expenses', { count: 1 })).toBe('1 expense');
     expect(t('{{count}} expenses', { count: 0 })).toBe('0 expenses');
-    expect(Object.keys(en)).toHaveLength(2);
+    // Every sentence with a number has both, and the English file has nothing else
+    expect(Object.keys(en).filter((key) => !/_(one|other)$/.test(key))).toEqual([]);
+    expect(Object.keys(translations).filter((key) => key.endsWith('_one') && !(key in en))).toEqual([]);
   });
 
   // The phone's engine may lack Intl.PluralRules, and then our own rules are used: they must agree with the standard ones

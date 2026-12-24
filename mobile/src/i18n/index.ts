@@ -9,6 +9,12 @@ import './pluralRules';
 
 export type Language = 'en' | 'lt';
 
+/** Each language is called by its own name, so that everybody finds theirs. */
+export const languages: readonly { value: Language; short: string; label: string }[] = [
+  { value: 'lt', short: 'LT', label: 'Lietuvių' },
+  { value: 'en', short: 'EN', label: 'English' },
+];
+
 /** A text that exists in both languages; for texts kept in constants and translated when shown. */
 export type TextKey = Exclude<keyof typeof lt, `${string}_${'one' | 'few' | 'many' | 'other'}`>;
 

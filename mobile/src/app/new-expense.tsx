@@ -1,90 +1,126 @@
-// A new expense: first the expense is created, then the photo of the receipt is uploaded (if there is one).
+// A new expense: it is created first, then the photo is uploaded. Without a connection both wait on the phone.
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
 
 import { api, unwrap } from '@/api/client';
-import { errorMessage } from '@/api/errors';
-import type { ExpenseFormLookups } from '@/api/types';
+import { errorMessage, isNetworkError } from '@/api/errors';
+import { expenseFormQuery, refreshExpenses } from '@/api/queries';
+import type { ExpenseFormLookups, ExpenseRequest } from '@/api/types';
 import { uploadReceipt, type ReceiptPhoto } from '@/api/upload';
+import { IconButton } from '@/components/Button';
 import { ExpenseForm } from '@/components/ExpenseForm';
 import { useFeedback } from '@/components/Feedback';
-import { emptyExpenseForm, type ExpenseRequest } from '@/lib/expenseForm';
+import { FormScreen } from '@/components/FormScreen';
+import { Notice } from '@/components/Notice';
+import { useGoBack } from '@/components/PageHeader';
 import { StateMessage } from '@/components/StateMessage';
+import { emptyExpenseForm, expenseFormFrom } from '@/lib/expenseForm';
 import { formatMoney, todayLt } from '@/lib/format';
-import { makeStyles, useTheme } from '@/theme';
+import { keepForLater, removeWaiting, waitingExpenses } from '@/offline/outbox';
+import { fixed } from '@/theme';
 
 export default function NewExpenseScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
-  const styles = useStyles();
-  const lookups = useQuery({
-    queryKey: ['lookups', 'expense-form'],
-    queryFn: () => unwrap(api.GET('/api/v1/lookups/expense-form')),
-  });
-
-  if (lookups.isPending) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator color={colors.accent} />
-      </View>
-    );
-  }
-  if (lookups.isError) {
-    return (
-      <View style={styles.center}>
+  const lookups = useQuery(expenseFormQuery());
+  if (lookups.data) return <NewExpense lookups={lookups.data} />;
+  return (
+    <FormScreen title={t('New expense')} back={t('My expenses')}>
+      {lookups.isError && (
         <StateMessage
-          icon="alert-circle-outline"
-          title={t('Could not load the form')}
+          icon={isNetworkError(lookups.error) ? 'offline' : 'alert'}
+          title={isNetworkError(lookups.error) ? t('No connection') : t('Could not load the form')}
           text={errorMessage(lookups.error)}
           onRetry={() => void lookups.refetch()}
         />
-      </View>
-    );
-  }
-  return <NewExpense lookups={lookups.data} />;
+      )}
+    </FormScreen>
+  );
+}
+
+/** Takes the place of the form, so that nothing asks whether to leave it. */
+function Leave() {
+  const goBack = useGoBack();
+  useEffect(goBack, []); // eslint-disable-line react-hooks/exhaustive-deps -- once
+  return null;
 }
 
 function NewExpense({ lookups }: { lookups: ExpenseFormLookups }) {
   const { t } = useTranslation();
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const { toast } = useFeedback();
+  const client = useQueryClient();
+  const goBack = useGoBack();
+  const { toast, confirm } = useFeedback();
+  const params = useLocalSearchParams<{ photo?: string; waiting?: string }>();
   const [today] = useState(todayLt);
+  const [deleted, setDeleted] = useState(false);
+  // An expense that was submitted without a connection and is opened again, e.g. because the server refused it
+  const [waiting] = useState(() => waitingExpenses().find((e) => e.key === params.waiting));
 
-  /** Opened from a link, there may be no previous screen; then go back to the list. */
-  function goBack() {
-    if (router.canGoBack()) router.back();
-    else router.replace('/');
-  }
+  async function submit(request: ExpenseRequest, photo: ReceiptPhoto | null, vendorName: string) {
+    if (waiting && !waitingExpenses().some((e) => e.key === waiting.key)) {
+      toast(t('This expense has just been sent.'));
+      return goBack();
+    }
+    const later = (createdId: number | null) => {
+      keepForLater({ request, vendorName, photo, createdId });
+      if (waiting) removeWaiting(waiting.key);
+    };
 
-  async function create(request: ExpenseRequest, photo: ReceiptPhoto | null) {
-    const created = await unwrap(api.POST('/api/v1/expenses', { body: request }));
-    // The expense already exists. If the photo fails to upload, we say so, but do not create the expense again.
-    let receiptProblem: string | null = null;
-    if (photo) {
-      try {
-        await uploadReceipt(created.id, photo);
-      } catch (e) {
-        receiptProblem = t('The expense is submitted, but the receipt could not be uploaded: {{e}} Add it by editing the expense.', { e: errorMessage(e) });
+    let created;
+    try {
+      created = await unwrap(api.POST('/api/v1/expenses', { body: request }));
+    } catch (error) {
+      if (!isNetworkError(error)) throw error; // the form shows what is wrong
+      later(null);
+      toast(t('No connection. The expense is saved on the phone and will be sent by itself.'));
+      return goBack();
+    }
+
+    // From here the expense exists, so whatever happens with the photo, it must not be created again
+    let message = t('Expense #{{id}} ({{amount}}) is submitted to your manager.', { id: created.id, amount: formatMoney(created.amount) });
+    let failed = false;
+    try {
+      if (photo) await uploadReceipt(created.id, photo);
+      if (waiting) removeWaiting(waiting.key);
+    } catch (error) {
+      if (isNetworkError(error)) {
+        later(created.id);
+        message = t('The expense is submitted. The photo will be sent when the connection is back.');
+      } else {
+        if (waiting) removeWaiting(waiting.key);
+        message = t('The expense is submitted, but the photo was not accepted: {{e}}', { e: errorMessage(error) });
+        failed = true;
       }
     }
-    // `refetchType: 'all'`, because the home screen is covered and its queries are inactive.
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['expenses'], refetchType: 'all' }),
-      queryClient.invalidateQueries({ queryKey: ['dashboard'], refetchType: 'all' }),
-    ]);
-    toast(receiptProblem ?? t('Expense #{{id}} ({{amount}}) is submitted to your manager.', { id: created.id, amount: formatMoney(created.amount) }), receiptProblem ? 'danger' : 'success');
+    toast(message, failed ? 'danger' : 'success');
+    void refreshExpenses(client);
     goBack();
   }
 
+  async function remove() {
+    if (!waiting) return;
+    const sure = await confirm({ title: t('Delete this expense?'), text: t('It is only on this phone and was never sent.'), confirmLabel: t('Delete'), danger: true });
+    if (!sure) return;
+    removeWaiting(waiting.key);
+    setDeleted(true);
+  }
+
+  if (deleted) return <Leave />;
+
   return (
-    <ExpenseForm title={t('New expense')} back={t('My expenses')} lookups={lookups} defaultValues={emptyExpenseForm(today)} today={today} submitTitle={t('Submit expense')} onSubmit={create} />
+    <ExpenseForm
+      title={t('New expense')}
+      back={t('My expenses')}
+      actions={waiting && <IconButton icon="trash" size={21} label={t('Delete')} color={fixed.nightText} onPress={() => void remove()} />}
+      note={waiting?.problem && <Notice text={waiting.problem} />}
+      lookups={lookups}
+      defaultValues={waiting ? expenseFormFrom(waiting.request) : emptyExpenseForm(today)}
+      today={today}
+      submitTitle={t('Submit expense')}
+      withPhoto
+      initialPhoto={waiting ? waiting.photo : params.photo ? { uri: params.photo, recognition: null } : null}
+      onSubmit={submit}
+    />
   );
 }
-
-const useStyles = makeStyles((t) => ({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.colors.bg },
-}));
