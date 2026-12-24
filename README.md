@@ -10,8 +10,10 @@
   <a href="https://github.com/Eddogy/expenseflow/releases/latest"><img src="docs/screenshots/v3/buttons/android.png" alt="Android app" height="46"></a>
 </p>
 <p align="center">
-  Nothing to register, nothing to pay. <a href="README.lt.md">Lietuviškai</a>
+  Nothing to register, nothing to pay. <a href="#how-the-demonstration-works">How the demonstration works</a>. <a href="README.lt.md">Lietuviškai</a>
 </p>
+
+**Third-semester coursework project** (Software Systems, Kauno kolegija, 2026). After it was graded I went on improving it by myself: this is version 3.
 
 An employee pays for fuel with their own money. The receipt lies in a wallet for a month, the manager looks for it in the mail, and accounting types it in again.
 **ExpenseFlow** takes that away from a small company: the employee photographs the receipt, the manager approves it, accounting pays the money back.
@@ -62,12 +64,10 @@ A company keeps the system on its own computer, and its receipts go to nobody el
 
 ## Try it now
 
-**In the browser.** [Open the demonstration](https://eddogy.github.io/expenseflow/) and choose who you are: the employee, the manager, the accountant. The same C# server runs inside the page (WebAssembly,
-about 12 MB), so nothing you do there leaves your computer, and after a refresh everything begins again.
+**In the browser.** [Open the demonstration](https://eddogy.github.io/expenseflow/) and choose who you are: the employee, the manager, the accountant.
 
-**On an Android phone.** [Download the APK](https://github.com/Eddogy/expenseflow/releases/latest) (Android 7 or newer), open it and press *Try it with a made-up company*. The server starts inside the phone,
-so no computer and no account are needed. If there is no receipt at hand, press + and take ours: the phone reads it in front of you. The APK is not from Google Play, so the phone asks
-whether you trust it.
+**On an Android phone.** [Download the APK](https://github.com/Eddogy/expenseflow/releases/latest) (Android 7 or newer), open it and press *Try it with a made-up company*.
+If there is no receipt at hand, press + and take ours: the phone reads it in front of you. The APK is not from Google Play, so the phone asks whether you trust it.
 
 <details>
 <summary><b>The whole system on your own computer</b> (Docker, 5–10 minutes)</summary>
@@ -120,9 +120,33 @@ To keep it on a server on the internet, see [`deploy/README.md`](deploy/README.m
 
 </details>
 
+## How the demonstration works
+
+There is no server behind the link, so it works day and night and costs nothing. GitHub only hands out files. Your browser downloads the same C# server that a company would run
+(compiled to WebAssembly, about 12 MB) and starts it inside the page, with a made-up company, its database in memory and the test bank. The Android app does the same inside the phone.
+
+**What to try, in two minutes**
+
+1. Choose Paulius, the employee. Nobody asks for a password. Press *New expense* and take one of the three sample receipts: the form fills itself in.
+2. In the strip at the top become Eglė, the manager, and approve the expense.
+3. Become Gabija, the accountant. In *Payments* tick the expense and pay. The test bank opens, and you decide what happens: paid, wrong account, no money, no answer.
+4. In the same strip open *Demonstration*: slow the connection down or switch the server off, and see every request the page makes.
+
+| | In a company | In the demonstration |
+|---|---|---|
+| Rules, rights and sums | The same code | The same code |
+| The server | On the company's own computer | Inside your browser or your phone |
+| What you enter | Stays in SQL Server | Goes nowhere, and disappears when you refresh the page or close the app |
+| Who sees it | The people of the company | Only you. The browser and the phone each have a company of their own |
+| Money | The test bank, or a SEPA file for a real one | The test bank, nothing is real |
+| PDF of a report | Yes | No, a browser cannot draw it; CSV and XML work |
+| Seller found by VAT number, company account | Yes | No, they need the internet and a real server |
+
+In the phone you are always Paulius, the employee. To see one expense travel from the phone to the manager's screen, start the whole system on your own computer.
+
 ## Whose work this is
 
-Version 2.0 was my third-semester coursework (Software Systems, Kauno kolegija, autumn 2026). After it was graded I went on
+Version 2.0 was my third-semester coursework project (Software Systems, Kauno kolegija, autumn 2026). After it was graded I went on
 by myself, and version 3.0 is my own project. **Most of the code was written by AI** (Claude Code). I planned the system, decided how it should
 behave, and tested it as each kind of user. I can explain why it works the way it does.
 
@@ -201,7 +225,6 @@ More of what AI got wrong in version 3, and how it was found: [`docs/AI_MISTAKES
 - No real bank is connected: that needs a licence or a paid partner. The SEPA file follows the public guides of two banks, but no bank has taken it yet.
 - Signing in with a company account was tried only with the test service, not with a real Microsoft or Google company.
 - There is no iPhone build, and the Android app was tried on emulators (Android 7 and 17), not on many real phones. The server inside the phone was tried only on Android 17.
-- The demonstrations do not see each other: the browser and the phone each have a company of their own. With the system on your computer they share one.
 - Accounting programs take the CSV or XML file; there is no direct connection to any of them.
 
 **If it was offered to companies**, the next steps would be a bank connection, receipts sent by email and a direct link to the accounting program.
