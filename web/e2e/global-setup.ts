@@ -84,7 +84,7 @@ export default async function globalSetup(): Promise<() => void> {
   log('Starting the API (it applies the migrations and the demo data itself)…');
   const server = `Server=127.0.0.1,${DB_PORT};User Id=sa;Password=${sqlPassword};TrustServerCertificate=True`;
   children.push(startProject('ExpenseFlow.Api', {
-    ASPNETCORE_ENVIRONMENT: 'Development', // turns on Swagger, Scalar and the demo data
+    ASPNETCORE_ENVIRONMENT: 'Development', // turns on the API description and the demo data
     ASPNETCORE_URLS: `${API};http://localhost:${API_HTTP_PORT}`,
     ConnectionStrings__DefaultConnection: `${server};Database=ExpenseFlowE2E`,
     Seed__DemoPassword: demoPassword,

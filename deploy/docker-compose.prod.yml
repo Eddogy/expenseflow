@@ -35,7 +35,7 @@ services:
 
   api:
     environment:
-      OpenApi__Enabled: "true" # Swagger UI and Scalar; "false" when not needed (less to attack)
+      OpenApi__Enabled: "true" # the page /scalar with the description of the API; "false" when not needed (less to attack)
       Bank__BaseUrl: "" # no test bank on a public server: the accountant pays with a file for the real one
       CompanySignIn__Authority: "" # no test accounts either: anybody could choose the director there
     security_opt: ["no-new-privileges:true"]

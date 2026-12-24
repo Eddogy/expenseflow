@@ -8,7 +8,6 @@
   <ItemGroup>
     <!-- The API description (OpenAPI) and its viewers -->
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
-    <PackageVersion Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.3.0" />
     <!-- Checking JWT tokens of the app's requests -->
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
     <!-- Signing in with the company account; OpenIddict is only in the test service that plays Microsoft -->

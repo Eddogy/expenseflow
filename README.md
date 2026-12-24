@@ -49,7 +49,7 @@ Open **http://localhost:8080** and sign in. The language is changed by clicking 
 4. Open *Monthly report* and download the PDF, CSV or XML.
 5. As the employee again: the money is back, and the history shows who did what and when. *Download as PDF* puts it all, with the receipt, in one file.
 
-The API is described at http://localhost:8080/swagger and http://localhost:8080/scalar.
+The API is described at http://localhost:8080/scalar.
 On a Mac with Apple Silicon turn on Rosetta in Docker Desktop (*Settings → General*) and give Docker at least 4 GB of memory.
 
 **For your own company, empty:** `start.ps1 -Company` (or `start.sh --company`) → http://localhost:8090. A short guide asks for the company and its bank

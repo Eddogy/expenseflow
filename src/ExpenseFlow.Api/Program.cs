@@ -21,7 +21,7 @@ if (builder.Configuration.GetValue<bool>("Seed:Enabled") && builder.Configuratio
     builder.Services.AddSampleDocuments(); // receipt photos and invoices for the demo expenses
 }
 
-// The OpenAPI description (Swagger UI, Scalar); its texts come from the /// comments
+// The OpenAPI description; its texts come from the /// comments
 builder.Services.AddOpenApi(o =>
 {
     o.AddDocumentTransformer<ApiInfoTransformer>();
@@ -43,9 +43,8 @@ app.UseExpenseFlow(openPages: () =>
     // The API description only with OpenApi:Enabled: a public server does not give away its addresses
     if (app.Configuration.GetValue<bool>("OpenApi:Enabled"))
     {
-        app.MapOpenApi().AllowAnonymous();                // /openapi/v1.json: the description (development only)
-        app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "ExpenseFlow API v1")); // /swagger
-        app.MapScalarApiReference().AllowAnonymous();     // /scalar
+        app.MapOpenApi().AllowAnonymous(); // /openapi/v1.json
+        app.MapScalarApiReference(ApiDocsPage.Configure).AllowAnonymous(); // /scalar: the same description for a person
     }
 });
 

@@ -69,7 +69,7 @@ public sealed class OpenApiContractTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Description_HasBearerSecurityScheme() // the "Authorize" button of Swagger UI and Scalar
+    public async Task Description_HasBearerSecurityScheme() // the field for the token on /scalar
     {
         var doc = await LoadDescriptionAsync();
 

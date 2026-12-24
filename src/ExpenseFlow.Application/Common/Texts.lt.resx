@@ -77,6 +77,7 @@
   <data name="Department / employee" xml:space="preserve"><value>Skyrius / darbuotojas</value></data>
   <data name="Departure" xml:space="preserve"><value>Išvykimas</value></data>
   <data name="Description" xml:space="preserve"><value>Aprašymas</value></data>
+  <data name="Description of the API" xml:space="preserve"><value>API aprašas</value></data>
   <data name="Document" xml:space="preserve"><value>Dokumentas</value></data>
   <data name="Document no. {0}" xml:space="preserve"><value>Dokumentas Nr. {0}</value></data>
   <data name="Document no.: 3–30 capital letters, digits, &quot;-&quot; or &quot;/&quot;." xml:space="preserve"><value>Dokumento Nr.: 3–30 didžiųjų raidžių, skaitmenų, „-“ arba „/“.</value></data>
@@ -305,7 +306,6 @@
   <data name="The register of VAT payers does not answer now. Try again later or ask the accountant." xml:space="preserve"><value>PVM mokėtojų registras dabar neatsako. Pabandykite vėliau arba kreipkitės į buhalterę.</value></data>
   <data name="The register of VAT payers does not answer now. Try again later." xml:space="preserve"><value>PVM mokėtojų registras dabar neatsako. Pabandykite vėliau.</value></data>
   <data name="The same expense is already registered (no. {0})." xml:space="preserve"><value>Tokia išlaida jau užregistruota (Nr. {0}).</value></data>
-  <data name="The same requests in the classic view." xml:space="preserve"><value>Tos pačios užklausos įprastu Swagger vaizdu.</value></data>
   <data name="The security token has expired. Refresh the page." xml:space="preserve"><value>Saugumo žetonas nebegalioja. Atnaujinkite puslapį.</value></data>
   <data name="The server could not answer" xml:space="preserve"><value>Serveris negalėjo atsakyti</value></data>
   <data name="The server is running" xml:space="preserve"><value>Serveris veikia</value></data>

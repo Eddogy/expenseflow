@@ -36,7 +36,6 @@ public sealed class ApiSecurityTests(ApiFactory factory)
     }
 
     [Theory]
-    [InlineData("/swagger")]
     [InlineData("/scalar/v1")]
     [InlineData("/openapi/v1.json")]
     public async Task ApiDescription_WhenOpenApiDisabled_IsNotExposed(string url) // a public server does not give away the list of addresses

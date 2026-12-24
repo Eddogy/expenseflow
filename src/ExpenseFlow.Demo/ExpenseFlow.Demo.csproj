@@ -42,7 +42,7 @@
        the pages that show the API, live connections and the network. The code that calls them does not run here. -->
   <ItemGroup>
     <NotDownloaded Include="Azure.Core.dll;Azure.Identity.dll;Microsoft.Bcl.AsyncInterfaces.dll;Microsoft.Bcl.Cryptography.dll;Microsoft.EntityFrameworkCore.SqlServer.dll;Microsoft.Identity.Client.dll;Microsoft.Identity.Client.Broker.dll;Microsoft.Identity.Client.Extensions.Msal.dll;Microsoft.Identity.Client.NativeInterop.dll;Microsoft.SqlServer.Server.dll;System.ClientModel.dll;System.Configuration.ConfigurationManager.dll;System.Memory.Data.dll;System.Security.Cryptography.ProtectedData.dll;System.Security.Cryptography.Pkcs.dll" />
-    <NotDownloaded Include="Scalar.AspNetCore.dll;Swashbuckle.AspNetCore.SwaggerUI.dll" />
+    <NotDownloaded Include="Scalar.AspNetCore.dll" />
     <NotDownloaded Include="Microsoft.AspNetCore.Components.Server.dll;Microsoft.AspNetCore.Http.Connections.dll;Microsoft.AspNetCore.Http.Connections.Common.dll;Microsoft.AspNetCore.SignalR.dll;Microsoft.AspNetCore.SignalR.Common.dll;Microsoft.AspNetCore.SignalR.Core.dll;Microsoft.AspNetCore.SignalR.Protocols.Json.dll" />
     <NotDownloaded Include="Microsoft.AspNetCore.Server.HttpSys.dll;Microsoft.AspNetCore.Server.IIS.dll;Microsoft.AspNetCore.Server.IISIntegration.dll;Microsoft.AspNetCore.Server.Kestrel.dll;Microsoft.AspNetCore.Server.Kestrel.Core.dll;Microsoft.AspNetCore.Server.Kestrel.Transport.NamedPipes.dll;Microsoft.AspNetCore.Server.Kestrel.Transport.Quic.dll;Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.dll" />
   </ItemGroup>
