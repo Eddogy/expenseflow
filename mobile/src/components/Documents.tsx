@@ -10,6 +10,7 @@ import type { ExpenseDetails, ReceiptDto } from '@/api/types';
 import { uploadReceipt } from '@/api/upload';
 import type { PhotoSource } from '@/lib/photo';
 import { isPicture, receiptFileQuery } from '@/lib/receiptFiles';
+import { shorten } from '@/lib/shorten';
 import { useReceiptPhoto } from '@/lib/useReceiptPhoto';
 import { makeStyles, useTheme } from '@/theme';
 
@@ -89,9 +90,7 @@ function Document({ receipt }: { receipt: ReceiptDto }) {
       <Pressable onPress={() => void openPdf().catch((e: unknown) => toast(errorMessage(e), 'danger'))} accessibilityRole="button" style={({ pressed }) => [styles.pdf, pressed && styles.pressed]}>
         {file.isFetching ? <ActivityIndicator color={colors.accent} /> : <Icon name="document" size={26} color={colors.accent} />}
         <View style={styles.pdfWords}>
-          <Text style={type.strong} numberOfLines={2}>
-            {receipt.fileName}
-          </Text>
+          <Text style={type.strong}>{shorten(receipt.fileName, 60)}</Text>
           <Text style={type.meta}>{t('Open the PDF')}</Text>
         </View>
         <Icon name="chevronRight" size={18} color={colors.muted} />

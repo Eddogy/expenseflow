@@ -65,6 +65,7 @@ export function AccountSheet({ open, onClose, name, signOutWarning }: AccountShe
           {t('Privacy notice')}
         </Text>
         <Text style={type.meta}>ExpenseFlow {Constants.expoConfig?.version ?? ''}</Text>
+        <Text style={type.meta}>© 2026 Edgaras Mitkus</Text>
       </View>
     </Sheet>
   );

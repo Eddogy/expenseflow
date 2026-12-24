@@ -446,6 +446,10 @@
   flex: 1 1 6.8rem;
 }
 
+.day-and-time :is(label, .date-field-label) {
+  white-space: nowrap; /* a label in two lines would push its field lower than the one next to it */
+}
+
 .day-and-time > .field:first-child {
   flex: 2 1 9.4rem; /* a whole date and the calendar */
 }
