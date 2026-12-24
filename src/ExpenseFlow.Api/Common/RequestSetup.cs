@@ -60,6 +60,10 @@ public static class RequestSetup
             o.AddPolicy("registry", ctx => RateLimitPartition.GetFixedWindowLimiter(
                 ctx.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
+            // Live updates keep a connection open, so nobody may hold more than a few of them at once
+            o.AddPolicy("live", ctx => RateLimitPartition.GetConcurrencyLimiter(
+                ctx.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "unknown",
+                _ => new ConcurrencyLimiterOptions { PermitLimit = 8 }));
         });
 
         // Behind a proxy the real IP comes from X-Forwarded-For.

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useIsFetching, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ensureOk } from '../../api/client.ts';
@@ -55,6 +55,10 @@ function DecisionView({ expense, inQueue, onDecided }: Omit<DecisionProps, 'id'>
     },
     onSuccess: (_data, decision) => onDecided(decision),
   });
+
+  // The list is loaded again by itself and this sheet is not, so the list knows first that the author has changed something
+  const isLoading = useIsFetching({ queryKey: ['expense', expense.id] }) > 0;
+  const hasChanged = inQueue !== undefined && inQueue.rowVersion !== expense.rowVersion && !isLoading && !decide.isPending;
 
   // After a conflict load the latest data; the queue too, because the warnings may have changed
   const refresh = () => {
@@ -121,17 +125,29 @@ function DecisionView({ expense, inQueue, onDecided }: Omit<DecisionProps, 'id'>
                 </p>
               )}
             </div>
-            <div className="decision-actions" role="group" aria-label={t('Decision')}>
-              <button type="button" className="button button-danger button-large" disabled={decide.isPending} onClick={() => decideWithWords('reject')}>
-                {t('Reject')}
-              </button>
-              <button type="button" className="button button-second button-large" disabled={decide.isPending} onClick={() => decideWithWords('ask')}>
-                {t('Ask')}
-              </button>
-              <button type="button" className="button button-main button-large" disabled={!hasProof || decide.isPending} onClick={() => decide.mutate('approve')}>
-                {t('Approve')}
-              </button>
-            </div>
+            {hasChanged ? (
+              // In place of the buttons: the server would refuse a decision about the earlier version anyway
+              <div className="decision-changed" role="status">
+                <p>
+                  <strong>{t('This expense has just been changed.')}</strong> {t('You still see the earlier version.')}
+                </p>
+                <button type="button" className="button button-main button-large" onClick={refresh}>
+                  {t('Show the new one')}
+                </button>
+              </div>
+            ) : (
+              <div className="decision-actions" role="group" aria-label={t('Decision')}>
+                <button type="button" className="button button-danger button-large" disabled={decide.isPending} onClick={() => decideWithWords('reject')}>
+                  {t('Reject')}
+                </button>
+                <button type="button" className="button button-second button-large" disabled={decide.isPending} onClick={() => decideWithWords('ask')}>
+                  {t('Ask')}
+                </button>
+                <button type="button" className="button button-main button-large" disabled={!hasProof || decide.isPending} onClick={() => decide.mutate('approve')}>
+                  {t('Approve')}
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           // The exact reason: their own expense, already decided, or not from their team

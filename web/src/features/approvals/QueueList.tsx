@@ -11,6 +11,7 @@ import { Icon } from '../../components/Icon.tsx';
 
 interface QueueListProps {
   items: readonly ApprovalQueueItem[];
+  knownIds: ReadonlySet<number>; // the others have arrived while the page was open
   activeId: number | null; // the expense that is open next to the list
   leavingIds: ReadonlySet<number>; // decided a moment ago, fading now
   selectedIds: ReadonlySet<number>;
@@ -18,7 +19,7 @@ interface QueueListProps {
 }
 
 /** The pile that waits: a click opens an expense, ticks mark the ones to approve together. */
-export function QueueList({ items, activeId, leavingIds, selectedIds, onSelect }: QueueListProps) {
+export function QueueList({ items, knownIds, activeId, leavingIds, selectedIds, onSelect }: QueueListProps) {
   const { t } = useTranslation();
   const { search } = useLocation(); // the filters stay when another expense is opened
   const selectable = items.filter((d) => canBulkApprove(d) && !leavingIds.has(d.id));
@@ -61,7 +62,7 @@ export function QueueList({ items, activeId, leavingIds, selectedIds, onSelect }
           return (
             <Fragment key={d.id}>
             {d === asked[0] && <li className="queue-part">{t('You asked and wait for an answer')}</li>}
-            <li ref={isActive ? active : undefined} className={`queue-item${isActive ? ' is-active' : ''}${leaving ? ' is-leaving' : ''}`}>
+            <li ref={isActive ? active : undefined} className={`queue-item${isActive ? ' is-active' : ''}${leaving ? ' is-leaving' : knownIds.has(d.id) ? '' : ' is-new'}`}>
               {canBulkApprove(d) && !leaving && (
                 <input type="checkbox" aria-label={t('Select expense #{{id}} to approve together', { id: d.id })} checked={selectedIds.has(d.id)} onChange={(e) => toggle(d.id, e.target.checked)} />
               )}

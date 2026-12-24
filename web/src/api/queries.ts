@@ -1,5 +1,4 @@
 import { queryOptions, skipToken } from '@tanstack/react-query';
-import { backgroundHeaders } from '../lib/activity.ts';
 import { api, unwrap } from './client.ts';
 import type { TripDates } from './types.ts';
 
@@ -116,12 +115,12 @@ export const reportYearQuery = (year: number) =>
 
 /**
  * Home, the bell and the menu numbers come from one answer, so the numbers match everywhere.
- * Refreshed every minute; when the user is idle, the request is marked as background and does not extend the session.
+ * Refreshed when the server says that something has changed (useLiveChanges), and every minute in case that connection is broken.
  */
 export const dashboardQuery = () =>
   queryOptions({
     queryKey: ['dashboard'],
-    queryFn: () => unwrap(api.GET('/api/v1/dashboard', { headers: backgroundHeaders() })),
+    queryFn: () => unwrap(api.GET('/api/v1/dashboard')),
     refetchInterval: 60_000,
   });
 

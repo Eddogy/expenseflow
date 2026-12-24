@@ -186,6 +186,10 @@
     bottom: 6rem;
   }
 
+  .shell:has(.decision-changed) .help-corner {
+    bottom: 10rem; /* two lines of words above the button */
+  }
+
   .help-corner .help-circle {
     width: 3.25rem;
     height: 3.25rem;

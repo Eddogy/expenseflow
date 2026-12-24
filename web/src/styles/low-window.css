@@ -6,6 +6,7 @@
   .form-page .form-actions,
   .form-sheet .form-actions,
   .decision-actions,
+  .decision-changed,
   .decision-foot {
     position: static;
   }

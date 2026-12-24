@@ -1,5 +1,6 @@
 import createClient, { type Middleware } from 'openapi-fetch';
 import { currentLanguage } from '../i18n/index.ts';
+import { backgroundHeaders } from '../lib/activity.ts';
 import { toApiError } from './errors.ts';
 import type { paths } from './schema';
 
@@ -22,9 +23,12 @@ export function xsrfHeaders(method: string): Record<string, string> {
   return token ? { 'X-XSRF-TOKEN': token } : {};
 }
 
-/** Headers of every request. The server answers in the language chosen on the page, not in the browser's own. */
+/**
+ * Headers of every request. The server answers in the language chosen on the page, not in the browser's own.
+ * What the page asks by itself while nobody touches it does not extend the session.
+ */
 export function requestHeaders(method: string): Record<string, string> {
-  return { 'Accept-Language': currentLanguage(), ...xsrfHeaders(method) };
+  return { 'Accept-Language': currentLanguage(), ...backgroundHeaders(), ...xsrfHeaders(method) };
 }
 
 const headersMiddleware: Middleware = {

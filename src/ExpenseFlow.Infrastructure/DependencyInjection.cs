@@ -16,7 +16,12 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, Action<DbContextOptionsBuilder> database)
     {
         // AddDbContext: every HTTP request gets one AppDbContext, thrown away after it
-        services.AddDbContext<AppDbContext>(database);
+        services.AddScoped<ChangeAnnouncer>();
+        services.AddDbContext<AppDbContext>((provider, options) =>
+        {
+            database(options);
+            options.AddInterceptors(provider.GetRequiredService<ChangeAnnouncer>());
+        });
 
         // The services ask for IAppDbContext (the interface) and get the same AppDbContext of the request
         services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());
