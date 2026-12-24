@@ -42,6 +42,14 @@ html {
   color: var(--on-mint);
 }
 
+/* Browsers give form elements a font of their own */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 input,
 textarea {
   caret-color: var(--primary);
