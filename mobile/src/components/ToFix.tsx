@@ -57,7 +57,7 @@ export function ToFix({ attention, items }: ToFixProps) {
         <View style={styles.words}>
           <Text style={styles.note}>{shorten(first.note, 90)}</Text>
           <View style={styles.go}>
-            <Text style={styles.goText}>{asks ? t('Answer the question') : t('Correct it')}</Text>
+            <Text style={styles.goText}>{asks ? t('Answer it') : t('Correct it')}</Text>
             <Icon name="arrowRight" size={17} color={fixed.mint} />
           </View>
         </View>
@@ -99,7 +99,7 @@ const useStyles = makeStyles((t) => ({
   words: { flex: 1, gap: 8 },
   note: { fontSize: 16, lineHeight: 23, color: fixed.white },
   go: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  goText: { fontSize: 16, fontWeight: '700', color: fixed.mint },
+  goText: { flexShrink: 1, fontSize: 16, fontWeight: '700', color: fixed.mint },
   more: { fontSize: 15, lineHeight: 22, color: fixed.nightText, textDecorationLine: 'underline' },
   item: { gap: 3, paddingVertical: 13, marginHorizontal: -8, paddingHorizontal: 8, borderRadius: 8 },
   itemPressed: { backgroundColor: t.colors.pressed },
