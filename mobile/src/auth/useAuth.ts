@@ -6,6 +6,8 @@ export type AuthStatus = 'loading' | 'signedIn' | 'signedOut' | 'offline';
 export interface AuthState {
   status: AuthStatus;
   signIn: (email: string, password: string) => Promise<void>;
+  /** In the browser of the phone, with the account the company has given. */
+  signInWithCompany: () => Promise<void>;
   signOut: () => Promise<void>;
   /** Another company: nothing of the previous one may go there. */
   chooseServer: (address: string) => void;

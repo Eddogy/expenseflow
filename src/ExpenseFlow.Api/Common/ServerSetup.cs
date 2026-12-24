@@ -29,6 +29,7 @@ public static class ServerSetup
         services.AddVatRegistry(configuration); // VAT numbers of vendors
         services.AddApplication(); // services with the business logic
         services.AddAccounts(configuration);
+        services.AddCompanySignIn(configuration); // Microsoft, Google or none
         services.AddRequests(configuration);
 
         // /api/v1/health checks the database too

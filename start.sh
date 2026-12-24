@@ -33,17 +33,22 @@ if [ ! -f "$ENV_FILE" ]; then
 SA_PASSWORD=Sa1-$(openssl rand -hex 12)
 JWT_KEY=$(openssl rand -base64 48 | tr -d '\n')
 EOF
-  if $COMPANY; then # no demo accounts and no test bank
-    printf 'DEMO_PASSWORD=\nBANK_KEY=\nWEB_PORT=8090\nDB_PORT=1434\n' >> "$ENV_FILE"
+  if $COMPANY; then # no demo people, no test bank and no test accounts
+    printf 'DEMO_PASSWORD=\nBANK_KEY=\nIDENTITY_KEY=\nWEB_PORT=8090\nDB_PORT=1434\n' >> "$ENV_FILE"
   else
     printf 'DEMO_PASSWORD=Ef1-%s\n' "$(openssl rand -hex 4)" >> "$ENV_FILE"
   fi
   echo "Created $ENV_FILE with new random passwords."
 fi
-# .env made by an older version has no key of the test bank: it is added, everything else stays
-if ! grep -q '^BANK_KEY=' "$ENV_FILE"; then
-  printf '\nBANK_KEY=%s\n' "$(openssl rand -hex 24)" >> "$ENV_FILE"
-fi
+# Keys of the test bank and the test accounts. .env made by an older version has none: they are added, everything else stays
+for KEY in BANK_KEY IDENTITY_KEY; do
+  if ! grep -q "^$KEY=" "$ENV_FILE"; then
+    printf '\n%s=%s\n' "$KEY" "$(openssl rand -hex 24)" >> "$ENV_FILE"
+  fi
+done
+# Opened for the phones of this network (see .env.example): then "localhost" does not answer
+BIND=$(sed -n 's/^WEB_BIND=\([^[:space:]]\{1,\}\).*/\1/p' "$ENV_FILE" | tail -1)
+if [ -n "$BIND" ]; then URL=${URL/localhost/$BIND}; fi
 
 echo "Building and starting the containers (the first time takes 5–10 minutes, images are downloaded)..."
 "${COMPOSE[@]}" up -d --build

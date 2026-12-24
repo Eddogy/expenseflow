@@ -20,8 +20,8 @@ public partial class TextsTests
         .Where(f => !f.Contains("Migrations") && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
         // Sample receipts and invoices are papers of Lithuanian shops, so they stay in Lithuanian in both languages
         .Where(f => !f.Contains(Path.Combine("Seed", "Documents")) && !f.Contains(Path.Combine("ExpenseFlow.Demo", "tools")))
-        // The test bank is a separate program: its sentences are written in both languages side by side (BankText)
-        .Where(f => !f.Contains("ExpenseFlow.TestBank"))
+        // The test bank and the test accounts are separate programs: their sentences are written in both languages side by side
+        .Where(f => !f.Contains("ExpenseFlow.TestBank") && !f.Contains("ExpenseFlow.TestIdentity"))
         .Select(File.ReadAllText).ToArray();
 
     [Fact]

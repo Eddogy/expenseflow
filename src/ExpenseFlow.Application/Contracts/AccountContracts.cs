@@ -13,14 +13,21 @@ public sealed record TokenResponse(string AccessToken, int ExpiresIn, string Ref
 /// <summary>A request to refresh or revoke: the app sends the refresh token it has.</summary>
 public sealed record RefreshRequest([Required(ErrorMessage = "The refresh token is missing.")] string RefreshToken);
 
-/// <summary>The signed-in user. IsPending: the account is not linked with an employee yet or has no role (waits for the administrator).</summary>
+/// <summary>From the app after signing in with the company account: the code from the link and the secret the app has kept to itself.</summary>
+public sealed record CompanyTokenRequest(
+    [Required, StringLength(128)] string Code,
+    [Required, StringLength(128)] string Secret);
+
+/// <summary>The signed-in user. IsPending: the account is not linked with an employee yet or has no role (waits for the administrator).
+/// HasPassword: false for people who sign in only with the company account.</summary>
 public sealed record MeDto(
     string UserId,
     string Email,
     IReadOnlyList<string> Roles,
     int? EmployeeId,
     string? DisplayName,
-    bool IsPending);
+    bool IsPending,
+    bool HasPassword);
 
 // Only the form of the website checks the repeated password; the password rules are checked by Identity.
 public sealed record RegisterRequest(

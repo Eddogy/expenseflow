@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Pretend accounts of a company, a program of its own: in real life this is Microsoft Entra ID or Google Workspace.
+       It shares no code with ExpenseFlow on purpose: they talk only in OpenID Connect, as with a real one. -->
+
+  <ItemGroup>
+    <PackageReference Include="OpenIddict.Server.AspNetCore" />
+  </ItemGroup>
+
+</Project>

@@ -110,6 +110,13 @@
   font-size: 1.1rem;
 }
 
+/* Between the company account and the password: a word, not a line across the card */
+.auth-or {
+  margin: 1.3rem 0 1rem;
+  color: var(--muted);
+  text-align: center;
+}
+
 .auth-intro {
   margin: 0 0 1.4rem;
   color: var(--muted);

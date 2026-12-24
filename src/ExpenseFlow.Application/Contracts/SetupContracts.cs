@@ -2,8 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ExpenseFlow.Application.Contracts;
 
-/// <summary>IsNeeded: nobody is in the system yet. EmailDomain: whose emails may register themselves; empty – only invited people get in.</summary>
-public sealed record SetupStatus(bool IsNeeded, string EmailDomain);
+/// <summary>IsNeeded: nobody is in the system yet. EmailDomain: whose emails may register themselves; empty – only invited people get in.
+/// CompanySignIn: the name of the service with the company's accounts ("Microsoft"), maybe empty; null – there is none.</summary>
+public sealed record SetupStatus(bool IsNeeded, string EmailDomain, string? CompanySignIn);
 
 /// <summary>Without a VAT number only the setup code is checked: not every company is a VAT payer.</summary>
 public sealed record SetupLookupRequest(

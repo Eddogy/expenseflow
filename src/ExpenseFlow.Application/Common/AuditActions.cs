@@ -22,6 +22,7 @@ public static class AuditActions
     public const string PersonInvited = "Person invited";
     public const string RolesChanged = "Roles changed";
     public const string AccountLinked = "Account linked to an employee";
+    public const string CompanyAccountLinked = "Company account connected";
     public const string IbanChanged = "IBAN changed";
     public const string PasswordChanged = "Password changed";
     public const string PasswordResetStarted = "Password reset started";

@@ -76,6 +76,7 @@ jobs:
       - run: dotnet dev-certs https # the tests talk to the API over HTTPS
       - run: dotnet build ../src/ExpenseFlow.Api
       - run: dotnet build ../src/ExpenseFlow.TestBank
+      - run: dotnet build ../src/ExpenseFlow.TestIdentity
       - run: npx playwright install --with-deps msedge
       - run: npx playwright test
       - uses: actions/upload-artifact@v7
@@ -148,6 +149,7 @@ jobs:
       - run: docker build -t expenseflow-api .
       - run: docker build -f web/Dockerfile -t expenseflow-web .
       - run: docker build -f src/ExpenseFlow.TestBank/Dockerfile -t expenseflow-bank .
+      - run: docker build -f src/ExpenseFlow.TestIdentity/Dockerfile -t expenseflow-identity .
       # Checked with fake values: CI needs no real secrets
       - run: docker compose config --quiet
         env:
@@ -155,6 +157,7 @@ jobs:
           JWT_KEY: ci-not-real
           DEMO_PASSWORD: ci-not-real
           BANK_KEY: ci-not-real
+          IDENTITY_KEY: ci-not-real
       # The same for the server version (with Caddy)
       - run: docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml config --quiet
         env:
@@ -162,4 +165,5 @@ jobs:
           JWT_KEY: ci-not-real
           DEMO_PASSWORD: ci-not-real
           BANK_KEY: ci-not-real
+          IDENTITY_KEY: ci-not-real
           DOMAIN: shop.example

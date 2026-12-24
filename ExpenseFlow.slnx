@@ -5,6 +5,7 @@
     <Project Path="src/ExpenseFlow.Demo/ExpenseFlow.Demo.csproj" />
     <Project Path="src/ExpenseFlow.Infrastructure/ExpenseFlow.Infrastructure.csproj" />
     <Project Path="src/ExpenseFlow.TestBank/ExpenseFlow.TestBank.csproj" />
+    <Project Path="src/ExpenseFlow.TestIdentity/ExpenseFlow.TestIdentity.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ExpenseFlow.Tests/ExpenseFlow.Tests.csproj" />

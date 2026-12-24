@@ -41,7 +41,8 @@ public sealed class OpenApiContractTests(ApiFactory factory)
 
         // Signing in, the state of the server and the first start are the only actions without a 401
         var anonymous = new[] { "/api/v1/auth/login", "/api/v1/auth/logout", "/api/v1/auth/register", "/api/v1/auth/reset-password",
-            "/api/v1/auth/token", "/api/v1/auth/refresh", "/api/v1/auth/revoke", "/api/v1/health", "/api/v1/setup", "/api/v1/setup/company" };
+            "/api/v1/auth/token", "/api/v1/auth/refresh", "/api/v1/auth/revoke",
+            "/api/v1/auth/company", "/api/v1/auth/company/phone", "/api/v1/auth/company/token", "/api/v1/health", "/api/v1/setup", "/api/v1/setup/company" };
         foreach (var (path, method, op) in Operations(doc).Where(o => !anonymous.Contains(o.Path)))
         {
             Assert.True(op.GetProperty("responses").TryGetProperty("401", out _), $"{method} {path} has no 401");
@@ -60,10 +61,10 @@ public sealed class OpenApiContractTests(ApiFactory factory)
     {
         var doc = await LoadDescriptionAsync();
 
-        foreach (var path in new[] { "/api/v1/auth/login", "/api/v1/auth/token", "/api/v1/auth/refresh", "/api/v1/auth/change-password", "/api/v1/auth/reset-password" })
+        foreach (var path in new[] { "/api/v1/auth/login", "/api/v1/auth/token", "/api/v1/auth/company/token", "/api/v1/auth/refresh", "/api/v1/auth/change-password", "/api/v1/auth/reset-password" })
         {
             var responses = doc.GetProperty("paths").GetProperty(path).GetProperty("post").GetProperty("responses");
-            Assert.True(responses.TryGetProperty("429", out _), $"{path} neturi 429");
+            Assert.True(responses.TryGetProperty("429", out _), $"{path} has no 429");
         }
     }
 

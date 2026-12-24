@@ -16,6 +16,7 @@ export const auditActions = [
   'IBAN changed',
   'Roles changed',
   'Account linked to an employee',
+  'Company account connected',
   'Password changed',
   'Password reset started',
   'Vendor added by VAT number',

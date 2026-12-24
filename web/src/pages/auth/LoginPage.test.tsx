@@ -25,6 +25,21 @@ describe('LoginPage', () => {
     expect(screen.queryByRole('link', { name: 'Create an account' })).toBeNull();
   });
 
+  it('with company accounts: the button remembers the page and the language, the password stays', async () => {
+    vi.mocked(unwrap).mockResolvedValue({ isNeeded: false, emailDomain: 'logitera.lt', companySignIn: 'Microsoft' });
+    renderPage(<LoginPage />);
+
+    const link = await screen.findByRole('link', { name: 'Sign in with Microsoft' });
+    expect(link.getAttribute('href')).toBe('/api/v1/auth/company?from=%2F&lang=en');
+    expect(screen.getByLabelText('Password')).toBeTruthy();
+  });
+
+  it('the company account did not let in: the page says why', async () => {
+    renderPage(<LoginPage />, { path: '/login', url: '/login?problem=unconfirmed' });
+
+    expect(await screen.findByText('The email of this company account is not confirmed, so we cannot tell whose it is.')).toBeTruthy();
+  });
+
   it('empty form: errors at both fields and nothing is sent', async () => {
     renderPage(<LoginPage />);
 

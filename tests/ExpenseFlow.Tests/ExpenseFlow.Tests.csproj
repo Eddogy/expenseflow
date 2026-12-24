@@ -13,8 +13,9 @@
     <ProjectReference Include="..\..\src\ExpenseFlow.Infrastructure\ExpenseFlow.Infrastructure.csproj" />
     <!-- Api: for the tests of account rules and the CSRF filter -->
     <ProjectReference Include="..\..\src\ExpenseFlow.Api\ExpenseFlow.Api.csproj" />
-    <!-- The test bank runs inside the tests, so paying is tested against its real answers -->
+    <!-- The test bank and the test accounts run inside the tests, so our side is tested against their real answers -->
     <ProjectReference Include="..\..\src\ExpenseFlow.TestBank\ExpenseFlow.TestBank.csproj" />
+    <ProjectReference Include="..\..\src\ExpenseFlow.TestIdentity\ExpenseFlow.TestIdentity.csproj" />
   </ItemGroup>
 
   <ItemGroup>

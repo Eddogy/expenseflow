@@ -1,0 +1,25 @@
+@page "/connect/authorize"
+@model ChooseModel
+@{ ViewData["Title"] = Model.Say("Choose an account", "Pasirinkite paskyrą"); }
+<h1>@Model.Say("Who is signing in?", "Kas jungiasi?")</h1>
+<p>@Model.Say("ExpenseFlow will learn your name and email. It will not get a password.", "„ExpenseFlow“ sužinos jūsų vardą ir el. paštą. Slaptažodžio negaus.")</p>
+<form method="post">
+    @foreach (var (name, value) in Model.Question)
+    {
+        <input type="hidden" name="@name" value="@value">
+    }
+    <ul>
+        @foreach (var person in Accounts.OfTheCompany)
+        {
+            <li><button name="account" value="@person.Id"><b>@person.Name</b><small>@person.Note.In(Model.Language)</small><span>@person.Email</span></button></li>
+        }
+    </ul>
+    <h2>@Model.Say("Try to get in", "Pabandykite įeiti")</h2>
+    <ul>
+        @foreach (var person in Accounts.ToBeRefused)
+        {
+            <li><button name="account" value="@person.Id"><b>@person.Name</b><small>@person.Note.In(Model.Language)</small><span>@person.Email</span></button></li>
+        }
+    </ul>
+    <button class="back" name="account" value="">@Model.Say("Go back without signing in", "Grįžti neprisijungus")</button>
+</form>

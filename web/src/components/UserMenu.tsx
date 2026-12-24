@@ -24,7 +24,7 @@ function usePersonName(): string {
 function AccountContent({ roles, onNavigate }: { roles: readonly Role[]; onNavigate: () => void }) {
   const { t } = useTranslation();
   const name = usePersonName();
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   return (
     <>
       <div className="account-head">
@@ -35,10 +35,13 @@ function AccountContent({ roles, onNavigate }: { roles: readonly Role[]; onNavig
         <Icon name="user" />
         {t('My data')}
       </Link>
-      <Link to="/password" className="account-link" onClick={onNavigate}>
-        <Icon name="shield" />
-        {t('Change password')}
-      </Link>
+      {/* Whoever comes only with the company account has no password here */}
+      {user?.hasPassword && (
+        <Link to="/password" className="account-link" onClick={onNavigate}>
+          <Icon name="shield" />
+          {t('Change password')}
+        </Link>
+      )}
       <div className="account-language">
         <Icon name="globe" />
         <span>{t('Language')}</span>
