@@ -185,9 +185,9 @@ function Top({ dashboard, items, canSearch }: TopProps) {
         </View>
       </View>
       <View style={styles.words}>
-        {/* The money flows past the amount, and never behind the receipt below it */}
+        {/* The money flows past the amount: below the greeting, and never behind the receipt */}
         <View style={styles.flow}>
-          <FlowBackground height={142} />
+          <FlowBackground height={118} down={8} />
         </View>
         {dashboard && (
           <>
