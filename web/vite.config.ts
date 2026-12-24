@@ -36,7 +36,7 @@ export default defineConfig(({ mode }) => ({
     cssTarget: ['chrome100', 'edge100', 'firefox100', 'safari15'],
     outDir: mode === 'demo' ? 'dist-demo' : 'dist',
     rolldownOptions: {
-      input: { index: 'index.html', ...(mode === 'demo' && { 'service-worker': 'src/demo/workers/service-worker.ts' }) },
+      input: { index: 'index.html', ...(mode === 'demo' && { 'service-worker': 'src/demo/workers/service-worker.ts', phone: 'phone.html' }) },
       output: {
         // A service worker needs an address that never changes
         entryFileNames: ({ name }) => (name === 'service-worker' ? '[name].js' : 'assets/[name]-[hash].js'),

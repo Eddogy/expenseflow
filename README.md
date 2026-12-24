@@ -1,37 +1,78 @@
 # ExpenseFlow
 
-[Lietuviškai](README.lt.md) | [Watch the film](https://eddogy.github.io/expenseflow/film.mp4) | [Open the demonstration](https://eddogy.github.io/expenseflow/) | [Try it](#try-it) | [How it works](docs/ARCHITECTURE.md) | [What broke and how it was fixed](#what-broke-and-how-it-was-fixed)
+<a href="https://eddogy.github.io/expenseflow/">
+  <img src="docs/screenshots/v3/cover.jpg" alt="ExpenseFlow: receipt in your phone, money in your pocket" width="100%">
+</a>
+
+<p align="center">
+  <a href="https://eddogy.github.io/expenseflow/"><img src="docs/screenshots/v3/buttons/demonstration.png" alt="Open the demonstration" height="46"></a>&nbsp;
+  <a href="https://eddogy.github.io/expenseflow/film.mp4"><img src="docs/screenshots/v3/buttons/film.png" alt="Film with sound" height="46"></a>&nbsp;
+  <a href="https://github.com/Eddogy/expenseflow/releases/latest"><img src="docs/screenshots/v3/buttons/android.png" alt="Android app" height="46"></a>
+</p>
+<p align="center">
+  Nothing to register, nothing to pay. <a href="README.lt.md">Lietuviškai</a>
+</p>
+
+An employee pays for fuel with their own money. The receipt lies in a wallet for a month, the manager looks for it in the mail, and accounting types it in again.
+**ExpenseFlow** takes that away from a small company: the employee photographs the receipt, the manager approves it, accounting pays the money back.
+
+## See it in a minute
 
 <a href="https://eddogy.github.io/expenseflow/film.mp4">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/v3/cover.jpg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/v3/approvals.webp">
     <img src="docs/screenshots/v3/film.webp" alt="A receipt becomes an expense, the manager approves it and accounting pays it" width="100%">
   </picture>
 </a>
 
-**Watch the film with sound** (57 seconds): **[English](https://eddogy.github.io/expenseflow/film.mp4)** | **[Lietuviškai](https://eddogy.github.io/expenseflow/film-lt.mp4)**. Or **[try it yourself](https://eddogy.github.io/expenseflow/)**.
+The film with sound, 57 seconds: **[in English](https://eddogy.github.io/expenseflow/film.mp4)** or **[in Lithuanian](https://eddogy.github.io/expenseflow/film-lt.mp4)**.
 
-An employee of a small company photographs a receipt, the manager approves it, accounting pays the money back. A web app and an Android app on one API.
-It runs on the company's own computer, costs nothing and sends no receipts to anybody else.
+## The phone reads the receipt
 
-![A manager decides about an expense with the receipt next to its data](docs/screenshots/v3/approvals.png)
+The shop, the date, the amount and the VAT are filled in from the photo, without a connection too. Before anything is submitted, the app says whether the company
+will get the VAT back and, if not, what to ask the seller for. Per diems for a trip are counted from the official Lithuanian rates.
 
-| Paying people back | The month for the accounting program |
-|---|---|
-| ![Three expenses are ticked and the payment order shows who gets how much](docs/screenshots/v3/payments.png) | ![Monthly report with the VAT that did not come back](docs/screenshots/v3/month.png) |
+![Three screens of the app: what the company still owes, an expense filled in from a photo of the receipt, and a warning about the VAT](docs/screenshots/v3/phones.webp)
 
-![The app: what the company owes, an expense filled in from a photo of the receipt, the warning about VAT and the per diem of a trip](docs/screenshots/v3/phones.png)
+## The manager decides in one look
 
-**Whose work this is.** Version 2.0 was my third-semester coursework (Software Systems, Kauno kolegija, autumn 2026). After it was graded I went on
-by myself, and version 3.0 is my own project. **Most of the code was written by AI** (Claude Code). I planned the system, decided how it should
-behave, and tested it as each kind of user. I can explain why it works the way it does.
+The receipt lies next to its data, with a warning if it is a duplicate or over the budget of the project. If something is unclear, the manager asks, and the expense does not
+have to be rejected for it.
 
-## Try it
+![Approvals: the list of expenses, the photo of a fuel receipt, and the buttons to reject, ask or approve](docs/screenshots/v3/approvals.webp)
 
-**In the browser, at once:** [eddogy.github.io/expenseflow](https://eddogy.github.io/expenseflow/). Choose who you are and go. The same C# server runs inside the page
-(WebAssembly, about 12 MB), so nothing you do there leaves your computer, and after a refresh everything begins again.
+## One order, and everybody has their money
 
-**The whole system on your computer.** You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and git. Nothing else has to be installed.
+Accounting ticks the names and pays them all at once, through the bank or with a SEPA file. The order is saved before the bank hears about it, so a broken connection never means
+paying twice.
+
+![Payments: three people are ticked, and the payment order shows who gets how much](docs/screenshots/v3/payments.webp)
+
+## The month is already added up
+
+By person, by category, with the VAT that comes back and the VAT that was lost. It goes to the accounting program as PDF, CSV or XML.
+
+![Monthly report: totals of November and a table by person](docs/screenshots/v3/month.webp)
+
+## It fits into a company that already works
+
+People sign in with the account they already have (OpenID Connect). A seller is found by the VAT number in the EU register (VIES). What was paid with the company's card is approved
+like everything else, only nobody gets money back for it. Everything is in English and Lithuanian, for light and dark screens, from a small phone to a wide monitor.
+A company keeps the system on its own computer, and its receipts go to nobody else.
+
+## Try it now
+
+**In the browser.** [Open the demonstration](https://eddogy.github.io/expenseflow/) and choose who you are: the employee, the manager, the accountant. The same C# server runs inside the page (WebAssembly,
+about 12 MB), so nothing you do there leaves your computer, and after a refresh everything begins again.
+
+**On an Android phone.** [Download the APK](https://github.com/Eddogy/expenseflow/releases/latest) (Android 7 or newer), open it and press *Try it with a made-up company*. The server starts inside the phone,
+so no computer and no account are needed. If there is no receipt at hand, press + and take ours: the phone reads it in front of you. The APK is not from Google Play, so the phone asks
+whether you trust it.
+
+<details>
+<summary><b>The whole system on your own computer</b> (Docker, 5–10 minutes)</summary>
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and git. Nothing else has to be installed.
 
 ```bash
 git clone https://github.com/Eddogy/expenseflow.git
@@ -64,23 +105,26 @@ Open **http://localhost:8080** and sign in. The language is changed by clicking 
 The API is described at http://localhost:8080/scalar.
 On a Mac with Apple Silicon turn on Rosetta in Docker Desktop (*Settings → General*) and give Docker at least 4 GB of memory.
 
-**For your own company, empty:** `start.ps1 -Company` (or `start.sh --company`) → http://localhost:8090. A short guide asks for the company and its bank
+**The app with this server:** on a phone in the same Wi-Fi type `http://<this computer>:8080`, after `WEB_BIND` is set in `.env`
+(see [`.env.example`](.env.example)); in an emulator `http://10.0.2.2:8080`. [How to build the app yourself](mobile/README.md).
+
+</details>
+
+<details>
+<summary><b>For your own company, empty</b></summary>
+
+`start.ps1 -Company` (or `start.sh --company`) → http://localhost:8090. A short guide asks for the company and its bank
 account, takes the list of people copied from Excel and makes invitations for them.
 
-**The Android app:** [download the APK](https://github.com/Eddogy/expenseflow/releases/latest) (Android 7 or newer) or [build it yourself](mobile/README.md). It talks to your own server, so
-at the first start it asks for its address: `http://<this computer>:8080` on a phone in the same Wi-Fi, after `WEB_BIND` is set in `.env`
-(see [`.env.example`](.env.example)), or `http://10.0.2.2:8080` in an emulator.
+To keep it on a server on the internet, see [`deploy/README.md`](deploy/README.md).
 
-## What it does
+</details>
 
-| For | |
-|---|---|
-| The employee | The phone reads the receipt and fills in the form, also without a connection. Before submitting it is clear whether the company will get the VAT back, and what to ask the seller for if it will not. Per diems are counted from the official Lithuanian rates. |
-| The manager | The receipt is next to its data, with warnings about duplicates and budgets. A question can be asked without rejecting the expense, and an employee can remind a manager who forgot. |
-| The accountant | Many people are paid with one order, through the bank or with a SEPA file. The month goes to the accounting program as PDF, CSV or XML, and a report shows how much VAT was lost and why. |
-| The company | People sign in with the account they already have (OpenID Connect). A seller is found by its VAT number in the EU register (VIES). An expense paid with the company's card is approved, but nobody is paid back. |
+## Whose work this is
 
-Everything is in English and Lithuanian, for light and dark screens, from a small phone to a wide monitor.
+Version 2.0 was my third-semester coursework (Software Systems, Kauno kolegija, autumn 2026). After it was graded I went on
+by myself, and version 3.0 is my own project. **Most of the code was written by AI** (Claude Code). I planned the system, decided how it should
+behave, and tested it as each kind of user. I can explain why it works the way it does.
 
 ## How it is built
 
@@ -133,9 +177,9 @@ Code worth opening first:
 | Server: rules and services | 552 | `dotnet test --project tests/ExpenseFlow.Tests --filter-not-trait "Category=Integration"` |
 | Server: against a real SQL Server in a container | 100 | the same with `--filter-trait "Category=Integration"`, needs Docker |
 | Web | 245 | `cd web && npm ci && npm test` |
-| Android | 164 | `cd mobile && npm ci && npm test` |
+| Android | 170 | `cd mobile && npm ci && npm test` |
 | The whole system in a browser, with accessibility checks | 49 | `cd web && npm run e2e`, needs Docker |
-| The demonstration without a server | 9 | `cd web && npm run build:demo && npm run e2e:demo` |
+| The demonstration without a server | 10 | `cd web && npm run build:demo && npm run e2e:demo` |
 
 The server answers in 4–9 ms. With 10,000 expenses in the database the lists open in half a second or less; the slowest thing, a PDF of a month
 with 6,000 expenses, takes about 2.5 s. On a slow phone with slow 4G there is something to look at after 1.2 s
@@ -156,7 +200,8 @@ More of what AI got wrong in version 3, and how it was found: [`docs/AI_MISTAKES
 
 - No real bank is connected: that needs a licence or a paid partner. The SEPA file follows the public guides of two banks, but no bank has taken it yet.
 - Signing in with a company account was tried only with the test service, not with a real Microsoft or Google company.
-- There is no iPhone build, and the Android app was tried on emulators (Android 7 and 17), not on many real phones.
+- There is no iPhone build, and the Android app was tried on emulators (Android 7 and 17), not on many real phones. The server inside the phone was tried only on Android 17.
+- The demonstrations do not see each other: the browser and the phone each have a company of their own. With the system on your computer they share one.
 - Accounting programs take the CSV or XML file; there is no direct connection to any of them.
 
 **If it was offered to companies**, the next steps would be a bank connection, receipts sent by email and a direct link to the accounting program.

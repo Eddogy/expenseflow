@@ -1,37 +1,77 @@
 # ExpenseFlow
 
-[English](README.md) | [Pažiūrėti filmą](https://eddogy.github.io/expenseflow/film-lt.mp4) | [Atidaryti demonstraciją](https://eddogy.github.io/expenseflow/) | [Išbandyti](#kaip-išbandyti) | [Kaip tai veikia](docs/lt/ARCHITEKTURA.md) | [Kas sugedo ir kaip pataisyta](#kas-sugedo-ir-kaip-pataisyta)
+<a href="https://eddogy.github.io/expenseflow/">
+  <img src="docs/screenshots/v3/lt/cover.jpg" alt="ExpenseFlow: čekį – į telefoną, pinigus – į kišenę" width="100%">
+</a>
+
+<p align="center">
+  <a href="https://eddogy.github.io/expenseflow/"><img src="docs/screenshots/v3/lt/buttons/demonstration.png" alt="Atidaryti demonstraciją" height="46"></a>&nbsp;
+  <a href="https://eddogy.github.io/expenseflow/film-lt.mp4"><img src="docs/screenshots/v3/lt/buttons/film.png" alt="Filmas su garsu" height="46"></a>&nbsp;
+  <a href="https://github.com/Eddogy/expenseflow/releases/latest"><img src="docs/screenshots/v3/lt/buttons/android.png" alt="„Android“ programėlė" height="46"></a>
+</p>
+<p align="center">
+  Nereikia nei registruotis, nei mokėti. <a href="README.md">English</a>
+</p>
+
+Darbuotojas už degalus sumoka savo pinigais. Čekis mėnesį guli piniginėje, vadovas jo ieško pašte, o buhalterija viską perrašo iš naujo.
+**ExpenseFlow** nuima tai nuo mažos įmonės: darbuotojas nufotografuoja čekį, vadovas patvirtina, buhalterija grąžina pinigus.
+
+## Visa sistema per minutę
 
 <a href="https://eddogy.github.io/expenseflow/film-lt.mp4">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/v3/lt/cover.jpg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/v3/lt/approvals.webp">
     <img src="docs/screenshots/v3/lt/film.webp" alt="Čekis tampa išlaida, vadovė ją patvirtina, buhalterija apmoka" width="100%">
   </picture>
 </a>
 
-**Filmas su garsu** (57 sek.): **[lietuviškai](https://eddogy.github.io/expenseflow/film-lt.mp4)** | **[English](https://eddogy.github.io/expenseflow/film.mp4)**. Arba **[išbandykite patys](https://eddogy.github.io/expenseflow/)**.
+Filmas su garsu, 57 sekundės: **[lietuviškai](https://eddogy.github.io/expenseflow/film-lt.mp4)** arba **[angliškai](https://eddogy.github.io/expenseflow/film.mp4)**.
 
-Mažos įmonės darbuotojas nufotografuoja čekį, vadovas patvirtina, buhalterija grąžina pinigus. Svetainė ir „Android“ programėlė su vienu serveriu.
-Veikia pačios įmonės kompiuteryje, nieko nekainuoja, čekiai niekam kitam nesiunčiami.
+## Čekį perskaito telefonas
 
-![Vadovė sprendžia dėl išlaidos: čekis šalia duomenų](docs/screenshots/v3/lt/approvals.png)
+Parduotuvė, data, suma ir PVM užpildomi iš nuotraukos, net ir be ryšio. Dar prieš pateikiant aišku, ar įmonė atgaus PVM ir ko paprašyti pardavėjo, jei ne.
+Kelionės dienpinigiai suskaičiuojami pagal oficialius dydžius.
 
-| Pinigų grąžinimas | Mėnuo buhalterijai |
-|---|---|
-| ![Pažymėtos trys išlaidos, pavedime matyti, kas kiek gaus](docs/screenshots/v3/lt/payments.png) | ![Mėnesio ataskaita su negrįžusiu PVM](docs/screenshots/v3/month.png) |
+![Trys programėlės ekranai: kiek įmonė dar skolinga, iš čekio nuotraukos užpildyta išlaida ir įspėjimas dėl PVM](docs/screenshots/v3/lt/phones.webp)
 
-![Programėlė: kiek įmonė skolinga, iš čekio nuotraukos užpildyta išlaida, įspėjimas dėl PVM ir kelionės dienpinigiai](docs/screenshots/v3/lt/phones.png)
+## Vadovas nusprendžia vienu žvilgsniu
 
-**Kieno tai darbas.** 2.0 versija buvo mano trečio semestro kursinis (Programų sistemos, Kauno kolegija, 2026 m. ruduo). Po įvertinimo tęsiau savo noru,
-ir 3.0 – jau mano paties projektas. **Didžiąją dalį kodo parašė DI** („Claude Code“). Aš planavau sistemą, sprendžiau, kaip ji turi elgtis, ir išbandžiau
-ją kiekvieno naudotojo akimis. Galiu paaiškinti, kodėl ji veikia taip, o ne kitaip.
+Čekis yra šalia duomenų, su įspėjimu, jei jis pasikartoja arba viršija projekto biudžetą. Jei kas neaišku, vadovas paklausia, ir dėl to išlaidos atmesti nereikia.
 
-## Kaip išbandyti
+![Tvirtinimas: išlaidų sąrašas, degalų čekio nuotrauka ir mygtukai atmesti, klausti, patvirtinti](docs/screenshots/v3/lt/approvals.webp)
 
-**Iš karto naršyklėje:** [eddogy.github.io/expenseflow](https://eddogy.github.io/expenseflow/). Pasirinkite, kas esate, ir pradėkite. Pačiame puslapyje veikia tas pats C#
-serveris („WebAssembly“, apie 12 MB), todėl niekas neiškeliauja iš jūsų kompiuterio, o atnaujinus puslapį viskas prasideda iš naujo.
+## Vienas pavedimas, ir visi turi savo pinigus
 
-**Visa sistema savo kompiuteryje.** Reikia tik [„Docker Desktop“](https://www.docker.com/products/docker-desktop/) ir „git“.
+Buhalterė pažymi žmones ir apmoka visus iš karto, per banką arba SEPA failu. Pavedimas įrašomas anksčiau, nei apie jį sužino bankas, todėl nutrūkęs ryšys niekada nereiškia
+mokėjimo du kartus.
+
+![Apmokėjimai: pažymėti trys žmonės, pavedime matyti, kas kiek gaus](docs/screenshots/v3/lt/payments.webp)
+
+## Mėnuo jau suskaičiuotas
+
+Pagal žmones, pagal kategorijas, su grįžtančiu ir prarastu PVM. Į apskaitos programą išeina PDF, CSV arba XML failu.
+
+![Mėnesio ataskaita: lapkričio sumos ir lentelė pagal žmones](docs/screenshots/v3/lt/month.webp)
+
+## Tinka įmonei, kuri jau dirba
+
+Žmonės prisijungia paskyra, kurią jau turi („OpenID Connect“). Pardavėjas randamas pagal PVM kodą ES registre (VIES). Įmonės kortele apmokėta išlaida tvirtinama kaip ir visos,
+tik pinigų už ją niekam grąžinti nereikia. Viskas lietuviškai ir angliškai, šviesiam ir tamsiam ekranui, nuo mažo telefono iki plataus monitoriaus.
+Sistemą įmonė laiko savo kompiuteryje, ir čekiai niekam kitam nesiunčiami.
+
+## Išbandykite dabar
+
+**Naršyklėje.** [Atidarykite demonstraciją](https://eddogy.github.io/expenseflow/) ir pasirinkite, kas esate: darbuotojas, vadovė ar buhalterė. Pačiame puslapyje veikia tas pats C# serveris
+(„WebAssembly“, apie 12 MB), todėl niekas neiškeliauja iš jūsų kompiuterio, o atnaujinus puslapį viskas prasideda iš naujo.
+
+**„Android“ telefone.** [Atsisiųskite APK](https://github.com/Eddogy/expenseflow/releases/latest) („Android 7“ ar naujesnis), atidarykite ir spauskite „Išbandyti su išgalvota įmone“. Serveris pasileidžia
+pačiame telefone, todėl nereikia nei kompiuterio, nei paskyros. Jei neturite čekio po ranka, spauskite „+“ ir imkite mūsų: telefonas jį perskaitys jūsų akyse. APK yra ne iš „Google Play“, todėl telefonas
+paklaus, ar juo pasitikite.
+
+<details>
+<summary><b>Visa sistema savo kompiuteryje</b> („Docker“, 5–10 min.)</summary>
+
+Reikia tik [„Docker Desktop“](https://www.docker.com/products/docker-desktop/) ir „git“.
 
 ```bash
 git clone https://github.com/Eddogy/expenseflow.git
@@ -64,23 +104,26 @@ Atidarykite **http://localhost:8080** ir prisijunkite. Kalba keičiama viršuje 
 Serverio API aprašas: http://localhost:8080/scalar.
 „Mac“ su „Apple Silicon“: „Docker Desktop“ nustatymuose (*Settings → General*) įjunkite „Rosetta“ ir skirkite bent 4 GB atminties.
 
-**Savo įmonei, tuščia:** `start.ps1 -Company` (arba `start.sh --company`) → http://localhost:8090. Trumpas vedlys paklausia įmonės ir jos sąskaitos,
+**Programėlė su šiuo serveriu:** telefone tame pačiame „Wi-Fi“ įrašykite `http://<šio kompiuterio adresas>:8080`, prieš tai `.env` faile nurodę `WEB_BIND`
+(žr. [`.env.example`](.env.example)), emuliatoriuje – `http://10.0.2.2:8080`. [Kaip programėlę surinkti pačiam](mobile/README.md).
+
+</details>
+
+<details>
+<summary><b>Savo įmonei, tuščia</b></summary>
+
+`start.ps1 -Company` (arba `start.sh --company`) → http://localhost:8090. Trumpas vedlys paklausia įmonės ir jos sąskaitos,
 priima iš „Excel“ nukopijuotą žmonių sąrašą ir paruošia jiems kvietimus.
 
-**„Android“ programėlė:** [atsisiųsti APK](https://github.com/Eddogy/expenseflow/releases/latest) („Android 7“ ar naujesnis) arba [surinkti pačiam](mobile/README.md). Ji jungiasi prie jūsų
-serverio, todėl pirmą kartą atidaryta paklausia adreso: telefone tame pačiame „Wi-Fi“ – `http://<šio kompiuterio adresas>:8080`, prieš tai `.env` faile įrašius
-`WEB_BIND` (žr. [`.env.example`](.env.example)), emuliatoriuje – `http://10.0.2.2:8080`.
+Kaip laikyti serveryje internete, aprašyta [`deploy/README.lt.md`](deploy/README.lt.md).
 
-## Ką ji moka
+</details>
 
-| Kam | |
-|---|---|
-| Darbuotojui | Telefonas perskaito čekį ir užpildo formą, net ir be ryšio. Dar prieš pateikiant aišku, ar įmonė atgaus PVM ir ko paprašyti pardavėjo, jei ne. Dienpinigiai suskaičiuojami pagal oficialius dydžius. |
-| Vadovui | Čekis yra šalia duomenų, su įspėjimais dėl dublikatų ir biudžeto. Galima paklausti išlaidos neatmetus, o darbuotojas gali priminti pamiršusiam vadovui. |
-| Buhalterei | Daug žmonių apmokama vienu pavedimu, per banką arba SEPA failu. Mėnuo į apskaitos programą išeina PDF, CSV arba XML failu, o ataskaita parodo, kiek PVM negrįžo ir kodėl. |
-| Įmonei | Prisijungiama paskyra, kurią žmogus jau turi („OpenID Connect“). Pardavėjas randamas pagal PVM kodą ES registre (VIES). Įmonės kortele mokėta išlaida tvirtinama, bet niekam nieko grąžinti nereikia. |
+## Kieno tai darbas
 
-Viskas lietuviškai ir angliškai, šviesiam ir tamsiam ekranui, nuo mažo telefono iki plataus monitoriaus.
+2.0 versija buvo mano trečio semestro kursinis (Programų sistemos, Kauno kolegija, 2026 m. ruduo). Po įvertinimo tęsiau savo noru,
+ir 3.0 – jau mano paties projektas. **Didžiąją dalį kodo parašė DI** („Claude Code“). Aš planavau sistemą, sprendžiau, kaip ji turi elgtis, ir išbandžiau
+ją kiekvieno naudotojo akimis. Galiu paaiškinti, kodėl ji veikia taip, o ne kitaip.
 
 ## Kaip sudaryta
 
@@ -133,9 +176,9 @@ Kodas, kurį verta atsidaryti pirmiausia:
 | Serveris: taisyklės ir servisai | 552 | `dotnet test --project tests/ExpenseFlow.Tests --filter-not-trait "Category=Integration"` |
 | Serveris su tikru „SQL Server“ konteineryje | 100 | tas pats su `--filter-trait "Category=Integration"`, reikia „Docker“ |
 | Svetainė | 245 | `cd web && npm ci && npm test` |
-| „Android“ | 164 | `cd mobile && npm ci && npm test` |
+| „Android“ | 170 | `cd mobile && npm ci && npm test` |
 | Visa sistema naršyklėje, kartu su prieinamumo patikra | 49 | `cd web && npm run e2e`, reikia „Docker“ |
-| Demonstracija be serverio | 9 | `cd web && npm run build:demo && npm run e2e:demo` |
+| Demonstracija be serverio | 10 | `cd web && npm run build:demo && npm run e2e:demo` |
 
 Serveris atsako per 4–9 ms. Kai bazėje 10 000 išlaidų, sąrašai atsidaro per pusę sekundės ar greičiau; ilgiausiai, apie 2,5 s, trunka mėnesio
 su 6 000 išlaidų PDF. Lėtame telefone su lėtu 4G jau po 1,2 s yra į ką žiūrėti ([visi matavimai](docs/lt/ARCHITEKTURA.md#13-ar-greita), vienas nešiojamasis
@@ -155,7 +198,8 @@ Daugiau DI klaidų kuriant 3 versiją ir kaip jos rastos: [`docs/DI_KLAIDOS.md`]
 
 - Neprijungtas tikras bankas: tam reikia licencijos arba mokamo tarpininko. SEPA failas sudarytas pagal dviejų bankų viešus aprašus, bet jokiam bankui dar neduotas.
 - Prisijungimas įmonės paskyra išbandytas tik su testine tarnyba, ne su tikra „Microsoft“ ar „Google“ įmone.
-- „iPhone“ versijos nėra, o „Android“ programėlė bandyta emuliatoriuose („Android“ 7 ir 17), ne daugelyje tikrų telefonų.
+- „iPhone“ versijos nėra, o „Android“ programėlė bandyta emuliatoriuose („Android“ 7 ir 17), ne daugelyje tikrų telefonų. Serveris pačiame telefone bandytas tik su „Android 17“.
+- Demonstracijos viena kitos nemato: naršyklė ir telefonas turi kiekvienas savo įmonę. Paleidus sistemą savo kompiuteryje, įmonė būna viena.
 - Apskaitos programos priima CSV arba XML failą; tiesioginio ryšio nėra su jokia.
 
 **Jei ji būtų siūloma įmonėms**, kiti žingsniai būtų ryšys su banku, čekiai el. paštu ir tiesioginis ryšys su apskaitos programa.

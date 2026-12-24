@@ -24,8 +24,12 @@ public sealed class TokenService(
     public async Task<TokenResponse> IssueAsync(IdentityUser user, CancellationToken ct)
     {
         var now = time.GetUtcNow().UtcDateTime;
-        // Expired tokens are removed, or the table would grow without a limit
-        await db.RefreshTokens.Where(t => t.UserId == user.Id && t.ExpiresAt < now).ExecuteDeleteAsync(ct);
+        // Expired tokens are removed, or the table would grow without a limit. The demonstration, with its data in memory, has none
+        if (db.Database.IsRelational())
+        {
+            await db.RefreshTokens.Where(t => t.UserId == user.Id && t.ExpiresAt < now).ExecuteDeleteAsync(ct);
+        }
+
         var refreshToken = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
         db.RefreshTokens.Add(NewToken(user.Id, Hash(refreshToken), now));
         await db.SaveChangesAsync(ct);

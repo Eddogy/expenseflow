@@ -12,6 +12,8 @@ import { AuthProvider } from '@/auth/AuthProvider';
 import { useAuth } from '@/auth/useAuth';
 import { FeedbackProvider } from '@/components/Feedback';
 import { OfflineScreen } from '@/components/OfflineScreen';
+import { DemoServer } from '@/demo/DemoServer';
+import { isDemonstration } from '@/demo/server';
 import { fontFiles, makeStyles, ThemeProvider, useTheme } from '@/theme';
 
 // The receipt of the start stays until there is something to show, so there is no empty screen in between
@@ -73,6 +75,7 @@ function RootStack() {
     return <OfflineScreen onRetry={() => void retry()} onSignOut={() => void signOut()} />;
   }
   const signedIn = status === 'signedIn';
+  const isTrying = isDemonstration(server);
   return (
     <>
       {/* Every screen begins with a black part, so the clock and the battery are light in both themes */}
@@ -87,14 +90,18 @@ function RootStack() {
           <Stack.Screen name="expenses/[id]" />
           <Stack.Screen name="edit-expense/[id]" />
         </Stack.Protected>
-        <Stack.Protected guard={!signedIn && server !== ''}>
+        <Stack.Protected guard={!signedIn && server !== '' && !isTrying}>
           <Stack.Screen name="login" />
         </Stack.Protected>
+        <Stack.Protected guard={!signedIn && isTrying}>
+          <Stack.Screen name="demonstration" options={{ animation: 'fade' }} />
+        </Stack.Protected>
         {/* Without an address there is nobody to sign in to, so this is then the only screen */}
-        <Stack.Protected guard={!signedIn && canChooseServer}>
+        <Stack.Protected guard={!signedIn && !isTrying && canChooseServer}>
           <Stack.Screen name="server" />
         </Stack.Protected>
       </Stack>
+      {isTrying && <DemoServer />}
     </>
   );
 }
