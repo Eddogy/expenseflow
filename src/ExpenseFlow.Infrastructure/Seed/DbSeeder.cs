@@ -131,7 +131,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
             var vatRate = s.VatRate ?? VatCalculator.DefaultRate(s.Category);
             var details = new ExpenseDetails(
                 s.VendorId, s.ProjectId, s.ExpenseDate, s.Amount, vatRate, VatCalculator.FromGross(s.Amount, vatRate),
-                s.Category, s.DocumentType, s.Description, s.Participants, s.ReceiptNumber, s.BuyerNamed);
+                s.Category, s.DocumentType, s.Description, s.Participants, s.ReceiptNumber, s.BuyerNamed, s.CompanyCard);
 
             // Create checks the rules, so bad data would not get in
             var expense = WithId(Expense.Create(s.EmployeeId, details), s.Id);
@@ -176,7 +176,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
         {
             entry.Property(e => e.PaidAt).CurrentValue = Utc(paid);
             entry.Property(e => e.PaymentReference).CurrentValue = paymentReference;
-            entry.Property(e => e.PaidById).CurrentValue = AccountantSeedId;
+            entry.Property(e => e.PaidById).CurrentValue = expense.CompanyCard ? null : AccountantSeedId;
         }
     }
 

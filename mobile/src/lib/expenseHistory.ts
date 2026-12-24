@@ -9,7 +9,7 @@ import { statusLabel } from './labels';
 /** What the history needs to know about an expense. */
 export type HistoryOf = Pick<
   ExpenseDetails,
-  'status' | 'employeeName' | 'createdAt' | 'submittedAt' | 'waitsForAnswer' | 'approvals' | 'messages' | 'paidAt' | 'paidByName' | 'paymentReference'
+  'status' | 'employeeName' | 'createdAt' | 'submittedAt' | 'waitsForAnswer' | 'approvals' | 'messages' | 'paidAt' | 'paidByName' | 'paymentReference' | 'companyCard'
 >;
 
 /** A line of the history. */
@@ -56,7 +56,9 @@ export function historyOf(e: HistoryOf, canEdit: boolean, now = new Date()): His
     }
   });
 
-  if (e.paidAt) {
+  if (e.paidAt && e.companyCard) {
+    past.push({ key: 'paid', at: e.paidAt, title: t('Paid'), look: 'Paid', who: t("With the company's bank card, nothing to pay back"), when: '' });
+  } else if (e.paidAt) {
     const number = e.paymentReference ? `, ${t('Payment no. {{paymentReference}}', { paymentReference: e.paymentReference })}` : '';
     past.push({ key: 'paid', at: e.paidAt, title: t('Paid'), look: 'Paid', who: `${e.paidByName ?? t('Accounting')}${number}`, when: formatDateTime(e.paidAt) });
   }
@@ -72,7 +74,8 @@ export function historyOf(e: HistoryOf, canEdit: boolean, now = new Date()): His
       : days === 0
         ? t("Waiting for the manager's decision")
         : t("Waiting for the manager's decision, {{count}} days already", { count: days });
-    events.push(todo('t-approve', t('Approved'), waits), todo('t-pay', t('Paid'), ''));
+    events.push(todo('t-approve', t('Approved'), waits));
+    if (!e.companyCard) events.push(todo('t-pay', t('Paid'), '')); // with the company's card the approval is the last step
   }
   if (e.status === 'Approved') events.push(todo('t-pay', t('Paid'), t('Waiting for accounting')));
   if (e.status === 'Rejected') events.push(todo('t-fix', t('Submitted again'), canEdit ? t('Correct it and save, and the expense goes back to your manager') : t('Waiting for the employee to correct it')));

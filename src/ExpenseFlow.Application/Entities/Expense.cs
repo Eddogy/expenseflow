@@ -46,6 +46,12 @@ public class Expense : AuditableEntity
     /// <summary>Is our company printed on a fuel receipt? Without it the receipt proves neither the cost nor the VAT.</summary>
     public bool BuyerNamed { get; private set; }
 
+    /// <summary>
+    /// Paid with the bank card of the company. The manager still decides about it and it is in all the reports, but there is
+    /// nobody to pay back, so the approval is its last step.
+    /// </summary>
+    public bool CompanyCard { get; private set; }
+
     /// <summary>Only for a per diem: the amount comes from here.</summary>
     public BusinessTrip? Trip { get; private set; }
 
@@ -225,7 +231,8 @@ public class Expense : AuditableEntity
             throw new BusinessRuleException("An expense without a document cannot be approved.");
         }
 
-        Status = ExpenseStatus.Approved;
+        Status = CompanyCard ? ExpenseStatus.Paid : ExpenseStatus.Approved;
+        PaidAt = CompanyCard ? utcNow : null;
         QuestionAskedAt = null;
         _approvals.Add(new Approval
         {
@@ -254,7 +261,11 @@ public class Expense : AuditableEntity
     /// </summary>
     public void SendBack(int accountantEmployeeId, string reason, DateTime utcNow)
     {
-        EnsureStatus("Only an approved expense that is not paid yet can be sent back.", ExpenseStatus.Approved);
+        if (!CanBeSentBack)
+        {
+            throw new BusinessRuleException("Only an approved expense that is not paid yet can be sent back.");
+        }
+
         EnsureNoTransferInProgress();
         if (accountantEmployeeId == EmployeeId)
         {
@@ -263,6 +274,9 @@ public class Expense : AuditableEntity
 
         ReturnToAuthor(accountantEmployeeId, reason, utcNow);
     }
+
+    /// <summary>Until the money leaves. With the card of the company it left before the expense was written down, so a mistake can always be corrected.</summary>
+    public bool CanBeSentBack => Status == ExpenseStatus.Approved || (CompanyCard && Status == ExpenseStatus.Paid);
 
     private void ReturnToAuthor(int decidedById, string comment, DateTime utcNow)
     {
@@ -273,6 +287,7 @@ public class Expense : AuditableEntity
         }
 
         Status = ExpenseStatus.Rejected;
+        PaidAt = null;
         QuestionAskedAt = null;
         _approvals.Add(new Approval
         {
@@ -537,6 +552,7 @@ public class Expense : AuditableEntity
         Participants = d.Category == ExpenseCategory.ClientEntertainment ? participants : null;
         ReceiptNumber = d.ReceiptNumber.Trim().ToUpperInvariant();
         BuyerNamed = d.BuyerNamed && CashReceiptRules.CanReplaceInvoice(d.DocumentType, d.Category, d.Amount);
+        CompanyCard = d.CompanyCard;
     }
 
     /// <summary>12.10 and 12.100 are fine (the same number), 12.105 is not.</summary>

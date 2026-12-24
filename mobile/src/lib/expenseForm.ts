@@ -19,6 +19,8 @@ export interface ExpenseFormValues {
   documentType: string;
   /** The company is printed on a fuel receipt. */
   buyerNamed: boolean;
+  /** Paid with the bank card of the company: nothing is paid back. */
+  companyCard: boolean;
   receiptNumber: string;
   description: string;
   participants: string;
@@ -36,6 +38,7 @@ export function emptyExpenseForm(today: string): ExpenseFormValues {
     vatAmount: '',
     documentType: 'CashReceipt',
     buyerNamed: false,
+    companyCard: false,
     receiptNumber: '',
     description: '',
     participants: '',
@@ -43,7 +46,7 @@ export function emptyExpenseForm(today: string): ExpenseFormValues {
 }
 
 /** What fills the form: an expense from the server, or one that still waits on the phone. */
-type FormSource = Pick<ExpenseDetails, 'expenseDate' | 'vendorId' | 'projectId' | 'category' | 'amount' | 'vatRate' | 'documentType' | 'buyerNamed' | 'receiptNumber' | 'description' | 'participants'> & {
+type FormSource = Pick<ExpenseDetails, 'expenseDate' | 'vendorId' | 'projectId' | 'category' | 'amount' | 'vatRate' | 'documentType' | 'buyerNamed' | 'companyCard' | 'receiptNumber' | 'description' | 'participants'> & {
   vatAmount: number | null;
 };
 
@@ -62,6 +65,7 @@ export function expenseFormFrom(e: FormSource): ExpenseFormValues {
     vatAmount: typedVat ? amountToInput(e.vatAmount ?? 0) : '',
     documentType: e.documentType,
     buyerNamed: e.buyerNamed,
+    companyCard: e.companyCard,
     receiptNumber: e.receiptNumber,
     description: e.description,
     participants: e.participants ?? '',
@@ -85,6 +89,7 @@ export function toExpenseRequest(v: ExpenseFormValues): ExpenseRequest | null {
     documentType,
     // The box is shown only for a fuel receipt; a mark left from before is not sent
     buyerNamed: v.buyerNamed && canNameBuyer(documentType, category, amount),
+    companyCard: v.companyCard,
     description: v.description.trim(),
     participants: category === 'ClientEntertainment' ? v.participants.trim() : null,
     receiptNumber: v.receiptNumber.trim().toUpperCase(),

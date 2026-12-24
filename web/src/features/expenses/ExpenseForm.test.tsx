@@ -15,6 +15,7 @@ const empty: ExpenseFormValues = {
   amount: '12,10',
   documentType: 'CashReceipt',
   buyerNamed: false,
+  companyCard: false,
   vatRate: '21',
   vatAmount: '',
   receiptNumber: 'CK-2026-0001',
@@ -75,11 +76,20 @@ describe('ExpenseForm', () => {
     renderForm({ expenseDate: '2026-11-20', buyerNamed: true }, onSubmit);
 
     await userEvent.selectOptions(screen.getByLabelText(/Category/), 'Meals');
-    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: /is printed/ })).toBeNull();
     expect(screen.getByText('304159566', { exact: false })).toBeTruthy(); // the details for an invoice
 
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ buyerNamed: false })));
+  });
+
+  it('sends that the bank card of the company paid', async () => {
+    const onSubmit = vi.fn<(request: unknown) => void>();
+    renderForm({ expenseDate: '2026-11-20' }, onSubmit);
+
+    await userEvent.click(screen.getByRole('checkbox', { name: /company's bank card/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ companyCard: true })));
   });
 
   it('a vendor without a VAT number leaves only the 0% rate, and another one brings the usual rate back', async () => {

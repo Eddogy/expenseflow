@@ -42,7 +42,8 @@ public sealed record MonthlyReportRow(
     decimal DeductibleVat,
     decimal LostVat,
     ExpenseStatus Status,
-    string? PaymentReference);
+    string? PaymentReference,
+    bool CompanyCard);
 
 /// <summary>An employee's row in the monthly summary.</summary>
 public sealed record MonthlyEmployeeSummary(
@@ -73,6 +74,7 @@ public sealed record MonthlyReportDto(
     decimal TotalAmount,
     decimal TotalVat,
     decimal TotalDeductibleVat,
+    decimal TotalCompanyCard, // the part of TotalAmount that nobody has to be paid back
     IReadOnlyList<LostVatRow> LostVat,
     decimal TotalLostVat,
     decimal YearLostVat, // from January to the end of this month

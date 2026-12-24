@@ -132,6 +132,7 @@ function Expense({ expense: e, refreshing, onRefresh }: { expense: ExpenseDetail
             {canNameBuyer(e.documentType, e.category, e.amount) && <Fact name={t('Company on the receipt')} value={e.buyerNamed ? t('Yes') : t('No')} />}
             <Fact name={e.trip ? t('Purpose of the trip') : t('Description')} value={e.description} />
             {e.participants ? <Fact name={t('Participants and purpose')} value={e.participants} /> : null}
+            {e.companyCard && <Fact name={t('Paid with')} value={t("Company's bank card")} />}
           </View>
 
           <Text style={[type.section, styles.progress]} accessibilityRole="header">

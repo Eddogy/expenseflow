@@ -223,6 +223,7 @@ CREATE TABLE [Expenses] (
     [Participants] nvarchar(300) NULL,
     [ReceiptNumber] nvarchar(30) NOT NULL,
     [BuyerNamed] bit NOT NULL,
+    [CompanyCard] bit NOT NULL,
     [Status] int NOT NULL,
     [PaidAt] datetime2 NULL,
     [PaymentReference] nvarchar(50) NULL,
@@ -459,3 +460,5 @@ GO
 
 CREATE UNIQUE INDEX [IX_Vendors_VatCode] ON [Vendors] ([VatCode]) WHERE [VatCode] <> N'';
 GO
+
+

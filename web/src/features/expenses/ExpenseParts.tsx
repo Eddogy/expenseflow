@@ -30,6 +30,8 @@ export function ExpenseFacts({ expense: e, isOwn = false }: { expense: ExpenseDe
         <Line name={e.trip ? t('Purpose of the trip') : t('Description')} value={e.description} />
         {/* Only for client entertainment */}
         {e.participants && <Line name={t('Participants and purpose')} value={e.participants} />}
+        {/* One's own money is the usual case, so only the card is mentioned */}
+        {e.companyCard && <Line name={t('Paid with')} value={t("Company's bank card")} />}
       </dl>
     </>
   );

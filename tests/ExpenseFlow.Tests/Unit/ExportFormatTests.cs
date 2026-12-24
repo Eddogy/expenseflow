@@ -12,8 +12,8 @@ public class ExportFormatTests
     private static MonthlyReportDto Report(string vendor) => new(
         2026, 9,
         [new MonthlyReportRow(1, new DateOnly(2026, 9, 14), 7, "Paulius Jankauskas", "Pardavimai", vendor, "LT100000001",
-            "PRJ-1", ExpenseCategory.Fuel, DocumentType.CashReceipt, 12.4m, 21, 2.15m, 0m, 0m, ExpenseStatus.Approved, null)],
-        [], 12.4m, 2.15m, 0m, [], 0m, 0m, new DateTime(2026, 9, 30, 0, 0, 0, DateTimeKind.Utc));
+            "PRJ-1", ExpenseCategory.Fuel, DocumentType.CashReceipt, 12.4m, 21, 2.15m, 0m, 0m, ExpenseStatus.Approved, null, false)],
+        [], 12.4m, 2.15m, 0m, 0m, [], 0m, 0m, new DateTime(2026, 9, 30, 0, 0, 0, DateTimeKind.Utc));
 
     [Fact]
     public void Csv_StartsWithBom_UsesSemicolonAndDecimalComma()

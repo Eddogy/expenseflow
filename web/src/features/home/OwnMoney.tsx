@@ -14,6 +14,8 @@ export function OwnMoney({ totals }: { totals: Dashboard['myExpenses'] }) {
     { status: 'Paid', label: t('Paid to you') },
   ] as const;
   const of = (status: string) => totals.find((s) => s.status === status) ?? { count: 0, sum: 0 };
+  // Money goes back only for what a person paid; the list behind the line also has what the company's card paid for
+  const onlyCard = (status: string) => of(status).count > 0 && of(status).sum === 0;
   return (
     <section aria-labelledby="home-own">
       <h2 id="home-own">{t('Your own expenses')}</h2>
@@ -25,9 +27,9 @@ export function OwnMoney({ totals }: { totals: Dashboard['myExpenses'] }) {
               <li key={line.status}>
                 <Link to={`/expenses?status=${line.status}`}>
                   <StatusMark status={line.status} />
-                  <span>{line.label}</span>
+                  <span>{line.status === 'Paid' && onlyCard('Paid') ? t('Paid') : line.label}</span>
                   <span className="muted">{of(line.status).count}</span>
-                  <b>{formatMoney(of(line.status).sum)}</b>
+                  {onlyCard(line.status) ? <span className="ledger-note">{t("Company's bank card")}</span> : <b>{formatMoney(of(line.status).sum)}</b>}
                 </Link>
               </li>
             ))}

@@ -317,7 +317,7 @@ export function ExpenseForm({ defaultValues, vendors, projects, company, today, 
             </Field>
 
             {canNameBuyer(documentType, category, amount) && (
-              <label className="checkbox span-2 buyer-named">
+              <label className="checkbox span-2 form-check">
                 <input type="checkbox" {...register('buyerNamed')} />
                 <span>
                   {t('{{company}} is printed on the receipt', { company: company.name })}
@@ -446,6 +446,14 @@ export function ExpenseForm({ defaultValues, vendors, projects, company, today, 
                 </Field>
               </div>
             )}
+
+            <label className="checkbox span-2 form-check">
+              <input type="checkbox" {...register('companyCard')} />
+              <span>
+                {t("Paid with the company's bank card")}
+                <small>{t('Then nothing is paid back to you.')}</small>
+              </span>
+            </label>
           </div>
 
           {note}

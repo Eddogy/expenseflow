@@ -7665,6 +7665,7 @@ export interface components {
             participants: null | string;
             receiptNumber: string;
             buyerNamed: boolean;
+            companyCard: boolean;
             trip: null | components["schemas"]["PerDiemDto"];
             status: components["schemas"]["ExpenseStatus"];
             /** Format: date-time */
@@ -7761,6 +7762,8 @@ export interface components {
             receiptNumber: string;
             /** @default false */
             buyerNamed: boolean;
+            /** @default false */
+            companyCard: boolean;
         };
         /** @enum {unknown} */
         ExpenseStatus: "Submitted" | "Approved" | "Rejected" | "Paid";
@@ -7894,6 +7897,8 @@ export interface components {
             totalVat: number;
             /** Format: double */
             totalDeductibleVat: number;
+            /** Format: double */
+            totalCompanyCard: number;
             lostVat: components["schemas"]["LostVatRow"][];
             /** Format: double */
             totalLostVat: number;
@@ -7928,6 +7933,7 @@ export interface components {
             lostVat: number;
             status: components["schemas"]["ExpenseStatus"];
             paymentReference: null | string;
+            companyCard: boolean;
         };
         MonthTotalDto: {
             month: string;

@@ -62,7 +62,7 @@ public sealed record SeedExpense(
     int Id, int EmployeeId, int VendorId, int ProjectId, DateOnly ExpenseDate, decimal Amount,
     ExpenseCategory Category, DocumentType DocumentType, string Description, string ReceiptNumber, ExpenseStatus Status,
     DateTime CreatedAt, IReadOnlyList<SampleLine> Items, TimeOnly? SoldAt = null, int? VatRate = null, string? Participants = null,
-    DateTime? UpdatedAt = null, DateTime? PaidAt = null, string? PaymentReference = null, bool BuyerNamed = false);
+    DateTime? UpdatedAt = null, DateTime? PaidAt = null, string? PaymentReference = null, bool BuyerNamed = false, bool CompanyCard = false);
 
 /// <summary>A per diem. It is an expense too, so its Id continues the numbers of the expenses.</summary>
 public sealed record SeedTrip(

@@ -7,11 +7,11 @@ namespace ExpenseFlow.Application.Services;
 /// </summary>
 internal sealed record ExpenseSnapshot(
     ExpenseStatus Status, int? VendorId, int ProjectId, DateOnly Date, decimal Amount, int VatRate, decimal VatAmount,
-    ExpenseCategory Category, DocumentType DocumentType, string Description, string? Participants, string ReceiptNumber, bool BuyerNamed, string? Trip)
+    ExpenseCategory Category, DocumentType DocumentType, string Description, string? Participants, string ReceiptNumber, bool BuyerNamed, bool CompanyCard, string? Trip)
 {
     public static ExpenseSnapshot Of(Expense e) => new(
         e.Status, e.VendorId, e.ProjectId, e.ExpenseDate, e.Amount, e.VatRate, e.VatAmount,
-        e.Category, e.DocumentType, e.Description, e.Participants, e.ReceiptNumber, e.BuyerNamed,
+        e.Category, e.DocumentType, e.Description, e.Participants, e.ReceiptNumber, e.BuyerNamed, e.CompanyCard,
         e.Trip is { } t ? $"{t.CountryCode} {t.From:yyyy-MM-dd} {t.LeftAt:HH:mm} – {t.To:yyyy-MM-dd} {t.BackAt:HH:mm}" : null);
 
     public async Task<LocalizedText?> ChangesToAsync(ExpenseSnapshot now, IAppDbContext db, CancellationToken ct)
@@ -49,6 +49,7 @@ internal sealed record ExpenseSnapshot(
         Compare(DocumentType == now.DocumentType, new("Document type: {0} → {1}", Labels.English(DocumentType), Labels.English(now.DocumentType)));
         Compare(ReceiptNumber == now.ReceiptNumber, new("Document no.: {0} → {1}", ReceiptNumber, now.ReceiptNumber));
         Compare(BuyerNamed == now.BuyerNamed, now.BuyerNamed ? new("The receipt names the company") : new("The receipt does not name the company"));
+        Compare(CompanyCard == now.CompanyCard, now.CompanyCard ? new("Paid with the company's bank card") : new("Paid with the employee's own money"));
         Compare(Description == now.Description, new("The description was changed"));
         Compare(Participants == now.Participants, new("The participants were changed"));
 

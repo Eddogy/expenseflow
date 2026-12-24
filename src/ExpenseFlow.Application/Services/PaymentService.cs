@@ -143,8 +143,9 @@ public sealed class PaymentService(
             ?? throw new NotFoundException("Expense not found.");
         db.UseClientRowVersion(expense, request.RowVersion);
 
+        var before = expense.Status;
         expense.SendBack(me.Id, request.Comment, LtTime.UtcNow(time));
-        audit.Add(AuditActions.ExpenseSentBack, nameof(Expense), expense.Id.ToString(), new("{0} → {1}", ExpenseStatus.Approved, ExpenseStatus.Rejected));
+        audit.Add(AuditActions.ExpenseSentBack, nameof(Expense), expense.Id.ToString(), new("{0} → {1}", before, expense.Status));
         await db.SaveWithConcurrencyCheckAsync(ct);
     }
 }

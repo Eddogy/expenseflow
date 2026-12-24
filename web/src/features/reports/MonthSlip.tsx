@@ -30,6 +30,8 @@ export function MonthSlip({ report, notOver }: { report: MonthlyReport; notOver:
         <span>{t('Total')} EUR</span>
         <span>{formatAmount(report.totalAmount)}</span>
       </p>
+      {/* The rest of the total is paid back to the employees */}
+      {report.totalCompanyCard > 0 && <Line label={t("Company's bank card")} amount={report.totalCompanyCard} />}
       {/* The barcode means that nothing more will be added */}
       {notOver ? <p className="stamp">{t('Month not over')}</p> : <div className="slip-bars" aria-hidden="true" />}
     </div>

@@ -30,6 +30,11 @@ export const questions: readonly Question[] = [
     link: { to: '/expenses', label: 'My expenses' },
   },
   {
+    ask: "I paid with the company's card. What now?",
+    answer: "Submit it with the document as usual and tick that the company's bank card paid. Your manager approves it, and nothing is paid back to you.",
+    pages: FORM,
+  },
+  {
     ask: 'Which document should I ask for?',
     answer: 'A VAT invoice with the name and the code of the company. With a receipt the company does not get the VAT back, except for fuel up to €150 when the company is printed on the receipt.',
     pages: FORM,
