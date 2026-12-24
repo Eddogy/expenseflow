@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/ExpenseFlow.Api/ExpenseFlow.Api.csproj" />
     <Project Path="src/ExpenseFlow.Application/ExpenseFlow.Application.csproj" />
+    <Project Path="src/ExpenseFlow.Demo/ExpenseFlow.Demo.csproj" />
     <Project Path="src/ExpenseFlow.Infrastructure/ExpenseFlow.Infrastructure.csproj" />
     <Project Path="src/ExpenseFlow.TestBank/ExpenseFlow.TestBank.csproj" />
   </Folder>

@@ -33,7 +33,7 @@ export function ErrorPage() {
           <button type="button" className="button button-main" onClick={() => window.location.reload()}>
             {t('Reload the page')}
           </button>
-          <a className="button button-second" href="/">
+          <a className="button button-second" href={import.meta.env.BASE_URL}>
             {t('Go to the home page')}
           </a>
         </div>

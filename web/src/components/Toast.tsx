@@ -8,6 +8,7 @@ import { Icon } from './Icon.tsx';
 // It comes through navigate(..., { state: { flash } }) or showToast().
 
 const SHOW_MS = 5000; // how long the message is visible (errors twice as long, to leave time to read them)
+const LEAVE_MS = 200; // the same as toast-out in messages.css
 
 export function ToastHost() {
   const { t } = useTranslation();
@@ -41,15 +42,19 @@ export function ToastHost() {
     return () => window.clearTimeout(timer.current);
   }, [toast]);
 
+  // Not onAnimationEnd: with animations switched off it never comes, and the message would stay for good
+  useEffect(() => {
+    if (!leaving) return;
+    const gone = window.setTimeout(() => setToast(null), LEAVE_MS);
+    return () => window.clearTimeout(gone);
+  }, [leaving]);
+
   if (toast === null) return null;
   return (
     <div
       key={toast.id}
       className={`toast toast-${toast.kind}${leaving ? ' is-leaving' : ''}`}
       role={toast.kind === 'danger' ? 'alert' : 'status'}
-      onAnimationEnd={() => {
-        if (leaving) setToast(null);
-      }}
     >
       <Icon name={toast.kind === 'danger' ? 'alert' : 'approve'} className="toast-icon" />
       <span>{toast.text}</span>

@@ -5,6 +5,7 @@ import { t } from '../../i18n/index.ts';
 import { api, unwrap } from '../../api/client.ts';
 import { errorMessage } from '../../api/errors.ts';
 import type { PaymentChannel } from '../../api/types.ts';
+import { goTo } from '../../lib/leave.ts';
 import { showToast } from '../../lib/toast.ts';
 
 /** What is paid: the number of the expense and the version the accountant saw. */
@@ -29,7 +30,7 @@ export function usePay() {
       unwrap(api.POST('/api/v1/payments/orders', { body: { channel, items: items.map((p) => ({ expenseId: p.id, rowVersion: p.rowVersion })) } })),
     onSuccess: async (order) => {
       if (order.confirmUrl !== null) {
-        window.location.assign(order.confirmUrl); // the page is left as it is, a list that empties itself would only confuse
+        goTo(order.confirmUrl); // the page is left as it is, a list that empties itself would only confuse
         return;
       }
       void navigate(`/payments/orders/${order.id}`);

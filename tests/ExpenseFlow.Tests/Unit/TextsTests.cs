@@ -19,7 +19,7 @@ public partial class TextsTests
     private static readonly string[] Code = Directory.EnumerateFiles(Source, "*.cs", SearchOption.AllDirectories)
         .Where(f => !f.Contains("Migrations") && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
         // Sample receipts and invoices are papers of Lithuanian shops, so they stay in Lithuanian in both languages
-        .Where(f => !f.Contains(Path.Combine("Seed", "Documents")))
+        .Where(f => !f.Contains(Path.Combine("Seed", "Documents")) && !f.Contains(Path.Combine("ExpenseFlow.Demo", "tools")))
         // The test bank is a separate program: its sentences are written in both languages side by side (BankText)
         .Where(f => !f.Contains("ExpenseFlow.TestBank"))
         .Select(File.ReadAllText).ToArray();

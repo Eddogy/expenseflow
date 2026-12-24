@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-const FILE = '/downloads/expenseflow.apk';
+const FILE = `${import.meta.env.BASE_URL}downloads/expenseflow.apk`;
 
 /** Whether this company's server has the app. A development server answers any address with a page, so the type of the file is checked. */
 async function hasApp(): Promise<boolean> {

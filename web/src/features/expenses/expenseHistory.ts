@@ -1,5 +1,6 @@
 import type { ExpenseDetailsDto, ExpenseStatus } from '../../api/types.ts';
 import { t } from '../../i18n/index.ts';
+import { now as currentTime } from '../../lib/clock.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import { statusLabel } from '../../lib/labels.ts';
 
@@ -22,10 +23,10 @@ export interface HistoryEvent {
 const DAY = 86_400_000;
 
 /** Whole days that have passed, at least 0. */
-export const daysSince = (from: string, now = new Date()) => Math.max(0, Math.floor((now.getTime() - new Date(from).getTime()) / DAY));
+export const daysSince = (from: string, now = currentTime()) => Math.max(0, Math.floor((now.getTime() - new Date(from).getTime()) / DAY));
 
 /** Past steps in the order they happened, and the ones left until the money is paid. */
-export function historyOf(e: HistoryOf, canEdit: boolean, now = new Date()): HistoryEvent[] {
+export function historyOf(e: HistoryOf, canEdit: boolean, now = currentTime()): HistoryEvent[] {
   const past: (HistoryEvent & { at: string })[] = [
     { key: 'submitted', at: e.createdAt, title: t('Submitted'), look: 'Submitted', who: e.employeeName, when: formatDateTime(e.createdAt) },
   ];

@@ -1,4 +1,4 @@
-# Checks for every PR and for main: server, website, mobile app, Docker.
+# Checks for every PR and for main: server, website, demonstration, mobile app, Docker.
 # Performance tests do not run here: on a shared machine their times mean nothing.
 name: CI
 
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   api:
-    name: Serveris (kompiliavimas, formatas, testai)
+    name: Server (build, format, tests)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -33,7 +33,7 @@ jobs:
       - run: dotnet test --solution ExpenseFlow.slnx --no-build -c Release --filter-not-trait "Category=Performance"
 
   web:
-    name: Svetainė (lint, build, testai, auditas)
+    name: Website (lint, build, tests, audit)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -56,7 +56,7 @@ jobs:
       - run: npm audit --audit-level=high
 
   browser:
-    name: Naršyklės testai (visa eiga, prieinamumas)
+    name: Browser tests (the whole way, accessibility)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -85,8 +85,30 @@ jobs:
           path: web/test-results
           retention-days: 7
 
+  demo:
+    name: Demonstration without a server (build, browser test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build:demo
+      - run: npx playwright install --with-deps msedge
+      - run: npm run e2e:demo
+
   secrets:
-    name: Slaptažodžių ir raktų paieška
+    name: Search for passwords and keys
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -96,7 +118,7 @@ jobs:
       - run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --no-banner --redact
 
   mobile:
-    name: Programėlė (tipai, lint, testai)
+    name: Mobile app (types, lint, tests)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -117,7 +139,7 @@ jobs:
       - run: npm test
 
   docker:
-    name: Konteinerių atvaizdai (docker build)
+    name: Container images (docker build)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -129,15 +151,15 @@ jobs:
       # Checked with fake values: CI needs no real secrets
       - run: docker compose config --quiet
         env:
-          SA_PASSWORD: ci-netikras
-          JWT_KEY: ci-netikras
-          DEMO_PASSWORD: ci-netikras
-          BANK_KEY: ci-netikras
+          SA_PASSWORD: ci-not-real
+          JWT_KEY: ci-not-real
+          DEMO_PASSWORD: ci-not-real
+          BANK_KEY: ci-not-real
       # The same for the server version (with Caddy)
       - run: docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml config --quiet
         env:
-          SA_PASSWORD: ci-netikras
-          JWT_KEY: ci-netikras
-          DEMO_PASSWORD: ci-netikras
-          BANK_KEY: ci-netikras
-          DOMAIN: pavyzdys.example
+          SA_PASSWORD: ci-not-real
+          JWT_KEY: ci-not-real
+          DEMO_PASSWORD: ci-not-real
+          BANK_KEY: ci-not-real
+          DOMAIN: shop.example

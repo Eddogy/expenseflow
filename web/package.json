@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:demo": "tsc -b && node ../src/ExpenseFlow.Demo/tools/build.mjs",
     "preview": "vite preview",
     "lint": "oxlint --deny-warnings",
     "test": "vitest run",
@@ -16,6 +17,7 @@
     "api:types": "openapi-typescript ../src/ExpenseFlow.Api/openapi.json -o src/api/schema.d.ts && openapi-typescript ../src/ExpenseFlow.Api/openapi.json -o ../mobile/src/api/schema.d.ts",
     "api:check": "openapi-typescript ../src/ExpenseFlow.Api/openapi.json -o src/api/schema.d.ts --check && openapi-typescript ../src/ExpenseFlow.Api/openapi.json -o ../mobile/src/api/schema.d.ts --check",
     "e2e": "playwright test",
+    "e2e:demo": "playwright test -c playwright.demo.config.ts",
     "e2e:parts": "node e2e/in-parts.mjs"
   },
   "dependencies": {

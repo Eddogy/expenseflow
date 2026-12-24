@@ -1,5 +1,5 @@
 // Routes: which address shows which page.
-import { lazy } from 'react';
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { Guard } from './auth/Guard.tsx';
@@ -18,6 +18,7 @@ import { RegisterPage } from './pages/auth/RegisterPage.tsx';
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage.tsx';
 import { WelcomePage } from './pages/auth/WelcomePage.tsx';
 import { RequireRole } from './components/RequireRole.tsx';
+import { ChoosePerson } from './demo/index.ts';
 import type { Role } from './api/types.ts';
 
 // Pages that are opened rarely are loaded only when needed, so that the first file is smaller.
@@ -60,7 +61,7 @@ const router = createBrowserRouter([
     element: <AuthLayout />,
     errorElement: <ErrorPage />,
     children: [
-      { path: '/login', element: <LoginPage /> },
+      { path: '/login', element: ChoosePerson ? <Suspense><ChoosePerson /></Suspense> : <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
       { path: '/reset-password', element: <ResetPasswordPage /> }, // one-time link from an administrator
       { path: '/welcome', element: <WelcomePage /> }, // an invitation: the first password
@@ -127,7 +128,7 @@ const router = createBrowserRouter([
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-]);
+], { basename: import.meta.env.BASE_URL });
 
 function App() {
   return <RouterProvider router={router} />;
