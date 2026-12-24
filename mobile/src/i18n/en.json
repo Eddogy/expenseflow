@@ -1,4 +1,12 @@
 {
+  "And {{count}} more expenses wait for you_one": "And {{count}} more expense waits for you",
+  "And {{count}} more expenses wait for you_other": "And {{count}} more expenses wait for you",
+  "Waiting for the manager's decision, {{count}} days already_one": "Waiting for the manager's decision, {{count}} day already",
+  "Waiting for the manager's decision, {{count}} days already_other": "Waiting for the manager's decision, {{count}} days already",
   "{{count}} expenses_one": "{{count}} expense",
-  "{{count}} expenses_other": "{{count}} expenses"
+  "{{count}} expenses_other": "{{count}} expenses",
+  "{{count}} full days_one": "{{count}} full day",
+  "{{count}} full days_other": "{{count}} full days",
+  "{{count}} short days_one": "{{count}} short day",
+  "{{count}} short days_other": "{{count}} short days"
 }

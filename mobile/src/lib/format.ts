@@ -14,6 +14,14 @@ export function formatMoney(value: number): string {
   return money[currentLanguage()].format(value);
 }
 
+/** 21 → "21 %" in Lithuanian, "21%" in English. */
+export const formatPercent = (value: number): string => (currentLanguage() === 'lt' ? `${value}\u00a0%` : `${value}%`);
+
+/** Only the number, as it is printed on a receipt: "12,40" or "12.40". */
+export function formatAmount(value: number): string {
+  return value.toLocaleString(currentLanguage() === 'lt' ? 'lt-LT' : 'en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 /** Number → form field: 12.4 → "12,40" in Lithuanian, "12.40" in English. Both are accepted when typed. */
 export function amountToInput(value: number): string {
   return currentLanguage() === 'lt' ? value.toFixed(2).replace('.', ',') : value.toFixed(2);
@@ -56,13 +64,17 @@ function isCalendarDate(date: string): boolean {
   return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === date;
 }
 
-/** The date must not be in the future or older than 90 days. Spaces at the ends are removed (the keyboard sometimes adds them). */
-export function validateExpenseDate(input: string, today: string = todayLt()): true | string {
+/**
+ * The date must not be in the future, older than 90 days or before the hire date. The 90 days do not apply to the date
+ * that is already saved (`original`), or an old returned expense could never be corrected.
+ */
+export function validateExpenseDate(input: string, today: string = todayLt(), original: string | null = null, hireDate: string | null = null): true | string {
   const date = input.trim();
   if (!ISO_DATE.test(date)) return t('Enter the date as YYYY-MM-DD, e.g. 2026-10-11.');
   if (!isCalendarDate(date)) return t('There is no such date. Check the month and the day.');
   if (date > today) return t('The date cannot be in the future.');
-  if (date < addDays(today, -90)) return t('The date cannot be more than 90 days ago.');
+  if (date !== original && date < addDays(today, -90)) return t('The date cannot be more than 90 days ago.');
+  if (hireDate !== null && date < hireDate) return t('The date cannot be before the hire date ({{hireDate}}).', { hireDate });
   return true;
 }
 

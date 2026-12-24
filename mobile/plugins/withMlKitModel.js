@@ -8,7 +8,7 @@ const { withDangerousMod, withProjectBuildGradle } = require('expo/config-plugin
 const MARK = '// expenseflow: ml kit bundled';
 const PROGUARD_MARK = '# expenseflow: ml kit';
 const PROGUARD_RULES = `
-${PROGUARD_MARK} – ML Kit komponentai randami pagal pavadinimą, todėl R8 jų neturi išmesti ar pervadinti
+${PROGUARD_MARK} – ML Kit finds its components by name, so R8 must not remove or rename them
 -keep class com.google.mlkit.** { *; }
 -keep class com.google.android.gms.internal.mlkit_** { *; }
 -keep class com.google.firebase.components.** { *; }

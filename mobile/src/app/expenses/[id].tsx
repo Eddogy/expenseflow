@@ -1,65 +1,81 @@
-// Expense details: data, history and documents. Action buttons are shown only when the server allows the action.
-import { Ionicons } from '@expo/vector-icons';
+// One expense: where its money is now, what has to be answered, its document, the data and the history.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { api, ensureOk, unwrap } from '@/api/client';
-import { ApiError, errorMessage, isNetworkError } from '@/api/errors';
-import type { ExpenseDetails, ExpenseStatus } from '@/api/types';
-import { Button } from '@/components/Button';
+import { api, ensureOk } from '@/api/client';
+import { errorMessage } from '@/api/errors';
+import { expenseQuery, refreshExpenses } from '@/api/queries';
+import type { ExpenseDetails } from '@/api/types';
+import { Button, IconButton } from '@/components/Button';
+import { Documents } from '@/components/Documents';
+import { ExpenseFailed } from '@/components/ExpenseFailed';
 import { useFeedback } from '@/components/Feedback';
-import { PageHeader } from '@/components/PageHeader';
-import { StateMessage } from '@/components/StateMessage';
-import { StatusIcon } from '@/components/StatusBadge';
-import { t } from '@/i18n';
-import { formatDateTimeLt, formatMoney } from '@/lib/format';
-import { categoryLabel, documentLabel, statusLabel } from '@/lib/labels';
-import { makeStyles, useTheme } from '@/theme';
+import { History } from '@/components/History';
+import { ManagerQuestion } from '@/components/ManagerQuestion';
+import { ClockCover } from '@/components/Night';
+import { Notice } from '@/components/Notice';
+import { PageHeader, useGoBack } from '@/components/PageHeader';
+import { Dash } from '@/components/Paper';
+import { PerDiemSlip } from '@/components/PerDiemSlip';
+import { StatusBadge } from '@/components/StatusBadge';
+import { lastRejection } from '@/lib/expenseHistory';
+import { formatMoney, formatPercent } from '@/lib/format';
+import { categoryLabel, documentLabel } from '@/lib/labels';
+import { canNameBuyer } from '@/lib/vat';
+import { fixed, makeStyles, useTheme } from '@/theme';
 
 export default function ExpenseScreen() {
   const { t } = useTranslation();
   const { colors, common } = useTheme();
-  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const insets = useSafeAreaInsets();
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const { toast, confirm } = useFeedback();
-  const expenseId = Number(id);
-  const query = useQuery({
-    queryKey: ['expenses', 'details', expenseId],
-    queryFn: () => unwrap(api.GET('/api/v1/expenses/{id}', { params: { path: { id: expenseId } } })),
-    enabled: Number.isInteger(expenseId),
-  });
+  const query = useQuery(expenseQuery(Number(id)));
+  if (query.data) return <Expense expense={query.data} refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />;
+  return (
+    <View style={common.screen}>
+      <PageHeader title={t('Expense #{{id}}', { id })} back={t('My expenses')} />
+      {query.isError ? (
+        <ExpenseFailed error={query.error} onRetry={() => void query.refetch()} />
+      ) : (
+        <View style={common.center}>
+          <ActivityIndicator color={colors.accent} />
+        </View>
+      )}
+    </View>
+  );
+}
 
-  // Deleting: the server also removes the document files, and it refuses for an approved or paid expense.
+function Expense({ expense: e, refreshing, onRefresh }: { expense: ExpenseDetails; refreshing: boolean; onRefresh: () => void }) {
+  const { t } = useTranslation();
+  const { colors, common, type } = useTheme();
+  const styles = useStyles();
+  const router = useRouter();
+  const goBack = useGoBack();
+  const insets = useSafeAreaInsets();
+  const client = useQueryClient();
+  const { toast, confirm } = useFeedback();
+  // The server says what is allowed, and it checks the right again when the action comes
+  const { canEdit, canDelete, canAnswer } = e.permissions;
+
   const remove = useMutation({
-    mutationFn: () => ensureOk(api.DELETE('/api/v1/expenses/{id}', { params: { path: { id: expenseId } } })),
+    mutationFn: () => ensureOk(api.DELETE('/api/v1/expenses/{id}', { params: { path: { id: e.id } } })),
     onSuccess: async () => {
-      // The details leave the cache. `refetchType: 'all'`, because the home screen is covered and its queries are inactive.
-      queryClient.removeQueries({ queryKey: ['expenses', 'details', expenseId] });
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['expenses'], refetchType: 'all' }),
-        queryClient.invalidateQueries({ queryKey: ['dashboard'], refetchType: 'all' }),
-      ]);
-      toast(t('Expense #{{expenseId}} deleted.', { expenseId }));
-      if (router.canGoBack()) router.back();
-      else router.replace('/');
+      client.removeQueries({ queryKey: ['expenses', 'details', e.id] });
+      await refreshExpenses(client);
+      toast(t('Expense #{{expenseId}} deleted.', { expenseId: e.id }));
+      goBack();
     },
     onError: (error) => {
       toast(t('Could not delete it: {{error}}', { error: errorMessage(error) }), 'danger');
-      // E.g. the manager has just approved it: refresh, so that the buttons match the new status.
-      void query.refetch();
+      onRefresh(); // e.g. the manager has just approved it, so the buttons are different now
     },
   });
 
-  /** "Are you sure?" – deleting cannot be undone, so we ask before sending the request. */
-  async function confirmDelete() {
+  async function askAndDelete() {
     const ok = await confirm({
-      title: t('Delete expense #{{expenseId}}?', { expenseId }),
+      title: t('Delete expense #{{expenseId}}?', { expenseId: e.id }),
       text: t('The expense and its documents will be deleted. This cannot be undone.'),
       confirmLabel: t('Delete'),
       danger: true,
@@ -67,189 +83,93 @@ export default function ExpenseScreen() {
     if (ok) remove.mutate();
   }
 
-  const title = t('Expense #{{id}}', { id });
-  if (query.isPending || query.isError) {
-    const notFound = query.error instanceof ApiError && query.error.status === 404;
-    return (
-      <View style={common.screen}>
-        <PageHeader title={title} back={t('My expenses')} />
-        <View style={styles.center}>
-          {query.isPending ? (
-            <ActivityIndicator color={colors.accent} />
-          ) : (
-            <StateMessage
-              icon={isNetworkError(query.error) ? 'cloud-offline-outline' : 'alert-circle-outline'}
-              title={notFound ? t('Expense not found') : isNetworkError(query.error) ? t('No connection') : t('Could not load the expense')}
-              text={notFound ? t('It was deleted or does not belong to you.') : errorMessage(query.error)}
-              onRetry={notFound ? undefined : () => void query.refetch()}
-            />
-          )}
-        </View>
-      </View>
-    );
-  }
-
-  const e = query.data;
-  const { canEdit, canDelete } = e.permissions;
+  const edit = () => router.push(e.trip ? { pathname: '/trip', params: { id: String(e.id) } } : { pathname: '/edit-expense/[id]', params: { id: String(e.id) } });
+  const rejection = lastRejection(e);
 
   return (
-    <View style={common.screen}>
-      <PageHeader
-        title={title}
-        back={t('My expenses')}
-        // The server decides which buttons to show (permissions), and it checks the right again when the action comes.
-        actions={
-          <>
-            {canEdit && (
-              <Button
-                compact
-                // A rejected expense has to be corrected, so this is its main action.
-                variant={e.status === 'Rejected' ? 'primary' : 'band'}
-                title={t('Edit')}
-                onPress={() => router.push({ pathname: '/edit-expense/[id]', params: { id: String(e.id) } })}
-              />
-            )}
-            {canDelete && <Button compact variant="band" title={t('Delete')} onPress={() => void confirmDelete()} busy={remove.isPending} />}
-          </>
-        }
-      />
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 32 + insets.bottom }]}>
-        <Text style={styles.section}>{t('Details')}</Text>
-        <View style={styles.fields}>
-          <View style={styles.field}>
-            <Text style={styles.label}>{t('Amount incl. VAT')}</Text>
-            <Text style={styles.amount}>{formatMoney(e.amount)}</Text>
-            <Text style={styles.meta}>
-              {e.trip ? e.vendorName : t('VAT {{vatAmount}} ({{vatRate}}%)', { vatAmount: formatMoney(e.vatAmount), vatRate: e.vatRate })}
-            </Text>
-          </View>
-          {e.trip ? (
+    <KeyboardAvoidingView style={common.screen} behavior="padding">
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 36 + insets.bottom }}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.accent]} progressBackgroundColor={colors.surface} progressViewOffset={insets.top} tintColor={fixed.mint} />}
+      >
+        <PageHeader
+          title={e.vendorName}
+          back={t('My expenses')}
+          actions={
             <>
-              <Field label={t('Departure')} value={`${e.trip.from} ${e.trip.leftAt.slice(0, 5)}`} />
-              <Field label={t('Return')} value={`${e.trip.to} ${e.trip.backAt.slice(0, 5)}`} />
-              <Field label={t('Calculation')} value={e.trip.lines.map((l) => `${l.days} × ${formatMoney(l.perDay)}`).join(' + ')} />
+              {canEdit && <IconButton icon="pen" size={21} label={t('Edit')} color={fixed.nightText} onPress={edit} />}
+              {canDelete && <IconButton icon="trash" size={21} label={t('Delete')} color={fixed.nightText} onPress={() => void askAndDelete()} />}
             </>
-          ) : (
-            <>
-              <Field label={t('Date')} value={e.expenseDate} />
-              <Field label={t('Vendor')} value={e.vendorName} />
-            </>
-          )}
-          <Field label={t('Project')} value={`${e.projectCode} ${e.projectName}`} />
-          <Field label={t('Category')} value={categoryLabel(e.category)} />
-          <Field label={t('Document')} value={t('{{type}}, no. {{number}}', { type: documentLabel(e.documentType), number: e.receiptNumber })} />
-          <Field label={t('Description')} value={e.description} />
-          {e.participants ? <Field label={t('Participants and purpose')} value={e.participants} /> : null}
-        </View>
-
-        <View style={styles.rule} />
-        <Text style={styles.section}>{t('Progress')}</Text>
-        <Flow expense={e} />
-
-        {!e.trip && <View style={styles.rule} />}
-        {!e.trip && <Text style={styles.section}>{t('Documents')}</Text>}
-        {e.trip ? null : e.receipts.length === 0 ? (
-          <View style={styles.missing}>
-            <View style={styles.warnRing} />
-            <Text style={styles.value}>{t('There is no document yet, and without one your manager cannot approve the expense.')}</Text>
+          }
+        >
+          <Text style={styles.amount} maxFontSizeMultiplier={1.4} adjustsFontSizeToFit numberOfLines={1}>
+            {formatMoney(e.amount)}
+          </Text>
+          <View style={styles.state}>
+            <StatusBadge status={e.status} onNight />
+            <Text style={styles.number}>#{e.id}</Text>
           </View>
-        ) : (
-          e.receipts.map((r) => (
-            <View key={r.id} style={styles.file}>
-              <Ionicons name="document-attach-outline" size={20} color={colors.primaryText} />
-              <Text style={[styles.value, styles.fileName]} numberOfLines={1}>
-                {r.fileName}
-              </Text>
+        </PageHeader>
+
+        <View style={styles.content}>
+          {canAnswer && <ManagerQuestion expense={e} />}
+          {rejection && (
+            <View style={styles.returned}>
+              <Notice tone="warning" text={t('{{name}} returned this expense', { name: rejection.approverName }) + (rejection.comment ? `: „${rejection.comment}“` : '.')} />
+              {canEdit && <Button title={t('Correct it')} icon="pen" onPress={edit} />}
             </View>
-          ))
-        )}
-      </ScrollView>
-    </View>
-  );
-}
+          )}
 
-function Field({ label, value }: { label: string; value: string }) {
-  const styles = useStyles();
-  return (
-    <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={styles.value}>{value}</Text>
-    </View>
-  );
-}
+          {e.trip ? <PerDiemSlip trip={e.trip} /> : <Documents expense={e} />}
 
-/** One event of the history. status – which mark to show; null – the step has not happened yet (pale). */
-interface FlowEvent {
-  key: string;
-  title: string;
-  status: ExpenseStatus | null;
-  note: string;
-  comment?: string | null;
-}
-
-/** The whole path: the steps that have happened and the ones left until payment. */
-function flowOf(e: ExpenseDetails): FlowEvent[] {
-  const events: FlowEvent[] = [{ key: 'submitted', title: t('Submitted'), status: 'Submitted', note: `${e.employeeName}, ${formatDateTimeLt(e.createdAt)}` }];
-  const decisions = [...e.approvals].sort((a, b) => a.decidedAt.localeCompare(b.decidedAt));
-  decisions.forEach((a, i) => {
-    events.push({ key: `a${a.id}`, title: statusLabel(a.decision), status: a.decision, note: `${a.approverName}, ${formatDateTimeLt(a.decidedAt)}`, comment: a.comment });
-    // Another decision followed the rejection, OR the expense is no longer "Rejected": so the employee corrected and submitted it again.
-    if (a.decision === 'Rejected' && (i < decisions.length - 1 || e.status !== 'Rejected')) {
-      events.push({ key: `r${a.id}`, title: t('Corrected and submitted again'), status: 'Submitted', note: e.employeeName });
-    }
-  });
-  if (e.paidAt) {
-    events.push({ key: 'paid', title: t('Paid'), status: 'Paid', note: `${e.paidByName ?? t('Accounting')}, ${formatDateTimeLt(e.paidAt)}`, comment: e.paymentReference ? t('Payment no. {{paymentReference}}', { paymentReference: e.paymentReference }) : null });
-  }
-  // The steps still ahead.
-  if (e.status === 'Submitted') events.push({ key: 't1', title: t('Approved'), status: null, note: t("Waiting for the manager's decision") }, { key: 't2', title: t('Paid'), status: null, note: '' });
-  if (e.status === 'Approved') events.push({ key: 't2', title: t('Paid'), status: null, note: t('Waiting for accounting') });
-  if (e.status === 'Rejected') events.push({ key: 't3', title: t('Submitted again'), status: null, note: e.permissions.canEdit ? t('Correct it, and the expense goes back to your manager') : t('Waiting for the correction') });
-  return events;
-}
-
-function Flow({ expense }: { expense: ExpenseDetails }) {
-  const styles = useStyles();
-  const events = flowOf(expense);
-  return (
-    <View>
-      {events.map((ev, i) => (
-        <View key={ev.key} style={styles.step}>
-          <View style={styles.stepRail}>
-            {ev.status ? <StatusIcon status={ev.status} size={20} /> : <View style={styles.todoDot} />}
-            {i < events.length - 1 && <View style={styles.stepLine} />}
+          <View style={styles.facts}>
+            {!e.trip && <Fact name={t('VAT')} value={`${formatMoney(e.vatAmount)} (${formatPercent(e.vatRate)})`} first />}
+            {!e.trip && <Fact name={t('Date')} value={e.expenseDate} />}
+            {!e.trip && <Fact name={t('Category')} value={categoryLabel(e.category)} />}
+            <Fact first={e.trip !== null} name={t('Project')} value={`${e.projectCode} ${e.projectName}`} />
+            <Fact name={documentLabel(e.documentType)} value={`${t('no.')} ${e.receiptNumber}`} />
+            {canNameBuyer(e.documentType, e.category, e.amount) && <Fact name={t('Company on the receipt')} value={e.buyerNamed ? t('Yes') : t('No')} />}
+            <Fact name={e.trip ? t('Purpose of the trip') : t('Description')} value={e.description} />
+            {e.participants ? <Fact name={t('Participants and purpose')} value={e.participants} /> : null}
           </View>
-          <View style={styles.stepBody}>
-            <Text style={[styles.stepTitle, !ev.status && styles.todoText]}>{ev.title}</Text>
-            {ev.note ? <Text style={styles.meta}>{ev.note}</Text> : null}
-            {ev.comment ? <Text style={styles.value}>{t('"{{comment}}"', { comment: ev.comment })}</Text> : null}
-          </View>
+
+          <Text style={[type.section, styles.progress]} accessibilityRole="header">
+            {t('Progress')}
+          </Text>
+          <History expense={e} />
         </View>
-      ))}
+      </ScrollView>
+      <ClockCover />
+    </KeyboardAvoidingView>
+  );
+}
+
+/** A line of the data, as on a receipt: what it is on the left, the value on the right. */
+function Fact({ name, value, first = false }: { name: string; value: string; first?: boolean }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  return (
+    <View accessible>
+      {!first && <Dash color={colors.border} />}
+      <View style={styles.fact}>
+        <Text style={styles.factName}>{name}</Text>
+        <Text style={styles.factValue}>{value}</Text>
+      </View>
     </View>
   );
 }
 
 const useStyles = makeStyles((t) => ({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  content: { padding: 20, gap: 14 },
-  section: { fontSize: 18, fontWeight: '700', color: t.colors.textStrong, marginTop: 4 },
-  rule: { height: 1, backgroundColor: t.colors.border, marginVertical: 6 },
-  fields: { gap: 14 },
-  field: { gap: 3 },
-  label: { fontSize: 14, color: t.colors.muted },
-  value: { fontSize: 16, lineHeight: 23, color: t.colors.textStrong },
-  meta: { fontSize: 14, color: t.colors.muted },
-  amount: { fontSize: 38, fontWeight: '600', letterSpacing: -0.5, color: t.colors.textStrong, fontVariant: ['tabular-nums'] },
-  missing: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  warnRing: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: t.colors.status.Submitted },
-  file: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
-  fileName: { flex: 1 },
-  step: { flexDirection: 'row', gap: 14 },
-  stepRail: { alignItems: 'center', width: 20 },
-  stepLine: { flex: 1, width: 1.5, backgroundColor: t.colors.borderStrong, marginVertical: 4 },
-  todoDot: { width: 14, height: 14, marginTop: 3, borderRadius: 7, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.colors.statusTodo },
-  stepBody: { flex: 1, gap: 2, paddingBottom: 18 },
-  stepTitle: { fontSize: 16, fontWeight: '600', color: t.colors.textStrong },
-  todoText: { color: t.colors.muted, fontWeight: '500' },
+  amount: { fontSize: 40, fontWeight: '700', letterSpacing: -1.2, lineHeight: 50, color: fixed.white, fontVariant: ['tabular-nums'], marginTop: 2 },
+  state: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 4 },
+  number: { fontSize: 15, color: fixed.nightMuted },
+  content: { padding: 16, gap: 18 },
+  returned: { gap: 14, padding: 16, borderRadius: 12, backgroundColor: t.colors.surface },
+  facts: { paddingHorizontal: 16, paddingVertical: 4, borderRadius: 12, backgroundColor: t.colors.surface },
+  // With large text the value goes to its own line
+  fact: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 16, rowGap: 1, paddingVertical: 11 },
+  factName: { fontSize: 15, lineHeight: 22, color: t.colors.muted },
+  factValue: { flexShrink: 1, flexGrow: 1, flexBasis: 170, textAlign: 'right', fontSize: 16, lineHeight: 22, color: t.colors.textStrong },
+  progress: { marginTop: 4 },
 }));

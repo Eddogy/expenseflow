@@ -1,6 +1,6 @@
 import type { ExpenseDetails } from '@/api/types';
 
-import { emptyExpenseForm, expenseFormFromDetails, valuesFromReceipt } from './expenseForm';
+import { emptyExpenseForm, expenseFormFrom, toExpenseRequest, valuesFromReceipt } from './expenseForm';
 
 // A rejected expense that is about to be corrected: the form must open with the saved data.
 const rejected: ExpenseDetails = {
@@ -41,17 +41,37 @@ const rejected: ExpenseDetails = {
   permissions: { canEdit: true, canDelete: true, canApprove: false, canAnswer: false, canRemind: false, canPay: false, canSendBack: false, canViewReceipts: true },
 };
 
-describe('expenseFormFromDetails', () => {
+describe('expenseFormFrom', () => {
   it('the amount is written with two digits, the way a person would write it', () => {
-    expect(expenseFormFromDetails(rejected).amount).toBe('12.40');
+    expect(expenseFormFrom(rejected).amount).toBe('12.40');
   });
 
   it('ids and the rate are texts (that is how choice fields keep them), no participants is an empty text, not null', () => {
-    const form = expenseFormFromDetails(rejected);
+    const form = expenseFormFrom(rejected);
     expect(form.vendorId).toBe('7');
     expect(form.projectId).toBe('2');
     expect(form.vatRate).toBe('21');
     expect(form.participants).toBe('');
+  });
+});
+
+describe('VAT in the form', () => {
+  it('a calculated VAT stays empty, so it follows a new amount; a VAT from the document is kept', () => {
+    expect(expenseFormFrom(rejected).vatAmount).toBe(''); // 2.15 is exactly 21% of 12.40
+    expect(expenseFormFrom({ ...rejected, vatAmount: 1.5 }).vatAmount).toBe('1.50');
+  });
+
+  it('an empty VAT is left for the server, a typed one is sent', () => {
+    const form = { ...expenseFormFrom(rejected), participants: 'Client Ltd – contract' };
+    expect(toExpenseRequest(form)?.vatAmount).toBeNull();
+    expect(toExpenseRequest({ ...form, vatAmount: '1,50' })?.vatAmount).toBe(1.5);
+  });
+
+  it('the company on the receipt is sent only for a fuel receipt that can replace an invoice', () => {
+    const fuel = { ...expenseFormFrom(rejected), category: 'Fuel', buyerNamed: true };
+    expect(toExpenseRequest(fuel)?.buyerNamed).toBe(true);
+    expect(toExpenseRequest({ ...fuel, amount: '180' })?.buyerNamed).toBe(false);
+    expect(toExpenseRequest({ ...fuel, category: 'Meals' })?.buyerNamed).toBe(false);
   });
 });
 

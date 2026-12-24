@@ -1,144 +1,128 @@
-// The light and dark themes: colours (the same as on the website), fonts and shared styles.
+// The light and dark themes: colours (the same as on the website, web/src/styles/theme.css), fonts and shared styles.
 import * as SecureStore from 'expo-secure-store';
 import * as SystemUI from 'expo-system-ui';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, useColorScheme, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
 
 export interface Colors {
-  /** The screen background. */
   bg: string;
-  /** The background of cards and fields. */
+  /** Sheets, cards and fields; `surface2` is a little darker, `pressed` is a row under a finger, `picked` the chosen one. */
   surface: string;
   surface2: string;
-  inputBg: string;
-  /** The side borders of a form field and its strong bottom line. */
-  inputLine: string;
-  inputBorder: string;
-  border: string;
-  borderStrong: string;
-  /** Main text and titles. */
+  pressed: string;
+  picked: string;
+  /** What a photo of a document lies on. */
+  tray: string;
   text: string;
   textStrong: string;
-  /** Secondary, greyer text. */
   muted: string;
-  /** The example text in an empty field: lighter than secondary text, so that nobody takes it for a real value. */
+  /** The example text in an empty field: lighter than `muted`, so that nobody takes it for a real value. */
   placeholder: string;
-  /** The colour of the main button and the text on it (dark in both themes). */
+  border: string;
+  borderStrong: string;
+  inputBg: string;
+  /** The sides of a field and its strong lower line. */
+  inputLine: string;
+  inputBorder: string;
+  /** The main button and the text on it: the same in both themes. */
   primary: string;
   onPrimary: string;
-  /** A bright green for small marks on the background (spinner, cursor, tick): mint is too pale on a light background. */
+  /** Green as ink for small marks (a tick, a cursor): mint is too pale on white. */
   accent: string;
-  /** Links and text actions on the background. */
-  primaryText: string;
-  /** The background of selected text in a field. */
-  primaryLine: string;
-  /** A very light green: the chosen option in a list, the background of a category icon. */
-  primarySoft: string;
-  /** Errors and destructive actions. */
+  link: string;
+  /** Selected text in a field. */
+  selection: string;
   danger: string;
-  dangerText: string;
-  /** The background and border of a message. */
-  noticeBg: string;
-  noticeLine: string;
-  /** The background of a destructive button: only the coral icon shows the danger. */
-  quietBg: string;
-  /** A warning (amber). */
+  /** The words of a warning; there is no coloured field behind them. */
   warning: string;
-  /** The surface of the dark header, dark in both themes. */
-  ink: string;
-  inkRaised: string;
-  inkText: string;
-  inkMuted: string;
-  /** Bright mint: an accent on the dark surface (numbers, logo). */
-  mint: string;
-  /** The attention colour on the dark surface (e.g. the number of rejected expenses). */
-  inkWarn: string;
-  /** Temporary elements (toast, confirmation sheet) are dark in both themes. */
+  /** Grey waits, light green is approved, red came back, dark green is paid. */
+  status: { Submitted: string; Approved: string; Rejected: string; Paid: string };
+  /** The black part at the top of a screen. */
+  night: string;
+  /** Sheets that rise from the bottom and messages: dark in both themes, lighter than a dark page. */
   popBg: string;
   popLine: string;
-  /** The colours of the statuses: the path bar carries the colour, the word stays dark. */
-  status: { Submitted: string; Approved: string; Rejected: string; Paid: string };
-  /** A step not reached yet: the border of the dot, the line to it and the colour of "×" on a coloured dot. */
-  statusTodo: string;
-  statusTodoLine: string;
-  statusOn: string;
+  /** The paper of a receipt: it keeps its colours in the dark too. */
+  slip: string;
 }
 
-// The dark header: almost black green in the light theme, lighter than the background in the dark one, so that it stands out.
-const inkShared = { inkText: '#c9dad1', inkMuted: '#8ba396', mint: '#3ddc97', inkWarn: '#f4c55a' };
+/** What lies on black and on receipts looks the same in both themes. */
+export const fixed = {
+  bar: '#040a07',
+  nightTop: '#0f241b',
+  nightEnd: '#07110d',
+  nightLine: '#1b2d25',
+  nightText: '#c9dad1',
+  nightMuted: '#8fa99c',
+  nightDanger: '#ff9c90',
+  mint: '#3ddc97',
+  onMint: '#03140c',
+  badge: '#c2493e',
+  slipInk: '#1f2b25',
+  slipLine: '#9aa8a0',
+  slipRed: '#b5342a',
+  slipGreen: '#128a5c',
+  white: '#ffffff',
+} as const;
 
 export const lightColors: Colors = {
-  bg: '#eef4f1',
+  bg: '#f4f6f5',
   surface: '#ffffff',
-  surface2: '#f5f9f7',
-  inputBg: '#ffffff',
-  inputLine: '#d3dfd8',
-  inputBorder: '#74897e',
-  border: '#dce7e1',
-  borderStrong: '#c2d4ca',
-  text: '#142a21',
+  surface2: '#f8faf9',
+  pressed: '#eef3f0',
+  picked: '#e6faf1',
+  tray: '#eaeeec',
+  text: '#1b2923',
   textStrong: '#07140e',
-  muted: '#4d6358',
-  placeholder: '#66796e',
-  primary: '#3ddc97',
-  onPrimary: '#03140c',
+  muted: '#51635a',
+  placeholder: '#6a7c73',
+  border: '#dde4e0',
+  borderStrong: '#b7c4bd',
+  inputBg: '#ffffff',
+  inputLine: '#d3dcd7',
+  inputBorder: '#74897e',
+  primary: fixed.mint,
+  onPrimary: fixed.onMint,
   accent: '#0b7f56',
-  primaryText: '#0a6b48',
-  primaryLine: '#93d4b6',
-  primarySoft: '#def3e9',
-  danger: '#b4473d',
-  dangerText: '#7a2a22',
-  noticeBg: '#f9f0ef',
-  noticeLine: '#eed6d4',
-  quietBg: '#dfe6e2',
-  warning: '#8a5a00',
-  ink: '#0b1a14',
-  inkRaised: '#14281f',
-  popBg: '#102319',
-  popLine: '#1f342a',
-  ...inkShared,
-  // Status colours: amber – waiting, green – approved, coral – rejected, dark green – paid.
-  status: { Submitted: '#c4842a', Approved: '#1f9d6a', Rejected: '#cf6a5f', Paid: '#0b7f56' },
-  statusTodo: '#bccdc3',
-  statusTodoLine: '#d3e0d8',
-  statusOn: '#ffffff',
+  link: '#0a6b48',
+  selection: '#93d4b6',
+  danger: '#b5342a',
+  warning: '#866532',
+  status: { Submitted: '#51635a', Approved: '#128a5c', Rejected: '#b5342a', Paid: '#075a3c' },
+  night: '#0a1712',
+  popBg: '#0f2019',
+  popLine: '#22382e',
+  slip: '#fffefb',
 };
 
 export const darkColors: Colors = {
-  bg: '#050b08',
-  surface: '#0e1814',
-  surface2: '#13201a',
-  inputBg: '#101c17',
-  inputLine: '#22362c',
-  inputBorder: '#55766a',
-  border: '#1d2e26',
-  borderStrong: '#2b4237',
-  text: '#dce9e2',
+  bg: '#070f0b',
+  surface: '#111d17',
+  surface2: '#16241d',
+  pressed: '#17261f',
+  picked: '#173628',
+  tray: '#121e18',
+  text: '#d5e3dc',
   textStrong: '#f3faf6',
-  muted: '#8ea69a',
+  muted: '#92aa9e',
   placeholder: '#7f978b',
-  primary: '#3ddc97',
-  onPrimary: '#03140c',
-  accent: '#3ddc97',
-  primaryText: '#6fe3ad',
-  primaryLine: '#1f5a42',
-  primarySoft: '#12281f',
-  danger: '#ff8f86',
-  dangerText: '#ffc9c4',
-  noticeBg: '#1c1513',
-  noticeLine: '#4a2c28',
-  quietBg: '#16231d',
-  warning: '#f4c55a',
-  ink: '#0f2119',
-  inkRaised: '#1a3026',
-  // In the dark theme they are brighter than the header, so that they stand out above dark content.
-  popBg: '#1a3026',
-  popLine: '#2b4237',
-  ...inkShared,
-  status: { Submitted: '#e8ac57', Approved: '#4fe0a0', Rejected: '#f19287', Paid: '#3ddc97' },
-  statusTodo: '#3b5247',
-  statusTodoLine: '#2b4237',
-  statusOn: '#03140c',
+  border: '#1f3028',
+  borderStrong: '#35493f',
+  inputBg: '#14241d',
+  inputLine: '#26392f',
+  inputBorder: '#55766a',
+  primary: fixed.mint,
+  onPrimary: fixed.onMint,
+  accent: fixed.mint,
+  link: '#6fe3ad',
+  selection: '#1f5a42',
+  danger: '#ff9c90',
+  warning: '#d6bd8c',
+  status: { Submitted: '#92aa9e', Approved: '#a6efcf', Rejected: '#ff9c90', Paid: '#3ddc97' },
+  night: '#0c1a15',
+  popBg: '#1a2d24',
+  popLine: '#35493f',
+  slip: '#e9ece6',
 };
 
 /**
@@ -150,6 +134,9 @@ export const fontFiles = {
   medium: 'IBMPlexSans_500Medium',
   semibold: 'IBMPlexSans_600SemiBold',
   bold: 'IBMPlexSans_700Bold',
+  /** Amounts and everything printed on a receipt. */
+  mono: 'IBMPlexMono_500Medium',
+  monoBold: 'IBMPlexMono_700Bold',
 } as const;
 
 function familyFor(weight: TextStyle['fontWeight']): string {
@@ -185,12 +172,14 @@ function withFont<T extends Record<string, ViewStyle | TextStyle | ImageStyle>>(
 /** Text sizes: size and weight make the hierarchy, not colours. */
 function createType(c: Colors) {
   return StyleSheet.create(withFont({
-    display: { fontSize: 36, fontWeight: '700', letterSpacing: -0.8, color: c.textStrong, fontVariant: ['tabular-nums'] },
     title: { fontSize: 22, fontWeight: '700', letterSpacing: -0.3, color: c.textStrong },
-    body: { fontSize: 16, color: c.text },
+    section: { fontSize: 19, fontWeight: '700', letterSpacing: -0.2, color: c.textStrong },
+    body: { fontSize: 16, lineHeight: 23, color: c.text },
     strong: { fontSize: 16, fontWeight: '600', color: c.textStrong },
-    meta: { fontSize: 13, color: c.muted },
-    label: { fontSize: 12, fontWeight: '600', color: c.muted },
+    meta: { fontSize: 14, lineHeight: 20, color: c.muted },
+    label: { fontSize: 14, fontWeight: '500', color: c.text },
+    money: { fontFamily: fontFiles.mono, fontSize: 16, color: c.textStrong },
+    link: { fontSize: 15, fontWeight: '600', color: c.link },
   }));
 }
 
@@ -198,65 +187,57 @@ function createType(c: Colors) {
 function createCommon(c: Colors) {
   return StyleSheet.create(withFont({
     screen: { flex: 1, backgroundColor: c.bg },
-    content: { padding: 16, gap: 14 },
-    card: { backgroundColor: c.surface, borderColor: c.border, borderWidth: 1, borderRadius: 12, padding: 14 },
-    muted: { color: c.muted },
-    error: { color: c.danger, fontWeight: '500' },
-    notice: {
-      padding: 14,
-      gap: 4,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: c.noticeLine,
-      backgroundColor: c.noticeBg,
-    },
-    noticeText: { fontSize: 15, color: c.text },
+    center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+    error: { fontSize: 14, fontWeight: '500', color: c.danger },
   }));
 }
 
 export type Scheme = 'light' | 'dark';
-type Preference = Scheme | 'system';
+export type Preference = Scheme | 'system';
 
 export interface Theme {
   scheme: Scheme;
   colors: Colors;
   type: ReturnType<typeof createType>;
   common: ReturnType<typeof createCommon>;
-  /** Switches between the light and dark themes (the phone remembers the choice). */
-  toggle: () => void;
+  /** What the person chose; "system" follows the phone. */
+  preference: Preference;
+  /** The phone remembers the choice. */
+  choose: (preference: Preference) => void;
 }
 
-function buildTheme(scheme: Scheme, toggle: () => void): Theme {
+function buildTheme(scheme: Scheme, preference: Preference, choose: Theme['choose']): Theme {
   const colors = scheme === 'dark' ? darkColors : lightColors;
-  return { scheme, colors, type: createType(colors), common: createCommon(colors), toggle };
+  return { scheme, colors, type: createType(colors), common: createCommon(colors), preference, choose };
 }
 
 // Without a provider (e.g. in component tests) – the light theme.
-const ThemeContext = createContext<Theme>(buildTheme('light', () => undefined));
+const ThemeContext = createContext<Theme>(buildTheme('light', 'system', () => undefined));
 
 const PREFERENCE_KEY = 'expenseflow.theme';
 
-/** The theme follows the phone until the user switches it; the choice is saved (it is not a secret). */
+/** Read at once, not later: otherwise a person who chose the dark theme would see a white flash at every start. */
+function savedPreference(): Preference {
+  try {
+    const saved = SecureStore.getItem(PREFERENCE_KEY);
+    return saved === 'light' || saved === 'dark' ? saved : 'system';
+  } catch {
+    return 'system'; // the storage is not available: the phone decides
+  }
+}
+
+/** The theme follows the phone until the person chooses one; the choice is saved (it is not a secret). */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
-  const [preference, setPreference] = useState<Preference>('system');
-
-  useEffect(() => {
-    void SecureStore.getItemAsync(PREFERENCE_KEY)
-      .then((saved) => {
-        if (saved === 'light' || saved === 'dark') setPreference(saved);
-      })
-      .catch(() => undefined);
-  }, []);
+  const [preference, setPreference] = useState(savedPreference);
 
   const scheme: Scheme = preference === 'system' ? (system === 'dark' ? 'dark' : 'light') : preference;
-  const toggle = useCallback(() => {
-    const next: Scheme = scheme === 'dark' ? 'light' : 'dark';
+  const choose = useCallback((next: Preference) => {
     setPreference(next);
     void SecureStore.setItemAsync(PREFERENCE_KEY, next).catch(() => undefined);
-  }, [scheme]);
+  }, []);
 
-  const theme = useMemo(() => buildTheme(scheme, toggle), [scheme, toggle]);
+  const theme = useMemo(() => buildTheme(scheme, preference, choose), [scheme, preference, choose]);
 
   // The window under the app gets the background colour, or a light strip would stay under the navigation bar in the dark theme.
   useEffect(() => {

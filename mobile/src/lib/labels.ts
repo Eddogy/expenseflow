@@ -42,6 +42,13 @@ const months = {
   lt: ['sausis', 'vasaris', 'kovas', 'balandis', 'gegužė', 'birželis', 'liepa', 'rugpjūtis', 'rugsėjis', 'spalis', 'lapkritis', 'gruodis'],
 };
 
+// One or two letters, as in a printed calendar, from Monday
+const weekdays = {
+  en: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+  lt: ['Pr', 'An', 'Tr', 'Kt', 'Pn', 'Št', 'Sk'],
+};
+export const weekdayNames = (): readonly string[] => weekdays[currentLanguage()];
+
 /** Heading of a month in the list: "2026-11-23" → "November 2026", "2026 m. lapkritis". */
 export function monthTitle(isoDate: string): string {
   const year = isoDate.slice(0, 4);

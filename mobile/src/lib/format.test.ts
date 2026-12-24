@@ -31,6 +31,11 @@ describe('validateExpenseDate (not in the future, not more than 90 days ago)', (
     expect(validateExpenseDate('2026-11-30', today)).toMatch('future');
   });
 
+  it('the saved date of an old expense stays allowed, a day before the first day of work never is', () => {
+    expect(validateExpenseDate('2026-03-01', today, '2026-03-01')).toBe(true);
+    expect(validateExpenseDate('2026-11-01', today, null, '2026-11-15')).toMatch('hire date');
+  });
+
   it('a day that does not exist (2026-09-31) and a wrong format are not', () => {
     expect(validateExpenseDate('2026-09-31', today)).toMatch('no such date');
     expect(validateExpenseDate('29.11.2026', today)).toMatch('YYYY-MM-DD');

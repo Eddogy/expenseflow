@@ -3,23 +3,23 @@ import { cashReceiptLimit, defaultVatRate, invoiceRecommended, maxVat, vatFromGr
 
 // VAT tests: the answers were calculated by hand as amount × rate / (100 + rate), rounded away from zero
 describe('vatFromGross', () => {
-  it('12,10 € ir 21 % → 2,10 €', () => expect(vatFromGross(12.1, 21)).toBe(2.1));
+  it('€12.10 at 21% → €2.10', () => expect(vatFromGross(12.1, 21)).toBe(2.1));
   it('€0.42 at 12% → €0.05 (0.045 is rounded up)', () => expect(vatFromGross(0.42, 12)).toBe(0.05));
-  it('105 € ir 5 % → 5,00 €', () => expect(vatFromGross(105, 5)).toBe(5));
-  it('tarifas 0 → PVM 0', () => expect(vatFromGross(50, 0)).toBe(0));
+  it('€105 at 5% → €5.00', () => expect(vatFromGross(105, 5)).toBe(5));
+  it('a 0% rate → no VAT', () => expect(vatFromGross(50, 0)).toBe(0));
   it('a negative or zero amount → 0', () => expect(vatFromGross(0, 21)).toBe(0));
 });
 
 describe('maxVat and the default rate', () => {
   it('the highest VAT is at 21%', () => expect(maxVat(121)).toBe(21));
-  it('apgyvendinimui – 12 %, kitoms – 21 %', () => {
+  it('12% for accommodation, 21% for the others', () => {
     expect(defaultVatRate('Accommodation')).toBe(12);
     expect(defaultVatRate('Meals')).toBe(21);
   });
 });
 
 describe('limit for till receipts', () => {
-  it('degalams 150 €, kitoms 100 €', () => {
+  it('€150 for fuel, €100 for the others', () => {
     expect(cashReceiptLimit('Fuel')).toBe(150);
     expect(cashReceiptLimit('Meals')).toBe(100);
   });

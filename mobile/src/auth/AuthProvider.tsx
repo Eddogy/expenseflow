@@ -1,28 +1,37 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { refreshSession, signIn, signOut, type RefreshResult } from '@/api/auth';
-import { onSessionChange } from '@/api/session';
+import * as auth from '@/api/auth';
+import { getRefreshToken, onSessionChange } from '@/api/session';
+import { forgetReceiptFiles } from '@/lib/receiptFiles';
+import { clearOutbox } from '@/offline/outbox';
+import { forgetSaved, keepSaved, restoreSaved } from '@/offline/savedData';
 
+import { lastEmail, rememberEmail } from './lastEmail';
 import { AuthContext, type AuthState, type AuthStatus } from './useAuth';
 
-const statusAfterRefresh: Record<RefreshResult, AuthStatus> = {
+const statusAfterRefresh: Record<auth.RefreshResult, AuthStatus> = {
   ok: 'signedIn',
   signedOut: 'signedOut',
-  // There is a token, but the server cannot be reached: we offer to try again instead of asking to sign in.
+  // There is a token, but the server cannot be reached: we offer to try again instead of asking to sign in
   unavailable: 'offline',
 };
 
 /** Restoring the session. An unexpected error must not leave "Loading…" forever. */
 async function restoreStatus(): Promise<AuthStatus> {
   try {
-    return statusAfterRefresh[await refreshSession()];
+    return statusAfterRefresh[await auth.refreshSession()];
   } catch {
     return 'offline';
   }
 }
 
-/** Session: at start the app tries to refresh the stored tokens; without a token it shows the sign-in screen. */
+/** At the start: with saved data the home screen opens at once, and the first request renews the session in the meantime. */
+async function startStatus(hasSavedData: boolean): Promise<AuthStatus> {
+  if (hasSavedData && (await getRefreshToken().catch(() => null))) return 'signedIn';
+  return restoreStatus();
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<AuthStatus>('loading');
@@ -30,11 +39,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const unsubscribe = onSessionChange((signedIn) => {
       setStatus(signedIn ? 'signedIn' : 'signedOut');
-      // After signing out, no data of the previous user stays in the cache.
-      if (!signedIn) queryClient.clear();
+      if (signedIn) return;
+      // Nothing of the previous person stays in memory or on the phone. Expenses that are not sent yet stay when the session
+      // ended by itself: the same person will sign in again (see signIn and signOut below)
+      queryClient.clear();
+      forgetSaved();
+      forgetReceiptFiles();
     });
-    void restoreStatus().then(setStatus);
-    return unsubscribe;
+    const stopSaving = keepSaved(queryClient);
+    void startStatus(restoreSaved(queryClient)).then(setStatus);
+    return () => {
+      unsubscribe();
+      stopSaving();
+    };
   }, [queryClient]);
 
   /** "Try again" (state `offline`): shows loading, then tries to restore the session once more. */
@@ -43,6 +60,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus(await restoreStatus());
   }, []);
 
-  const value = useMemo<AuthState>(() => ({ status, signIn, signOut, retry }), [status, retry]);
+  const signIn = useCallback(async (email: string, password: string) => {
+    const person = email.trim().toLowerCase();
+    await auth.signIn(email, password, () => {
+      if (lastEmail() !== person) clearOutbox(); // somebody else: the unsent expenses are not theirs
+      rememberEmail(person);
+    });
+  }, []);
+
+  const signOut = useCallback(async () => {
+    clearOutbox();
+    rememberEmail(null);
+    await auth.signOut();
+  }, []);
+
+  const value = useMemo<AuthState>(() => ({ status, signIn, signOut, retry }), [status, signIn, signOut, retry]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
