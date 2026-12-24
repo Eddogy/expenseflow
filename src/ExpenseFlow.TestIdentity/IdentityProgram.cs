@@ -56,6 +56,7 @@ public sealed class IdentityProgram
 
         var app = builder.Build();
         app.UseMiddleware<SecurityHeaders>();
+        app.UseStatusCodePagesWithReExecute("/not-found");
         app.UseStaticFiles();
         app.UseRouting();
         app.UseAuthentication();

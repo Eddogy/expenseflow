@@ -1,0 +1,7 @@
+@page "/not-found"
+@model NotFoundModel
+@{ ViewData["Title"] = Model.Say("Nothing here", "Čia nieko nėra"); }
+<h1>@Model.Say("There is nothing at this address", "Šiuo adresu nieko nėra")</h1>
+<p>@Model.Say(
+    "Go back to ExpenseFlow and press “Sign in with the company account” again.",
+    "Grįžkite į „ExpenseFlow“ ir dar kartą paspauskite „Prisijungti įmonės paskyra“.")</p>
