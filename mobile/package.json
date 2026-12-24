@@ -1,11 +1,12 @@
 {
   "name": "expenseflow-mobile",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/ibm-plex-mono": "0.4.1",
     "@expo-google-fonts/ibm-plex-sans": "0.4.1",
     "@tanstack/react-query": "5.108.4",
+    "@expo/dom-webview": "58.0.2",
     "expo": "58.1.0",
     "expo-constants": "58.0.16",
     "expo-crypto": "58.0.9",

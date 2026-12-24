@@ -22,3 +22,16 @@ export type News =
   | { kind: 'filling' } // the sample data is being created
   | { kind: 'ready'; password: string; today: string }
   | { kind: 'failed'; reason: string };
+
+/** What the Android app asks when it has no server of its own (phone.ts). A photo travels as base64. */
+export interface PhoneQuestion {
+  id: number;
+  method: string;
+  url: string;
+  headers: Record<string, string>;
+  text?: string;
+  form?: [name: string, value: string | { name: string; type: string; base64: string }][];
+}
+
+/** What the app hears back. The same is written in mobile/src/demo/messages.ts. */
+export type ToPhone = News | ({ kind: 'answer'; id: number; status: number; headers: Record<string, string> } & ({ text: string } | { base64: string }));

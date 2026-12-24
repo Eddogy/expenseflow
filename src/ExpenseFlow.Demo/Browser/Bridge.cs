@@ -16,8 +16,9 @@ public static partial class Bridge
 
     /// <summary>Starts everything. Returns the password of the sample people and the day the demonstration lives on.</summary>
     /// <param name="website">Where the website is, with "/" at the end: https://example.com/expenseflow/</param>
+    /// <param name="isPhone">The phone app asks, and not the website.</param>
     [JSExport]
-    internal static async Task<string> StartAsync(string website)
+    internal static async Task<string> StartAsync(string website, bool isPhone)
     {
         _website = new Uri(website);
         using var http = new HttpClient { BaseAddress = _website };
@@ -25,6 +26,11 @@ public static partial class Bridge
             ?? throw new InvalidOperationException("The list of sample documents is empty.");
         _servers = new DemoServers(_website, samples);
         await _servers.StartAsync();
+        if (isPhone)
+        {
+            _servers.Clock.GoOnToToday();
+        }
+
         return JsonSerializer.Serialize(new { password = _servers.Password, today = samples.MadeOn });
     }
 

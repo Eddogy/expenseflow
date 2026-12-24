@@ -31,7 +31,7 @@ public sealed class DemoServers(Uri website, SampleFiles samples)
 
     public MemoryServer Bank { get; } = new();
 
-    public TimeProvider Clock => _clock;
+    public DemoClock Clock => _clock;
 
     /// <summary>The password of every sample person. It is made anew on each start and is known only to this page.</summary>
     public string Password { get; } = $"Demo-1-{Convert.ToHexString(RandomNumberGenerator.GetBytes(12))}";
@@ -71,7 +71,8 @@ public sealed class DemoServers(Uri website, SampleFiles samples)
             ["Bank:ReturnUrl"] = new Uri(website, "payments/orders").ToString(),
             ["Storage:ReceiptsPath"] = "/receipts",
             ["RateLimiting:LoginPermitLimit"] = "1000", // changing roles is signing in, and there is nobody to protect from
-            ["Jwt:Key"] = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)), // tokens are for the phone app, but the setting must exist
+            ["Jwt:Key"] = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)), // tokens are for the phone app
+            ["Jwt:AccessTokenMinutes"] = "1440", // it works while the app is open, so a token never has to be renewed
             ["Jwt:Issuer"] = "demo",
             ["Jwt:Audience"] = "demo",
         });

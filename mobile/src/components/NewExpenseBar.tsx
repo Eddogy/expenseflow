@@ -4,10 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { errorMessage } from '@/api/errors';
+import { useServerAddress } from '@/api/serverAddress';
+import { sampleReceipt } from '@/demo/sampleReceipt';
+import { isDemonstration } from '@/demo/server';
 import { useReceiptPhoto } from '@/lib/useReceiptPhoto';
 import { makeStyles, useTheme } from '@/theme';
 
 import { Button } from './Button';
+import { useFeedback } from './Feedback';
 import { Icon, type IconName } from './Icon';
 import { Sheet } from './Sheet';
 
@@ -19,11 +24,22 @@ export function NewExpenseBar() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const takePhoto = useReceiptPhoto();
+  const isTrying = isDemonstration(useServerAddress());
+  const { toast } = useFeedback();
   const [open, setOpen] = useState(false);
 
   async function withPhoto(source: 'camera' | 'library') {
     const photo = await takePhoto(source);
     if (photo) router.push({ pathname: '/new-expense', params: { photo } });
+  }
+
+  /** Whoever only tries the app may have no receipt at hand. The phone reads ours the same way as a photo of their own. */
+  async function withSample() {
+    try {
+      router.push({ pathname: '/new-expense', params: { photo: await sampleReceipt() } });
+    } catch (e) {
+      toast(errorMessage(e), 'danger');
+    }
   }
 
   /** The sheet has to be gone before the next window opens, otherwise Android shows them one over the other. */
@@ -33,6 +49,7 @@ export function NewExpenseBar() {
   }
 
   const ways: readonly { icon: IconName; title: string; text: string; go: () => void }[] = [
+    ...(isTrying ? [{ icon: 'receipt' as const, title: t('A sample receipt'), text: t('No receipt at hand? The phone will read this one'), go: () => void withSample() }] : []),
     { icon: 'photo', title: t('From the gallery'), text: t('A photo that you already have'), go: () => void withPhoto('library') },
     { icon: 'pen', title: t('Without a photo'), text: t('Fill in the form, add the document later'), go: () => router.push('/new-expense') },
     { icon: 'suitcase', title: t('Per diem for a trip'), text: t('Say where and when, the amount is worked out'), go: () => router.push('/trip') },

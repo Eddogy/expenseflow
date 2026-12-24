@@ -2,6 +2,7 @@ import createClient from 'openapi-fetch';
 
 import { currentLanguage, t } from '@/i18n';
 import { ApiError, NetworkError, toApiError } from './errors';
+import { reach } from './reach';
 import type { paths } from './schema';
 import { forServer } from './serverAddress';
 import { clearTokens, getRefreshToken, saveTokens, sessionGeneration } from './session';
@@ -16,7 +17,7 @@ const authApi = forServer((baseUrl) =>
       request.headers.set('Accept-Language', currentLanguage()); // the server explains errors in this language
       const limit = timeLimit(REQUEST_MS, request.signal);
       try {
-        return await fetch(request, { signal: limit.signal });
+        return await reach(request, { signal: limit.signal });
       } finally {
         limit.clear();
       }
