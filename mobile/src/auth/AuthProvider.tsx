@@ -47,13 +47,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const unsubscribe = onSessionChange((signedIn) => {
+      if (!signedIn) {
+        // Nothing of the previous person stays in memory or on the phone. Expenses that are not sent yet stay when the session
+        // ended by itself: the same person will sign in again (see signIn and signOut below).
+        // Before the screen changes: otherwise what the sign-in screen has just asked the server for would be thrown away too
+        queryClient.clear();
+        forgetSaved();
+        forgetReceiptFiles();
+      }
       setStatus(signedIn ? 'signedIn' : 'signedOut');
-      if (signedIn) return;
-      // Nothing of the previous person stays in memory or on the phone. Expenses that are not sent yet stay when the session
-      // ended by itself: the same person will sign in again (see signIn and signOut below)
-      queryClient.clear();
-      forgetSaved();
-      forgetReceiptFiles();
     });
     const stopSaving = keepSaved(queryClient);
     void startStatus(restoreSaved(queryClient)).then(setStatus);
