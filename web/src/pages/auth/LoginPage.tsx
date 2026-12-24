@@ -69,7 +69,8 @@ export function LoginPage() {
 
   return (
     <>
-      <h1>{t('Sign in to ExpenseFlow')}</h1>
+      {/* The card appears when it is known which buttons it has, so that nothing jumps under the finger */}
+      <h1 className={setup.isPending ? 'auth-waits' : undefined}>{t('Sign in to ExpenseFlow')}</h1>
       {login.isError ? (
         <Notice kind="danger" title={t('Could not sign in')}>
           {errorMessage(login.error)}

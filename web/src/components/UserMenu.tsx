@@ -21,7 +21,7 @@ function usePersonName(): string {
   return user?.displayName ?? user?.email ?? t('User');
 }
 
-function AccountContent({ roles, onNavigate, onHelp }: { roles: readonly Role[]; onNavigate: () => void; onHelp?: () => void }) {
+function AccountContent({ roles, onNavigate }: { roles: readonly Role[]; onNavigate: () => void }) {
   const { t } = useTranslation();
   const name = usePersonName();
   const { user, logout } = useAuth();
@@ -42,12 +42,6 @@ function AccountContent({ roles, onNavigate, onHelp }: { roles: readonly Role[];
           {t('Change password')}
         </Link>
       )}
-      {onHelp && (
-        <button type="button" className="theme-toggle" onClick={onHelp}>
-          <Icon name="question" />
-          {t('Questions and answers')}
-        </button>
-      )}
       <div className="account-language">
         <Icon name="globe" />
         <span>{t('Language')}</span>
@@ -63,8 +57,7 @@ function AccountContent({ roles, onNavigate, onHelp }: { roles: readonly Role[];
   );
 }
 
-/** onHelp opens the questions; only the menu of a phone needs it, a computer always shows the circle. */
-export function UserMenu({ roles, onNavigate, onHelp }: { roles: readonly Role[]; onNavigate: () => void; onHelp: () => void }) {
+export function UserMenu({ roles, onNavigate }: { roles: readonly Role[]; onNavigate: () => void }) {
   const { t } = useTranslation();
   const name = usePersonName();
   // A click on a link closes the panel
@@ -84,7 +77,7 @@ export function UserMenu({ roles, onNavigate, onHelp }: { roles: readonly Role[]
         </div>
       </div>
       <div className="account-inline">
-        <AccountContent roles={roles} onNavigate={onNavigate} onHelp={onHelp} />
+        <AccountContent roles={roles} onNavigate={onNavigate} />
       </div>
     </>
   );

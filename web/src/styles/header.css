@@ -73,6 +73,10 @@
   .page-actions .filter-panel {
     margin: 0;
   }
+
+  .page-actions .filter-panel[open] {
+    flex: 1 1 100%;
+  }
 }
 
 @media (min-width: 1081px) {
@@ -163,6 +167,18 @@
   .page-head .flow-bg {
     -webkit-mask: linear-gradient(90deg, #0000 35%, #000 80%);
     mask: linear-gradient(90deg, #0000 35%, #000 80%);
+  }
+}
+
+/* A sentence under the title is long, and a sign between its words looks like a wrong letter */
+.page-head:has(.page-sub) .flow-bg {
+  -webkit-mask: linear-gradient(90deg, #0000 45%, #000 80%);
+  mask: linear-gradient(90deg, #0000 45%, #000 80%);
+}
+
+@media (max-width: 640px) {
+  .page-head:has(.page-sub) .flow-sign {
+    display: none;
   }
 }
 

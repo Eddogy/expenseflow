@@ -59,6 +59,16 @@
   text-decoration: none;
 }
 
+/* Before the menu is known (Guard.tsx): the same bar with the logo alone */
+.start-bar {
+  display: flex;
+  align-items: center;
+  height: var(--bar-h);
+  padding-inline: max(var(--gutter), calc((100% - var(--content-w)) / 2 + var(--gutter)));
+  background: var(--bar);
+  color: var(--night-text);
+}
+
 /* Only in the slide-out menu */
 .menu-head .menu-close,
 .nav-title,
@@ -193,7 +203,7 @@
 
 @media (min-width: 1181px) and (max-width: 1380px) {
   .menu-head {
-    margin-right: 0;
+    margin-right: 0.85rem; /* the hollow corner of the first tab must not touch the name */
   }
 
   .app-header .cta-text {
@@ -476,6 +486,11 @@
   outline: none; /* the focus comes here after "Skip to content", a ring around the page would say nothing */
 }
 
+/* While the page is loading the footer would stand in the middle of the screen and then jump down */
+.app-main:has(.skeleton) ~ .app-footer {
+  visibility: hidden;
+}
+
 .app-footer {
   display: flex;
   flex-wrap: wrap;
@@ -517,6 +532,10 @@
 
   .topbar .bell {
     margin-left: auto;
+  }
+
+  .topbar .help {
+    margin-left: 0.2rem;
   }
 
   .topbar-add,
@@ -644,7 +663,8 @@
   }
 
   .user-menu,
-  .bell-desktop {
+  .bell-desktop,
+  .app-header .help {
     display: none;
   }
 
@@ -658,8 +678,8 @@
 
   .bell-panel {
     right: 0.6rem;
-    left: 0.6rem;
-    width: auto;
+    left: auto;
+    width: min(30rem, calc(100vw - 1.2rem));
   }
 
   .backdrop {
@@ -706,10 +726,22 @@
   }
 }
 
-/* 320 px: a smaller name leaves room for the buttons */
-@media (max-width: 340px) {
+/* 360 px: smaller gaps, so that the name and four buttons fit in one line */
+@media (max-width: 380px) {
+  .topbar {
+    gap: 0.1rem;
+    padding-inline: 0.35rem 0.75rem;
+  }
+
+  .topbar .help {
+    margin-left: 0.1rem;
+  }
+}
+
+/* On the narrowest phones the sign without the name leaves room for the buttons */
+@media (max-width: 359px) {
   .topbar .logo-text {
-    font-size: 1.05rem;
+    display: none;
   }
 }
 

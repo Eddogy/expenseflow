@@ -44,8 +44,45 @@
   margin: 0;
   padding: 0;
   overflow: auto hidden;
-  scrollbar-width: none; /* the half-visible last tab tells that there are more */
+  scrollbar-width: none; /* the tabs that fade away at the edge tell that there are more */
   border: 0;
+}
+
+/* The fade appears only while something is hidden on that side: without anything to scroll there is no timeline and no fade */
+@property --tabs-left {
+  inherits: false;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+@property --tabs-right {
+  inherits: false;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+@keyframes tabs-hidden {
+  from {
+    --tabs-right: 3.5rem;
+  }
+
+  8%,
+  92% {
+    --tabs-left: 3.5rem;
+    --tabs-right: 3.5rem;
+  }
+
+  to {
+    --tabs-left: 3.5rem;
+  }
+}
+
+@supports (animation-timeline: scroll(self inline)) {
+  .status-tabs {
+    animation: tabs-hidden linear;
+    animation-timeline: scroll(self inline);
+    mask: linear-gradient(90deg, #0000, #000 var(--tabs-left) calc(100% - var(--tabs-right)), #0000);
+  }
 }
 
 .status-tabs::-webkit-scrollbar {
@@ -128,6 +165,6 @@
 }
 
 .tag-locked {
-  background: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  background: var(--surface-2);
   color: var(--danger);
 }

@@ -15,7 +15,12 @@
     <title>ExpenseFlow</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Seen for a moment on a slow line: the bar with the logo stands ready before the script arrives and draws the page over it -->
+      <div class="start-bar night">
+        <span class="logo"><img class="logo-mark" src="/favicon.svg?v=3" alt="" /><span class="logo-text">Expense<b>Flow</b></span></span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

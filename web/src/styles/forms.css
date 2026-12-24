@@ -227,6 +227,7 @@ textarea.input {
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  width: fit-content; /* the same button, open or closed */
   min-height: 46px;
   padding: 0 0.9rem;
   border: 1px solid var(--input-border);
@@ -302,7 +303,7 @@ textarea.input {
 @media (max-width: 640px) {
   .filters {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(max(9rem, 40%), 100%), 1fr)); /* two in a row, one where even two do not fit */
   }
 
   .filters .input {
@@ -918,6 +919,7 @@ dd .link-button {
   color: var(--muted);
   font-size: 0.92rem;
   font-weight: 400;
+  white-space: normal; /* the size and the date are never cut */
 }
 
 .file-list li.is-shown {

@@ -42,11 +42,11 @@
 }
 
 /* On black "Flow" is a light */
-:is(.app-header, .topbar, .public-bar, .auth-hero) .logo-text {
+:is(.app-header, .topbar, .public-bar, .start-bar, .auth-hero) .logo-text {
   color: #fff;
 }
 
-:is(.app-header, .topbar, .public-bar, .auth-hero) .logo-text b {
+:is(.app-header, .topbar, .public-bar, .start-bar, .auth-hero) .logo-text b {
   color: var(--mint);
   text-shadow: 0 0 16px rgb(61 220 151 / 45%);
 }

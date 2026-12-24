@@ -1,15 +1,10 @@
 /* ============================================================================
    QUESTIONS AND ANSWERS (HelpCircle, HelpPanel): a black circle lit from inside like the menu bar.
-   On a computer it is in the bar next to the bell. Up to 1180 px it floats in the corner, under the bars with
-   buttons at the bottom of the screen, so it never covers "Submit".
+   It is in the bar next to the bell on every screen, so it never covers a sum or a button.
    ============================================================================ */
 
-.help-bar {
+.help {
   grid-area: help;
-}
-
-.help-corner {
-  display: none;
 }
 
 .help-circle {
@@ -56,7 +51,7 @@
   overflow: hidden;
   border-radius: 0 0 var(--radius-l) var(--radius-l);
   background: var(--surface);
-  box-shadow: var(--lift), 0 0 0 1px var(--border);
+  box-shadow: var(--lift);
   color: var(--text);
 }
 
@@ -140,10 +135,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .help-corner {
-    transition: transform 0.2s ease-out, opacity 0.2s ease-out;
-  }
-
   .help-panel:not([hidden]) {
     animation: help-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     transform-origin: 100% 0;
@@ -157,81 +148,18 @@
   }
 }
 
-/* ---- The corner ---- */
-
-@media (max-width: 1180px) {
-  .help-bar {
-    display: none;
-  }
-
-  .help-corner {
-    position: fixed;
-    right: 0.9rem;
-    bottom: 0.9rem;
-    z-index: 1;
-    display: block;
-  }
-
-  .help-corner.is-open {
-    z-index: 45;
-  }
-
-  /* At the end of the page the circle stands beside the last words, not on them */
-  .app-footer {
-    padding-right: 5rem;
-  }
-
-  /* Buttons stay at the bottom of the screen: the circle stands on them */
-  .shell:has(.form-actions, .decision-actions) .help-corner:not(.is-low) {
-    bottom: 6rem;
-  }
-
-  .shell:has(.decision-changed) .help-corner {
-    bottom: 10rem; /* two lines of words above the button */
-  }
-
-  .help-corner .help-circle {
-    width: 3.25rem;
-    height: 3.25rem;
-    margin: 0;
-    box-shadow: 0 10px 26px -8px rgb(4 20 13 / 60%), 0 0 18px -5px var(--mint-glow);
-  }
-
-  .help-corner .help-circle .icon {
-    width: 26px;
-    height: 26px;
-  }
-
-  .help-corner .help-circle[aria-expanded='true'] .icon {
-    width: 18px;
-    height: 18px;
-  }
-
-  .help-corner .help-panel {
-    position: absolute;
-    inset: auto 0 calc(100% + 0.8rem) auto;
-    border-radius: var(--radius-l);
-    transform-origin: calc(100% - 1.6rem) 100%;
-  }
-
-  .help-corner.is-aside {
-    opacity: 0;
-    transform: translateY(0.8rem);
-    pointer-events: none;
-  }
-}
-
-/* On a phone the panel comes from the bottom of the screen and takes its whole width; it has its own cross at the top */
+/* On a phone the panel comes from the bottom of the screen and takes its whole width */
 @media (max-width: 560px) {
-  .help-corner .help-panel {
-    position: fixed;
+  .topbar .help-panel {
     inset: auto 0 0;
     width: auto;
     max-height: calc(var(--screen) - 5rem);
     border-radius: var(--radius-l) var(--radius-l) 0 0;
+    transform-origin: 50% 100%;
   }
+}
 
-  .is-open .help-circle {
-    visibility: hidden;
-  }
+/* An open panel lies over everything, also over the bar of ticked expenses at the bottom of the screen */
+.topbar:has(.help-circle[aria-expanded='true']) {
+  z-index: 61;
 }

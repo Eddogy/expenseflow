@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { dashboardQuery } from '../api/queries.ts';
+import { approvalQueueQuery, dashboardQuery, latestChangesQuery, myExpensesQuery, paymentsQuery, waitingTimesQuery } from '../api/queries.ts';
 import type { Dashboard } from '../api/types.ts';
+import { useRoles } from '../auth/useAuth.ts';
 import { ErrorNotice, Loading } from '../components/Feedback.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
 import { AccountsDesk, ApprovalsDesk, OwnDesk, PaymentsDesk, PeopleDesk, SetupDesk } from '../features/home/desks.tsx';
@@ -15,8 +16,19 @@ import { useFirstVisit } from '../lib/firstVisit.ts';
 
 export function HomePage() {
   const { t } = useTranslation();
+  const roles = useRoles();
   const query = useQuery(dashboardQuery());
-  if (query.isPending) return <><PageHeader title={t('Home')} /><Loading /></>;
+
+  // The list for the desk is asked for together with the numbers and not after them:
+  // the page is ready one trip to the server earlier, and the receipts do not push it down when they come.
+  const lists = [
+    useQuery({ ...approvalQueueQuery(), enabled: roles.includes('Manager') }),
+    useQuery({ ...paymentsQuery(), enabled: roles.includes('Accountant') }),
+    useQuery({ ...latestChangesQuery(), enabled: roles.includes('Administrator') }),
+    useQuery({ ...myExpensesQuery(), enabled: roles.every((role) => role === 'Employee') }),
+    useQuery(waitingTimesQuery()),
+  ];
+  if (query.isPending || lists.some((list) => list.isLoading)) return <><PageHeader title={t('Home')} /><Loading /></>;
   if (query.isError) return <><PageHeader title={t('Home')} /><ErrorNotice error={query.error} onRetry={() => void query.refetch()} /></>;
   return <HomeView dashboard={query.data} />;
 }

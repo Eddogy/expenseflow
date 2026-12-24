@@ -95,12 +95,21 @@
   overflow-wrap: break-word;
 }
 
+/* The stamp stands under the amount, not on it */
+.desk-pile .is-stamped {
+  padding-bottom: 5.2em;
+}
+
 .desk-pile .slip-shop.is-long {
   font-size: 0.9em;
 }
 
 .desk-pile li:nth-child(odd) .slip {
   padding-bottom: 5em;
+}
+
+.desk-pile li:nth-child(odd) .is-stamped {
+  padding-bottom: 6em;
 }
 
 .desk-pile .slip:hover {
@@ -116,6 +125,14 @@
 
 .desk-pile .slip:focus-visible {
   outline-offset: -4px;
+}
+
+/* Five receipts beside the words: smaller print, so that the next receipt does not lie on the last digit of a sum */
+@media (min-width: 1181px) and (max-width: 1450px) {
+  .desk-pile .slip {
+    padding-inline: 0.9em;
+    font-size: clamp(0.68rem, 0.68rem + (100vw - 1181px) * 0.0072, 0.8rem);
+  }
 }
 
 /* On the first visit the receipts fall on the desk one after another */
@@ -335,10 +352,19 @@
   }
 }
 
+/* No room for how many: where and how much say more */
 @media (max-width: 350px) {
   .ledger a {
     gap: 0.45rem;
     padding-inline: 0.8rem;
+  }
+
+  .ledger:not(.ledger-months) a {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .ledger:not(.ledger-months) a > .muted {
+    display: none;
   }
 }
 
@@ -445,7 +471,6 @@
     font-size: 0.7rem;
   }
 
-  /* The stamp stands under the amount, not on it */
   .desk-pile .is-stamped {
     padding-bottom: 4em;
   }

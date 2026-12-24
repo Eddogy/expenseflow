@@ -50,7 +50,7 @@ test('the panel is found with the keyboard, read and closed again', async ({ bro
   await page.context().close();
 });
 
-test('on small screens the circle stands beside the buttons, not on them', async ({ browser }) => {
+test('on small screens the circle has its place in the bar and covers nothing', async ({ browser }) => {
   const page = await signedInPage(browser, people.manager);
   for (const width of [360, 390, 680, 900, 1120]) {
     await page.setViewportSize({ width, height: 800 });

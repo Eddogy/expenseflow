@@ -35,8 +35,14 @@ html {
   top: var(--strip-h);
 }
 
-.demo-bar ~ .app-header .user-panel {
+.demo-bar ~ :is(.app-header, .topbar) .user-panel {
   top: calc(var(--bar-h) + var(--strip-h));
+}
+
+@media (min-width: 561px) {
+  .demo-bar ~ :is(.app-header, .topbar) .help-panel {
+    top: calc(var(--bar-h) + var(--strip-h));
+  }
 }
 
 /* ---- Buttons of the strip ---- */
