@@ -2,22 +2,20 @@
 
 [Lietuviškai](README.lt.md)
 
-Expense tracking and approval for a small company (20–50 people). An employee photographs a receipt, a manager approves it,
-an accountant pays it back and downloads the monthly report. One API, a web app and an Android app.
+**Receipt in your phone, money in your pocket.** Employees of a small company photograph a receipt, the manager approves it, accounting pays the money back.
+A web app and an Android app on one API. It runs on the company's own computer, costs nothing and sends no receipts to anybody else.
 
-**Version 2.0, the one you see here, was my third-semester coursework** (Software Systems, Kauno kolegija, autumn 2026).
-It has been graded. I am building version 3 on my own, outside the course, because I want a project of my own that I would be happy to show.
+![A manager decides about an expense with the receipt next to its data](docs/screenshots/v3/approvals.png)
 
-**Most of the code was written by AI** (Claude Code). My part was planning the system, deciding how it should behave,
-reviewing the results and testing it as each kind of user.
-
-| Manager: approval queue | Accountant: payments |
+| Paying people back | The month for the accounting program |
 |---|---|
-| ![Approval queue with warnings](docs/screenshots/web-tvirtinimas.png) | ![Expenses waiting for payment](docs/screenshots/web-apmokejimai.png) |
-| **Android: new expense** | **Android: expense details** |
-| ![New expense form on a phone](docs/screenshots/android-nauja-islaida.png) | ![Expense details and history on a phone](docs/screenshots/android-perziura.png) |
+| ![Three expenses are ticked and the payment order shows who gets how much](docs/screenshots/v3/payments.png) | ![Monthly report with the VAT that did not come back](docs/screenshots/v3/month.png) |
 
-The interface is in Lithuanian for now; English is being added in version 3. All people and amounts in the screenshots are made up.
+![The app: what the company owes, an expense filled in from a photo of the receipt, the warning about VAT and the per diem of a trip](docs/screenshots/v3/phones.png)
+
+**Whose work this is.** Version 2.0 was my third-semester coursework (Software Systems, Kauno kolegija, autumn 2026). After it was graded I went on
+by myself, and version 3.0 is my own project. **Most of the code was written by AI** (Claude Code). I planned the system, decided how it should
+behave, and tested it as each kind of user. I can explain why it works the way it does.
 
 ## Try it
 
@@ -26,41 +24,52 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and g
 ```bash
 git clone https://github.com/Eddogy/expenseflow.git
 cd expenseflow
-bash paleisk.sh                                              # macOS, Linux
-powershell -ExecutionPolicy Bypass -File .\paleisk.ps1       # Windows
+bash start.sh                                              # macOS, Linux
+powershell -ExecutionPolicy Bypass -File .\start.ps1       # Windows
 ```
 
-The script creates random passwords, starts three containers, fills the database with sample data and prints the **demo password**.
-The first start takes 5–10 minutes because the images are downloaded. Later starts take about a minute.
-
-Open **http://localhost:8080** and sign in. Every account uses the password printed by the script
-(it is also in the `.env` file, line `DEMO_PASSWORD`).
+The first start takes 5–10 minutes, later ones about a minute. The script prints the **password** (it is also in `.env`, line `DEMO_PASSWORD`).
+Open **http://localhost:8080** and sign in. The language is changed by clicking your name at the top.
 
 | Role | Email | What to look at |
 |---|---|---|
-| Employee | `paulius.jankauskas@expenseflow.lt` | Submit an expense, attach a receipt |
-| Manager | `egle.petrauskiene@expenseflow.lt` | Approve or reject, see the warnings |
-| Accountant | `gabija.zukauskiene@expenseflow.lt` | Pay, monthly report in PDF and CSV |
-| Administrator | `lukas.butkus@expenseflow.lt` | Employees, accounts, audit log |
-| Director | `tomas.kazlauskas@expenseflow.lt` | Approves managers and the accountant |
+| Employee | `paulius.jankauskas@logitera.lt` | New expense, per diem, the "?" in the corner |
+| Manager | `egle.petrauskiene@logitera.lt` | Approvals: the receipt next to its data, warnings, *Ask* instead of rejecting |
+| Accountant | `gabija.zukauskiene@logitera.lt` | Payments through the test bank, monthly report, lost VAT |
+| Administrator | `lukas.butkus@logitera.lt` | People, invitations, company details, audit log |
+| Director | `tomas.kazlauskas@logitera.lt` | Approves and pays the accountant |
 
 **The whole path in five steps**
 
-1. Sign in as the employee, choose *Nauja išlaida* (New expense), fill in the form and attach a file from
-   [`docs/sample-receipts`](docs/sample-receipts). Expenses older than 90 days are refused, so if the date on the sample is too old, enter today's.
-2. Sign in as the manager and open *Tvirtinimas* (Approvals). Approve the expense.
-3. Sign in as the accountant and open *Apmokėjimai* (Payments). Select it and pay. The bank is simulated, no money moves.
-4. Open *Mėnesio ataskaita* (Monthly report) and download the PDF.
-5. Sign in as the employee again: the expense is paid and its history shows who did what and when.
+1. As the employee choose *New expense* and add a file from [`docs/sample-receipts`](docs/sample-receipts). The form says at once whether the VAT comes back and what to ask the seller for.
+   (Expenses older than 90 days are refused; if the sample is too old, enter today's date.)
+2. As the manager open *Approvals* and approve it. If both are signed in, in two browsers, the expense appears on the manager's screen by itself.
+3. As the accountant open *Payments*, tick it and pay. The page of the **test bank** opens, where you choose what happens: paid, wrong account,
+   no money, a slow bank, or a bank that does not answer.
+4. Open *Monthly report* and download the PDF, CSV or XML.
+5. As the employee again: the money is back, and the history shows who did what and when. *Download as PDF* puts it all, with the receipt, in one file.
 
-The API can be explored at http://localhost:8080/swagger and http://localhost:8080/scalar.
+The API is described at http://localhost:8080/swagger and http://localhost:8080/scalar.
+On a Mac with Apple Silicon turn on Rosetta in Docker Desktop (*Settings → General*) and give Docker at least 4 GB of memory.
 
-**Android:** the app that needs no server is in
-[Releases, v2.1.0](https://github.com/Eddogy/expenseflow/releases/tag/v2.1.0-be-serverio). It keeps its data on the phone.
-The v2.0.0 app was built for a demo server that is now switched off.
+**For your own company, empty:** `start.ps1 -Company` (or `start.sh --company`) → http://localhost:8090. A short guide asks for the company and its bank
+account, takes the list of people copied from Excel and makes invitations for them.
 
-**Stop:** `docker compose stop`. **Mac with Apple Silicon:** SQL Server has no ARM image, so turn on Rosetta in
-Docker Desktop (*Settings → General*) and give Docker at least 4 GB of memory.
+**The Android app:** [how to build the APK](mobile/README.md). At the first start it asks for the address of your server: `http://10.0.2.2:8080` in an emulator, or
+`http://<this computer>:8080` on a phone in the same Wi-Fi, after `WEB_BIND` is set in `.env`.
+
+## What it does
+
+- **Reads the receipt on the phone.** The photo is not sent to any recognition service.
+- **Tells about a bad document before it is submitted.** Will the company get the VAT back, and what to ask the seller for. The report *VAT that did not come back* shows what it cost.
+- **Finds a seller by its VAT number** in the public EU register (VIES).
+- **Counts per diems** from the official Lithuanian rates.
+- **Lets the manager ask** without rejecting, and the employee remind a manager who forgot.
+- **Pays many people with one order**, through the bank or with a SEPA file. The one who approved an expense cannot pay it.
+- **Knows the company's bank card:** such an expense is approved, but nobody is paid back.
+- **Works offline on the phone:** an expense waits there until there is a connection.
+- **Signs in with the company's account** (OpenID Connect, tried with a test service that comes with the project).
+- **Is in English and Lithuanian**, for light and dark screens, from a small phone to a wide monitor.
 
 ## How it is built
 
@@ -70,23 +79,26 @@ flowchart LR
   M["Android app<br/>React Native, Expo"] -->|JWT| A
   A["API<br/>ASP.NET Core, .NET 10"] --> D[("SQL Server 2025")]
   A --> F["Receipt files"]
-  A --> B["Bank, simulated"]
+  A -->|payment order, signed page| B["Test bank"]
+  A -->|OpenID Connect| I["Test company accounts"]
+  A --> V["VIES, the EU VAT register"]
 ```
 
 | Part | Technology | Why |
 |---|---|---|
-| API | C# 14, ASP.NET Core, EF Core, Identity | One set of rules for both clients |
-| Web | React 19, TypeScript, Vite, TanStack Query | API types are generated from the OpenAPI document, not written by hand |
-| Android | React Native, Expo, ML Kit | The receipt is read on the phone; the photo goes only to the company's own server |
-| Database | SQL Server 2025 | Course requirement |
-| Run and check | Docker Compose, GitHub Actions | The same three containers everywhere |
+| API | C# 14, ASP.NET Core, EF Core, Identity | One set of rules for the web, the phone and the demonstration |
+| Web | React 19, TypeScript, Vite, TanStack Query | API types are generated from the OpenAPI document, so a change on the server is an error in the build and not on the screen |
+| Android | React Native, Expo, ML Kit | One language with the web; the receipt is read without a server |
+| Demonstration | The same C# server compiled to WebAssembly | A visitor can try it without any server |
+| Checks | xUnit, Testcontainers, Vitest, Jest, Playwright, axe, gitleaks | On every pull request |
 
 Code worth opening first:
 
 - [`Expense.cs`](src/ExpenseFlow.Application/Entities/Expense.cs): an expense changes its state only through its own methods, so a rule cannot be skipped.
-- [`ExpenseService.cs`](src/ExpenseFlow.Application/Services/ExpenseService.cs): permissions, duplicate check and audit entry in one transaction.
-- [`PaymentService.cs`](src/ExpenseFlow.Application/Services/PaymentService.cs): who may pay whom, and paying several expenses at once.
-- [`ExpenseForm.tsx`](web/src/features/expenses/ExpenseForm.tsx): the form that shows server errors next to the right field.
+- [`PaymentOrderService.cs`](src/ExpenseFlow.Application/Services/PaymentOrderService.cs): an order is saved before the bank hears about it, so a lost answer never means paying twice.
+- [`VatCalculator.cs`](src/ExpenseFlow.Application/Common/VatCalculator.cs): when VAT comes back and why not.
+- [`BreakInTests.cs`](tests/ExpenseFlow.Tests/Integration/BreakInTests.cs): a test that reads the list of all addresses of the server and tries each one as a stranger.
+- [`Scenarios`](src/ExpenseFlow.TestBank/Scenarios): the test bank, one small class for each thing that can go wrong.
 
 ## Rules and the tests that hold them
 
@@ -94,38 +106,49 @@ Code worth opening first:
 |---|---|
 | Nobody approves or pays their own expense | `ExpenseTests.Approve_OwnExpense_Throws`, `PaymentTests.MarkPaid_OwnExpense_Throws` |
 | Whoever approved an expense cannot also pay it | `PaymentTests.MarkPaid_ByTheApprover_Throws` |
-| Two managers approving at the same moment: one succeeds | `ExpenseApiTests.Approve_TwoManagersAtTheSameTime_OnlyOneSucceeds` |
-| The same receipt file cannot be used twice | `ReceiptServiceTests.Add_SameFileTwice_Conflict` |
+| Two managers approve at the same moment: one succeeds | `ExpenseApiTests.Approve_TwoManagersAtTheSameTime_OnlyOneSucceeds` |
+| Six clicks on *Pay* make one order | `BankPaymentApiTests.SixClicksAtTheSameTime_OneOrder` |
+| The bank did not answer: nothing is lost and nothing is paid twice | `PaymentOrderTests.Check_BankIsSilent_NothingIsLost` |
 | A web page renamed to `.png` is not accepted as a receipt | `ReceiptServiceTests.Add_HtmlRenamedToPng_Throws` |
-| A colleague's expense looks as if it does not exist | `ExpenseReadTests.Get_ColleaguesExpense_IsNotFound` |
-| Input VAT is deductible only with a VAT invoice | `ReportServiceTests.Monthly_DeductibleVat_OnlyForVatInvoices` |
+| The place where a photo was taken is removed from it | `PhotoMetadataTests.Jpeg_LocationAndComments_AreRemoved_PictureStays` |
+| Every address of the server is closed, except those listed | `BreakInTests.Stranger_GetsNowhereElse` |
 
 | Tests | Number | Run |
 |---|---|---|
-| Server, unit | 280 | `dotnet test --solution ExpenseFlow.slnx` |
-| Server, against a real SQL Server in a container | 53 | same command, needs Docker |
-| Web | 148 | `cd web && npm ci && npm test` |
-| Android | 63 | `cd mobile && npm ci && npm test` |
+| Server: rules and services | 551 | `dotnet test --project tests/ExpenseFlow.Tests --filter-not-trait "Category=Integration"` |
+| Server: against a real SQL Server in a container | 101 | the same with `--filter-trait "Category=Integration"`, needs Docker |
+| Web | 240 | `cd web && npm ci && npm test` |
+| Android | 156 | `cd mobile && npm ci && npm test` |
+| The whole system in a browser, with accessibility checks | 48 | `cd web && npm run e2e`, needs Docker |
+| The demonstration without a server | 9 | `cd web && npm run build:demo && npm run e2e:demo` |
 
-With 10,000 expenses in the database every measured request stays inside its limit. The slowest one, the monthly PDF, took
-3.2 s of the allowed 10 s (measured locally, one user).
+With 10,000 expenses in the database the lists open in half a second or less; the slowest thing, a PDF of a month with 6,000 expenses, takes about 2.5 s
+(measured on one laptop, one user).
 
 ## What broke and how it was fixed
 
-- **Receipt reading worked in development and failed in the released app.** The release build removes unused code, and it removed parts
-  of ML Kit too. Keep rules fixed it. Since then the release build is tried on a device before it is published.
-- **The accountant's own expenses could never be paid.** The director approves them, and whoever approves may not pay, so nobody was left.
-  Now the director may do both, for the accountant only.
+- **Money could have been paid twice.** Version 2.0 sent a payment and only then saved it. If the connection broke in between, the expense stayed "not paid".
+  Now the order is saved first and has its own number, and the bank pays one number once.
+- **Receipt reading worked in development and failed in the released app.** The release build removes unused code, and it removed parts of ML Kit too.
+  Since then the release build itself is tried on a phone emulator.
+- **A page broke in Firefox from 2022.** Everything had been checked only in current browsers. Now the engines of 2022 are part of the check, and newer
+  functions are an error in the build.
+
+More of what AI got wrong in version 3, and how it was found: [`docs/AI_MISTAKES.md`](docs/AI_MISTAKES.md).
 
 ## What is missing
 
-- The bank is simulated and always succeeds. Version 3 adds a test bank that can also refuse, stall and time out.
-- A payment is sent before it is saved. With a simulated bank this is harmless, with a real one it could pay twice. Fixed in version 3.
-- Interface in Lithuanian only, and so are the code comments.
-- No online demo: the server ran on a student credit that has ended.
-- The Android app is signed with a development key. There is no iPhone build.
+- No real bank is connected: that needs a licence or a paid partner. The SEPA file follows the public guides of two banks, but no bank has taken it yet.
+- Signing in with a company account was tried only with the test service, not with a real Microsoft or Google company.
+- There is no iPhone build, and the Android app was tried on emulators (Android 7 and 17), not on many real phones.
+- Accounting programs take the CSV or XML file; there is no direct connection to any of them.
+
+**If it was offered to companies**, the next steps would be a bank connection, receipts sent by email and a direct link to the accounting program.
+Each needs a contract or a server that works all the time, so they are ideas and not promises.
 
 ## Folders
 
-`src/` API, business rules, database · `web/` web app · `mobile/` Android app · `tests/` server tests ·
-`db/` schema and sample data · `deploy/` running it on a server
+The server and its test services are in `src/`, the web app in `web/`, the Android app in `mobile/`. Server tests are in `tests/`, the schema and the sample data
+in `db/`, and `deploy/` explains how to run it on a server.
+
+All people, companies and receipts here are made up.
