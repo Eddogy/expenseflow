@@ -1,7 +1,7 @@
 // The fake fetch is imported first, before ./auth and ./client.
 import { callsTo, jsonResponse, resetFetchMock, route } from '../testing/fetchMock';
 import { waitFor } from '@testing-library/react-native';
-import { refreshSession, signIn, signOut } from './auth';
+import { refreshSession, signIn, signInWithCode, signOut } from './auth';
 import { api, authorizedFetch } from './client';
 import { ServerUnavailableError } from './errors';
 import { getAccessToken, getRefreshToken } from './session';
@@ -70,6 +70,39 @@ describe('signing in', () => {
     });
     expect(getAccessToken()).toBeNull();
     expect(mockStore.size).toBe(0);
+  });
+});
+
+describe('signing in with the company account', () => {
+  const CODE = 'POST /api/v1/auth/company/token';
+  const ME = 'GET /api/v1/auth/me';
+
+  it('the code becomes tokens, and the server says whose account it is', async () => {
+    route(CODE, (_request, body) => {
+      expect(body).toEqual({ code: 'C1', secret: 'S1' });
+      return tokens('A1', 'R1');
+    });
+    route(ME, (request) => {
+      expect(request.headers.get('Authorization')).toBe('Bearer A1');
+      return jsonResponse({ email: 'jonas@imone.lt' });
+    });
+    const onAccepted = jest.fn();
+
+    await signInWithCode('C1', 'S1', onAccepted);
+
+    expect(onAccepted).toHaveBeenCalledWith('jonas@imone.lt');
+    expect(getAccessToken()).toBe('A1');
+  });
+
+  it('the server does not say whose it is: nobody is signed in, and the token is revoked', async () => {
+    route(CODE, () => tokens('A1', 'R1'));
+    route(ME, () => jsonResponse({ title: 'Error', status: 500 }, 500));
+    route(REVOKE, () => new Response(null, { status: 204 }));
+
+    await expect(signInWithCode('C1', 'S1', jest.fn())).rejects.toMatchObject({ status: 500 });
+
+    expect(getAccessToken()).toBeNull();
+    await waitFor(() => expect(callsTo(REVOKE)).toHaveLength(1));
   });
 });
 

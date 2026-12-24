@@ -79,7 +79,8 @@ public sealed class AuthController(
             roles,
             employee?.Id,
             employee?.FullName,
-            IsPending: roles.Count == 0 || employee is null);
+            IsPending: roles.Count == 0 || employee is null,
+            HasPassword: await users.FindByIdAsync(currentUser.UserId ?? string.Empty) is { PasswordHash: not null });
     }
 
     /// <summary>

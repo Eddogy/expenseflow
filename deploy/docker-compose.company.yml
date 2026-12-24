@@ -1,4 +1,4 @@
-# For a real company: an empty system instead of the demo. No made-up people, no test bank; the company is entered on the page /setup.
+# For a real company: an empty system instead of the demo. No made-up people, no test bank, no test accounts; the company is entered on the page /setup.
 # start.ps1 -Company (Windows) and start.sh --company (macOS, Linux) add this file themselves.
 # On a server with a domain it goes last: COMPOSE_FILE=docker-compose.yml:deploy/docker-compose.prod.yml:deploy/docker-compose.company.yml
 services:
@@ -13,9 +13,19 @@ services:
       Company__Address: ""
       Company__Iban: ""
       Company__EmailDomain: ""
+      # Signing in with the accounts the company already has (Microsoft, Google). Empty: only with passwords. See deploy/README.md
+      CompanySignIn__Authority: ${COMPANY_SIGN_IN_URL:-}
+      CompanySignIn__ClientId: ${COMPANY_SIGN_IN_ID:-}
+      CompanySignIn__ClientSecret: ${COMPANY_SIGN_IN_SECRET:-}
+      CompanySignIn__Name: ${COMPANY_SIGN_IN_NAME:-}
+      CompanySignIn__TrustEmails: ${COMPANY_SIGN_IN_TRUST_EMAILS:-false}
+      CompanySignIn__InternalUrl: ""
 
   bank:
     profiles: ["demo"] # not started
+
+  identity:
+    profiles: ["demo"]
 
   db:
     environment:

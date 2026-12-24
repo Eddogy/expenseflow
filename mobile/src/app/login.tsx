@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Linking, Text, View } from 'react-native';
+import { Keyboard, Linking, Text, View } from 'react-native';
 
 import { api, unwrap } from '@/api/client';
 import { errorMessage } from '@/api/errors';
@@ -28,13 +28,15 @@ export default function LoginScreen() {
   const { t } = useTranslation();
   const { type } = useTheme();
   const styles = useStyles();
-  const { signIn } = useAuth();
+  const { signIn, signInWithCompany } = useAuth();
   const server = useServerAddress();
   const [error, setError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<LoginValues>({ defaultValues: { email: lastEmail(), password: '' } });
   // The example of an address belongs to the company; without the connection the field is simply empty
   const setup = useQuery({ queryKey: ['setup', server], queryFn: () => unwrap(api.GET('/api/v1/setup')), staleTime: Infinity, retry: false });
   const domain = setup.data?.emailDomain;
+  const company = setup.data?.companySignIn ?? null; // null – this company has no accounts elsewhere
+  const [isAsking, setIsAsking] = useState(false); // the browser is open
 
   const submit = handleSubmit(async (values) => {
     setError(null);
@@ -45,12 +47,35 @@ export default function LoginScreen() {
     }
   });
 
+  const askCompany = async () => {
+    setError(null);
+    Keyboard.dismiss(); // otherwise it comes up again when the browser closes and covers the answer
+    setIsAsking(true);
+    try {
+      await signInWithCompany();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setIsAsking(false);
+    }
+  };
+
   return (
     <EntryScreen headline={t('Receipt in your phone, money in your pocket')} picture={<SampleReceipt />}>
       <Text style={type.title} accessibilityRole="header">
         {t('Sign in to ExpenseFlow')}
       </Text>
       {error && <Notice text={error} />}
+      {company !== null && (
+        <>
+          <Button
+            title={company === '' ? t('Sign in with the company account') : t('Sign in with {{name}}', { name: company })}
+            onPress={() => void askCompany()}
+            busy={isAsking}
+          />
+          <Text style={styles.or}>{t('or with a password')}</Text>
+        </>
+      )}
       <TextField
         control={control}
         name="email"
@@ -65,7 +90,12 @@ export default function LoginScreen() {
         rules={{ required: t('Enter a password.') }}
         input={{ secureTextEntry: true, autoCapitalize: 'none', autoComplete: 'password', returnKeyType: 'go', onSubmitEditing: () => void submit() }}
       />
-      <Button title={formState.isSubmitting ? t('Signing in…') : t('Sign in')} onPress={() => void submit()} busy={formState.isSubmitting} />
+      <Button
+        title={formState.isSubmitting ? t('Signing in…') : t('Sign in')}
+        variant={company === null ? 'main' : 'second'}
+        onPress={() => void submit()}
+        busy={formState.isSubmitting}
+      />
       <View style={styles.foot}>
         {domain === '' ? (
           <Text style={styles.footText}>{t('No account yet? Ask your administrator for an invitation.')}</Text>
@@ -132,6 +162,7 @@ const useStyles = makeStyles((t) => ({
   receipt: { position: 'absolute', right: 26, bottom: -76, width: 196, transform: [{ rotate: '-5deg' }] },
   shop: { fontFamily: fontFiles.monoBold, fontSize: 15, textAlign: 'center', color: fixed.slipInk },
   stamp: { position: 'absolute', left: 16, top: 62 },
+  or: { fontSize: 15, lineHeight: 22, textAlign: 'center', color: t.colors.muted },
   foot: { flexGrow: 1, justifyContent: 'space-between', gap: 22, paddingTop: 4 },
   footText: { fontSize: 15, lineHeight: 22, color: t.colors.muted },
   last: { gap: 12 },

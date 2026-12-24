@@ -45,17 +45,22 @@ if (-not (Test-Path $envPath)) {
         "SA_PASSWORD=Sa1-$(New-RandomHex 12)",
         "JWT_KEY=$([Convert]::ToBase64String((New-RandomBytes 48)))"
     )
-    # A company has no demo accounts and no test bank
-    if ($Company) { $lines += 'DEMO_PASSWORD=', 'BANK_KEY=', 'WEB_PORT=8090', 'DB_PORT=1434' }
+    # A company has no demo people, no test bank and no test accounts
+    if ($Company) { $lines += 'DEMO_PASSWORD=', 'BANK_KEY=', 'IDENTITY_KEY=', 'WEB_PORT=8090', 'DB_PORT=1434' }
     else { $lines += "DEMO_PASSWORD=Ef1-$(New-RandomHex 4)" }
     # No BOM: docker compose would take it for a part of the first variable's name
     [IO.File]::WriteAllLines($envPath, $lines, (New-Object Text.UTF8Encoding $false))
     Write-Host "Created $envName with new random passwords."
 }
-# .env made by an older version has no key of the test bank: it is added, everything else stays
-if (-not (Select-String -Path $envPath -Pattern '^BANK_KEY=' -Quiet)) {
-    [IO.File]::AppendAllText($envPath, "`nBANK_KEY=$(New-RandomHex 24)`n", (New-Object Text.UTF8Encoding $false))
+# Keys of the test bank and the test accounts. .env made by an older version has none: they are added, everything else stays
+foreach ($key in 'BANK_KEY', 'IDENTITY_KEY') {
+    if (-not (Select-String -Path $envPath -Pattern "^$key=" -Quiet)) {
+        [IO.File]::AppendAllText($envPath, "`n$key=$(New-RandomHex 24)`n", (New-Object Text.UTF8Encoding $false))
+    }
 }
+# Opened for the phones of this network (see .env.example): then "localhost" does not answer
+$bind = Select-String -Path $envPath -Pattern '^WEB_BIND=(\S+)' | Select-Object -Last 1
+if ($bind) { $url = $url -replace 'localhost', $bind.Matches[0].Groups[1].Value }
 
 Write-Host 'Building and starting the containers (the first time takes 5–10 minutes, images are downloaded)...'
 docker @compose up -d --build

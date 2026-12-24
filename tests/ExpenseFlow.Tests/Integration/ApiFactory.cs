@@ -1,8 +1,10 @@
 using System.Net.Http.Json;
+using ExpenseFlow.Api.Common;
 using ExpenseFlow.Application.Contracts;
 using ExpenseFlow.Application.Interfaces;
 using ExpenseFlow.Infrastructure.Bank;
 using ExpenseFlow.Tests.Support;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -26,6 +28,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>The bank the server pays through, in the same memory.</summary>
     public BankHost Bank { get; } = new();
 
+    /// <summary>The accounts of the company, in the same memory.</summary>
+    public IdentityHost Identity { get; } = new();
+
     // A temporary folder for documents, deleted after the tests
     private readonly string _receipts = Path.Combine(Path.GetTempPath(), "expenseflow-tests", Guid.NewGuid().ToString("N"));
 
@@ -37,6 +42,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await base.DisposeAsync();
         await _db.DisposeAsync();
         await Bank.DisposeAsync();
+        await Identity.DisposeAsync();
         if (Directory.Exists(_receipts))
         {
             Directory.Delete(_receipts, recursive: true);
@@ -68,8 +74,14 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Bank:ApiKey", BankHost.ApiKey);
         builder.UseSetting("Bank:ReturnUrl", BankHost.ReturnUrl);
         builder.UseSetting("Bank:CheckInBackground", "false"); // the tests ask themselves
-        builder.ConfigureTestServices(services => services.AddHttpClient<IBankGateway, TestBankGateway>()
-            .ConfigurePrimaryHttpMessageHandler(() => Bank.Server.CreateHandler()));
+        builder.UseSetting("CompanySignIn:Authority", IdentityHost.Address);
+        builder.UseSetting("CompanySignIn:ClientId", "expenseflow");
+        builder.UseSetting("CompanySignIn:ClientSecret", IdentityHost.ClientSecret);
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddHttpClient<IBankGateway, TestBankGateway>().ConfigurePrimaryHttpMessageHandler(() => Bank.Server.CreateHandler());
+            services.Configure<OpenIdConnectOptions>(CompanySignInSetup.Scheme, o => o.BackchannelHttpHandler = Identity.Server.CreateHandler());
+        });
     }
 
     /// <summary>A client with cookies, like a browser. HTTPS, because the cookies are marked Secure.</summary>

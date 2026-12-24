@@ -3,10 +3,10 @@ import { randomBytes } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { API, API_HTTP_PORT, API_PORT, BANK, BANK_PORT, CONTAINER, DB_PORT, WEB } from './ports.ts';
+import { ACCOUNTS, ACCOUNTS_PORT, API, API_HTTP_PORT, API_PORT, BANK, BANK_PORT, CONTAINER, DB_PORT, WEB } from './ports.ts';
 import { apiIsHealthy, killTree, log, siteIsHealthy, startProject, waitUntil } from './servers.ts';
 
-// Starts a temporary SQL Server container, the test bank and the API for the tests, then stops and removes everything.
+// Starts a temporary SQL Server container, the test bank, the test accounts and the API for the tests, then stops and removes everything.
 
 const children: ChildProcess[] = [];
 
@@ -15,6 +15,7 @@ function docker(...args: string[]): string {
 }
 
 const bankIsHealthy = () => siteIsHealthy(`${BANK}/health`);
+const accountsAreHealthy = () => siteIsHealthy(`${ACCOUNTS}/health`);
 
 export default async function globalSetup(): Promise<() => void> {
   if (await apiIsHealthy(API)) {
@@ -25,10 +26,15 @@ export default async function globalSetup(): Promise<() => void> {
     throw new Error(`A test bank is already running on port ${BANK_PORT}. Stop it and run the tests again: they start their own.`);
   }
 
+  if (await accountsAreHealthy()) {
+    throw new Error(`Test accounts are already running on port ${ACCOUNTS_PORT}. Stop them and run the tests again: they start their own.`);
+  }
+
   // Random passwords, written nowhere.
   const sqlPassword = `Aa1!${randomBytes(12).toString('hex')}`;
   const demoPassword = `Aa1!${randomBytes(8).toString('hex')}`;
   const bankKey = randomBytes(24).toString('hex');
+  const accountsKey = randomBytes(24).toString('hex');
   const receipts = mkdtempSync(join(tmpdir(), 'expenseflow-e2e-'));
 
   const cleanup = (): void => {
@@ -66,6 +72,15 @@ export default async function globalSetup(): Promise<() => void> {
   children.push(startProject('ExpenseFlow.TestBank', { ASPNETCORE_URLS: BANK, Bank__ApiKey: bankKey, Bank__PublicUrl: BANK }));
   await waitUntil('the test bank is ready', bankIsHealthy, 120);
 
+  log('Starting the test accounts…');
+  children.push(startProject('ExpenseFlow.TestIdentity', {
+    ASPNETCORE_URLS: ACCOUNTS,
+    Identity__PublicUrl: ACCOUNTS,
+    Identity__ClientSecret: accountsKey,
+    Identity__ReturnUrls__0: `${WEB}/api/v1/auth/company/callback`,
+  }));
+  await waitUntil('the test accounts are ready', accountsAreHealthy, 120);
+
   log('Starting the API (it applies the migrations and the demo data itself)…');
   const server = `Server=127.0.0.1,${DB_PORT};User Id=sa;Password=${sqlPassword};TrustServerCertificate=True`;
   children.push(startProject('ExpenseFlow.Api', {
@@ -79,6 +94,11 @@ export default async function globalSetup(): Promise<() => void> {
     Bank__BaseUrl: BANK,
     Bank__ApiKey: bankKey,
     Bank__ReturnUrl: `${WEB}/payments/orders`,
+    CompanySignIn__Authority: ACCOUNTS,
+    CompanySignIn__ClientId: 'expenseflow',
+    CompanySignIn__ClientSecret: accountsKey,
+    CompanySignIn__Name: 'Microsoft', // what the button says
+    CompanySignIn__SiteUrl: WEB,
   }));
   await waitUntil('the API is ready', () => apiIsHealthy(API), 180);
 

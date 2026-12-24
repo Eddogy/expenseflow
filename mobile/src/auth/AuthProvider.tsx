@@ -8,6 +8,7 @@ import { forgetReceiptFiles } from '@/lib/receiptFiles';
 import { clearOutbox } from '@/offline/outbox';
 import { forgetSaved, keepSaved, restoreSaved } from '@/offline/savedData';
 
+import { askCompanyAccount } from './companyAccount';
 import { lastEmail, rememberEmail } from './lastEmail';
 import { AuthContext, type AuthState, type AuthStatus } from './useAuth';
 
@@ -31,6 +32,13 @@ async function restoreStatus(): Promise<AuthStatus> {
 async function startStatus(hasSavedData: boolean): Promise<AuthStatus> {
   if (hasSavedData && (await getRefreshToken().catch(() => null))) return 'signedIn';
   return restoreStatus();
+}
+
+/** The server knows who it is, and the first screen is not shown yet. */
+function welcome(email: string): void {
+  const person = email.trim().toLowerCase();
+  if (lastEmail() !== person) clearOutbox(); // somebody else: the unsent expenses are not theirs
+  rememberEmail(person);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -61,12 +69,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus(await restoreStatus());
   }, []);
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    const person = email.trim().toLowerCase();
-    await auth.signIn(email, password, () => {
-      if (lastEmail() !== person) clearOutbox(); // somebody else: the unsent expenses are not theirs
-      rememberEmail(person);
-    });
+  const signIn = useCallback((email: string, password: string) => auth.signIn(email, password, () => welcome(email)), []);
+
+  const signInWithCompany = useCallback(async () => {
+    const answer = await askCompanyAccount(serverAddress());
+    if (answer) await auth.signInWithCode(answer.code, answer.secret, welcome);
   }, []);
 
   const signOut = useCallback(async () => {
@@ -86,6 +93,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   );
 
-  const value = useMemo<AuthState>(() => ({ status, signIn, signOut, chooseServer, retry }), [status, signIn, signOut, chooseServer, retry]);
+  const value = useMemo<AuthState>(
+    () => ({ status, signIn, signInWithCompany, signOut, chooseServer, retry }),
+    [status, signIn, signInWithCompany, signOut, chooseServer, retry],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

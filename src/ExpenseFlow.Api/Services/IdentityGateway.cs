@@ -66,10 +66,10 @@ public sealed class IdentityGateway(UserManager<IdentityUser> users, AppDbContex
             : throw new BusinessRuleException(new("{0}: {1}", email, string.Join(" ", result.Errors.Select(e => e.Description).Distinct())));
     }
 
-    /// <summary>Active people who cannot sign in yet: without an account, or invited and still without a password.</summary>
+    /// <summary>Active people who cannot sign in yet: without an account, or invited and still without a password and a company account.</summary>
     public Task<int> CountNotJoinedAsync(CancellationToken ct = default) =>
         db.Employees.CountAsync(e => e.IsActive &&
-            (e.IdentityUserId == null || db.Users.Any(u => u.Id == e.IdentityUserId && u.PasswordHash == null)), ct);
+            (e.IdentityUserId == null || db.Users.Any(u => u.Id == e.IdentityUserId && u.PasswordHash == null && !db.UserLogins.Any(l => l.UserId == u.Id))), ct);
 
     public Task<int> CountAccountsAsync(CancellationToken ct = default) => users.Users.CountAsync(ct);
 

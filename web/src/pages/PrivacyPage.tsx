@@ -11,6 +11,7 @@ export function PrivacyPage() {
   const cookies = [
     { name: 'ExpenseFlow.SignIn', why: t('Remembers that you are signed in.'), until: t('Until you sign out or close the browser, at most 30 minutes without activity.') },
     { name: 'ExpenseFlow.Antiforgery, XSRF-TOKEN', why: t('Protect you: another website cannot send a request in your name.'), until: t('Until you close the browser.') },
+    { name: 'ExpenseFlow.Company…', why: t('Only when you sign in with the company account: bring you back to where you began.'), until: t('Until you are back, at most an hour.') },
     { name: 'expenseflow-language, expenseflow-theme-choice', why: t('Remember the language and the light or dark look you chose.'), until: t('Until you clear the data of the browser.') },
     { name: 'ef-seen-…', why: t('Remembers that the opening animation has already been shown.'), until: t('Until you close the tab.') },
   ];
@@ -35,6 +36,7 @@ export function PrivacyPage() {
 
         <h2>{t('Who sees it')}</h2>
         <p>{t('You, your manager, accounting and the system administrator, each only what their work requires. To pay you back, your name and bank account are given to the bank. Nobody else gets the data.')}</p>
+        <p>{t('If you sign in with the company account, that service learns that you came here, but it does not see your expenses. A seller is looked up in the public EU register by its VAT number alone.')}</p>
 
         <h2>{t('How long we keep it')}</h2>
         <p>{t('Paid expenses with their documents for 10 years, as accounting law requires. You can delete an expense yourself until it is approved.')}</p>

@@ -48,6 +48,28 @@ export async function signIn(email: string, password: string, onAccepted?: () =>
 }
 
 /**
+ * The code the browser has brought from the company account is changed into tokens.
+ * Nobody typed an email here, so the server is asked whose account it is, and `onAccepted` gets the answer.
+ */
+export async function signInWithCode(code: string, secret: string, onAccepted: (email: string) => void): Promise<void> {
+  const result = await authApi()
+    .POST('/api/v1/auth/company/token', { body: { code, secret } })
+    .catch(() => null);
+  if (!result) throw new NetworkError();
+  if (!result.data) throw toApiError(result.response, result.error);
+
+  const me = await authApi()
+    .GET('/api/v1/auth/me', { headers: { Authorization: `Bearer ${result.data.accessToken}` } })
+    .catch(() => null);
+  if (!me?.data) {
+    revokeInBackground(result.data.refreshToken);
+    throw me ? toApiError(me.response, me.error) : new NetworkError();
+  }
+  onAccepted(me.data.email);
+  await saveTokens(result.data);
+}
+
+/**
  * A new pair of tokens for the refresh token. Requests made at the same time wait for the same refresh:
  * to the server, a second one with a used token would look like theft, and it would revoke every session.
  */

@@ -38,6 +38,7 @@ public static class ServerPage
                 a:focus-visible { outline: 3px solid #3ddc97; outline-offset: 3px; }
                 .links { display: grid; gap: 16px; margin: 32px 0 0; padding: 0; list-style: none; }
                 .links span { display: block; }
+                .button { display: inline-block; padding: 13px 24px; border-radius: 9px; background: #3ddc97; color: #03140c; font-weight: 700; text-decoration: none; }
                 /* The receipt is torn at the bottom: a mask cuts the teeth */
                 .slip {
                   position: relative; width: min(100%, 320px); padding: 28px 24px 40px; background: #fffefb; color: #1f2b25;

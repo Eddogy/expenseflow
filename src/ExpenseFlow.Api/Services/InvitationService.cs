@@ -48,7 +48,7 @@ public sealed class InvitationService(
                 account = await users.FindByIdAsync(person.IdentityUserId);
             }
 
-            if (account!.PasswordHash is not null)
+            if (account!.PasswordHash is not null || (await users.GetLoginsAsync(account)).Count > 0)
             {
                 throw new ConflictException(new("{0} has already joined.", person.FullName));
             }

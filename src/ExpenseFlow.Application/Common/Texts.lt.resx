@@ -30,13 +30,16 @@
   <data name="An employee with this email already exists." xml:space="preserve"><value>Darbuotojas su tokiu el. paštu jau yra.</value></data>
   <data name="An expense can have at most {0} files." xml:space="preserve"><value>Prie vienos išlaidos galima pridėti ne daugiau kaip {0} failus.</value></data>
   <data name="An expense without a document cannot be approved." xml:space="preserve"><value>Išlaidos be dokumento patvirtinti negalima.</value></data>
+  <data name="Answer" xml:space="preserve"><value>Atsakymas</value></data>
   <data name="Answered: &quot;{0}&quot;" xml:space="preserve"><value>Atsakė: „{0}“</value></data>
   <data name="Anybody can get an email of this domain. Leave the field empty and invite people instead." xml:space="preserve"><value>Tokį el. paštą gali susikurti bet kas. Palikite lauką tuščią ir žmones pakvieskite.</value></data>
   <data name="Approved" xml:space="preserve"><value>Patvirtinta</value></data>
   <data name="Approved on {0}, waiting for payment" xml:space="preserve"><value>Patvirtinta {0}, laukia apmokėjimo</value></data>
+  <data name="Asked by" xml:space="preserve"><value>Klausia</value></data>
   <data name="At least one active administrator must remain." xml:space="preserve"><value>Sistemoje turi likti bent vienas aktyvus administratorius.</value></data>
   <data name="At most 50 expenses can be paid at once." xml:space="preserve"><value>Vienu kartu galima apmokėti ne daugiau kaip 50 išlaidų.</value></data>
   <data name="At most {0} people can be added at once." xml:space="preserve"><value>Vienu metu galima pridėti iki {0} žmonių.</value></data>
+  <data name="Back to the app" xml:space="preserve"><value>Grįžkite į programėlę</value></data>
   <data name="Bank code (BIC): 8 or 11 letters and digits." xml:space="preserve"><value>Banko kodas (BIC): 8 arba 11 raidžių ir skaitmenų.</value></data>
   <data name="Category" xml:space="preserve"><value>Kategorija</value></data>
   <data name="Category: {0} → {1}" xml:space="preserve"><value>Kategorija: {0} → {1}</value></data>
@@ -59,6 +62,7 @@
   <data name="Closed" xml:space="preserve"><value>Uždaryta</value></data>
   <data name="Company code: 2–20 digits, capital letters or &quot;-&quot;." xml:space="preserve"><value>Įmonės kodas: 2–20 skaitmenų, didžiųjų raidžių arba „-“.</value></data>
   <data name="Company code: 9 digits." xml:space="preserve"><value>Įmonės kodas: 9 skaitmenys.</value></data>
+  <data name="Confirmed" xml:space="preserve"><value>Patvirtinta</value></data>
   <data name="Conflict" xml:space="preserve"><value>Konfliktas</value></data>
   <data name="Create an employee record with this email, then activate" xml:space="preserve"><value>Sukurkite darbuotojo kortelę su šiuo el. paštu, tada aktyvuokite</value></data>
   <data name="Date" xml:space="preserve"><value>Data</value></data>
@@ -99,6 +103,7 @@
   <data name="Every request with examples. You can try them in the browser." xml:space="preserve"><value>Visos užklausos su pavyzdžiais. Jas galima išbandyti naršyklėje.</value></data>
   <data name="Expense no. {0}" xml:space="preserve"><value>Išlaida nr. {0}</value></data>
   <data name="Expense not found." xml:space="preserve"><value>Išlaida nerasta.</value></data>
+  <data name="ExpenseFlow opens by itself. If it does not, open it here:" xml:space="preserve"><value>„ExpenseFlow“ atsidarys pati. Jei neatsidaro, spauskite čia:</value></data>
   <data name="Expenses" xml:space="preserve"><value>Išlaidos</value></data>
   <data name="Failed" xml:space="preserve"><value>Nepavyko</value></data>
   <data name="First link the account to an employee, then give it a role." xml:space="preserve"><value>Pirmiausia susiekite paskyrą su darbuotoju, tada suteikite vaidmenį.</value></data>
@@ -117,6 +122,7 @@
   <data name="Manager not found: {0}. Write the name or the email the same way as in the list." xml:space="preserve"><value>Vadovas nerastas: {0}. Vardą ar el. paštą parašykite taip pat, kaip sąraše.</value></data>
   <data name="Meals" xml:space="preserve"><value>Maitinimas</value></data>
   <data name="Meals of the same days are submitted too: no. {0}" xml:space="preserve"><value>Pateiktas ir tų pačių dienų maitinimas: Nr. {0}</value></data>
+  <data name="Mobile app" xml:space="preserve"><value>Programėlė</value></data>
   <data name="Monthly expense report" xml:space="preserve"><value>Mėnesio išlaidų ataskaita</value></data>
   <data name="Name and surname" xml:space="preserve"><value>Vardas ir pavardė</value></data>
   <data name="New account" xml:space="preserve"><value>Nauja paskyra</value></data>
@@ -124,6 +130,7 @@
   <data name="No." xml:space="preserve"><value>Nr.</value></data>
   <data name="Not allowed" xml:space="preserve"><value>Draudžiama</value></data>
   <data name="Not available now" xml:space="preserve"><value>Dabar neveikia</value></data>
+  <data name="Not confirmed" xml:space="preserve"><value>Nepatvirtinta</value></data>
   <data name="Not found" xml:space="preserve"><value>Nerasta</value></data>
   <data name="Not signed in" xml:space="preserve"><value>Neprisijungta</value></data>
   <data name="One person cannot be both an accountant and an administrator." xml:space="preserve"><value>Tas pats žmogus negali būti ir buhalteris, ir administratorius.</value></data>
@@ -139,6 +146,7 @@
   <data name="Only the person who submitted the expense can change or delete it." xml:space="preserve"><value>Taisyti ir trinti išlaidą gali tik ją pateikęs darbuotojas.</value></data>
   <data name="Only the person who submitted the expense can remind about it." xml:space="preserve"><value>Priminti gali tik išlaidą pateikęs žmogus.</value></data>
   <data name="Only the website and the mobile app can open it, after signing in." xml:space="preserve"><value>Jį atveria tik svetainė ir programėlė, prisijungus.</value></data>
+  <data name="Open ExpenseFlow" xml:space="preserve"><value>Atidaryti „ExpenseFlow“</value></data>
   <data name="Other" xml:space="preserve"><value>Kita</value></data>
   <data name="Other document" xml:space="preserve"><value>Kitas dokumentas</value></data>
   <data name="Over the budget of project {0}: {1} of {2}" xml:space="preserve"><value>Viršytas projekto {0} biudžetas: {1} iš {2}</value></data>
@@ -170,6 +178,7 @@
   <data name="Select at least one expense." xml:space="preserve"><value>Pažymėkite bent vieną išlaidą.</value></data>
   <data name="Server error" xml:space="preserve"><value>Serverio klaida</value></data>
   <data name="Several people are called {0}. Write the email of the manager." xml:space="preserve"><value>Yra keli žmonės, vardu {0}. Parašykite vadovo el. paštą.</value></data>
+  <data name="Signing in took too long. Try again." xml:space="preserve"><value>Prisijungimas užtruko per ilgai. Bandykite dar kartą.</value></data>
   <data name="Some of these days are already in another trip (no. {0})." xml:space="preserve"><value>Kai kurios iš šių dienų jau yra kitoje kelionėje (Nr. {0}).</value></data>
   <data name="Somebody has already registered with this email. Activate this person on the &quot;People&quot; page." xml:space="preserve"><value>Šiuo el. paštu kažkas jau užsiregistravo. Žmogų aktyvuokite puslapyje „Žmonės“.</value></data>
   <data name="Someone else has just changed the company data. Refresh the page." xml:space="preserve"><value>Įmonės duomenis ką tik pakeitė kitas žmogus. Atnaujinkite puslapį.</value></data>

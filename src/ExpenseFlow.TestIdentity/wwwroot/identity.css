@@ -1,0 +1,166 @@
+/* The test accounts. Another service, so nothing here looks like ExpenseFlow or the bank: a name badge on a red strap,
+   the kind people wear at work. */
+
+:root {
+  --ink: #3b2530;
+  --muted: #6d5a63;
+  --strap: #b3492f;
+  --line: #ddd3d8;
+  --page: #cfc4ca;
+  --card: #fff;
+  --chosen: #f7f1f3;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 0 1rem 2rem;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1rem/1.5 "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---- The badge hangs from the top of the window ---- */
+
+main {
+  position: relative;
+  width: min(100%, 27rem);
+  margin: 0 auto;
+  padding: 3.4rem clamp(1.2rem, 6vw, 2rem) 1.6rem;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 24px 44px -26px rgb(59 37 48 / 70%);
+  translate: 0 5.5rem;
+}
+
+/* The strap */
+main::before {
+  position: absolute;
+  bottom: calc(100% - 1.5rem);
+  left: 50%;
+  width: 3.4rem;
+  height: 7rem;
+  background: var(--strap);
+  clip-path: polygon(0 0, 100% 0, 68% 100%, 32% 100%);
+  content: "";
+  translate: -50% 0;
+}
+
+/* The slot it goes through */
+main::after {
+  position: absolute;
+  top: 1.1rem;
+  left: 50%;
+  width: 3.6rem;
+  height: 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 1rem;
+  content: "";
+  translate: -50% 0;
+}
+
+.name {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+h1 {
+  margin: 0.2rem 0 0.4rem;
+  font-size: 1.7rem;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+h1 + p {
+  margin: 0 0 1.2rem;
+  color: var(--muted);
+  text-align: center;
+  text-wrap: pretty;
+}
+
+h2 {
+  margin: 1.5rem 0 0.3rem;
+  font-size: 1.05rem;
+}
+
+/* ---- The people ---- */
+
+ul {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+button {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+li button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 1rem;
+  padding: 0.7rem 0.5rem;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+li button:hover {
+  background: var(--chosen);
+}
+
+li span {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 0.93rem;
+  overflow-wrap: anywhere;
+}
+
+small {
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+/* Why they are refused is a whole sentence, so it gets a line of its own */
+h2 + ul small {
+  grid-column: 1 / -1;
+  color: var(--ink);
+}
+
+button:focus-visible {
+  outline: 3px solid var(--strap);
+  outline-offset: 2px;
+}
+
+.back {
+  margin-top: 1.2rem;
+  padding: 0.7rem;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.back:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+footer {
+  margin-top: 7rem;
+  color: #54424b;
+  font-size: 0.93rem;
+  text-align: center;
+}

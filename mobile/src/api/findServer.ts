@@ -1,7 +1,7 @@
 import { addressesToTry } from './serverAddress';
 import type { components } from './schema';
 
-type SetupStatus = components['schemas']['SetupStatus'];
+type SetupStatus = Pick<components['schemas']['SetupStatus'], 'isNeeded'>;
 
 export type FoundServer =
   | { kind: 'found'; address: string }
@@ -41,7 +41,7 @@ async function ask(address: string): Promise<SetupStatus | 'silent' | 'other'> {
   }
   try {
     const body = (await response.json()) as Partial<SetupStatus> | null;
-    return response.ok && typeof body?.isNeeded === 'boolean' ? { isNeeded: body.isNeeded, emailDomain: body.emailDomain ?? '' } : 'other';
+    return response.ok && typeof body?.isNeeded === 'boolean' ? { isNeeded: body.isNeeded } : 'other';
   } catch {
     return 'other'; // a page and not data
   }

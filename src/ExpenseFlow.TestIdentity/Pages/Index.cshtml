@@ -1,0 +1,7 @@
+@page "/"
+@model IndexModel
+@{ ViewData["Title"] = Model.Say("Accounts of a company", "Įmonės paskyros"); }
+<h1>@Model.Say("Nobody is signing in here", "Čia niekas nesijungia")</h1>
+<p>@Model.Say(
+    "Many companies already have accounts at Microsoft or Google. This service plays them: press “Sign in with the company account” in ExpenseFlow, and the browser will come here to ask who you are.",
+    "Daug įmonių jau turi „Microsoft“ arba „Google“ paskyras. Šis servisas jas vaidina: „ExpenseFlow“ paspauskite „Prisijungti įmonės paskyra“, ir naršyklė ateis čia paklausti, kas jūs.")</p>

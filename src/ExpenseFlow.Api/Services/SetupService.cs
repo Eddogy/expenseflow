@@ -1,3 +1,4 @@
+using ExpenseFlow.Api.Auth;
 using ExpenseFlow.Application.Common;
 using ExpenseFlow.Application.Contracts;
 using ExpenseFlow.Application.Entities;
@@ -5,6 +6,7 @@ using ExpenseFlow.Application.Interfaces;
 using ExpenseFlow.Application.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace ExpenseFlow.Api.Services;
 
@@ -13,7 +15,8 @@ namespace ExpenseFlow.Api.Services;
 /// expense at once. Possible only while there is nobody in the system.
 /// </summary>
 public sealed class SetupService(
-    UserManager<IdentityUser> users, IAppDbContext db, ICompanyService companies, IAuditLog audit, SetupCode code, TimeProvider time)
+    UserManager<IdentityUser> users, IAppDbContext db, ICompanyService companies, IAuditLog audit, SetupCode code,
+    IOptions<CompanySignInOptions> companySignIn, TimeProvider time)
 {
     public async Task<SetupStatus> GetStatusAsync(CancellationToken ct)
     {
@@ -23,7 +26,8 @@ public sealed class SetupService(
             code.Show();
         }
 
-        return new SetupStatus(isNeeded, (await companies.CurrentAsync(ct)).EmailDomain);
+        var signIn = companySignIn.Value;
+        return new SetupStatus(isNeeded, (await companies.CurrentAsync(ct)).EmailDomain, signIn.IsSet ? signIn.Name : null);
     }
 
     /// <summary>Needs the code too: otherwise strangers could use our server for asking the register.</summary>
