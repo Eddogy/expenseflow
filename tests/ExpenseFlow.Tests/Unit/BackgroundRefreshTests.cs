@@ -42,6 +42,15 @@ public class BackgroundRefreshTests
         Assert.Equal(expectedRenew, context.ShouldRenew);
     }
 
+    [Fact]
+    public void LiveUpdates_AreBackgroundToo() // the page connects by itself again and again, and nobody may be sitting at it
+    {
+        var http = new DefaultHttpContext();
+        http.Request.Path = "/api/v1/changes";
+
+        Assert.True(BackgroundRefresh.IsBackground(http.Request));
+    }
+
     [Theory]
     [InlineData(true, false)]
     [InlineData(false, true)]

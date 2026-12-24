@@ -12,6 +12,7 @@ import type { Role } from '../api/types.ts';
 import { DemoBar } from '../demo/index.ts';
 import { HelpCircle } from '../features/help/HelpCircle.tsx';
 import { useDropdown } from '../lib/useDropdown.ts';
+import { useLiveChanges } from '../lib/useLiveChanges.ts';
 import { AttentionBell } from './AttentionBell.tsx';
 import { Icon, type IconName } from './Icon.tsx';
 import { BusyIndicator } from './BusyIndicator.tsx';
@@ -92,6 +93,7 @@ export function Layout() {
     .map((group) => ({ ...group, items: group.items.filter((item) => item.roles.some((r) => roles.includes(r)) && !(item.to === '/payments' && !roles.includes('Accountant') && (counts['/payments'] ?? 0) === 0)) }))
     .filter((group) => group.items.length > 0); // groups without items are not shown
 
+  useLiveChanges();
   const helpInBar = useDropdown();
   const helpInCorner = useDropdown();
   const [navOpen, setNavOpen] = useState(false);

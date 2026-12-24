@@ -1,7 +1,7 @@
 ﻿-- ExpenseFlow: example queries. SELECT, INSERT, UPDATE, DELETE and JOINs of several tables.
 -- Enums are numbers in the database:
 --   Status: 0 Submitted, 1 Approved, 2 Rejected, 3 Paid
---   Category: 0 Fuel, 1 Meals, 2 Transport, 3 Accommodation, 4 Equipment and supplies, 5 Other, 6 Client entertainment, 7 Telecom
+--   Category: 0 Fuel, 1 Meals, 2 Transport, 3 Accommodation, 4 Equipment and supplies, 5 Other, 6 Client entertainment, 7 Communications, 8 Per diem
 --   DocumentType: 0 Till receipt, 1 VAT invoice, 2 Invoice without VAT, 3 Other
 -- The sample data is moved so that it ends 3 days before today, so the dates here are counted from today too.
 -- The Ids match db/seed_data.json. Time in the database is UTC.

@@ -384,7 +384,7 @@ public sealed class ExpenseApiTests(ApiFactory factory)
     }
 
     /// <summary>A valid new expense: a real vendor and a project that is running now, from the data of the form.</summary>
-    private static async Task<ExpenseRequest> ValidRequestAsync(HttpClient client, decimal amount, string receiptNumber)
+    internal static async Task<ExpenseRequest> ValidRequestAsync(HttpClient client, decimal amount, string receiptNumber)
     {
         var form = await client.GetFromJsonAsync<ExpenseFormLookups>("/api/v1/lookups/expense-form", Json.Options);
         Assert.NotNull(form);

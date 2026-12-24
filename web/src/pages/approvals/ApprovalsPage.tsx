@@ -54,7 +54,12 @@ function Workdesk({ items, openedId }: { items: readonly ApprovalQueueItem[]; op
 
   // Decided a moment ago: they fade out of the list, and then the queue is loaded again
   const [leavingIds, setLeavingIds] = useState<ReadonlySet<number>>(() => new Set());
-  const [selectedIds, setSelectedIds] = useState<ReadonlySet<number>>(() => new Set());
+  // What was here when the page opened; whatever comes later slides in, so that it is noticed
+  const [knownIds] = useState<ReadonlySet<number>>(() => new Set(items.map((i) => i.id)));
+  // A tick belongs to what the manager has seen: if the author changes the expense, its tick is gone
+  const [ticks, setTicks] = useState<ReadonlyMap<number, string>>(() => new Map());
+  const selectedIds = new Set(items.filter((i) => ticks.get(i.id) === i.rowVersion).map((i) => i.id));
+  const setSelectedIds = (ids: ReadonlySet<number>) => setTicks(new Map(items.filter((i) => ids.has(i.id)).map((i) => [i.id, i.rowVersion])));
 
   function leave(ids: readonly number[]) {
     setLeavingIds((prev) => new Set([...prev, ...ids]));
@@ -67,8 +72,12 @@ function Workdesk({ items, openedId }: { items: readonly ApprovalQueueItem[]; op
 
   const shown = filterQueue(items, filters);
   const waiting = shown.filter((i) => !leavingIds.has(i.id));
-  // A wide screen always has something on the desk: without a number in the address, the first of the pile
-  const activeId = openedId ?? (wide ? (waiting[0]?.id ?? null) : null);
+  // A wide screen always has something on the desk: without a number in the address, the first of the pile.
+  // It stays there when another expense arrives above it, because the manager may be reading it
+  const [firstId, setFirstId] = useState<number | null>(null);
+  const onDesk = waiting.some((i) => i.id === firstId) ? firstId : (waiting[0]?.id ?? null);
+  if (onDesk !== firstId) setFirstId(onDesk);
+  const activeId = openedId ?? (wide ? onDesk : null);
 
   // The next expense is loaded beforehand and opens at once
   const nextId = activeId === null ? null : nextInQueue(waiting, activeId);
@@ -134,7 +143,7 @@ function Workdesk({ items, openedId }: { items: readonly ApprovalQueueItem[]; op
         <Empty kind="search">{t('No expenses match these filters. Change or clear them.')}</Empty>
       ) : (
         <div className="approve" ref={desk} tabIndex={-1}>
-          <QueueList items={shown} activeId={activeId} leavingIds={leavingIds} selectedIds={selectedIds} onSelect={setSelectedIds} />
+          <QueueList items={shown} knownIds={knownIds} activeId={activeId} leavingIds={leavingIds} selectedIds={selectedIds} onSelect={setSelectedIds} />
           {wide && activeId !== null && <Decision id={activeId} inQueue={items.find((i) => i.id === activeId)} onDecided={(d) => decided(activeId, d)} />}
         </div>
       )}

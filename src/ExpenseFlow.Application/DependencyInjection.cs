@@ -1,3 +1,4 @@
+using ExpenseFlow.Application.Common;
 using ExpenseFlow.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -7,6 +8,8 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        services.AddSingleton<LiveChanges>(); // one for the whole server: everybody listens to the same
+
         // Scoped, because the services use DbContext, which also lives for one request
         services.AddScoped<ICompanyService, CompanyService>();
         services.AddScoped<IVendorService, VendorService>();
