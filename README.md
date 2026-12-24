@@ -9,7 +9,7 @@
   </picture>
 </a>
 
-**[Watch the film](https://eddogy.github.io/expenseflow/film.mp4)** (55 seconds, with sound) or **[try it yourself](https://eddogy.github.io/expenseflow/)**.
+**[Watch the film](https://eddogy.github.io/expenseflow/film.mp4)** (55 seconds) or **[try it yourself](https://eddogy.github.io/expenseflow/)**.
 
 An employee of a small company photographs a receipt, the manager approves it, accounting pays the money back. A web app and an Android app on one API.
 It runs on the company's own computer, costs nothing and sends no receipts to anybody else.
