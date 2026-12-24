@@ -84,7 +84,7 @@ public sealed class DashboardService(
         if (viewer is { IsAccountant: true, EmployeeId: int accountantId })
         {
             var paid = await db.Expenses.AsNoTracking().Where(e => e.Status == ExpenseStatus.Paid && !e.CompanyCard)
-                .GroupBy(_ => 1).Select(g => new { Count = g.Count(), Sum = g.Sum(e => e.Amount) }).FirstOrDefaultAsync(ct);
+                .GroupBy(_ => 1).Select(g => new { Count = g.Count(), Sum = g.Sum(e => e.Amount) }).SingleOrDefaultAsync(ct);
 
             // Accountants do not pay their own expenses or the ones they approved
             var payable = await db.Expenses.AsNoTracking()
