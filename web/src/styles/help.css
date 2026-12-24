@@ -182,7 +182,7 @@
   }
 
   /* Buttons stay at the bottom of the screen: the circle stands on them */
-  .shell:has(.form-actions, .decision-actions) .help-corner {
+  .shell:has(.form-actions, .decision-actions) .help-corner:not(.is-low) {
     bottom: 6rem;
   }
 

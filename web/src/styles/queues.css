@@ -279,6 +279,11 @@
 }
 
 @media (max-width: 1080px) {
+  /* The receipt, the amount and the buttons fit on one screen; a click opens the receipt in full size */
+  .decision-doc .doc-preview :is(img, canvas) {
+    max-height: max(12.5rem, var(--screen) - 33.5rem);
+  }
+
   .decision-sheet {
     padding-bottom: 0;
   }
@@ -308,6 +313,18 @@
 @media (min-width: 1081px) {
   .decision-actions > .button {
     font-size: 1rem; /* three words must fit in the narrow sheet in both languages */
+  }
+}
+
+/* The same on a small phone */
+@media (max-width: 380px) {
+  .decision-actions {
+    gap: 0.45rem;
+  }
+
+  .decision-actions > .button {
+    padding-inline: clamp(0.35rem, 5vw - 0.65rem, 0.65rem);
+    font-size: 1rem;
   }
 }
 

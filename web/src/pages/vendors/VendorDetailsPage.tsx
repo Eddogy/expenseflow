@@ -125,7 +125,8 @@ export function VendorDetailsPage() {
                   ) : (
                     <>
                       <span className={vendor.vatRegistered ? undefined : 'text-danger'}>{vendor.vatRegistered ? t('Registered') : t('Not registered')}</span>
-                      {`, ${formatDay(vendor.vatCheckedAt)}`}
+                      {', '}
+                      <span className="nowrap">{formatDay(vendor.vatCheckedAt)}</span>
                     </>
                   )}
                   <button type="button" className="link-button" disabled={check.isPending} onClick={() => check.mutate()}>
