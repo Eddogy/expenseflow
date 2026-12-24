@@ -117,6 +117,7 @@ public sealed class ReportService(
                 e.BuyerNamed,
                 e.Status,
                 e.PaymentReference,
+                e.CompanyCard,
             })
             .ToListAsync(ct);
 
@@ -128,7 +129,7 @@ public sealed class ReportService(
                 x.Expense.Id, x.Expense.ExpenseDate, x.Expense.EmployeeId, x.Expense.EmployeeName, x.Expense.Department,
                 x.Expense.VendorName, x.Expense.VendorVatCode, x.Expense.ProjectCode, x.Expense.Category, x.Expense.DocumentType,
                 x.Expense.Amount, x.Expense.VatRate, x.Expense.VatAmount, x.Vat.Reclaimable, x.Vat.Lost,
-                x.Expense.Status, x.Expense.PaymentReference))
+                x.Expense.Status, x.Expense.PaymentReference, x.Expense.CompanyCard))
             .ToList();
         var lost = withVat
             .Where(x => x.Vat.Lost > 0m)
@@ -145,6 +146,7 @@ public sealed class ReportService(
             rows.Sum(r => r.Amount),
             rows.Sum(r => r.VatAmount),
             rows.Sum(r => r.DeductibleVat),
+            rows.Where(r => r.CompanyCard).Sum(r => r.Amount),
             lost,
             rows.Sum(r => r.LostVat),
             await SumLostVatAsync(new DateOnly(year, 1, 1), to, ct),

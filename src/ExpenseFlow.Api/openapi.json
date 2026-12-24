@@ -14477,6 +14477,7 @@
           "participants",
           "receiptNumber",
           "buyerNamed",
+          "companyCard",
           "trip",
           "status",
           "createdAt",
@@ -14565,6 +14566,9 @@
             "type": "string"
           },
           "buyerNamed": {
+            "type": "boolean"
+          },
+          "companyCard": {
             "type": "boolean"
           },
           "trip": {
@@ -14913,6 +14917,10 @@
             "type": "string"
           },
           "buyerNamed": {
+            "type": "boolean",
+            "default": false
+          },
+          "companyCard": {
             "type": "boolean",
             "default": false
           }
@@ -15337,6 +15345,7 @@
           "totalAmount",
           "totalVat",
           "totalDeductibleVat",
+          "totalCompanyCard",
           "lostVat",
           "totalLostVat",
           "yearLostVat",
@@ -15373,6 +15382,10 @@
             "format": "double"
           },
           "totalDeductibleVat": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalCompanyCard": {
             "type": "number",
             "format": "double"
           },
@@ -15414,7 +15427,8 @@
           "deductibleVat",
           "lostVat",
           "status",
-          "paymentReference"
+          "paymentReference",
+          "companyCard"
         ],
         "type": "object",
         "properties": {
@@ -15479,6 +15493,9 @@
               "null",
               "string"
             ]
+          },
+          "companyCard": {
+            "type": "boolean"
           }
         }
       },

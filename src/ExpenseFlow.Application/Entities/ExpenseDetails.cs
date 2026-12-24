@@ -15,4 +15,5 @@ public sealed record ExpenseDetails(
     string Description,
     string? Participants,
     string ReceiptNumber,
-    bool BuyerNamed = false);
+    bool BuyerNamed = false,
+    bool CompanyCard = false);

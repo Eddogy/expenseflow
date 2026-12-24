@@ -282,6 +282,7 @@ export function ExpenseForm({ title, back, actions, note, lookups, defaultValues
             input={{ multiline: true, maxLength: 300 }}
           />
         )}
+        <CheckField control={control} name="companyCard" label={t("Paid with the company's bank card")} hint={t('Then nothing is paid back to you.')} />
       </FormSheet>
     </FormFrame>
   );

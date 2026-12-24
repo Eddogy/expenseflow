@@ -14,6 +14,7 @@ export interface ExpenseFormSource {
   vatAmount: number;
   documentType: DocumentType;
   buyerNamed: boolean;
+  companyCard: boolean;
   description: string;
   participants: string | null;
   receiptNumber: string;
@@ -33,6 +34,8 @@ export interface ExpenseFormValues {
   documentType: DocumentType;
   /** The company is printed on a fuel receipt. */
   buyerNamed: boolean;
+  /** Paid with the bank card of the company: nothing is paid back. */
+  companyCard: boolean;
   description: string;
   participants: string;
   receiptNumber: string;
@@ -49,6 +52,7 @@ export interface ExpenseRequest {
   vatAmount: number;
   documentType: DocumentType;
   buyerNamed: boolean;
+  companyCard: boolean;
   description: string;
   participants: string | null;
   receiptNumber: string;
@@ -65,6 +69,7 @@ export function emptyExpenseForm(today: string): ExpenseFormValues {
     vatAmount: '',
     documentType: 'CashReceipt',
     buyerNamed: false,
+    companyCard: false,
     description: '',
     participants: '',
     receiptNumber: '',
@@ -89,6 +94,7 @@ export function expenseFormFromDetails(e: ExpenseFormSource): ExpenseFormValues 
     vatAmount: isManualVat(e) ? amountToInput(e.vatAmount) : '',
     documentType: e.documentType,
     buyerNamed: e.buyerNamed,
+    companyCard: e.companyCard,
     description: e.description,
     participants: e.participants ?? '',
     receiptNumber: e.receiptNumber,
@@ -112,6 +118,7 @@ export function toExpenseRequest(v: ExpenseFormValues): ExpenseRequest {
     documentType: v.documentType,
     // The box is on the screen only for a fuel receipt; a mark left from before is not sent
     buyerNamed: v.buyerNamed && canNameBuyer(v.documentType, v.category, amount),
+    companyCard: v.companyCard,
     description: v.description.trim(),
     // Participants are saved only for client entertainment
     participants: v.category === 'ClientEntertainment' ? v.participants.trim() : null,

@@ -39,7 +39,7 @@ public sealed class DashboardService(
             var totals = await db.Expenses.AsNoTracking()
                 .Where(e => e.EmployeeId == me)
                 .GroupBy(e => e.Status)
-                .Select(g => new { Status = g.Key, Count = g.Count(), Sum = g.Sum(e => e.Amount) })
+                .Select(g => new { Status = g.Key, Count = g.Count(), Sum = g.Sum(e => e.CompanyCard ? 0m : e.Amount) }) // own money only
                 .ToListAsync(ct);
             myExpenses = Enum.GetValues<ExpenseStatus>()
                 .Select(s => totals.FirstOrDefault(t => t.Status == s) is { } t ? new StatusTotal(s, t.Count, t.Sum) : new StatusTotal(s, 0, 0m))
@@ -83,7 +83,7 @@ public sealed class DashboardService(
         var paymentCount = 0;
         if (viewer is { IsAccountant: true, EmployeeId: int accountantId })
         {
-            var paid = await db.Expenses.AsNoTracking().Where(e => e.Status == ExpenseStatus.Paid)
+            var paid = await db.Expenses.AsNoTracking().Where(e => e.Status == ExpenseStatus.Paid && !e.CompanyCard)
                 .GroupBy(_ => 1).Select(g => new { Count = g.Count(), Sum = g.Sum(e => e.Amount) }).FirstOrDefaultAsync(ct);
 
             // Accountants do not pay their own expenses or the ones they approved

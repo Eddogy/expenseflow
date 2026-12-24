@@ -104,10 +104,12 @@ public class DbSeederTests
 
         await NewSeeder(db).SeedAsync();
 
-        // The data has all four statuses, and paid expenses have a payment number
+        // The data has all four statuses. What was paid back has a payment number; what the company's card paid for has none
         var statuses = await db.Expenses.Select(e => e.Status).Distinct().ToListAsync();
         Assert.Equal(4, statuses.Count);
         var paid = await db.Expenses.Where(e => e.Status == ExpenseStatus.Paid).ToListAsync();
-        Assert.All(paid, e => Assert.False(string.IsNullOrEmpty(e.PaymentReference)));
+        Assert.Contains(paid, e => e.CompanyCard);
+        Assert.All(paid, e => Assert.Equal(e.CompanyCard, string.IsNullOrEmpty(e.PaymentReference)));
+        Assert.All(paid, e => Assert.NotNull(e.PaidAt));
     }
 }

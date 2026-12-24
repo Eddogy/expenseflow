@@ -24,6 +24,7 @@ const request: ExpenseRequest = {
   category: 'Meals',
   documentType: 'CashReceipt',
   buyerNamed: false,
+  companyCard: false,
   description: 'Lunch on the road',
   participants: null,
   receiptNumber: '0412',

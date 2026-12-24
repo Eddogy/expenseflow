@@ -43,6 +43,7 @@ public sealed class XmlExportFormat : IExportFormat
                 xml.WriteElementString("VatAmount", Money(r.VatAmount));
                 xml.WriteElementString("DeductibleVat", Money(r.DeductibleVat));
                 xml.WriteElementString("Status", r.Status.ToString());
+                xml.WriteElementString("PaidWith", r.CompanyCard ? "CompanyCard" : "OwnMoney");
                 if (r.PaymentReference is not null)
                 {
                     xml.WriteElementString("PaymentReference", Text(r.PaymentReference));

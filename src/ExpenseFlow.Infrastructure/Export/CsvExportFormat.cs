@@ -22,7 +22,7 @@ public sealed class CsvExportFormat : IExportFormat
         AppendLine(csv, Array.ConvertAll<string, string>(
             [
                 "No.", "Date", "Employee", "Department", "Vendor", "Vendor VAT no.", "Project", "Category",
-                "Document", "Amount", "VAT rate", "VAT", "Reclaimable VAT", "Status", "Payment no.",
+                "Document", "Amount", "VAT rate", "VAT", "Reclaimable VAT", "Status", "Payment no.", "Paid with",
             ],
             Texts.Get));
 
@@ -43,11 +43,12 @@ public sealed class CsvExportFormat : IExportFormat
                 Money(r.VatAmount),
                 Money(r.DeductibleVat),
                 Text(Labels.Of(r.Status)),
-                Text(r.PaymentReference));
+                Text(r.PaymentReference),
+                Text(Texts.Get(r.CompanyCard ? "Company's bank card" : "Employee's own money")));
         }
 
         AppendLine(csv, "", "", Text(Texts.Get("Total")), "", "", "", "", "", "",
-            Money(report.TotalAmount), "", Money(report.TotalVat), Money(report.TotalDeductibleVat), "", "");
+            Money(report.TotalAmount), "", Money(report.TotalVat), Money(report.TotalDeductibleVat), "", "", "");
 
         var bom = Encoding.UTF8.GetPreamble();
         var body = Encoding.UTF8.GetBytes(csv.ToString());

@@ -120,7 +120,7 @@ public sealed class PdfReportGenerator : IPdfReportGenerator
                             table.Cell().Element(Cell).Text(r.ProjectCode);
                             table.Cell().Element(Cell).Text(Labels.Of(r.DocumentType));
                             table.Cell().Element(Cell).AlignRight().Text(Formats.Money(r.Amount));
-                            table.Cell().Element(Cell).AlignRight().Text($"{r.VatRate} %");
+                            table.Cell().Element(Cell).AlignRight().Text(Formats.Percent(r.VatRate));
                             table.Cell().Element(Cell).AlignRight().Text(Formats.Money(r.VatAmount));
                             table.Cell().Element(Cell).AlignRight().Text(Formats.Money(r.DeductibleVat));
                         }
@@ -132,6 +132,12 @@ public sealed class PdfReportGenerator : IPdfReportGenerator
                         table.Cell().Element(Cell).AlignRight().Text(Formats.Money(report.TotalVat)).SemiBold();
                         table.Cell().Element(Cell).AlignRight().Text(Formats.Money(report.TotalDeductibleVat)).SemiBold();
                     });
+
+                    if (report.TotalCompanyCard > 0)
+                    {
+                        column.Item().Text(Texts.Get("Paid with the company's bank card: {0}. The employees' own money: {1}.",
+                            Formats.Money(report.TotalCompanyCard), Formats.Money(report.TotalAmount - report.TotalCompanyCard)));
+                    }
                 });
 
                 page.Footer().AlignCenter().Text(text =>

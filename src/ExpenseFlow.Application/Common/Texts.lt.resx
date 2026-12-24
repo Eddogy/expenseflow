@@ -64,6 +64,7 @@
   <data name="Company code {0}" xml:space="preserve"><value>Įmonės kodas {0}</value></data>
   <data name="Company code: 2–20 digits, capital letters or &quot;-&quot;." xml:space="preserve"><value>Įmonės kodas: 2–20 skaitmenų, didžiųjų raidžių arba „-“.</value></data>
   <data name="Company code: 9 digits." xml:space="preserve"><value>Įmonės kodas: 9 skaitmenys.</value></data>
+  <data name="Company's bank card" xml:space="preserve"><value>Įmonės kortele</value></data>
   <data name="Confirmed" xml:space="preserve"><value>Patvirtinta</value></data>
   <data name="Conflict" xml:space="preserve"><value>Konfliktas</value></data>
   <data name="Corrected and submitted again" xml:space="preserve"><value>Pataisyta ir pateikta iš naujo</value></data>
@@ -85,6 +86,7 @@
   <data name="Email" xml:space="preserve"><value>El. paštas</value></data>
   <data name="Employee" xml:space="preserve"><value>Darbuotojas</value></data>
   <data name="Employee not found." xml:space="preserve"><value>Darbuotojas nerastas.</value></data>
+  <data name="Employee's own money" xml:space="preserve"><value>Savo pinigais</value></data>
   <data name="Enter a description." xml:space="preserve"><value>Įveskite aprašymą.</value></data>
   <data name="Enter a name." xml:space="preserve"><value>Įveskite pavadinimą.</value></data>
   <data name="Enter a new password." xml:space="preserve"><value>Įveskite naują slaptažodį.</value></data>
@@ -163,6 +165,10 @@
   <data name="Over the budget of project {0}: {1} of {2}" xml:space="preserve"><value>Viršytas projekto {0} biudžetas: {1} iš {2}</value></data>
   <data name="Page " xml:space="preserve"><value>Puslapis </value></data>
   <data name="Paid" xml:space="preserve"><value>Apmokėta</value></data>
+  <data name="Paid with" xml:space="preserve"><value>Kuo mokėta</value></data>
+  <data name="Paid with the company's bank card" xml:space="preserve"><value>Mokėta įmonės kortele</value></data>
+  <data name="Paid with the company's bank card: {0}. The employees' own money: {1}." xml:space="preserve"><value>Mokėta įmonės kortele: {0}. Savo pinigais: {1}.</value></data>
+  <data name="Paid with the employee's own money" xml:space="preserve"><value>Mokėta savo pinigais</value></data>
   <data name="Participants and purpose" xml:space="preserve"><value>Dalyviai ir tikslas</value></data>
   <data name="Participants and purpose can be up to 300 characters long." xml:space="preserve"><value>Dalyviai ir tikslas – iki 300 simbolių.</value></data>
   <data name="Paste the list or choose a file." xml:space="preserve"><value>Įklijuokite sąrašą arba pasirinkite failą.</value></data>

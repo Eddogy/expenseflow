@@ -29,7 +29,7 @@ public class ExpenseSheetPdfTests
         new Company { Name = "Logitera, UAB", Code = "304512345", VatCode = "LT100011112222" },
         new ExpenseDetailsDto(
             12, 7, "Paulius Jankauskas", 1, "Oktana, UAB", "LT100022223333", 1, "PRJ-2026-001", "Warehouse", new DateOnly(2026, 11, 30),
-            41.50m, 21, 7.20m, ExpenseCategory.Fuel, DocumentType.CashReceipt, "Fuel for a trip", null, "383/129", true, null,
+            41.50m, 21, 7.20m, ExpenseCategory.Fuel, DocumentType.CashReceipt, "Fuel for a trip", null, "383/129", true, false, null,
             ExpenseStatus.Paid, Noon, null, Noon.AddDays(3), "PAY-1", "Gabija Žukauskienė", [],
             [
                 new ApprovalDto(1, "Eglė Petrauskienė", ApprovalDecision.Rejected, "The date is wrong", Noon.AddHours(1)),

@@ -262,14 +262,14 @@ public sealed class ExpenseService(
         var canPay = e is { Status: ExpenseStatus.Approved, TransferSentAt: null } && viewer.IsAccountant &&
                      me != e.EmployeeId && me != e.LastApproverId;
 
-        var canSendBack = e is { Status: ExpenseStatus.Approved, TransferSentAt: null } && viewer.IsAccountant && me != e.EmployeeId;
+        var canSendBack = e is { CanBeSentBack: true, TransferSentAt: null } && viewer.IsAccountant && me != e.EmployeeId;
 
         return new ExpenseDetailsDto(
             e.Id, e.EmployeeId, e.Employee.FullName,
             e.VendorId, ExpenseTitle.Of(e.Vendor?.Name, e.Trip?.CountryCode), e.Vendor?.VatCode ?? string.Empty,
             e.ProjectId, e.Project.Code, e.Project.Name,
             e.ExpenseDate, e.Amount, e.VatRate, e.VatAmount, e.Category, e.DocumentType,
-            e.Description, e.Participants, e.ReceiptNumber, e.BuyerNamed, e.Trip is null ? null : TripService.Describe(e.Trip), e.Status,
+            e.Description, e.Participants, e.ReceiptNumber, e.BuyerNamed, e.CompanyCard, e.Trip is null ? null : TripService.Describe(e.Trip), e.Status,
             e.CreatedAt, e.UpdatedAt, e.PaidAt, e.PaymentReference, e.PaidBy?.FullName,
             e.Receipts.Select(r => new ReceiptDto(
                 r.Id, r.FileName, r.ContentType, r.FileSize, r.UploadedAt,

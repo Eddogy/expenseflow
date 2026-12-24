@@ -130,7 +130,8 @@
   margin-top: 1.1rem;
 }
 
-.month-tables {
+.month-tables,
+.month-tables-short {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 2.4rem;
@@ -140,7 +141,7 @@
   margin-bottom: 0.9rem;
 }
 
-/* The people stay next to the receipt, the long table of expenses goes under both and takes the whole width */
+/* The short tables stay next to the receipt, the long table of expenses goes under both and takes the whole width */
 @media (max-width: 1400px) {
   .month-cols {
     gap: 2.4rem 2.2rem;

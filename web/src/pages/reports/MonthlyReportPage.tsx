@@ -54,8 +54,10 @@ export function MonthlyReportPage() {
               <Files year={period.year} month={month} />
             </aside>
             <div className="month-tables">
-              <ByPerson report={report} />
-              <LostVat report={report} />
+              <div className="month-tables-short">
+                <ByPerson report={report} />
+                <LostVat report={report} />
+              </div>
               <Rows report={report} />
             </div>
           </div>
@@ -194,6 +196,7 @@ function Rows({ report }: { report: MonthlyReport }) {
                 <td className="card-side">
                   <StatusBadge status={r.status} />
                   {/* The number of the bank transfer is often copied, so a click on it does not open the expense */}
+                  {r.companyCard && <span className="muted block">{t("Company's bank card")}</span>}
                   {r.paymentReference !== null && (
                     <span className="muted block nowrap" data-copy>
                       {r.paymentReference}

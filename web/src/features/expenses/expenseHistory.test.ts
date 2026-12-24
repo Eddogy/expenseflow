@@ -14,6 +14,7 @@ const expense = (change: Partial<HistoryOf> = {}): HistoryOf => ({
   paidAt: null,
   paidByName: null,
   paymentReference: null,
+  companyCard: false,
   ...change,
 });
 const message = (id: number, kind: 'Question' | 'Answer' | 'Reminder', sentAt: string) => ({ id, kind, sentAt, authorName: 'Eglė Petrauskienė', text: kind });
@@ -33,6 +34,13 @@ describe('historyOf', () => {
       approvals: [decision(1, 'Approved', '2026-09-13T08:00:00Z')],
     });
     expect(titles(e)).toEqual(['Submitted', 'Question', 'Answer', 'Approved', 'Paid']);
+  });
+
+  it('with the card of the company the approval is the last step', () => {
+    expect(titles(expense({ companyCard: true }))).toEqual(['Submitted', 'Approved']);
+    const paid = historyOf(expense({ companyCard: true, status: 'Paid', approvals: [decision(1, 'Approved', '2026-09-13T08:00:00Z')], paidAt: '2026-09-13T08:00:00Z' }), false, now);
+    expect(paid.map((x) => x.title)).toEqual(['Submitted', 'Approved', 'Paid']);
+    expect(paid[2]).toMatchObject({ who: "With the company's bank card, nothing to pay back", when: '' });
   });
 
   it('says who has the turn while a question is open', () => {

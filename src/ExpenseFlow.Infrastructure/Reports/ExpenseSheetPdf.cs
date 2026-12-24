@@ -278,6 +278,7 @@ public sealed class ExpenseSheetPdf : IExpenseSheetPdf
             Fact(Labels.Of(e.DocumentType), e.ReceiptNumber);
             Fact(Texts.Get(e.Trip is null ? "Description" : "Purpose of the trip"), e.Description);
             Fact(Texts.Get("Participants and purpose"), e.Participants);
+            Fact(Texts.Get("Paid with"), e.Trip is not null ? null : Texts.Get(e.CompanyCard ? "Company's bank card" : "Employee's own money"));
         });
     }
 
@@ -319,7 +320,7 @@ public sealed class ExpenseSheetPdf : IExpenseSheetPdf
             steps.Add(new SheetStep(e.SubmittedAt, Texts.Get("Corrected and submitted again"), e.EmployeeName, null));
         }
 
-        if (e.PaidAt is { } paidAt)
+        if (e.PaidAt is { } paidAt && !e.CompanyCard) // the approval was the last step of an expense paid by the company
         {
             var number = string.IsNullOrWhiteSpace(e.PaymentReference) ? null : Texts.Get("Payment no. {0}", e.PaymentReference);
             steps.Add(new SheetStep(paidAt, Texts.Get("Paid"), e.PaidByName ?? Texts.Get("Accounting"), number));
