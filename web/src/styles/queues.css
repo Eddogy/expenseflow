@@ -186,7 +186,7 @@
 @media (min-width: 1081px) {
   .decision {
     position: sticky;
-    top: calc(var(--bar-h) + 1rem);
+    top: calc(var(--top-h) + 1rem);
     grid-template-columns: minmax(0, 1fr) minmax(20rem, 23rem);
     gap: 1.4rem;
     align-items: start;
@@ -203,14 +203,14 @@
   }
 
   .decision-doc .doc-preview :is(img, canvas) {
-    max-height: calc(var(--screen) - 16.5rem);
+    max-height: calc(var(--screen) - var(--strip-h, 0px) - 16.5rem);
     box-shadow: 0 12px 28px -8px rgb(0 20 12 / 45%);
   }
 
   .decision-sheet {
     display: flex;
     flex-direction: column;
-    height: calc(var(--screen) - 20rem); /* down to the bottom of the screen, so the buttons are seen at once; a long sheet scrolls inside */
+    height: calc(var(--screen) - var(--strip-h, 0px) - 20rem); /* down to the bottom of the screen, so the buttons are seen at once; a long sheet scrolls inside */
     min-height: 26rem;
     overflow-y: auto;
     padding-bottom: 0;
@@ -336,7 +336,7 @@
 
 @keyframes sheet-grows {
   to {
-    height: calc(var(--screen) - 7rem);
+    height: calc(var(--screen) - var(--strip-h, 0px) - 7rem);
   }
 }
 
@@ -506,7 +506,7 @@
   .pay-side {
     margin-top: calc(-1 * var(--rise));
     position: sticky;
-    top: calc(var(--bar-h) + 1.2rem);
+    top: calc(var(--top-h) + 1.2rem);
     z-index: 1;
     filter: drop-shadow(0 16px 24px rgb(6 26 18 / 24%));
   }
@@ -514,7 +514,7 @@
   .slip.pay-order {
     display: flex;
     flex-direction: column;
-    max-height: calc(var(--screen) - var(--bar-h) - 2.4rem);
+    max-height: calc(var(--screen) - var(--top-h) - 2.4rem);
   }
 }
 

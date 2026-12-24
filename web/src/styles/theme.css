@@ -69,6 +69,7 @@
   --content-w: 1520px; /* the largest width of the content */
   --gutter: 2.5rem; /* the gap at the sides of a page */
   --bar-h: 4.4rem; /* the height of the bar */
+  --top-h: calc(var(--bar-h) + var(--strip-h, 0px)); /* everything that stays at the top: the bar and, in the demonstration, the strip above it */
   --screen: 100vh; /* the height of the window, see the end of the file */
   --page-top: 2.1rem; /* the gap between the bar and a page without a black part */
   --radius: 8px; /* buttons, fields */
