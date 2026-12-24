@@ -1,10 +1,10 @@
-// Two parts of the tests can run at once (npm run e2e:parts), so each part has its own ports and its own database.
+// Three parts of the tests can run at once (npm run e2e:parts), so each part has its own ports and its own database.
 const slot = Number(process.env.E2E_SLOT ?? 0);
 
 export const WEB_PORT = 5173 + slot;
 export const API_PORT = 7080 + slot;
 export const API_HTTP_PORT = 5080 + slot;
-export const BANK_PORT = 5090 + slot;
+export const BANK_PORT = 5090 + slot * 10; // in tens, because the next number belongs to the accounts
 export const ACCOUNTS_PORT = 5091 + slot * 10;
 // The test of the first start runs a second, empty system
 export const EMPTY_WEB_PORT = 5183 + slot;

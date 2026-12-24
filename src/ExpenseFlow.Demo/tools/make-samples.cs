@@ -6,6 +6,7 @@
 // Draws the sample receipts and invoices on this computer, because a browser cannot, and writes a list of them.
 //   dotnet run --file src/ExpenseFlow.Demo/tools/make-samples.cs -- <folder>
 using System.Text.Json;
+using ExpenseFlow.Application;
 using ExpenseFlow.Application.Common;
 using ExpenseFlow.Application.Enums;
 using ExpenseFlow.Application.Interfaces;
@@ -26,6 +27,7 @@ if (Directory.Exists(folder) && Directory.EnumerateFileSystemEntries(folder).Any
 var services = new ServiceCollection()
     .AddLogging()
     .AddSingleton(TimeProvider.System)
+    .AddApplication()
     .AddInfrastructure(database => database.UseInMemoryDatabase("samples"))
     .AddSampleDocuments()
     .Configure<StorageOptions>(o => o.ReceiptsPath = folder);
