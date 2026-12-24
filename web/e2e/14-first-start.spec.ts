@@ -32,7 +32,7 @@ test.beforeAll(async () => {
         // Development has the company of the demo, and here there is none yet
         ...Object.fromEntries(['Name', 'Code', 'VatCode', 'Address', 'Iban', 'Bic', 'EmailDomain'].map((field) => [`Company__${field}`, ''])),
       },
-      (text) => (printed += text),
+      { onText: (text) => (printed += text), alreadyRunning: true },
     ),
     start(process.execPath, ['node_modules/vite/bin/vite.js', '--port', String(EMPTY_WEB_PORT), '--strictPort'], { API_URL: EMPTY_API, VITE_CACHE: `${VITE_CACHE}-empty` }),
   );

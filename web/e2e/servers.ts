@@ -19,9 +19,19 @@ export async function waitUntil(what: string, check: () => boolean | Promise<boo
   throw new Error(`Waited too long: ${what} (${seconds} s)`);
 }
 
-/** Starts one of our servers from its source. onText receives what it prints. */
-export function startProject(name: string, settings: Record<string, string>, onText?: (text: string) => void): ChildProcess {
-  const built = process.env.E2E_BUILT ? ['--no-build'] : [];
+interface StartOptions {
+  /** Receives what the server prints. */
+  onText?: (text: string) => void;
+  /**
+   * The same server is already running, so it is built. A second build could not replace the files it holds open,
+   * and one commit during the tests is enough to ask for it: the number of the commit is written into the program.
+   */
+  alreadyRunning?: boolean;
+}
+
+/** Starts one of our servers from its source. */
+export function startProject(name: string, settings: Record<string, string>, { onText, alreadyRunning = false }: StartOptions = {}): ChildProcess {
+  const built = alreadyRunning || process.env.E2E_BUILT ? ['--no-build'] : [];
   return start('dotnet', ['run', '--project', `../src/${name}`, '--no-launch-profile', ...built], settings, onText);
 }
 
