@@ -1,9 +1,11 @@
 # ExpenseFlow
 
-[Lietuviškai](README.lt.md)
+[Lietuviškai](README.lt.md) | [Try it](#try-it) | [How it works](docs/ARCHITECTURE.md) | [What broke and how it was fixed](#what-broke-and-how-it-was-fixed)
 
-**Receipt in your phone, money in your pocket.** Employees of a small company photograph a receipt, the manager approves it, accounting pays the money back.
-A web app and an Android app on one API. It runs on the company's own computer, costs nothing and sends no receipts to anybody else.
+![ExpenseFlow: the website and the app](docs/screenshots/v3/cover.jpg)
+
+An employee of a small company photographs a receipt, the manager approves it, accounting pays the money back. A web app and an Android app on one API.
+It runs on the company's own computer, costs nothing and sends no receipts to anybody else.
 
 ![A manager decides about an expense with the receipt next to its data](docs/screenshots/v3/approvals.png)
 
@@ -33,7 +35,7 @@ Open **http://localhost:8080** and sign in. The language is changed by clicking 
 
 | Role | Email | What to look at |
 |---|---|---|
-| Employee | `paulius.jankauskas@logitera.lt` | New expense, per diem, the "?" in the corner |
+| Employee | `paulius.jankauskas@logitera.lt` | New expense, per diem, the "?" at the top |
 | Manager | `egle.petrauskiene@logitera.lt` | Approvals: the receipt next to its data, warnings, *Ask* instead of rejecting |
 | Accountant | `gabija.zukauskiene@logitera.lt` | Payments through the test bank, monthly report, lost VAT |
 | Administrator | `lukas.butkus@logitera.lt` | People, invitations, company details, audit log |
@@ -60,21 +62,19 @@ account, takes the list of people copied from Excel and makes invitations for th
 
 ## What it does
 
-- **Reads the receipt on the phone.** The photo is not sent to any recognition service.
-- **Tells about a bad document before it is submitted.** Will the company get the VAT back, and what to ask the seller for. The report *VAT that did not come back* shows what it cost.
-- **Finds a seller by its VAT number** in the public EU register (VIES).
-- **Counts per diems** from the official Lithuanian rates.
-- **Lets the manager ask** without rejecting, and the employee remind a manager who forgot.
-- **Pays many people with one order**, through the bank or with a SEPA file. The one who approved an expense cannot pay it.
-- **Knows the company's bank card:** such an expense is approved, but nobody is paid back.
-- **Works offline on the phone:** an expense waits there until there is a connection.
-- **Signs in with the company's account** (OpenID Connect, tried with a test service that comes with the project).
-- **Is in English and Lithuanian**, for light and dark screens, from a small phone to a wide monitor.
+| For | |
+|---|---|
+| The employee | The phone reads the receipt and fills in the form, also without a connection. Before submitting it is clear whether the company will get the VAT back, and what to ask the seller for if it will not. Per diems are counted from the official Lithuanian rates. |
+| The manager | The receipt is next to its data, with warnings about duplicates and budgets. A question can be asked without rejecting the expense, and an employee can remind a manager who forgot. |
+| The accountant | Many people are paid with one order, through the bank or with a SEPA file. The month goes to the accounting program as PDF, CSV or XML, and a report shows how much VAT was lost and why. |
+| The company | People sign in with the account they already have (OpenID Connect). A seller is found by its VAT number in the EU register (VIES). An expense paid with the company's card is approved, but nobody is paid back. |
+
+Everything is in English and Lithuanian, for light and dark screens, from a small phone to a wide monitor.
 
 ## How it is built
 
-[How ExpenseFlow works](docs/ARCHITECTURE.md): the life of an expense, how the money goes out, the database, who sees what and why it was built this way,
-with diagrams. The same as a file to print or send: [ExpenseFlow.pdf](docs/ExpenseFlow.pdf), 8 pages.
+[How ExpenseFlow works](docs/ARCHITECTURE.md) explains it with diagrams: the life of an expense, how the money goes out, the database, who sees what, where it runs
+and why it was built this way. The same as a file to print or send: [ExpenseFlow.pdf](docs/ExpenseFlow.pdf).
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
@@ -119,15 +119,16 @@ Code worth opening first:
 
 | Tests | Number | Run |
 |---|---|---|
-| Server: rules and services | 551 | `dotnet test --project tests/ExpenseFlow.Tests --filter-not-trait "Category=Integration"` |
-| Server: against a real SQL Server in a container | 101 | the same with `--filter-trait "Category=Integration"`, needs Docker |
-| Web | 240 | `cd web && npm ci && npm test` |
-| Android | 156 | `cd mobile && npm ci && npm test` |
-| The whole system in a browser, with accessibility checks | 48 | `cd web && npm run e2e`, needs Docker |
+| Server: rules and services | 552 | `dotnet test --project tests/ExpenseFlow.Tests --filter-not-trait "Category=Integration"` |
+| Server: against a real SQL Server in a container | 100 | the same with `--filter-trait "Category=Integration"`, needs Docker |
+| Web | 245 | `cd web && npm ci && npm test` |
+| Android | 164 | `cd mobile && npm ci && npm test` |
+| The whole system in a browser, with accessibility checks | 49 | `cd web && npm run e2e`, needs Docker |
 | The demonstration without a server | 9 | `cd web && npm run build:demo && npm run e2e:demo` |
 
-With 10,000 expenses in the database the lists open in half a second or less; the slowest thing, a PDF of a month with 6,000 expenses, takes about 2.5 s
-(measured on one laptop, one user).
+The server answers in 4–9 ms. With 10,000 expenses in the database the lists open in half a second or less; the slowest thing, a PDF of a month
+with 6,000 expenses, takes about 2.5 s. On a slow phone with slow 4G there is something to look at after 1.2 s
+([all measurements](docs/ARCHITECTURE.md#13-how-fast-it-is), one laptop, one user).
 
 ## What broke and how it was fixed
 
