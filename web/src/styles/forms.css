@@ -138,6 +138,11 @@ textarea.input {
   gap: 0.7rem;
 }
 
+/* Two buttons stay in one line on a small phone too */
+.form-actions .button {
+  padding-inline: min(1.15rem, 4.6vw);
+}
+
 .form-page .form-actions {
   position: sticky;
   bottom: 0;
@@ -370,6 +375,7 @@ textarea.input {
 .chip-clear,
 .date-link,
 .link-button {
+  position: relative;
   padding: 0.35rem 0.5rem;
   border: 0;
   background: transparent;
@@ -560,7 +566,7 @@ select.input:has(> option[value='']:checked) {
 }
 
 .date-popup {
-  width: 19rem;
+  width: min(19rem, calc(100vw - 2 * var(--gutter) - 2rem)); /* on a phone not wider than the form it stands in */
   padding: 0.8rem 0.9rem 0.6rem;
 }
 
@@ -784,6 +790,13 @@ input[type='radio']:checked::after {
 dd .link-button {
   margin-left: 0.7rem;
   padding-block: 0;
+}
+
+/* A finger may miss the word by a few pixels; the line keeps its height */
+.link-button::after {
+  content: '';
+  position: absolute;
+  inset: -0.5rem -0.3rem;
 }
 
 .link-button:disabled {

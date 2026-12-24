@@ -22,7 +22,7 @@ const turned = (degrees: number, drawing: ReactNode) => <G transform={`rotate(${
 const drawings = {
   tick: <Path {...ink} d={TICK} />,
   close: <Path {...ink} d={CROSS} />,
-  plus: <Path {...ink} d="M10.2 3h3.6l-.5 7.7 7.7-.5v3.6l-7.7-.5.5 7.7h-3.6l.5-7.7-7.7.5v-3.6l7.7.5Z" />,
+  plus: <Path {...ink} d="M10.4 3.5h3.2v6.9h6.9v3.2h-6.9v6.9h-3.2v-6.9H3.5v-3.2h6.9Z" />,
   arrowRight: arrow,
   arrowLeft: turned(180, arrow),
   chevronDown: chevron,

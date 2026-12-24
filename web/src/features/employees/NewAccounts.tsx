@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { AdminUser, Employee } from '../../api/types.ts';
 import { personOf } from './accounts.ts';
+import { Email } from '../../components/Email.tsx';
 
 /** People who have registered and cannot do anything yet. They are above the list, because they wait for the administrator. */
 export function NewAccounts({ accounts, people }: { accounts: readonly AdminUser[]; people: readonly Employee[] }) {
@@ -16,7 +17,7 @@ export function NewAccounts({ accounts, people }: { accounts: readonly AdminUser
           return (
             <li key={account.id}>
               <span>
-                {account.email}
+                <Email address={account.email} />
                 <small>{person ? `${person.firstName} ${person.lastName}, ${person.position}` : t('There is no employee record with this email yet.')}</small>
               </span>
               {person ? (

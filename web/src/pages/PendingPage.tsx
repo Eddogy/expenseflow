@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Navigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ME_KEY, useAuth } from '../auth/useAuth.ts';
+import { Email } from '../components/Email.tsx';
 import { Notice } from '../components/Feedback.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
 
@@ -28,7 +29,7 @@ export function PendingPage() {
       <PageHeader title={t('Waiting for approval')} />
       <div className="stack">
         <p>
-          {t('Account')} <strong>{user.email}</strong> {t('has been created. An administrator will link it to your employee record and give you a role. After that you can start.')}
+          {t('Account')} <strong><Email address={user.email} /></strong> {t('has been created. An administrator will link it to your employee record and give you a role. After that you can start.')}
         </p>
         {message && <Notice kind="warning">{message}</Notice>}
         <div className="form-actions">

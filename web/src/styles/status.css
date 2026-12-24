@@ -145,7 +145,6 @@
 /* A small word next to a name: "You", "Locked", "Inactive", "Waiting for activation" */
 .tag {
   display: inline-block;
-  margin-left: 0.6rem;
   padding: 0.05rem 0.45rem;
   border-radius: 3px;
   background: var(--hover-strong);
@@ -153,10 +152,6 @@
   font-size: 0.88rem;
   font-weight: 600;
   white-space: nowrap;
-}
-
-.tag:first-child {
-  margin-left: 0;
 }
 
 :is(.tag-pending, .tag-inactive) {

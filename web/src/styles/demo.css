@@ -52,7 +52,7 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  min-height: 2rem;
+  min-height: var(--strip-h);
   padding: 0 0.6rem;
   border: 0;
   border-radius: var(--radius);
@@ -69,6 +69,7 @@ html {
 }
 
 .demo-button .icon {
+  flex: none;
   width: 0.8rem;
   height: 0.8rem;
 }
@@ -119,10 +120,25 @@ html {
 @media (max-width: 1000px) {
   .demo-choice {
     position: relative;
+    min-width: 0;
   }
 
   .demo-current {
     display: inline-flex;
+    max-width: calc(100% + 0.6rem);
+  }
+
+  /* The name, and the role if there is room for it: otherwise it falls to a second line, which nobody sees */
+  .demo-me {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    height: 1.2em;
+    overflow: hidden;
+  }
+
+  .demo-about {
+    flex: none;
   }
 
   .demo-who {
@@ -144,9 +160,17 @@ html {
 
   .demo-who button {
     justify-content: space-between;
+    gap: 1rem;
     width: 100%;
     min-height: 2.75rem; /* a finger */
     font-size: 1rem;
+  }
+}
+
+/* What does not work now is more important than the word "Demonstration" */
+@media (max-width: 640px) {
+  .demo-word:has(+ .demo-trouble) {
+    display: none;
   }
 }
 
@@ -224,6 +248,21 @@ html {
   border-top: 1px dashed #b7c4bd;
 }
 
+/* On a phone the address has a line of its own, otherwise only its beginning would be seen */
+@media (max-width: 640px) {
+  .demo-asked li {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0 0.7rem;
+    padding: 0.3rem 0;
+    line-height: 1.5;
+  }
+
+  .demo-asked span {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
 .demo-asked b {
   font-weight: 400;
 }
@@ -294,7 +333,6 @@ html {
 }
 
 .demo-name small {
-  margin-left: 0.35rem;
   color: var(--muted);
   font-size: 0.94rem;
   font-weight: 400;

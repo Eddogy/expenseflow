@@ -33,7 +33,8 @@ export function StatusStamp({ status }: { status: ExpenseStatus }) {
 /** An inactive item is not offered in new expenses. "Active" is the usual state, so nothing is said about it. */
 export function InactiveTag({ active }: { active: boolean }) {
   const { t } = useTranslation();
-  return active ? null : <span className="tag tag-inactive">{t('Inactive')}</span>;
+  // A space and not a margin: a margin would also push the label in when it falls to the next line
+  return active ? null : <> <span className="tag tag-inactive">{t('Inactive')}</span></>;
 }
 
 /** Warnings for the manager (duplicate, budget exceeded): they do not block the action, the person decides. */

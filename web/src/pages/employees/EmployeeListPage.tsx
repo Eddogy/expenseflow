@@ -5,6 +5,7 @@ import { adminUsersQuery, employeesQuery } from '../../api/queries.ts';
 import type { AdminUser, Employee } from '../../api/types.ts';
 import { InactiveTag } from '../../components/Badges.tsx';
 import { ClickableRow } from '../../components/ClickableRow.tsx';
+import { Email } from '../../components/Email.tsx';
 import { Empty, ErrorNotice, Loading } from '../../components/Feedback.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
@@ -84,7 +85,7 @@ export function EmployeeListPage() {
                         </td>
                         <td>{e.position}</td>
                         <td>{e.department}</td>
-                        <td data-copy>{e.email}</td>
+                        <td data-copy><Email address={e.email} /></td>
                         <td>{e.managerName ?? '–'}</td>
                         <td className="card-side">
                           <RightsCell person={e} account={accountOf(e, accounts)} />
@@ -114,7 +115,7 @@ function RightsCell({ person, account }: { person: Employee; account: AdminUser 
   return (
     <>
       <span className={special ? undefined : 'muted'}>{rightsLabel(account.roles)}</span>
-      {account.isLockedOut && <span className="tag tag-locked">{t('Locked')}</span>}
+      {account.isLockedOut && <> <span className="tag tag-locked">{t('Locked')}</span></>}
     </>
   );
 }

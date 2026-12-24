@@ -70,7 +70,8 @@ export function ProjectDetailsPage() {
         title={project.code}
         subtitle={
           <>
-            {project.name} <InactiveTag active={project.isActive} />
+            {project.name}
+            <InactiveTag active={project.isActive} />
           </>
         }
         actions={

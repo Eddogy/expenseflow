@@ -7,6 +7,7 @@ import { employeesQuery } from '../../api/queries.ts';
 import { BackLink } from '../../components/BackLink.tsx';
 import { InactiveTag } from '../../components/Badges.tsx';
 import { ConfirmButton } from '../../components/ConfirmButton.tsx';
+import { Email } from '../../components/Email.tsx';
 import { ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { AccountSheet } from '../../features/employees/AccountSheet.tsx';
@@ -76,7 +77,8 @@ export function EmployeeDetailsPage() {
         title={fullName}
         subtitle={
           <>
-            {employee.position} <InactiveTag active={employee.isActive} />
+            {employee.position}
+            <InactiveTag active={employee.isActive} />
           </>
         }
         actions={
@@ -110,7 +112,9 @@ export function EmployeeDetailsPage() {
           <dl className="lines">
             <div>
               <dt>{t('Email')}</dt>
-              <dd>{employee.email}</dd>
+              <dd>
+                <Email address={employee.email} />
+              </dd>
             </div>
             <div>
               <dt>{t('Phone')}</dt>

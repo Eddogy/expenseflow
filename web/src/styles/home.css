@@ -211,6 +211,7 @@
 
 /* A short list on the same tickets as a table: words on the left, money on the right */
 .ledger {
+  container: ledger / inline-size;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -331,13 +332,13 @@
   }
 
   .ledger a {
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-columns: auto minmax(min-content, 1fr) auto auto;
     gap: 0.6rem;
     padding-inline: 1.1rem;
   }
 
   .ledger-months a {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(min-content, 1fr) auto auto;
   }
 
   /* What, and under it who and when: two columns would break every e-mail address */
@@ -352,15 +353,15 @@
   }
 }
 
-/* No room for how many: where and how much say more */
-@media (max-width: 350px) {
+/* No room for how many: where and how much say more. "em" and not "px", so larger letters count as a smaller phone. */
+@container ledger (max-width: 19em) {
   .ledger a {
     gap: 0.45rem;
     padding-inline: 0.8rem;
   }
 
   .ledger:not(.ledger-months) a {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(min-content, 1fr) auto;
   }
 
   .ledger:not(.ledger-months) a > .muted {

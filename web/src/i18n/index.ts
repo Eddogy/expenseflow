@@ -1,6 +1,6 @@
 // Two languages, English and Lithuanian.
 // The English text itself is the key: t('Save'). The code reads like the screen, and English needs no file of its own
-// (en.json holds only the forms that change with a number). A key missing from lt.json is a compile error.
+// (en.json holds only the forms that change with a number or a person). A key missing from lt.json is a compile error.
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './en.json';
