@@ -9,6 +9,7 @@ import { Empty, ErrorNotice, Loading } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { Pagination } from '../../components/Pagination.tsx';
 import { auditActionLabel, auditActions, entityTypeLabel } from '../../features/audit/auditActions.ts';
+import { FilterPanel } from '../../features/expenses/FilterPanel.tsx';
 import { parseIso } from '../../lib/dates.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import { readPageSize } from '../../lib/pagination.ts';
@@ -58,29 +59,35 @@ export function AuditLogPage() {
   if (from !== '') chips.push({ key: 'from', label: t('From'), value: from, onRemove: () => change({ from: '' }) });
   if (to !== '') chips.push({ key: 'to', label: t('To'), value: to, onRemove: () => change({ to: '' }) });
   if (user !== '') chips.push({ key: 'user', label: t('User'), value: userLabel(user), onRemove: () => change({ user: '' }) });
-  if (action !== '') chips.push({ key: 'action', label: t('Action'), value: action, onRemove: () => change({ action: '' }) });
+  if (action !== '') chips.push({ key: 'action', label: t('Action'), value: auditActionLabel(action), onRemove: () => change({ action: '' }) });
 
   return (
     <>
-      <PageHeader title={t('Audit log')} subtitle={t('Who changed what and when. The log cannot be edited.')} />
-
-      <form className="filters" onSubmit={(e) => e.preventDefault()}>
-        <DateField label={t('From')} value={from} max={to} onChange={(value) => change({ from: value })} />
-        <DateField label={t('To')} value={to} min={from} onChange={(value) => change({ to: value })} />
-        {/* There are many users, so the list has a search */}
-        <Combobox label={t('User')} value={user} options={userOptions} onChange={(value) => change({ user: value })} />
-        <label>
-          {t('Action')}
-          <select className="input" value={action} onChange={(e) => change({ action: e.target.value })}>
-            <option value="">{t('All')}</option>
-            {auditActions.map((value) => (
-              <option key={value} value={value}>
-                {auditActionLabel(value)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </form>
+      <PageHeader
+        title={t('Audit log')}
+        subtitle={t('Who changed what and when. The log cannot be edited.')}
+        actions={
+          <FilterPanel activeCount={chips.length}>
+            <form className="filters" aria-label={t('Audit log filters')} onSubmit={(e) => e.preventDefault()}>
+              <DateField label={t('From')} value={from} max={to} onChange={(value) => change({ from: value })} />
+              <DateField label={t('To')} value={to} min={from} onChange={(value) => change({ to: value })} />
+              {/* There are many users, so the list has a search */}
+              <Combobox label={t('User')} value={user} options={userOptions} onChange={(value) => change({ user: value })} />
+              <label>
+                {t('Action')}
+                <select className="input" value={action} onChange={(e) => change({ action: e.target.value })}>
+                  <option value="">{t('All')}</option>
+                  {auditActions.map((value) => (
+                    <option key={value} value={value}>
+                      {auditActionLabel(value)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </form>
+          </FilterPanel>
+        }
+      />
 
       <ActiveFilters chips={chips} onClear={() => change({ from: '', to: '', user: '', action: '' })} />
 

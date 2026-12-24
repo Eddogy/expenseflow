@@ -11,7 +11,6 @@ import { useCanSubmit, useRoles } from '../auth/useAuth.ts';
 import type { Role } from '../api/types.ts';
 import { DemoBar } from '../demo/index.ts';
 import { HelpCircle } from '../features/help/HelpCircle.tsx';
-import { useDropdown } from '../lib/useDropdown.ts';
 import { useLiveChanges } from '../lib/useLiveChanges.ts';
 import { AttentionBell } from './AttentionBell.tsx';
 import { Icon, type IconName } from './Icon.tsx';
@@ -94,8 +93,6 @@ export function Layout() {
     .filter((group) => group.items.length > 0); // groups without items are not shown
 
   useLiveChanges();
-  const helpInBar = useDropdown();
-  const helpInCorner = useDropdown();
   const [navOpen, setNavOpen] = useState(false);
   // Animated only shortly after a click; otherwise the menu would jump while the window is resized
   const [animate, setAnimate] = useState(false);
@@ -200,6 +197,7 @@ export function Layout() {
           <Logo live />
         </Link>
         <AttentionBell />
+        <HelpCircle roles={roles} />
         {/* "+" – a new expense in one tap on a phone */}
         {canSubmit && (
           <Link to="/expenses/new" className="icon-button topbar-add" aria-label={t('New expense')}>
@@ -262,16 +260,9 @@ export function Layout() {
         )}
 
         <AttentionBell className="bell-desktop" />
-        <HelpCircle place="bar" roles={roles} dropdown={helpInBar} />
+        <HelpCircle roles={roles} />
 
-        <UserMenu
-          roles={roles}
-          onNavigate={close}
-          onHelp={() => {
-            close();
-            helpInCorner.toggle();
-          }}
-        />
+        <UserMenu roles={roles} onNavigate={close} />
       </header>
 
       {/* The dark background: a click closes the menu; it is not in the Tab order (there are ✕ and Esc) */}
@@ -300,8 +291,6 @@ export function Layout() {
           <Link to="/privacy">{t('Privacy notice')}</Link>
         </footer>
       </div>
-
-      <HelpCircle place="corner" roles={roles} dropdown={helpInCorner} inert={navOpen} />
     </div>
   );
 }

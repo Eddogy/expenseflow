@@ -77,7 +77,8 @@ function AccountForm({ person, account, team }: { person: Employee; account: Adm
           {errorMessage(save.error)}
         </Notice>
       )}
-      {waiting && <p>{t('A new account is waiting. Choose the rights and activate it.')}</p>}
+      {/* No mail server, so nothing has proved yet that the email belongs to whoever typed it */}
+      {waiting && <p>{t('A new account is waiting. Ask the person whether they really registered, then choose the rights and activate it.')}</p>}
       {!account.hasJoined && <p>{t('Invited, but has not created a password yet. If the link is lost, create a new one.')}</p>}
       {account.isLockedOut && <p>{t('Locked for a short time after several wrong passwords.')}</p>}
       <form

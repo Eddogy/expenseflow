@@ -95,6 +95,18 @@
   box-shadow: var(--sheet-shadow);
 }
 
+/* Waits for the server (LoginPage.tsx), but not longer than a blink: a slow server must not hide the form */
+.auth-card:has(.auth-waits) {
+  opacity: 0;
+  animation: auth-show 0s 0.4s forwards;
+}
+
+@keyframes auth-show {
+  to {
+    opacity: 1;
+  }
+}
+
 .auth-card h1 {
   margin-bottom: 1.4rem;
   font-size: clamp(2rem, 2.9vw, 2.25rem); /* one line in either language */
@@ -150,7 +162,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem 1.1rem;
+  gap: 0.4rem 0.85rem;
+  margin-inline: -1rem; /* one line in Lithuanian too */
   padding: 1rem 0;
   color: var(--muted);
   font-size: 0.94rem;
@@ -372,6 +385,10 @@
 
 .privacy h2 {
   font-size: 1.55rem;
+}
+
+.privacy > h2:first-child {
+  margin-top: 0;
 }
 
 @media (min-width: 860px) {

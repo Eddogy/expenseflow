@@ -584,17 +584,8 @@ html.has-selection .app-main {
   }
 }
 
-/* 320 px: the icon makes room for the name */
-@container sheet (max-width: 330px) {
-  table.data.table-cards .card-icon .category-icon {
-    display: none;
-  }
-
-  table.data.table-cards .card-icon {
-    min-width: 0;
-  }
-
-  /* The audit log: the date on the right would leave too little for the e-mail address, so it goes under it */
+/* The audit log on a phone: the date on the right would leave too little for the e-mail address, so it goes under it */
+@container sheet (max-width: 420px) {
   table.data.audit-table .card-main {
     grid-area: 1 / 1 / 2 / 4;
   }
@@ -611,6 +602,17 @@ html.has-selection .app-main {
 
   table.data.audit-table .card-note {
     grid-column: 1 / -1;
+  }
+}
+
+/* 320 px: the icon makes room for the name */
+@container sheet (max-width: 330px) {
+  table.data.table-cards .card-icon .category-icon {
+    display: none;
+  }
+
+  table.data.table-cards .card-icon {
+    min-width: 0;
   }
 
   table.data.table-fit :is(th, td),

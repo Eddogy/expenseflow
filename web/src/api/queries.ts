@@ -146,6 +146,9 @@ export const auditQuery = (p: AuditParams) =>
     queryFn: () => unwrap(api.GET('/api/v1/audit', { params: { query: p } })),
   });
 
+/** The end of the log on the administrator's home page. */
+export const latestChangesQuery = () => auditQuery({ page: 1, pageSize: 7 });
+
 /** Users who have entries in the audit log (for the "User" filter). */
 export const auditUsersQuery = () =>
   queryOptions({ queryKey: ['audit-users'], queryFn: () => unwrap(api.GET('/api/v1/audit/users')) });

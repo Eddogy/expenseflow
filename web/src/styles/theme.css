@@ -77,7 +77,7 @@
   --tray: #eaeeec; /* what a photo of a document lies on */
   --page-head-gap: 1.9rem; /* between the black part and the page */
   --radius-l: 12px; /* sheets and tables; a receipt has the sharp corners of paper */
-  --lift: 0 24px 60px -18px rgb(4 20 13 / 38%); /* only for what lies above the page */
+  --lift: 0 24px 60px -18px rgb(4 20 13 / 38%), 0 0 0 1px rgb(4 20 13 / 9%); /* only for what lies above the page */
 
   --font: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', Consolas, 'Liberation Mono', monospace;
@@ -128,7 +128,7 @@
 :root[data-theme='dark'] {
   --night: #0c1a15; /* a little lighter than the page, so its edge is seen */
   --slip: #e9ece6;
-  --lift: 0 24px 60px -18px rgb(0 0 0 / 85%);
+  --lift: 0 24px 60px -18px rgb(0 0 0 / 85%), 0 0 0 1px var(--border-strong);
 }
 
 /* ============================================================================
