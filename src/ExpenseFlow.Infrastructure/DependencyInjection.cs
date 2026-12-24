@@ -31,6 +31,7 @@ public static class DependencyInjection
         services.AddSingleton<IExportFormat, ExpenseFlow.Infrastructure.Export.CsvExportFormat>();
         services.AddSingleton<IExportFormat, ExpenseFlow.Infrastructure.Export.XmlExportFormat>();
         services.AddSingleton<IPdfReportGenerator, ExpenseFlow.Infrastructure.Reports.PdfReportGenerator>();
+        services.AddSingleton<IExpenseSheetPdf, ExpenseFlow.Infrastructure.Reports.ExpenseSheetPdf>();
         services.AddSingleton<IPaymentFile, ExpenseFlow.Infrastructure.Bank.SepaPaymentFile>(); // for the bank the company already has
         services.AddScoped<DbSeeder>();
         services.AddScoped<AccountSeeder>();

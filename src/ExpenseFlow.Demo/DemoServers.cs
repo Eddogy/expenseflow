@@ -89,6 +89,7 @@ public sealed class DemoServers(Uri website, SampleFiles samples)
         var services = builder.Services;
         services.AddSingleton<IReceiptStorage>(new BrowserReceiptStorage(new HttpClient { BaseAddress = new Uri(website, "samples/") }, samples));
         services.AddSingleton<IPdfReportGenerator, NoPdf>();
+        services.AddSingleton<IExpenseSheetPdf, NoPdf>();
         services.AddHttpClient<IBankGateway, TestBankGateway>().ConfigurePrimaryHttpMessageHandler(() => new MemoryHandler(Bank));
         // Hashing is made slow on purpose, against stolen databases. This password is not worth stealing, and people would wait
         services.Configure<PasswordHasherOptions>(o => o.IterationCount = 1);
