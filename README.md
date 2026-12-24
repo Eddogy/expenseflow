@@ -1,6 +1,6 @@
 # ExpenseFlow
 
-[Lietuviškai](README.lt.md) | [Try it](#try-it) | [How it works](docs/ARCHITECTURE.md) | [What broke and how it was fixed](#what-broke-and-how-it-was-fixed)
+[Lietuviškai](README.lt.md) | [Open the demonstration](https://eddogy.github.io/expenseflow/) | [Try it](#try-it) | [How it works](docs/ARCHITECTURE.md) | [What broke and how it was fixed](#what-broke-and-how-it-was-fixed)
 
 ![ExpenseFlow: the website and the app](docs/screenshots/v3/cover.jpg)
 
@@ -21,7 +21,10 @@ behave, and tested it as each kind of user. I can explain why it works the way i
 
 ## Try it
 
-You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and git. Nothing else has to be installed.
+**In the browser, at once:** [eddogy.github.io/expenseflow](https://eddogy.github.io/expenseflow/). Choose who you are and go. The same C# server runs inside the page
+(WebAssembly, about 12 MB), so nothing you do there leaves your computer, and after a refresh everything begins again.
+
+**The whole system on your computer.** You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and git. Nothing else has to be installed.
 
 ```bash
 git clone https://github.com/Eddogy/expenseflow.git
@@ -57,8 +60,9 @@ On a Mac with Apple Silicon turn on Rosetta in Docker Desktop (*Settings → Gen
 **For your own company, empty:** `start.ps1 -Company` (or `start.sh --company`) → http://localhost:8090. A short guide asks for the company and its bank
 account, takes the list of people copied from Excel and makes invitations for them.
 
-**The Android app:** [how to build the APK](mobile/README.md). At the first start it asks for the address of your server: `http://10.0.2.2:8080` in an emulator, or
-`http://<this computer>:8080` on a phone in the same Wi-Fi, after `WEB_BIND` is set in `.env`.
+**The Android app:** [download the APK](https://github.com/Eddogy/expenseflow/releases/latest) (Android 7 or newer) or [build it yourself](mobile/README.md). It talks to your own server, so
+at the first start it asks for its address: `http://<this computer>:8080` on a phone in the same Wi-Fi, after `WEB_BIND` is set in `.env`
+(see [`.env.example`](.env.example)), or `http://10.0.2.2:8080` in an emulator.
 
 ## What it does
 
