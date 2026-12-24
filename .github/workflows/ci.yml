@@ -140,16 +140,16 @@ jobs:
       - run: npm test
 
   docker:
-    name: Container images (docker build)
+    name: Docker (the start script on Linux)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      # The images are only built and not sent anywhere.
-      - run: docker build -t expenseflow-api .
-      - run: docker build -f web/Dockerfile -t expenseflow-web .
-      - run: docker build -f src/ExpenseFlow.TestBank/Dockerfile -t expenseflow-bank .
-      - run: docker build -f src/ExpenseFlow.TestIdentity/Dockerfile -t expenseflow-identity .
+      # What the README tells a visitor to do: builds the four images, starts everything and waits until the system answers.
+      - run: bash start.sh
+      - run: docker compose logs --tail 40
+        if: failure()
+      - run: docker compose stop
       # Checked with fake values: CI needs no real secrets
       - run: docker compose config --quiet
         env:

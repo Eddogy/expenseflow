@@ -45,8 +45,9 @@ services:
       VatRegistry__Url: ${VAT_REGISTRY_URL-https://ec.europa.eu/taxation_customs/vies/rest-api} # empty: no internet, vendors are typed in by hand
       Bank__BaseUrl: "http://bank:8080" # how the server finds the bank inside Docker
       Bank__ApiKey: ${BANK_KEY?set BANK_KEY in .env}
-      Bank__ReturnUrl: "http://${WEB_BIND:-localhost}:${WEB_PORT:-8080}/payments/orders" # where the bank sends the person back
-      CompanySignIn__Authority: "http://${WEB_BIND:-localhost}:8082" # signing in with the company account
+      Bank__ReturnUrl: "${SITE_URL:-http://${WEB_BIND:-localhost}:${WEB_PORT:-8080}}/payments/orders" # where the bank sends the person back; SITE_URL is set by start.sh in a codespace
+      CompanySignIn__Authority: "${ACCOUNTS_URL:-http://${WEB_BIND:-localhost}:8082}" # signing in with the company account
+      CompanySignIn__SiteUrl: "${SITE_URL:-}" # empty: the address the person has opened
       CompanySignIn__ClientId: "expenseflow"
       CompanySignIn__ClientSecret: ${IDENTITY_KEY?set IDENTITY_KEY in .env}
       CompanySignIn__InternalUrl: "http://identity:8080" # how the server finds the same service inside Docker
@@ -61,7 +62,7 @@ services:
     restart: unless-stopped
     environment:
       Bank__ApiKey: ${BANK_KEY}
-      Bank__PublicUrl: "http://${WEB_BIND:-localhost}:8081" # how a browser finds the bank
+      Bank__PublicUrl: "${BANK_URL:-http://${WEB_BIND:-localhost}:8081}" # how a browser finds the bank
     ports: ["${WEB_BIND:-127.0.0.1}:8081:8080"]
 
   identity:
@@ -69,8 +70,8 @@ services:
     restart: unless-stopped
     environment:
       Identity__ClientSecret: ${IDENTITY_KEY}
-      Identity__PublicUrl: "http://${WEB_BIND:-localhost}:8082" # how a browser finds the accounts
-      Identity__ReturnUrls__0: "http://${WEB_BIND:-localhost}:${WEB_PORT:-8080}/api/v1/auth/company/callback" # people come back only here
+      Identity__PublicUrl: "${ACCOUNTS_URL:-http://${WEB_BIND:-localhost}:8082}" # how a browser finds the accounts
+      Identity__ReturnUrls__0: "${SITE_URL:-http://${WEB_BIND:-localhost}:${WEB_PORT:-8080}}/api/v1/auth/company/callback" # people come back only here
     ports: ["${WEB_BIND:-127.0.0.1}:8082:8080"]
 
   web:

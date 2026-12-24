@@ -57,6 +57,14 @@ done
 # Opened for the phones of this network (see .env.example): then "localhost" does not answer
 BIND=$(sed -n 's/^WEB_BIND=\([^[:space:]]\{1,\}\).*/\1/p' "$ENV_FILE" | tail -1)
 if [ -n "$BIND" ]; then URL=${URL/localhost/$BIND}; fi
+# In a GitHub codespace every port has a web address of its own, and people come through those
+SHOWN=$URL
+if [ -n "${CODESPACE_NAME:-}" ] && ! $COMPANY; then
+  port_url() { echo "https://$CODESPACE_NAME-$1.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"; }
+  SITE_URL=$(port_url 8080); BANK_URL=$(port_url 8081); ACCOUNTS_URL=$(port_url 8082)
+  export SITE_URL BANK_URL ACCOUNTS_URL
+  SHOWN=$SITE_URL
+fi
 
 echo "Building and starting the containers (the first time takes 5–10 minutes, images are downloaded)..."
 "${COMPOSE[@]}" up -d --build
@@ -65,7 +73,7 @@ echo "Waiting for the system to answer..."
 for _ in $(seq 1 90); do
   if curl -fs "$URL/api/v1/health" >/dev/null 2>&1; then
     echo ""
-    echo "ExpenseFlow is running: $URL"
+    echo "ExpenseFlow is running: $SHOWN"
     if $COMPANY; then
       # The server prints the setup code when somebody asks whether the system is empty: only who sees this window can open it
       if curl -fs "$URL/api/v1/setup" | grep -q '"isNeeded":true'; then
