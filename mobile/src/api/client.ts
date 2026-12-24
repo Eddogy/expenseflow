@@ -4,7 +4,8 @@ import { currentLanguage } from '@/i18n';
 import { refreshSession } from './auth';
 import { NetworkError, ServerUnavailableError, toApiError } from './errors';
 import type { paths } from './schema';
-import { apiBaseUrl, getAccessToken } from './session';
+import { forServer, serverAddress } from './serverAddress';
+import { getAccessToken } from './session';
 
 // The API client with the Bearer token: after a 401 the token is refreshed and the request is repeated once.
 
@@ -75,7 +76,23 @@ function timeLimit(ms: number, outer?: AbortSignal | null) {
   return { signal: controller.signal, clear: () => clearTimeout(timer) };
 }
 
-export const api = createClient<paths>({ baseUrl: apiBaseUrl, fetch: fetchWithBearer });
+const client = forServer((baseUrl) => createClient<paths>({ baseUrl, fetch: fetchWithBearer }));
+
+/** Requests to the server of the company. Read each time, because the person may choose another server while the app is open. */
+export const api = {
+  get GET() {
+    return client().GET;
+  },
+  get POST() {
+    return client().POST;
+  },
+  get PUT() {
+    return client().PUT;
+  },
+  get DELETE() {
+    return client().DELETE;
+  },
+};
 
 /**
  * The same for a plain fetch (uploading a receipt as multipart/form-data): openapi-fetch does not send file forms
@@ -88,7 +105,7 @@ export async function authorizedFetch(path: string, init: RequestInit): Promise<
     if (authorization) headers.set('Authorization', authorization);
     const limit = timeLimit(UPLOAD_MS);
     try {
-      return await fetch(`${apiBaseUrl}${path}`, { ...init, headers, signal: limit.signal });
+      return await fetch(`${serverAddress()}${path}`, { ...init, headers, signal: limit.signal });
     } catch {
       throw new NetworkError();
     } finally {

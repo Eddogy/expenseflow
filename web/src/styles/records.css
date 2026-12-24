@@ -361,3 +361,19 @@
   display: flex;
   gap: 0.6rem;
 }
+
+/* The phone app, under the data of the person: the same sheet, cut off by a dashed line */
+.phone-app {
+  margin-top: 1.4rem;
+  padding-top: 1.3rem;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.phone-app h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.phone-app p {
+  margin: 0 0 0.8rem;
+}

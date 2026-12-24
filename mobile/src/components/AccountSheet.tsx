@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import { useTranslation } from 'react-i18next';
 import { Linking, Text, View } from 'react-native';
 
-import { apiBaseUrl } from '@/api/session';
+import { serverAddress } from '@/api/serverAddress';
 import { useAuth } from '@/auth/useAuth';
 import { chooseLanguage, currentLanguage, languages, type Language } from '@/i18n';
 import { makeStyles, useTheme, type Preference } from '@/theme';
@@ -61,7 +61,7 @@ export function AccountSheet({ open, onClose, name, signOutWarning }: AccountShe
       <Dash color={colors.borderStrong} style={styles.line} />
       <Button title={t('Sign out')} variant="second" icon="logout" onPress={() => void leave()} />
       <View style={styles.foot}>
-        <Text style={type.link} onPress={() => void Linking.openURL(`${apiBaseUrl}/privacy`)} accessibilityRole="link">
+        <Text style={type.link} onPress={() => void Linking.openURL(`${serverAddress()}/privacy`)} accessibilityRole="link">
           {t('Privacy notice')}
         </Text>
         <Text style={type.meta}>ExpenseFlow {Constants.expoConfig?.version ?? ''}</Text>

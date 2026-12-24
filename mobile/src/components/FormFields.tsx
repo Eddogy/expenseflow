@@ -60,7 +60,7 @@ function Labelled({ label, required = false, error, hint, focused, children }: L
   );
 }
 
-type InputOptions = Pick<TextInputProps, 'keyboardType' | 'autoCapitalize' | 'secureTextEntry' | 'autoComplete' | 'multiline' | 'maxLength' | 'placeholder' | 'autoFocus' | 'returnKeyType' | 'onSubmitEditing'>;
+type InputOptions = Pick<TextInputProps, 'keyboardType' | 'autoCapitalize' | 'autoCorrect' | 'secureTextEntry' | 'autoComplete' | 'multiline' | 'maxLength' | 'placeholder' | 'autoFocus' | 'returnKeyType' | 'onSubmitEditing'>;
 
 interface PlainFieldProps {
   label: string;

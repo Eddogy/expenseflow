@@ -26,7 +26,7 @@ export const fetchMock = jest.fn(async (input: RequestInfo | URL, init?: Request
   recorded.push({ key, authorization: request.headers.get('Authorization'), body });
 
   const handler = routes.get(key);
-  if (!handler) throw new Error(`Bandyme nenurodytas atsakymas į ${key}.`);
+  if (!handler) throw new Error(`The test does not say what to answer to ${key}.`);
   return handler(request, body);
 });
 // Tests must import this module first: openapi-fetch takes the global fetch at the moment the client is created.

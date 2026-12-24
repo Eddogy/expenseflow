@@ -24,8 +24,16 @@ npm test               # Jest: no phone and no network needed
 npx expo start --localhost --port 8081
 ```
 
-A phone connected by USB: `adb reverse tcp:8081 tcp:8081`. The address of the server is in `.env`
-(`EXPO_PUBLIC_API_URL`, see `.env.example`). It is not a secret, but `.env` stays out of git.
+A phone connected by USB: `adb reverse tcp:8081 tcp:8081`.
+
+## Which server it talks to
+
+Every company has its own server, so at the first start the app asks for its address, checks that ExpenseFlow is really there, and
+remembers it. One APK is therefore enough for everybody. On the internet the app uses only `https://`. A server in the same office
+or home may do without it (`http://192.168.1.20:8080`), and then the sign-in screen says that the connection is not encrypted.
+
+To skip the question, build the address into the app: `EXPO_PUBLIC_API_URL` in `.env` (see `.env.example`) or in the environment.
+It is not a secret, but `.env` stays out of git.
 
 Reading a receipt (ML Kit, `expo-text-extractor`) is native code, so it works only in our own build
 (`npx expo run:android` or the APK). In Expo Go the form is filled in by hand.
@@ -37,7 +45,7 @@ You need the Android SDK and a JDK (the one inside Android Studio is fine). The 
 ```powershell
 npx expo prebuild --platform android --no-install
 $env:JAVA_HOME = '<folder of the JDK>'
-$env:EXPO_PUBLIC_API_URL = 'https://<your server>'      # a release build accepts only https
+$env:EXPO_PUBLIC_API_URL = ''      # empty: the app asks for the address; or 'https://<your server>'
 cd android
 .\gradlew.bat assembleRelease "-PreactNativeArchitectures=arm64-v8a,x86_64"
 ```

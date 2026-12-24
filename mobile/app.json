@@ -23,6 +23,7 @@
     "plugins": [
       "./plugins/withCmakeVersion",
       "./plugins/withMlKitModel",
+      "./plugins/withPrivateNetwork",
       "expo-router",
       "expo-secure-store",
       [
