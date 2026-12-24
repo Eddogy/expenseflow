@@ -42,9 +42,9 @@ function HomeView({ dashboard }: { dashboard: Dashboard }) {
       <Desk dashboard={dashboard} also={also} />
       <div className="home-cols">
         {accountant !== null ? (
-          <SpentMonths title={t('What the company spent')} months={accountant.months} report="/reports/monthly" />
+          <SpentMonths title={t('What the company spent')} months={accountant.months} report="/reports/monthly" wait="accountant" />
         ) : manager !== null ? (
-          <SpentMonths title={t('What the team spent')} months={manager.months} report="/reports/department" />
+          <SpentMonths title={t('What the team spent')} months={manager.months} report="/reports/department" wait="manager" />
         ) : (
           admin !== null && <RecentChanges />
         )}

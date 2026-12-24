@@ -124,6 +124,10 @@ export const dashboardQuery = () =>
     refetchInterval: 60_000,
   });
 
+/** How long the money usually takes. The numbers come from the last 90 days, so once a visit is enough. */
+export const waitingTimesQuery = () =>
+  queryOptions({ queryKey: ['waiting-times'], queryFn: () => unwrap(api.GET('/api/v1/dashboard/waiting-times')), staleTime: Infinity });
+
 /** "My data": the account, employee card and expenses of the signed-in person only. */
 export const myDataQuery = () => queryOptions({ queryKey: ['my-data'], queryFn: () => unwrap(api.GET('/api/v1/me/data')) });
 
