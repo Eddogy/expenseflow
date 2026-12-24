@@ -350,12 +350,21 @@ html.has-selection .app-main {
   padding-bottom: 6.5rem;
 }
 
+/* A message goes above the bar, not over its buttons */
+html.has-selection .toast {
+  bottom: 6.2rem;
+}
+
 @media (max-width: 640px) {
   .selection-bar {
     inset: auto 0 0;
     width: auto;
     padding: 0.8rem 1rem calc(0.95rem + env(safe-area-inset-bottom));
     border-radius: 0;
+  }
+
+  html.has-selection .toast {
+    bottom: calc(9rem + env(safe-area-inset-bottom));
   }
 
   .selection-bar-text {

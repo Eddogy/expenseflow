@@ -49,6 +49,7 @@ export function DateField({ value, onChange, label, min, max, invalid, required 
     const popup = popupRef.current;
     if (!open || !wrap || !popup) return;
     setAlignRight(wrap.getBoundingClientRect().left + popup.offsetWidth > document.documentElement.clientWidth - 8);
+    popup.scrollIntoView({ block: 'nearest' }); // under a low field it would end below the window
   }, [open]);
 
   useEffect(() => {

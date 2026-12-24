@@ -506,6 +506,7 @@ select.input:has(> option[value='']:checked) {
   top: calc(100% + 3px);
   left: 0;
   z-index: 40;
+  scroll-margin-block: 0.7rem; /* the gap to the edge of the window when it scrolls into sight */
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--lift);
