@@ -3,7 +3,7 @@
   <PropertyGroup>
     <UserSecretsId>39721b30-b746-415d-a207-a9e6fb044924</UserSecretsId>
     <!-- Shown on the home page of the server -->
-    <Version>3.0.0</Version>
+    <Version>3.1.1</Version>
     <!-- /// comments go into the OpenAPI description -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- CS1591 (a public member without a /// comment): not every DTO field needs one -->

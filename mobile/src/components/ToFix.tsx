@@ -4,10 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import type { Dashboard, ExpenseListItem } from '@/api/types';
-import { formatAmount, formatMoney } from '@/lib/format';
+import { formatAmount } from '@/lib/format';
+import { shorten } from '@/lib/shorten';
 import { fixed, fontFiles, makeStyles } from '@/theme';
 
 import { Icon } from './Icon';
+import { NameAndAmount } from './NameAndAmount';
 import { Slip, SlipDash, SlipLine, Stamp } from './Paper';
 import { Sheet } from './Sheet';
 
@@ -45,17 +47,15 @@ export function ToFix({ attention, items }: ToFixProps) {
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
         <Slip style={styles.slip}>
-          <Text style={styles.shop} numberOfLines={2} maxFontSizeMultiplier={1.1}>
-            {shortShop(first.text).toUpperCase()}
+          <Text style={styles.shop} maxFontSizeMultiplier={1.1}>
+            {shorten(shortShop(first.text), 26).toUpperCase()}
           </Text>
           <SlipDash />
           {first.amount !== null && <SlipLine left="EUR" right={formatAmount(first.amount)} total grow={1} />}
           <Stamp text={stamp} color={fixed.slipRed} small style={styles.stamp} />
         </Slip>
         <View style={styles.words}>
-          <Text style={styles.note} numberOfLines={5}>
-            {first.note}
-          </Text>
+          <Text style={styles.note}>{shorten(first.note, 90)}</Text>
           <View style={styles.go}>
             <Text style={styles.goText}>{asks ? t('Answer the question') : t('Correct it')}</Text>
             <Icon name="arrowRight" size={17} color={fixed.mint} />
@@ -79,10 +79,7 @@ export function ToFix({ attention, items }: ToFixProps) {
               }}
               style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
             >
-              <View style={styles.itemTop}>
-                <Text style={styles.itemName}>{item.text}</Text>
-                {item.amount !== null && <Text style={styles.itemAmount}>{formatMoney(item.amount)}</Text>}
-              </View>
+              <NameAndAmount name={item.text} amount={item.amount} />
               <Text style={styles.itemNote}>{item.note}</Text>
             </Pressable>
           ))}
@@ -106,8 +103,5 @@ const useStyles = makeStyles((t) => ({
   more: { fontSize: 15, lineHeight: 22, color: fixed.nightText, textDecorationLine: 'underline' },
   item: { gap: 3, paddingVertical: 13, marginHorizontal: -8, paddingHorizontal: 8, borderRadius: 8 },
   itemPressed: { backgroundColor: t.colors.pressed },
-  itemTop: { flexDirection: 'row', justifyContent: 'space-between', gap: 14 },
-  itemName: { flex: 1, fontSize: 16, fontWeight: '600', color: t.colors.textStrong },
-  itemAmount: { fontFamily: fontFiles.mono, fontSize: 15, color: t.colors.textStrong },
   itemNote: { fontSize: 15, lineHeight: 21, color: t.colors.muted },
 }));

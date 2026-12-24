@@ -4,9 +4,10 @@ import { Text, View } from 'react-native';
 import type { ExpenseListItem } from '@/api/types';
 import { formatMoney } from '@/lib/format';
 import { lacksDocument } from '@/lib/labels';
-import { fontFiles, makeStyles, useTheme } from '@/theme';
+import { makeStyles, useTheme } from '@/theme';
 
 import { CategoryIcon } from './CategoryIcon';
+import { NameAndAmount } from './NameAndAmount';
 import { Ticket } from './Paper';
 import { StatusBadge } from './StatusBadge';
 
@@ -35,12 +36,7 @@ export function ExpenseTicket({ expense: e, first, last, onPress }: ExpenseTicke
         <CategoryIcon category={e.category} color={colors.muted} size={26} />
       </View>
       <View style={styles.body}>
-        <View style={styles.line}>
-          <Text style={styles.vendor} numberOfLines={2}>
-            {e.vendorName}
-          </Text>
-          <Text style={styles.amount}>{formatMoney(e.amount)}</Text>
-        </View>
+        <NameAndAmount name={e.vendorName} amount={e.amount} />
         <View style={styles.line}>
           <Text style={[type.meta, styles.date]}>{e.expenseDate}</Text>
           <StatusBadge status={e.status} />
@@ -57,10 +53,7 @@ const useStyles = makeStyles((t) => ({
   ticket: { flexDirection: 'row', gap: 14 },
   icon: { paddingTop: 1 },
   body: { flex: 1, gap: 3 },
-  // With large text the amount goes under the name instead of squeezing it
   line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 12 },
-  vendor: { flexShrink: 1, flexGrow: 1, flexBasis: 130, fontSize: 16, fontWeight: '600', lineHeight: 22, color: t.colors.textStrong },
-  amount: { fontFamily: fontFiles.mono, fontSize: 16, lineHeight: 22, color: t.colors.textStrong },
   date: { flexGrow: 1 },
   warning: { fontSize: 14, fontWeight: '600', color: t.colors.warning },
 }));

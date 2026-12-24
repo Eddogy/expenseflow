@@ -2,11 +2,11 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { formatMoney } from '@/lib/format';
 import { useWaitingExpenses } from '@/offline/useOutbox';
-import { fontFiles, makeStyles, useTheme } from '@/theme';
+import { makeStyles, useTheme } from '@/theme';
 
 import { Icon } from './Icon';
+import { NameAndAmount } from './NameAndAmount';
 import { Ticket } from './Paper';
 
 /** Expenses that are still only on this phone. They stand above the others, so nobody thinks that they are lost. */
@@ -33,13 +33,8 @@ export function WaitingExpenses() {
         >
           <Icon name={e.problem ? 'alert' : 'offline'} size={25} color={e.problem ? colors.danger : colors.muted} />
           <View style={styles.words}>
-            <View style={styles.line}>
-              <Text style={styles.vendor} numberOfLines={2}>
-                {e.vendorName}
-              </Text>
-              <Text style={styles.amount}>{formatMoney(e.request.amount)}</Text>
-            </View>
-            <Text style={[type.meta, e.problem ? styles.problem : undefined]} numberOfLines={3}>
+            <NameAndAmount name={e.vendorName} amount={e.request.amount} />
+            <Text style={[type.meta, e.problem ? styles.problem : undefined]}>
               {e.problem ?? (e.createdId === null ? t('Waits for the connection') : t('The photo waits for the connection'))}
             </Text>
           </View>
@@ -53,8 +48,5 @@ const useStyles = makeStyles((t) => ({
   title: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 10 },
   ticket: { flexDirection: 'row', gap: 14 },
   words: { flex: 1, gap: 3 },
-  line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 12 },
-  vendor: { flexShrink: 1, flexGrow: 1, flexBasis: 130, fontSize: 16, fontWeight: '600', lineHeight: 22, color: t.colors.textStrong },
-  amount: { fontFamily: fontFiles.mono, fontSize: 16, lineHeight: 22, color: t.colors.textStrong },
   problem: { color: t.colors.danger },
 }));

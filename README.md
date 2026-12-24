@@ -152,6 +152,9 @@ Version 2.0 was my third-semester coursework project (Software Systems, Kauno ko
 by myself, and version 3.0 is my own project. **Most of the code was written by AI.** I planned the system, decided how it should
 behave, and tested it as each kind of user. I can explain why it works the way it does.
 
+© 2026 Edgaras Mitkus. You are welcome to read the code and to run it to try it. Using it in another product, running it for a company or showing it as your own work
+needs my written permission: see [`LICENSE`](LICENSE).
+
 ## How it is built
 
 [How ExpenseFlow works](docs/ARCHITECTURE.md) explains it with diagrams: the life of an expense, how the money goes out, the database, who sees what, where it runs
@@ -203,7 +206,7 @@ Code worth opening first:
 | Server: rules and services | 552 | `dotnet test --project tests/ExpenseFlow.Tests --filter-not-trait "Category=Integration"` |
 | Server: against a real SQL Server in a container | 100 | the same with `--filter-trait "Category=Integration"`, needs Docker |
 | Web | 245 | `cd web && npm ci && npm test` |
-| Android | 172 | `cd mobile && npm ci && npm test` |
+| Android | 176 | `cd mobile && npm ci && npm test` |
 | The whole system in a browser, with accessibility checks | 49 | `cd web && npm run e2e`, needs Docker |
 | The demonstration without a server | 10 | `cd web && npm run build:demo && npm run e2e:demo` |
 

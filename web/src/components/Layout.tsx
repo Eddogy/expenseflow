@@ -286,7 +286,7 @@ export function Layout() {
         <footer className="app-footer">
           {/* The version, so that a bug report says which one it was */}
           <span>
-            © {year} ExpenseFlow · v{__APP_VERSION__}
+            © {year} Edgaras Mitkus, ExpenseFlow v{__APP_VERSION__}
           </span>
           <Link to="/privacy">{t('Privacy notice')}</Link>
         </footer>

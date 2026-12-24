@@ -302,7 +302,7 @@
   width: 21rem;
   max-width: 100%;
   margin: -1rem 0 2rem;
-  padding-bottom: 7.1rem; /* the place of the stamp */
+  padding-bottom: 2.4rem;
   font-size: 0.95rem;
   transform: rotate(2.5deg);
 }
@@ -310,10 +310,13 @@
 .error-slip .stamp {
   --ink: var(--st-rejected);
 
-  position: absolute;
-  right: 1.6rem;
-  bottom: 1.9rem;
+  display: block;
+  width: fit-content;
+  max-width: 100%; /* with large letters the words go under each other */
+  margin: 1.5rem 0 0 auto;
   font-size: min(2.6rem, 11vw);
+  line-height: 1.05;
+  white-space: normal;
 }
 
 /* An error of the whole app: the page has no menu */
