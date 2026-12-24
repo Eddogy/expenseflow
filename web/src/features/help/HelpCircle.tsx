@@ -21,11 +21,12 @@ export function HelpCircle({ place, roles, dropdown, inert }: HelpCircleProps) {
   const { t } = useTranslation();
   const { open, ref, toggle, close } = dropdown;
   const isReadingDown = useReadingDown();
+  const isCornerFree = useCornerIsFree();
   const panelId = useId();
   const state = open ? 'is-open' : isReadingDown ? 'is-aside' : '';
 
   return (
-    <div className={`help help-${place} ${state}`} ref={ref} inert={inert}>
+    <div className={`help help-${place} ${state} ${isCornerFree ? 'is-low' : ''}`} ref={ref} inert={inert}>
       <button type="button" className="help-circle" aria-expanded={open} aria-controls={panelId} aria-label={t('Questions and answers')} onClick={toggle}>
         <Icon name={open ? 'close' : 'question'} />
       </button>
@@ -38,6 +39,27 @@ export function HelpCircle({ place, roles, dropdown, inert }: HelpCircleProps) {
       </div>
     </div>
   );
+}
+
+/** True when the buttons of a form end higher up, as on a short page: the corner is empty then, and the circle need not stand above them. */
+function useCornerIsFree(): boolean {
+  const [isFree, setIsFree] = useState(false);
+  useEffect(() => {
+    const look = () => {
+      const buttons = document.querySelector('.form-actions, .decision-actions');
+      setIsFree(buttons !== null && buttons.getBoundingClientRect().bottom < window.innerHeight - 70); // 70 px: the circle and its margin
+    };
+    const observer = new ResizeObserver(look);
+    observer.observe(document.body);
+    window.addEventListener('resize', look);
+    window.addEventListener('scroll', look, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', look);
+      window.removeEventListener('scroll', look);
+    };
+  }, []);
+  return isFree;
 }
 
 /** True while the page moves down: on a phone the circle steps aside then, so that it never covers what is being read. */
