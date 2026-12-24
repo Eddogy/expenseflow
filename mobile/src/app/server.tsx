@@ -39,7 +39,7 @@ export default function ServerScreen() {
   });
 
   return (
-    <EntryScreen headline={t('Find your company first')} picture={<AddressBar />}>
+    <EntryScreen headline={t('Find your company first')} picture={(room) => room >= 138 && <AddressBar />}>
       <Text style={type.title} accessibilityRole="header">
         {t('Where does your company open ExpenseFlow?')}
       </Text>
@@ -84,7 +84,7 @@ function AddressBar() {
 }
 
 const useStyles = makeStyles(() => ({
-  browser: { position: 'absolute', left: 20, right: 20, top: 18, bottom: -20, padding: 14, gap: 12, borderRadius: 14, borderWidth: 1, borderColor: fixed.nightLine, backgroundColor: fixed.nightTop },
+  browser: { marginVertical: 'auto', padding: 14, paddingBottom: 20, gap: 12, borderRadius: 14, borderWidth: 1, borderColor: fixed.nightLine, backgroundColor: fixed.nightTop },
   address: { flexDirection: 'row', alignItems: 'center', gap: 9, height: 40, paddingHorizontal: 13, borderRadius: 20, backgroundColor: fixed.bar },
   addressText: { fontSize: 15, fontWeight: '600', color: fixed.white },
   line: { height: 9, borderRadius: 5, marginLeft: 6, width: '58%', backgroundColor: fixed.nightLine },

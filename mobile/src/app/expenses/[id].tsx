@@ -128,7 +128,7 @@ function Expense({ expense: e, refreshing, onRefresh }: { expense: ExpenseDetail
             {!e.trip && <Fact name={t('Date')} value={e.expenseDate} />}
             {!e.trip && <Fact name={t('Category')} value={categoryLabel(e.category)} />}
             <Fact first={e.trip !== null} name={t('Project')} value={`${e.projectCode} ${e.projectName}`} />
-            <Fact name={documentLabel(e.documentType)} value={`${t('no.')} ${e.receiptNumber}`} />
+            <Fact name={documentLabel(e.documentType)} value={`${t('no.')}\u00A0${e.receiptNumber}`} />
             {canNameBuyer(e.documentType, e.category, e.amount) && <Fact name={t('Company on the receipt')} value={e.buyerNamed ? t('Yes') : t('No')} />}
             <Fact name={e.trip ? t('Purpose of the trip') : t('Description')} value={e.description} />
             {e.participants ? <Fact name={t('Participants and purpose')} value={e.participants} /> : null}
