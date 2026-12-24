@@ -393,7 +393,7 @@
 .bell-panel:not([hidden]) {
   display: flex;
   flex-direction: column;
-  max-height: calc(var(--screen) - var(--bar-h) - 1rem); /* the panel never goes below the screen */
+  max-height: calc(var(--screen) - var(--top-h) - 1rem); /* the panel never goes below the screen */
 }
 
 .bell-title {

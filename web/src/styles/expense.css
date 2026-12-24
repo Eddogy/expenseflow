@@ -31,7 +31,7 @@
 .doc-preview :is(img, canvas) {
   display: block;
   max-width: 100%;
-  max-height: calc(var(--screen) - 15rem); /* the whole document is on the screen; a click opens the full size */
+  max-height: calc(var(--screen) - var(--strip-h, 0px) - 15rem); /* the whole document is on the screen; a click opens the full size */
   min-height: 0;
   transition: opacity 0.2s;
 }
@@ -310,11 +310,11 @@
 
   .expense-edit > .expense-doc {
     position: sticky;
-    top: calc(var(--bar-h) + 1.2rem);
+    top: calc(var(--top-h) + 1.2rem);
   }
 
   .expense-edit .doc-preview :is(img, canvas) {
-    max-height: calc(var(--screen) - 21rem);
+    max-height: calc(var(--screen) - var(--strip-h, 0px) - 21rem);
   }
 }
 
