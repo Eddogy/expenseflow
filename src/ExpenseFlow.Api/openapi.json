@@ -2189,7 +2189,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Who is signed in and with what roles; 401 if nobody. Also issues the CSRF token (cookie XSRF-TOKEN), which belongs\r\n    to the signed-in user, so the website calls this address when it opens and right after signing in.",
+        "summary": "Who is signed in and with what roles; 401 if nobody. Also issues the CSRF token (cookie XSRF-TOKEN), which belongs\n    to the signed-in user, so the website calls this address when it opens and right after signing in.",
         "responses": {
           "200": {
             "description": "OK",
@@ -2252,7 +2252,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Registration, only with a work email. The account has no role until the administrator links it with an\r\nemployee. The answer is the same (204) for a new and an existing account: otherwise it would reveal\r\nwhich emails are registered.",
+        "summary": "Registration, only with a work email. The account has no role until the administrator links it with an\nemployee. The answer is the same (204) for a new and an existing account: otherwise it would reveal\nwhich emails are registered.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -2476,7 +2476,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "For the app: a new pair of tokens (rotation). The old refresh token is revoked, and using it again\r\n    (a sign of theft) revokes all sessions of the user. An invalid token gets a 401.",
+        "summary": "For the app: a new pair of tokens (rotation). The old refresh token is revoked, and using it again\n    (a sign of theft) revokes all sessions of the user. An invalid token gets a 401.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -6435,7 +6435,7 @@
         "tags": [
           "Expenses"
         ],
-        "summary": "One expense as a PDF for the archive: its data, who decided what and when, and its documents.\r\n    For the same people who may open the documents.",
+        "summary": "One expense as a PDF for the archive: its data, who decided what and when, and its documents.\n    For the same people who may open the documents.",
         "parameters": [
           {
             "name": "id",
@@ -7764,7 +7764,7 @@
         "tags": [
           "Payments"
         ],
-        "summary": "Starts one payment order for up to 50 expenses. Through the bank it comes back with a link where the person confirms it;\r\nno money moves before that. All or nothing: if one expense cannot be paid, no order is made.",
+        "summary": "Starts one payment order for up to 50 expenses. Through the bank it comes back with a link where the person confirms it;\nno money moves before that. All or nothing: if one expense cannot be paid, no order is made.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -9986,7 +9986,7 @@
         "tags": [
           "Receipts"
         ],
-        "summary": "Downloads a document: for the author, the manager who may approve it and the accountant.\r\n    Pictures open in the browser, a PDF is downloaded.",
+        "summary": "Downloads a document: for the author, the manager who may approve it and the accountant.\n    Pictures open in the browser, a PDF is downloaded.",
         "parameters": [
           {
             "name": "id",
@@ -10301,7 +10301,7 @@
         "tags": [
           "Reports"
         ],
-        "summary": "The team report: how many expenses the team has in each status, and the approved and paid amounts\r\n    by employee and month.",
+        "summary": "The team report: how many expenses the team has in each status, and the approved and paid amounts\n    by employee and month.",
         "parameters": [
           {
             "name": "year",
@@ -10640,7 +10640,7 @@
         "tags": [
           "Reports"
         ],
-        "summary": "The monthly report: a summary by department and employee, approved and paid expenses,\r\n    and reclaimable VAT.",
+        "summary": "The monthly report: a summary by department and employee, approved and paid expenses,\n    and reclaimable VAT.",
         "parameters": [
           {
             "name": "year",
