@@ -10,11 +10,15 @@ namespace ExpenseFlow.Api.Controllers;
 /// <summary>The home page: tasks, numbers and cards for the role of the signed-in person.</summary>
 [Route("api/v1/dashboard")]
 [Authorize(Roles = AppRoles.AnyRole)]
-public sealed class DashboardController(IDashboardService dashboard) : ApiControllerBase
+public sealed class DashboardController(IDashboardService dashboard, IWaitingTimeService waitingTimes) : ApiControllerBase
 {
     /// <summary>The home page for the role of the signed-in person: waiting tasks and numbers.</summary>
     [HttpGet]
     public async Task<DashboardDto> Get(CancellationToken ct) => await dashboard.GetAsync(ct);
+
+    /// <summary>How many days the money usually takes to come back, and on which step it waits.</summary>
+    [HttpGet("waiting-times")]
+    public async Task<WaitingTimesDto> WaitingTimes(CancellationToken ct) => await waitingTimes.GetAsync(ct);
 }
 
 /// <summary>My data: people see only their OWN data (there is no "id" parameter, so nobody can ask for somebody else's).</summary>

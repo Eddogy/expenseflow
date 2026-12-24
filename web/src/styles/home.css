@@ -183,6 +183,15 @@
   margin: 1rem 0 0;
 }
 
+.home-usual {
+  margin: 1rem 0 0;
+  color: var(--muted);
+}
+
+.home-usual + .home-more {
+  margin-top: 0.5rem;
+}
+
 /* A short list on the same tickets as a table: words on the left, money on the right */
 .ledger {
   margin: 0;

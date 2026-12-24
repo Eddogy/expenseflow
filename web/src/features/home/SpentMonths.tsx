@@ -3,11 +3,19 @@ import { useTranslation } from 'react-i18next';
 import type { MonthTotal } from '../../api/types.ts';
 import { formatMoney } from '../../lib/format.ts';
 import { monthName } from '../../lib/labels.ts';
+import { UsualWait } from './UsualWait.tsx';
 
 const SHOWN = 3; // older months are in the report
 
+interface SpentMonthsProps {
+  title: string;
+  months: readonly MonthTotal[];
+  report: string;
+  wait: 'manager' | 'accountant';
+}
+
 /** The last months in words and amounts: what is approved, and what still waits, so the month is not finished yet. */
-export function SpentMonths({ title, months, report }: { title: string; months: readonly MonthTotal[]; report: string }) {
+export function SpentMonths({ title, months, report, wait }: SpentMonthsProps) {
   const { t } = useTranslation();
   return (
     <section aria-labelledby="home-months">
@@ -31,6 +39,7 @@ export function SpentMonths({ title, months, report }: { title: string; months: 
             })}
         </ul>
       </div>
+      <UsualWait of={wait} />
       <p className="home-more">
         <Link to={report}>{t('All months')}</Link>
       </p>

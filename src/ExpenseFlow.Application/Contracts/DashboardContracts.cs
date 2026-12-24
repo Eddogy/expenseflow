@@ -34,6 +34,13 @@ public sealed record AdminDashboard(int ActiveEmployees, int NotJoined, int Pend
 /// <summary>The first steps in a new company, true for those already done.</summary>
 public sealed record SetupSteps(bool HasCompanyAccount, bool HasPeople, bool HasAccountant);
 
+/// <summary>
+/// How many days it usually takes, from the expenses paid in the last 90 days; null when there are too few of them.
+/// MoneyBack – from handing in to the money, Decision – until the manager decides, Payment – from the approval to the money,
+/// MyDecision – how fast the signed-in manager decides.
+/// </summary>
+public sealed record WaitingTimesDto(int? MoneyBackDays, int? DecisionDays, int? PaymentDays, int? MyDecisionDays);
+
 /// <summary>The home page: each part is filled in only for those who have the role (null for the others).</summary>
 public sealed record DashboardDto(
     string DisplayName,

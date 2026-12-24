@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { Dashboard } from '../../api/types.ts';
 import { StatusMark } from '../../components/Badges.tsx';
 import { formatMoney } from '../../lib/format.ts';
+import { UsualWait } from './UsualWait.tsx';
 
 // Where one's own money is now: with the manager, with accounting, or already in the pocket. Each line opens those expenses.
 export function OwnMoney({ totals }: { totals: Dashboard['myExpenses'] }) {
@@ -35,6 +36,7 @@ export function OwnMoney({ totals }: { totals: Dashboard['myExpenses'] }) {
             ))}
         </ul>
       </div>
+      <UsualWait of="own" />
       <p className="home-more">
         <Link to="/expenses">{t('All my expenses')}</Link>
       </p>
