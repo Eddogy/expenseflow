@@ -5,6 +5,7 @@ import { refreshSession, signIn, signInWithCode, signOut } from './auth';
 import { api, authorizedFetch } from './client';
 import { ServerUnavailableError } from './errors';
 import { getAccessToken, getRefreshToken } from './session';
+import { REQUEST_MS } from './timeLimit';
 
 const REFRESH_KEY = 'expenseflow.refreshToken';
 const TOKEN = 'POST /api/v1/auth/token';
@@ -212,6 +213,20 @@ describe('token renewal (rotation)', () => {
     });
 
     expect(await refreshSession()).toBe('unavailable');
+    expect(mockStore.get(REFRESH_KEY)).toBe('R1');
+  });
+
+  it('the server does not answer while renewing: after a while "unavailable", so nothing waits for it forever', async () => {
+    await signInAs('A1', 'R1');
+    route(REFRESH, () => new Promise(() => undefined));
+    jest.useFakeTimers();
+    try {
+      const pending = refreshSession();
+      await jest.advanceTimersByTimeAsync(REQUEST_MS);
+      expect(await pending).toBe('unavailable');
+    } finally {
+      jest.useRealTimers();
+    }
     expect(mockStore.get(REFRESH_KEY)).toBe('R1');
   });
 

@@ -116,7 +116,7 @@ function Expense({ expense: e, refreshing, onRefresh }: { expense: ExpenseDetail
           {canAnswer && <ManagerQuestion expense={e} />}
           {rejection && (
             <View style={styles.returned}>
-              <Notice tone="warning" text={t('{{name}} returned this expense', { name: rejection.approverName }) + (rejection.comment ? `: „${rejection.comment}“` : '.')} />
+              <Notice tone="warning" text={rejection.comment ? t('{{name}} returned this expense: "{{comment}}"', { name: rejection.approverName, comment: rejection.comment }) : t('{{name}} returned this expense.', { name: rejection.approverName })} />
               {canEdit && <Button title={t('Correct it')} icon="pen" onPress={edit} />}
             </View>
           )}

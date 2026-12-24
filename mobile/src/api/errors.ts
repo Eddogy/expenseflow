@@ -2,7 +2,6 @@
 
 import { t, type TextKey } from '@/i18n';
 
-
 const fallbackMessages: Record<number, TextKey> = {
   400: 'Check the entered data.',
   401: 'Your session has ended. Sign in again.',

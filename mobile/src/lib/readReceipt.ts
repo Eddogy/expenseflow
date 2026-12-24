@@ -13,12 +13,11 @@ interface Reading {
   updates: Partial<ExpenseFormValues>;
   /** What to tell the person; null when this phone cannot read receipts at all. */
   message: string | null;
-  worked: boolean;
 }
 
 /** Reads the photo on the phone itself (ML Kit) and suggests values. The person sees everything and can correct it. */
 export async function readReceipt(uri: string, current: () => ExpenseFormValues, lookups: ExpenseFormLookups, today: string): Promise<Reading> {
-  const nothing: Reading = { photo: { uri, recognition: null }, updates: {}, message: null, worked: false };
+  const nothing: Reading = { photo: { uri, recognition: null }, updates: {}, message: null };
   if (!canRecognizeText()) return nothing; // Expo Go or a phone without Google Play services
 
   const result = await recognizeText(uri);
@@ -51,7 +50,6 @@ export async function readReceipt(uri: string, current: () => ExpenseFormValues,
   return {
     photo: { uri, recognition: { amount: guess.amount, date: guess.date, vendor: guess.vendorText, status: found ? 'Recognized' : 'Failed' } },
     updates,
-    worked: filled.length > 0,
     message:
       filled.length > 0
         ? t('Filled in from the receipt: {{value}}. Check it.', { value: filled.join(', ') })

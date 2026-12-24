@@ -327,7 +327,8 @@
   "{{count}} short days_one": "{{count}} trumpa diena",
   "{{count}} short days_other": "{{count}} trumpų dienų",
   "{{name}} asks": "{{name}} klausia",
-  "{{name}} returned this expense": "{{name}} grąžino šią išlaidą",
+  "{{name}} returned this expense.": "{{name}} grąžino šią išlaidą.",
+  "{{name}} returned this expense: \"{{comment}}\"": "{{name}} grąžino šią išlaidą: „{{comment}}“",
   "{{rate}} a day": "{{rate}} per dieną",
   "{{vendorName}}, {{amount}}, open the expense": "{{vendorName}}, {{amount}}, atidaryti išlaidą"
 }

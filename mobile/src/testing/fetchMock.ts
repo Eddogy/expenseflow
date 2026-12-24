@@ -27,8 +27,14 @@ export const fetchMock = jest.fn(async (input: RequestInfo | URL, init?: Request
 
   const handler = routes.get(key);
   if (!handler) throw new Error(`The test does not say what to answer to ${key}.`);
-  return handler(request, body);
+  return Promise.race([handler(request, body), aborted(init?.signal)]);
 });
+
+/** Like the real fetch, gives up when the request is cancelled. */
+function aborted(signal: AbortSignal | null | undefined): Promise<never> {
+  return new Promise((_resolve, reject) => signal?.addEventListener('abort', () => reject(new Error('Aborted'))));
+}
+
 // Tests must import this module first: openapi-fetch takes the global fetch at the moment the client is created.
 globalThis.fetch = fetchMock as typeof fetch;
 

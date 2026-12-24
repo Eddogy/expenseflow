@@ -1,56 +1,34 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
-
-# dependencies
+# Dependencies and what Expo writes
 node_modules/
-
-# Expo
 .expo/
+.metro-health-check*
 dist/
 web-build/
 expo-env.d.ts
-
-# Native
-.kotlin/
-*.orig.*
-*.jks
-*.p8
-*.p12
-*.key
-*.mobileprovision
-
-# Metro
-.metro-health-check*
-
-# debug
-npm-debug.*
-yarn-debug.*
-yarn-error.*
-
-# macOS
-.DS_Store
-*.pem
-
-# local env files
-.env*.local
-
-# typescript
 *.tsbuildinfo
 
-# generated native folders
-/ios
-/android
+# Native projects are generated from app.json (expo prebuild)
+/android/
+/ios/
+.kotlin/
 
-# Native projects are generated from app.json (expo prebuild / run:android)
-android/
-ios/
 # Built installers and signing keys never go to git
 *.apk
 *.aab
 *.keystore
 *.jks
+*.key
+*.p8
 *.p12
+*.pem
+*.mobileprovision
 credentials.json
-# Environment variables: .env stays on the computer, only .env.example goes to git
+
+# .env stays on the computer, only the example goes to git
 .env
 .env.*
 !.env.example
+
+npm-debug.*
+yarn-*
+.DS_Store
