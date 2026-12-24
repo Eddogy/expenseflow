@@ -199,7 +199,7 @@ public sealed class PerformanceTests(PerformanceFixture fixture) : IClassFixture
         fixture.Results.Add(string.Create(CultureInfo.InvariantCulture, $"Uploading a 5 MB document | limit < 3 s | measured {uploadSeconds:0.000} s"));
         Assert.True(uploadSeconds < 3, $"Upload: {uploadSeconds:0.000} s");
         await MeasureAsync("One expense (with a 5 MB document)", 3, () => client.GetAsync($"/api/v1/expenses/{expense.Id}"));
-        await MeasureAsync("5 MB dokumento atsisiuntimas", 3, () => client.GetAsync($"/api/v1/receipts/{receipt!.Id}/file"));
+        await MeasureAsync("Downloading a 5 MB document", 3, () => client.GetAsync($"/api/v1/receipts/{receipt!.Id}/file"));
     }
 
     [Fact]
