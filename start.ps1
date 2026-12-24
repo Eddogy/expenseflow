@@ -40,6 +40,14 @@ if ($LASTEXITCODE -ne 0) {
 
 $envPath = Join-Path $PSScriptRoot $envName
 if (-not (Test-Path $envPath)) {
+    # Data of an earlier copy opens only with the password from its own .env: a new one would only make a person wait for nothing
+    $project = if ($Company) { 'expenseflow-company' } else { (docker compose config --no-interpolate | Select-String -Pattern '^name: (.+)$').Matches[0].Groups[1].Value }
+    if (docker volume ls -q --filter "name=^${project}_sqldata$") {
+        Write-Host "Docker still has the data of an earlier copy (${project}_sqldata), but $envName with its password is gone. Nothing was changed."
+        Write-Host "Put that $envName back into this folder."
+        if (-not $Company) { Write-Host 'Or give this folder another name: the data is named after it, so a new system will start beside the old one.' }
+        exit 1
+    }
     # SQL Server: capital, small letter, digit, symbol; JWT ≥ 32 bytes; demo: short but random.
     $lines = @(
         "SA_PASSWORD=Sa1-$(New-RandomHex 12)",
