@@ -1,8 +1,15 @@
 # ExpenseFlow
 
-[Lietuviškai](README.lt.md) | [Open the demonstration](https://eddogy.github.io/expenseflow/) | [Try it](#try-it) | [How it works](docs/ARCHITECTURE.md) | [What broke and how it was fixed](#what-broke-and-how-it-was-fixed)
+[Lietuviškai](README.lt.md) | [Watch the film](https://eddogy.github.io/expenseflow/film.mp4) | [Open the demonstration](https://eddogy.github.io/expenseflow/) | [Try it](#try-it) | [How it works](docs/ARCHITECTURE.md) | [What broke and how it was fixed](#what-broke-and-how-it-was-fixed)
 
-![ExpenseFlow: the website and the app](docs/screenshots/v3/cover.jpg)
+<a href="https://eddogy.github.io/expenseflow/film.mp4">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/v3/cover.jpg">
+    <img src="docs/screenshots/v3/film.webp" alt="A receipt becomes an expense, the manager approves it and accounting pays it" width="100%">
+  </picture>
+</a>
+
+**[Watch the film](https://eddogy.github.io/expenseflow/film.mp4)** (55 seconds, with sound) or **[try it yourself](https://eddogy.github.io/expenseflow/)**.
 
 An employee of a small company photographs a receipt, the manager approves it, accounting pays the money back. A web app and an Android app on one API.
 It runs on the company's own computer, costs nothing and sends no receipts to anybody else.
