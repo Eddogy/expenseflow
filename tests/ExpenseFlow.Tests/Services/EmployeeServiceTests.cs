@@ -1,5 +1,6 @@
 using ExpenseFlow.Application.Common;
 using ExpenseFlow.Application.Contracts;
+using ExpenseFlow.Application.Entities;
 using ExpenseFlow.Application.Services;
 using ExpenseFlow.Tests.Support;
 
@@ -174,6 +175,21 @@ public class EmployeeServiceTests
         var service = world.EmployeeService();
 
         await Assert.ThrowsAsync<ConflictException>(() => service.DeleteAsync(world.Manager.Id, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Delete_ManagerWhoHasOnlyAskedAQuestion_IsConflict()
+    {
+        using var world = new TestWorld();
+        var expense = world.AddExpense();
+        world.LoginAs(world.Admin, AppRoles.Administrator);
+        var service = world.EmployeeService();
+        var asker = await service.CreateAsync(Request(), CancellationToken.None);
+        world.Db.ExpenseMessages.Add(new ExpenseMessage { ExpenseId = expense.Id, AuthorId = asker.Id, Text = "Which trip was it?", SentAt = world.Time.GetUtcNow().UtcDateTime });
+        await world.Db.SaveChangesAsync();
+
+        // The question stays in the history of the expense, so its author has to stay too
+        await Assert.ThrowsAsync<ConflictException>(() => service.DeleteAsync(asker.Id, CancellationToken.None));
     }
 
     [Fact]

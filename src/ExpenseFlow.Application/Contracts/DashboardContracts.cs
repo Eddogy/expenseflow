@@ -11,7 +11,7 @@ public sealed record StatusTotal(ExpenseStatus Status, int Count, decimal Sum);
 /// </summary>
 public sealed record AttentionItemDto(string Key, string To, string Label, string Text, decimal? Amount, string Note);
 
-/// <summary>Monthly amounts for the chart: Done is approved or paid, Waiting is submitted but not decided. Month is "2026-11".</summary>
+/// <summary>Amounts by month: Done is approved or paid, Waiting is submitted but not decided. Month is "2026-11".</summary>
 public sealed record MonthTotalDto(string Month, decimal Done, decimal Waiting);
 
 /// <summary>The numbers next to menu items and on the bell. Zero means that nothing waits.</summary>

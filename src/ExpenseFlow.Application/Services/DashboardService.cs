@@ -233,7 +233,7 @@ public sealed class DashboardService(
         return items;
     }
 
-    /// <summary>The amounts of the last 6 months for the chart, without rejected ones.</summary>
+    /// <summary>The amounts of the last 6 months, without rejected ones.</summary>
     private static async Task<IReadOnlyList<MonthTotalDto>> MonthsAsync(IQueryable<Expense> source, DateOnly today, CancellationToken ct)
     {
         var first = new DateOnly(today.Year, today.Month, 1).AddMonths(-5);
