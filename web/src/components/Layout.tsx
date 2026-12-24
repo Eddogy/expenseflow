@@ -10,6 +10,8 @@ import { dashboardQuery } from '../api/queries.ts';
 import { useCanSubmit, useRoles } from '../auth/useAuth.ts';
 import type { Role } from '../api/types.ts';
 import { DemoBar } from '../demo/index.ts';
+import { HelpCircle } from '../features/help/HelpCircle.tsx';
+import { useDropdown } from '../lib/useDropdown.ts';
 import { AttentionBell } from './AttentionBell.tsx';
 import { Icon, type IconName } from './Icon.tsx';
 import { BusyIndicator } from './BusyIndicator.tsx';
@@ -90,6 +92,8 @@ export function Layout() {
     .map((group) => ({ ...group, items: group.items.filter((item) => item.roles.some((r) => roles.includes(r)) && !(item.to === '/payments' && !roles.includes('Accountant') && (counts['/payments'] ?? 0) === 0)) }))
     .filter((group) => group.items.length > 0); // groups without items are not shown
 
+  const helpInBar = useDropdown();
+  const helpInCorner = useDropdown();
   const [navOpen, setNavOpen] = useState(false);
   // Animated only shortly after a click; otherwise the menu would jump while the window is resized
   const [animate, setAnimate] = useState(false);
@@ -256,8 +260,16 @@ export function Layout() {
         )}
 
         <AttentionBell className="bell-desktop" />
+        <HelpCircle place="bar" roles={roles} dropdown={helpInBar} />
 
-        <UserMenu roles={roles} onNavigate={close} />
+        <UserMenu
+          roles={roles}
+          onNavigate={close}
+          onHelp={() => {
+            close();
+            helpInCorner.toggle();
+          }}
+        />
       </header>
 
       {/* The dark background: a click closes the menu; it is not in the Tab order (there are ✕ and Esc) */}
@@ -286,6 +298,8 @@ export function Layout() {
           <Link to="/privacy">{t('Privacy notice')}</Link>
         </footer>
       </div>
+
+      <HelpCircle place="corner" roles={roles} dropdown={helpInCorner} inert={navOpen} />
     </div>
   );
 }

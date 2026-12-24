@@ -95,6 +95,10 @@
   overflow-wrap: break-word;
 }
 
+.desk-pile .slip-shop.is-long {
+  font-size: 0.9em;
+}
+
 .desk-pile li:nth-child(odd) .slip {
   padding-bottom: 5em;
 }
@@ -118,6 +122,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .is-first .desk-pile .slip {
     animation: slip-fall 0.42s cubic-bezier(0.3, 1.2, 0.5, 1) backwards;
+  }
+
+  .is-first .desk-pile li + li .slip {
+    transform-origin: right; /* it starts larger, and on a phone it would stick out of the screen */
   }
 
   .is-first .desk-pile li:nth-child(2) .slip {
