@@ -171,7 +171,7 @@
   <data name="Paid with the company's bank card: {0}. The employees' own money: {1}." xml:space="preserve"><value>Mokėta įmonės kortele: {0}. Savo pinigais: {1}.</value></data>
   <data name="Paid with the employee's own money" xml:space="preserve"><value>Mokėta savo pinigais</value></data>
   <data name="Participants and purpose" xml:space="preserve"><value>Dalyviai ir tikslas</value></data>
-  <data name="Participants and purpose can be up to 300 characters long." xml:space="preserve"><value>Dalyviai ir tikslas – iki 300 simbolių.</value></data>
+  <data name="Participants and purpose can be up to 300 characters long." xml:space="preserve"><value>Dalyviai ir tikslas – iki 300 ženklų.</value></data>
   <data name="Paste the list or choose a file." xml:space="preserve"><value>Įklijuokite sąrašą arba pasirinkite failą.</value></data>
   <data name="Payment no." xml:space="preserve"><value>Mokėjimo Nr.</value></data>
   <data name="Payment no. {0}" xml:space="preserve"><value>Mokėjimo Nr. {0}</value></data>
@@ -213,8 +213,8 @@
   <data name="Summary by department and employee" xml:space="preserve"><value>Suvestinė pagal skyrius ir darbuotojus</value></data>
   <data name="The account could not be created." xml:space="preserve"><value>Paskyros sukurti nepavyko.</value></data>
   <data name="The account is not linked to an employee yet. Ask your administrator." xml:space="preserve"><value>Paskyra dar nesusieta su darbuotoju. Kreipkitės į administratorių.</value></data>
-  <data name="The address can be up to 150 characters long." xml:space="preserve"><value>Adresas gali būti iki 150 simbolių.</value></data>
-  <data name="The address contains characters that are not allowed." xml:space="preserve"><value>Adrese yra neleistinų simbolių.</value></data>
+  <data name="The address can be up to 150 characters long." xml:space="preserve"><value>Adresas gali būti iki 150 ženklų.</value></data>
+  <data name="The address contains characters that are not allowed." xml:space="preserve"><value>Adrese yra neleistinų ženklų.</value></data>
   <data name="The address may be mistyped." xml:space="preserve"><value>Gal adrese įsivėlė klaida.</value></data>
   <data name="The amount can have up to 2 decimals." xml:space="preserve"><value>Suma – ne daugiau kaip 2 skaitmenys po kablelio.</value></data>
   <data name="The amount must be between €0.01 and €100,000." xml:space="preserve"><value>Suma turi būti nuo 0,01 iki 100 000 €.</value></data>
@@ -229,26 +229,26 @@
   <data name="The chosen employee does not have the manager right. It is given on the page of that person." xml:space="preserve"><value>Pasirinktas darbuotojas neturi vadovo teisės. Ji suteikiama to žmogaus puslapyje.</value></data>
   <data name="The chosen employee has no account yet. The manager right is given on the page of that person." xml:space="preserve"><value>Pasirinktas darbuotojas dar neturi paskyros. Vadovo teisė suteikiama to žmogaus puslapyje.</value></data>
   <data name="The chosen manager is in this employee's own team." xml:space="preserve"><value>Pasirinktas vadovas yra šio darbuotojo pavaldinys.</value></data>
-  <data name="The city contains characters that are not allowed." xml:space="preserve"><value>Mieste yra neleistinų simbolių.</value></data>
-  <data name="The city must be 2 to 50 characters long." xml:space="preserve"><value>Miestas – nuo 2 iki 50 simbolių.</value></data>
-  <data name="The client contains characters that are not allowed." xml:space="preserve"><value>Kliento pavadinime yra neleistinų simbolių.</value></data>
-  <data name="The client must be 2 to 100 characters long." xml:space="preserve"><value>Klientas – nuo 2 iki 100 simbolių.</value></data>
+  <data name="The city contains characters that are not allowed." xml:space="preserve"><value>Mieste yra neleistinų ženklų.</value></data>
+  <data name="The city must be 2 to 50 characters long." xml:space="preserve"><value>Miestas – nuo 2 iki 50 ženklų.</value></data>
+  <data name="The client contains characters that are not allowed." xml:space="preserve"><value>Kliento pavadinime yra neleistinų ženklų.</value></data>
+  <data name="The client must be 2 to 100 characters long." xml:space="preserve"><value>Klientas – nuo 2 iki 100 ženklų.</value></data>
   <data name="The code must look like PRJ-2026-001." xml:space="preserve"><value>Kodas turi atrodyti taip: PRJ-2026-001.</value></data>
-  <data name="The comment can be up to 300 characters long." xml:space="preserve"><value>Komentaras – iki 300 simbolių.</value></data>
+  <data name="The comment can be up to 300 characters long." xml:space="preserve"><value>Komentaras – iki 300 ženklų.</value></data>
   <data name="The company pays" xml:space="preserve"><value>Įmonė moka</value></data>
   <data name="The current password is wrong." xml:space="preserve"><value>Dabartinis slaptažodis neteisingas.</value></data>
   <data name="The data is not valid" xml:space="preserve"><value>Netinkami duomenys</value></data>
   <data name="The date cannot be before the hire date." xml:space="preserve"><value>Data negali būti ankstesnė už įdarbinimo datą.</value></data>
   <data name="The date cannot be in the future." xml:space="preserve"><value>Data negali būti ateityje.</value></data>
   <data name="The date must be within the project period ({0} – {1})." xml:space="preserve"><value>Data turi patekti į projekto laikotarpį ({0} – {1}).</value></data>
-  <data name="The department contains characters that are not allowed." xml:space="preserve"><value>Skyriaus pavadinime yra neleistinų simbolių.</value></data>
-  <data name="The department must be 2 to 60 characters long." xml:space="preserve"><value>Skyrius – nuo 2 iki 60 simbolių.</value></data>
+  <data name="The department contains characters that are not allowed." xml:space="preserve"><value>Skyriaus pavadinime yra neleistinų ženklų.</value></data>
+  <data name="The department must be 2 to 60 characters long." xml:space="preserve"><value>Skyrius – nuo 2 iki 60 ženklų.</value></data>
   <data name="The description for programs. The types of the website and the app are made from it." xml:space="preserve"><value>Aprašas programoms. Iš jo kuriami svetainės ir programėlės tipai.</value></data>
-  <data name="The description must be 5 to 300 characters long." xml:space="preserve"><value>Aprašymas – nuo 5 iki 300 simbolių.</value></data>
+  <data name="The description must be 5 to 300 characters long." xml:space="preserve"><value>Aprašymas – nuo 5 iki 300 ženklų.</value></data>
   <data name="The description was changed" xml:space="preserve"><value>Pakeistas aprašymas</value></data>
   <data name="The document &quot;{0}&quot; could not be added. Open it in ExpenseFlow." xml:space="preserve"><value>Dokumento „{0}“ pridėti nepavyko. Atidarykite jį „ExpenseFlow“.</value></data>
   <data name="The documents are on the next pages." xml:space="preserve"><value>Dokumentai – tolesniuose puslapiuose.</value></data>
-  <data name="The email can be up to 100 characters long." xml:space="preserve"><value>El. paštas – iki 100 simbolių.</value></data>
+  <data name="The email can be up to 100 characters long." xml:space="preserve"><value>El. paštas – iki 100 ženklų.</value></data>
   <data name="The email can contain only Latin letters, digits and the characters &quot;. _ - +&quot;." xml:space="preserve"><value>El. pašto adrese gali būti tik lotyniškos raidės (be ą, č, ę…), skaitmenys ir ženklai „. _ - +“.</value></data>
   <data name="The email has letters that emails do not have (ą, č, ę…)." xml:space="preserve"><value>El. pašte yra raidžių, kurių jame nebūna (ą, č, ę…).</value></data>
   <data name="The employee has related records, so they can only be deactivated, not deleted." xml:space="preserve"><value>Darbuotojas turi susijusių įrašų, todėl jį galima tik deaktyvuoti, bet ne ištrinti.</value></data>
@@ -262,12 +262,12 @@
   <data name="The file is too large. The limit is 5 MB." xml:space="preserve"><value>Failas per didelis. Leidžiama iki 5 MB.</value></data>
   <data name="The file of the document is missing." xml:space="preserve"><value>Dokumento failas nerastas.</value></data>
   <data name="The first line must have the names of the columns. Not found: {0}." xml:space="preserve"><value>Pirmoje eilutėje turi būti stulpelių pavadinimai. Nerasta: {0}.</value></data>
-  <data name="The first name contains characters that are not allowed." xml:space="preserve"><value>Varde yra neleistinų simbolių.</value></data>
-  <data name="The first name must be 2 to 50 characters long." xml:space="preserve"><value>Vardas – nuo 2 iki 50 simbolių.</value></data>
+  <data name="The first name contains characters that are not allowed." xml:space="preserve"><value>Varde yra neleistinų ženklų.</value></data>
+  <data name="The first name must be 2 to 50 characters long." xml:space="preserve"><value>Vardas – nuo 2 iki 50 ženklų.</value></data>
   <data name="The fuel receipt does not name the company" xml:space="preserve"><value>Degalų kvite nenurodyta įmonė</value></data>
   <data name="The hire date cannot be in the future." xml:space="preserve"><value>Įdarbinimo data negali būti ateityje.</value></data>
-  <data name="The last name contains characters that are not allowed." xml:space="preserve"><value>Pavardėje yra neleistinų simbolių.</value></data>
-  <data name="The last name must be 2 to 50 characters long." xml:space="preserve"><value>Pavardė – nuo 2 iki 50 simbolių.</value></data>
+  <data name="The last name contains characters that are not allowed." xml:space="preserve"><value>Pavardėje yra neleistinų ženklų.</value></data>
+  <data name="The last name must be 2 to 50 characters long." xml:space="preserve"><value>Pavardė – nuo 2 iki 50 ženklų.</value></data>
   <data name="The law allows from {0}% to 100% of the official rate." xml:space="preserve"><value>Pagal įstatymą galima nuo {0} % iki 100 % oficialaus dydžio.</value></data>
   <data name="The link has expired or was already used. Ask your administrator for a new one." xml:space="preserve"><value>Nuoroda nebegalioja arba jau panaudota. Paprašykite administratoriaus naujos.</value></data>
   <data name="The link is not valid." xml:space="preserve"><value>Nuoroda netinkama.</value></data>
@@ -275,30 +275,30 @@
   <data name="The manager who approved the expense cannot also pay it." xml:space="preserve"><value>Išlaidą patvirtinęs vadovas jos apmokėti negali.</value></data>
   <data name="The managers go in a circle: each is above the other." xml:space="preserve"><value>Vadovai sukasi ratu: vienas yra virš kito.</value></data>
   <data name="The month must be from 1 to 12." xml:space="preserve"><value>Mėnuo turi būti nuo 1 iki 12.</value></data>
-  <data name="The name contains characters that are not allowed." xml:space="preserve"><value>Pavadinime yra neleistinų simbolių.</value></data>
-  <data name="The name must be 2 to 100 characters long." xml:space="preserve"><value>Pavadinimas – nuo 2 iki 100 simbolių.</value></data>
-  <data name="The name must be 3 to 120 characters long." xml:space="preserve"><value>Pavadinimas – nuo 3 iki 120 simbolių.</value></data>
+  <data name="The name contains characters that are not allowed." xml:space="preserve"><value>Pavadinime yra neleistinų ženklų.</value></data>
+  <data name="The name must be 2 to 100 characters long." xml:space="preserve"><value>Pavadinimas – nuo 2 iki 100 ženklų.</value></data>
+  <data name="The name must be 3 to 120 characters long." xml:space="preserve"><value>Pavadinimas – nuo 3 iki 120 ženklų.</value></data>
   <data name="The participants were changed" xml:space="preserve"><value>Pakeisti dalyviai</value></data>
-  <data name="The password must be 8 to 100 characters long." xml:space="preserve"><value>Slaptažodis – nuo 8 iki 100 simbolių.</value></data>
-  <data name="The password must be at least {0} characters long." xml:space="preserve"><value>Slaptažodis turi būti bent {0} simbolių.</value></data>
+  <data name="The password must be 8 to 100 characters long." xml:space="preserve"><value>Slaptažodis – nuo 8 iki 100 ženklų.</value></data>
+  <data name="The password must be at least {0} characters long." xml:space="preserve"><value>Slaptažodis turi būti bent {0} ženklų.</value></data>
   <data name="The password must contain a capital letter." xml:space="preserve"><value>Slaptažodyje turi būti bent viena didžioji raidė.</value></data>
   <data name="The password must contain a digit." xml:space="preserve"><value>Slaptažodyje turi būti bent vienas skaitmuo.</value></data>
   <data name="The password must contain a lower case letter." xml:space="preserve"><value>Slaptažodyje turi būti bent viena mažoji raidė.</value></data>
-  <data name="The password must contain a special character." xml:space="preserve"><value>Slaptažodyje turi būti bent vienas specialusis simbolis.</value></data>
+  <data name="The password must contain a special character." xml:space="preserve"><value>Slaptažodyje turi būti bent vienas specialusis ženklas.</value></data>
   <data name="The payment for this expense was already sent to the bank and is waiting for an answer." xml:space="preserve"><value>Pavedimas už šią išlaidą jau išsiųstas į banką ir laukia atsakymo.</value></data>
   <data name="The per diem no. {0} already pays for food on this day" xml:space="preserve"><value>Šios dienos maistą jau apmoka dienpinigiai Nr. {0}</value></data>
   <data name="The photo is damaged or was not uploaded completely. Try again." xml:space="preserve"><value>Nuotrauka sugadinta arba įkelta ne iki galo. Pabandykite dar kartą.</value></data>
-  <data name="The position contains characters that are not allowed." xml:space="preserve"><value>Pareigose yra neleistinų simbolių.</value></data>
-  <data name="The position must be 2 to 60 characters long." xml:space="preserve"><value>Pareigos – nuo 2 iki 60 simbolių.</value></data>
+  <data name="The position contains characters that are not allowed." xml:space="preserve"><value>Pareigose yra neleistinų ženklų.</value></data>
+  <data name="The position must be 2 to 60 characters long." xml:space="preserve"><value>Pareigos – nuo 2 iki 60 ženklų.</value></data>
   <data name="The project has expenses, so it can only be deactivated, not deleted." xml:space="preserve"><value>Projektas turi išlaidų, todėl jį galima tik deaktyvuoti, bet ne ištrinti.</value></data>
-  <data name="The purpose must be 5 to 300 characters long." xml:space="preserve"><value>Tikslas turi būti nuo 5 iki 300 simbolių.</value></data>
+  <data name="The purpose must be 5 to 300 characters long." xml:space="preserve"><value>Tikslas turi būti nuo 5 iki 300 ženklų.</value></data>
   <data name="The question must be 5 to 300 characters long." xml:space="preserve"><value>Klausimas turi būti nuo 5 iki 300 ženklų.</value></data>
-  <data name="The reason must be 5 to 300 characters long." xml:space="preserve"><value>Atmetimo priežastis – nuo 5 iki 300 simbolių.</value></data>
+  <data name="The reason must be 5 to 300 characters long." xml:space="preserve"><value>Atmetimo priežastis – nuo 5 iki 300 ženklų.</value></data>
   <data name="The receipt does not name the company" xml:space="preserve"><value>Kvite įmonė nenurodyta</value></data>
   <data name="The receipt names the company" xml:space="preserve"><value>Kvite nurodyta įmonė</value></data>
   <data name="The recognized amount must be between €0 and €100,000." xml:space="preserve"><value>Atpažinta suma – nuo 0 iki 100 000 €.</value></data>
   <data name="The recognized date is too old." xml:space="preserve"><value>Atpažinta data per sena.</value></data>
-  <data name="The recognized vendor can be up to 100 characters long." xml:space="preserve"><value>Atpažintas pardavėjas – iki 100 simbolių.</value></data>
+  <data name="The recognized vendor can be up to 100 characters long." xml:space="preserve"><value>Atpažintas pardavėjas – iki 100 ženklų.</value></data>
   <data name="The record version is missing. Refresh the page." xml:space="preserve"><value>Trūksta įrašo versijos. Atnaujinkite puslapį.</value></data>
   <data name="The refresh token is missing." xml:space="preserve"><value>Trūksta atnaujinimo žetono.</value></data>
   <data name="The register does not show the name of this company. Ask the accountant to add it." xml:space="preserve"><value>Registras šios įmonės pavadinimo nerodo. Paprašykite, kad ją pridėtų buhalterė.</value></data>

@@ -42,6 +42,11 @@
     min-height: 21rem;
     animation-range: 0 9rem;
   }
+
+  /* A long order: more people scroll inside it, so the button that pays is seen at once */
+  .slip.pay-order {
+    max-height: calc(var(--screen) - var(--top-h) - 4.8rem);
+  }
 }
 
 /* A very low window: a small laptop zoomed in to 200%, or a phone on its side. What usually stays in place while the page

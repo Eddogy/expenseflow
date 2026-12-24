@@ -20,7 +20,6 @@ export function SelectionBar({ count, summary, onClear, children }: SelectionBar
 
   if (count === 0) return null;
   return (
-    <>
     <div className="selection-bar" role="region" aria-label={t('Selected expenses')}>
       <span className="selection-bar-text" aria-live="polite">
         {summary}
@@ -30,6 +29,5 @@ export function SelectionBar({ count, summary, onClear, children }: SelectionBar
       </button>
       {children}
     </div>
-    </>
   );
 }

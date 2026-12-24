@@ -48,6 +48,11 @@ export function Combobox({ label, value, onChange, options, allLabel, id, requir
   const matching = needle === '' ? all : all.filter((o) => o.value !== '' && fold(`${o.label} ${o.search ?? ''}`).includes(needle));
   const shown = matching.length === 0 && whenEmpty ? [{ value: EMPTY, label: whenEmpty.label }] : matching;
 
+  // A list that opens under a low field would end below the window
+  useEffect(() => {
+    if (open) listRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [open]);
+
   useEffect(() => {
     if (open) listRef.current?.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [open, active]);
