@@ -2,7 +2,7 @@ namespace ExpenseFlow.Infrastructure.Seed;
 
 /// <summary>
 /// Moves the demo data to the present. Dates in the JSON file are fixed, so after a few months no expense could be edited
-/// (R8: not older than 90 days) and this month's report would be empty. Everything moves by the same number of whole weeks:
+/// (only those not older than 90 days can be) and this month's report would be empty. Everything moves by the same number of whole weeks:
 /// the order of events stays the same and nobody buys office supplies on a Sunday.
 /// </summary>
 public static class SeedDates

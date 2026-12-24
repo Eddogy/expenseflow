@@ -142,7 +142,7 @@ public sealed class ReceiptService(
             .VisibleTo(viewer)
             .FirstOrDefaultAsync(e => e.Id == expenseId, ct)
             ?? throw new NotFoundException("Expense not found.");
-        expense.EnsureCanBeModifiedBy(meId); // R1
+        expense.EnsureCanBeModifiedBy(meId); // only one's own, and only while it is not approved
         return expense;
     }
 
@@ -189,7 +189,7 @@ public sealed class ReceiptService(
             .FirstOrDefaultAsync(e => e.Id == expenseId, ct)
             ?? throw new NotFoundException("Document not found.");
 
-        var removed = expense.RemoveReceipt(receiptId, me.Id); // R1, R19
+        var removed = expense.RemoveReceipt(receiptId, me.Id); // checks the same: one's own and not approved
         audit.Add(AuditActions.ReceiptDeleted, nameof(Expense), expense.Id.ToString(), new("Document no. {0}", removed.Id)); // without the file name: it may have a person's name (GDPR)
         expense.UpdatedAt = LtTime.UtcNow(time); // a new version of the expense, as when adding
         await db.SaveWithConcurrencyCheckAsync(ct);
