@@ -4,7 +4,7 @@ import { people, signedInPage } from './helpers.ts';
 test('an expense downloads as one PDF with its documents', async ({ browser }) => {
   const page = await signedInPage(browser, people.accountant);
   await page.goto('/all-expenses?status=Paid');
-  await page.locator('main').getByRole('link', { name: /^#?\d+$|, UAB/ }).first().click();
+  await page.getByRole('link', { name: /^Expense #\d+/ }).first().click();
   await expect(page).toHaveURL(/\/expenses\/\d+/);
 
   const waiting = page.waitForEvent('download');
