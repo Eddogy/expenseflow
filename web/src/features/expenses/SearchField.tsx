@@ -1,18 +1,20 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 
-// Paieškos laukas: į adresą rašoma tik praėjus 250 ms po paskutinės raidės.
-// Pasikeitus adresui iš išorės (išvalyti filtrai, „Atgal“) laukas atnaujinamas.
+// A search field: the address changes 250 ms after the last letter.
+// When the address changes from outside (filters cleared, "Back"), the field follows it.
 export function SearchField({
   value,
   onSearch,
   placeholder,
 }: {
-  value: string; // dabartinė reikšmė adrese
-  onSearch: (text: string) => void; // kviečiama, kai naudotojas nustoja rašyti
+  value: string; // the current value in the address
+  onSearch: (text: string) => void; // called when the user stops typing
   placeholder: string;
 }) {
+  const { t } = useTranslation();
   const [text, setText] = useState(value);
-  // Ką išsiuntėme patys – kad atsiliekantis adresas neperrašytų ką tik įvestos raidės
+  // What we sent ourselves, so that a late address does not overwrite a letter that was just typed
   const sent = useRef(value);
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export function SearchField({
 
   return (
     <label className="filter-search">
-      Paieška
+      {t('Search')}
       <input
         type="search"
         className="input"

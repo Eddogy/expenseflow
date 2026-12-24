@@ -1,0 +1,422 @@
+/* The demonstration without a server (src/demo). Loaded only there.
+   What does not belong to ExpenseFlow itself lies on white paper above the black bar. */
+
+:root {
+  --strip-h: 2.6rem; /* the paper strip at the very top */
+}
+
+/* ---- The strip pushes everything that sticks to the top of the window ---- */
+
+html {
+  scroll-padding-top: calc(var(--bar-h) + var(--strip-h) + 1rem);
+}
+
+.demo-bar {
+  position: sticky;
+  top: 0;
+  z-index: 25; /* above the bar, under the slide-out menu */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: var(--strip-h);
+  padding-inline: max(var(--gutter), calc((100% - var(--content-w)) / 2 + var(--gutter)));
+  background: var(--slip);
+  color: var(--slip-ink);
+}
+
+@media (min-width: 1181px) {
+  .demo-bar ~ .app-header {
+    top: var(--strip-h);
+  }
+}
+
+.demo-bar ~ .topbar {
+  top: var(--strip-h);
+}
+
+.demo-bar ~ :is(.app-header, .topbar) .user-panel {
+  top: calc(var(--bar-h) + var(--strip-h));
+}
+
+@media (min-width: 561px) {
+  .demo-bar ~ :is(.app-header, .topbar) .help-panel {
+    top: calc(var(--bar-h) + var(--strip-h));
+  }
+}
+
+/* ---- Buttons of the strip ---- */
+
+.demo-button,
+.demo-who button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: 500 0.95rem/1.2 var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.demo-button {
+  margin-left: -0.6rem;
+  font-weight: 600;
+}
+
+.demo-button .icon {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.demo-button:hover,
+.demo-who button:hover {
+  background: rgb(6 26 18 / 8%);
+}
+
+.demo-trouble {
+  color: #b5342a; /* the paper is white in both themes */
+  font-weight: 500;
+}
+
+/* ---- Who the visitor is: everybody in a row, on a narrow window a list under a button ---- */
+
+.demo-current {
+  display: none;
+  margin: 0 -0.6rem 0 0;
+}
+
+.demo-who {
+  display: flex;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.demo-who small {
+  color: #51635a;
+  font-size: 0.86rem;
+}
+
+.demo-who button[aria-pressed='true'] {
+  background: var(--night);
+  color: #fff;
+}
+
+.demo-who button[aria-pressed='true'] small {
+  color: var(--night-muted);
+}
+
+.demo-who button:disabled {
+  cursor: progress;
+}
+
+@media (max-width: 1000px) {
+  .demo-choice {
+    position: relative;
+  }
+
+  .demo-current {
+    display: inline-flex;
+  }
+
+  .demo-who {
+    position: absolute;
+    top: 100%;
+    right: -0.6rem;
+    flex-direction: column;
+    width: max-content;
+    min-width: 15rem;
+    padding: 0.4rem;
+    border-radius: 0 0 var(--radius-l) var(--radius-l);
+    background: var(--slip);
+    box-shadow: var(--lift);
+  }
+
+  .demo-who:not(.is-open) {
+    display: none;
+  }
+
+  .demo-who button {
+    justify-content: space-between;
+    width: 100%;
+    min-height: 2.75rem; /* a finger */
+    font-size: 1rem;
+  }
+}
+
+/* ---- What this is and how to break it ---- */
+
+.demo-about {
+  position: relative;
+  min-width: 0;
+}
+
+.demo-panel {
+  position: absolute;
+  top: 100%;
+  left: -0.6rem;
+  width: min(27rem, calc(100vw - 2 * var(--gutter) + 0.6rem));
+  max-height: calc(var(--screen) - var(--strip-h) - 1rem);
+  padding: 1.1rem 1.3rem 1.3rem;
+  overflow: hidden auto;
+  border-radius: 0 0 var(--radius-l) var(--radius-l);
+  background: var(--slip);
+  box-shadow: var(--lift);
+}
+
+.demo-panel[hidden] {
+  display: none;
+}
+
+.demo-panel p {
+  margin: 0 0 1rem;
+}
+
+.demo-panel h2,
+.demo-troubles legend {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: 600 1rem/1.3 var(--font);
+}
+
+.demo-troubles {
+  margin: 0 0 1.1rem;
+  padding: 0;
+  border: 0;
+}
+
+.demo-troubles label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.1rem;
+  cursor: pointer;
+}
+
+.demo-troubles input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: #0b7f56;
+}
+
+/* The list of requests: a method, an address, an answer, a time */
+.demo-asked {
+  max-height: 13rem;
+  margin: 0.4rem 0 1.1rem;
+  padding: 0;
+  overflow: hidden auto;
+  font: 0.82rem/1.9 var(--mono);
+  list-style: none;
+}
+
+.demo-asked li {
+  display: grid;
+  grid-template-columns: 3.6rem minmax(0, 1fr) auto 4.2rem;
+  gap: 0.5rem;
+  border-top: 1px dashed #b7c4bd;
+}
+
+.demo-asked b {
+  font-weight: 400;
+}
+
+.demo-asked span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demo-asked i {
+  font-style: normal;
+}
+
+.demo-asked .is-bad {
+  color: #b5342a;
+}
+
+.demo-asked small {
+  font-size: inherit;
+  text-align: right;
+}
+
+/* ---- Instead of the sign-in form: the people of the sample company ---- */
+
+.demo-people {
+  margin: 0 0 1.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.demo-people li + li {
+  border-top: 1px dashed var(--border-strong);
+}
+
+.demo-people button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1rem;
+  width: calc(100% + 1.6rem);
+  margin-inline: -0.8rem;
+  padding: 0.75rem 0.8rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: 400 1rem/1.35 var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+
+.demo-people button:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.demo-people button:disabled {
+  cursor: default;
+}
+
+.demo-people button:disabled:not([aria-busy='true']) {
+  opacity: 0.6;
+}
+
+.demo-name {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.demo-name small {
+  margin-left: 0.35rem;
+  color: var(--muted);
+  font-size: 0.94rem;
+  font-weight: 400;
+}
+
+.demo-does {
+  grid-row: 2;
+  color: var(--muted);
+}
+
+.demo-people :is(.icon, .demo-wait) {
+  grid-area: 1 / 2 / span 2;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.demo-wait {
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: busy-spin 0.7s linear infinite;
+}
+
+.demo-progress {
+  margin: 0;
+  color: var(--muted);
+}
+
+.demo-progress.is-bad {
+  color: var(--danger);
+}
+
+.demo-progress p {
+  margin: 0.5rem 0 0;
+}
+
+.demo-progress progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 2px;
+  background: var(--border);
+  appearance: none;
+}
+
+.demo-progress ::-webkit-progress-bar {
+  background: var(--border);
+}
+
+.demo-progress ::-webkit-progress-value {
+  background: var(--primary);
+  transition: inline-size 0.3s;
+}
+
+.demo-progress ::-moz-progress-bar {
+  background: var(--primary);
+}
+
+/* ---- A receipt for those who have none at hand ---- */
+
+.demo-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.2rem;
+}
+
+.demo-samples p {
+  width: 100%;
+  margin: 0;
+}
+
+/* ---- The bank. Its page is as it is with a real server, only in a window ---- */
+
+.demo-bank {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(60rem, calc(100vw - 1.5rem));
+  max-width: none;
+  height: min(50rem, calc(var(--screen) - 1.5rem));
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-l);
+  background: var(--slip);
+  box-shadow: var(--lift);
+  color: var(--slip-ink);
+}
+
+.demo-bank:not([open]) {
+  display: none;
+}
+
+.demo-bank::backdrop {
+  background: rgb(4 10 7 / 72%);
+}
+
+.demo-bank-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.6rem 0.5rem 1.2rem;
+}
+
+.demo-bank .icon-button {
+  color: inherit;
+}
+
+.demo-bank iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+@media print {
+  .demo-bar,
+  .demo-samples {
+    display: none;
+  }
+}

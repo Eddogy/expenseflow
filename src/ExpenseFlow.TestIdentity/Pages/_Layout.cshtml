@@ -1,0 +1,21 @@
+@model IdentityPage
+<!DOCTYPE html>
+<html lang="@Model.Language">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>@ViewData["Title"] – @Model.Say("Test accounts", "Bandomosios paskyros")</title>
+    <link rel="icon" href="~/badge.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="~/identity.css" asp-append-version="true">
+</head>
+<body>
+    <main>
+        <p class="name">@Model.Say("Test accounts", "Bandomosios paskyros")</p>
+        @RenderBody()
+    </main>
+    <footer>@Model.Say(
+        "This is not a real service, and everybody in it is made up.",
+        "Tai ne tikras servisas, ir visi žmonės jame išgalvoti.")</footer>
+</body>
+</html>

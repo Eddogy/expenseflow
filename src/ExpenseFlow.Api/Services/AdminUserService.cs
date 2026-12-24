@@ -7,8 +7,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ExpenseFlow.Api.Services;
 
-/// <summary>Paskyrų vaidmenys. Vaidmuo – tik paskyrai su aktyviu darbuotoju; administratorius negali atimti vaidmens
-/// pats sau; visada lieka bent vienas aktyvus administratorius (R18, R20). Api sluoksnyje, nes dirba su Identity.</summary>
+/// <summary>Roles of accounts. Only an account with an active employee can have a role; administrators cannot take the role
+/// away from themselves; at least one active administrator always remains. It is in the Api layer, because it works with Identity.</summary>
 public sealed class AdminUserService(
     UserManager<IdentityUser> users,
     IAppDbContext db,
@@ -18,14 +18,14 @@ public sealed class AdminUserService(
 {
     public async Task<IReadOnlyList<AdminUserDto>> ListAsync(CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Administratorius);
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Administrator);
         var accounts = await users.Users.AsNoTracking().OrderBy(u => u.Email).ToListAsync(ct);
         var linked = await db.Employees.AsNoTracking()
             .Where(e => e.IdentityUserId != null)
             .Select(e => new { IdentityUserId = e.IdentityUserId!, e.Id, Name = e.FirstName + " " + e.LastName })
             .ToDictionaryAsync(e => e.IdentityUserId, ct);
 
-        // Po užklausą kiekvienam vaidmeniui, ne kiekvienai paskyrai (išvengiame N+1)
+        // One query per role and not per account (avoids N+1)
         var rolesByUser = new Dictionary<string, List<string>>();
         foreach (var role in AppRoles.All)
         {
@@ -51,6 +51,7 @@ public sealed class AdminUserService(
                     rolesByUser.GetValueOrDefault(account.Id, []).Order().ToList(),
                     employee?.Id,
                     employee?.Name,
+                    account.PasswordHash is not null,
                     account.LockoutEnd > now);
             })
             .ToList();
@@ -58,50 +59,56 @@ public sealed class AdminUserService(
 
     public async Task SetRolesAsync(string userId, IReadOnlyList<string> roles, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Administratorius);
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Administrator);
         var requested = roles.Distinct().ToList();
         if (requested.Any(r => !AppRoles.All.Contains(r)))
         {
-            throw new BusinessRuleException("Nežinomas vaidmuo.", "roles");
+            throw new BusinessRuleException("Unknown role.", "roles");
         }
 
-        var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException("Paskyra nerasta.");
+        // Separation of duties: whoever hands out rights must not also pay out money
+        if (requested.Contains(AppRoles.Accountant) && requested.Contains(AppRoles.Administrator))
+        {
+            throw new BusinessRuleException("One person cannot be both an accountant and an administrator.", "roles");
+        }
+
+        var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException("Account not found.");
         var current = await users.GetRolesAsync(user);
         var employee = await db.Employees.AsNoTracking()
             .Where(e => e.IdentityUserId == user.Id)
             .Select(e => new { e.Id, e.IsActive })
             .FirstOrDefaultAsync(ct);
 
-        // Vaidmuo be aktyvaus darbuotojo nieko neleistų, tik klaidintų (R20)
+        // A role without an active employee would allow nothing and only confuse
         var toAdd = requested.Except(current).ToList();
         if (toAdd.Count > 0 && employee is not { IsActive: true })
         {
             throw new BusinessRuleException(
                 employee is null
-                    ? "Pirmiausia susiekite paskyrą su darbuotoju – tik tada galima suteikti vaidmenį."
-                    : "Darbuotojas deaktyvuotas – vaidmenų suteikti negalima.",
+                    ? "First link the account to an employee, then give it a role."
+                    : "The employee is deactivated and cannot be given roles.",
                 "roles");
         }
 
-        var removesAdmin = current.Contains(AppRoles.Administratorius) && !requested.Contains(AppRoles.Administratorius);
+        var removesAdmin = current.Contains(AppRoles.Administrator) && !requested.Contains(AppRoles.Administrator);
         if (removesAdmin && user.Id == currentUser.UserId)
         {
-            throw new BusinessRuleException("Administratoriaus vaidmens sau atimti negalima.", "roles");
+            throw new BusinessRuleException("You cannot take the administrator role away from yourself.", "roles");
         }
 
-        // Skaičiuojami tik administratoriai su aktyviu darbuotoju – deaktyvuotas neprisijungs
+        // Only administrators with an active employee count, because an inactive one cannot sign in
         if (removesAdmin && await CountActiveAdminsAsync(exceptUserId: user.Id, ct) == 0)
         {
-            throw new BusinessRuleException("Sistemoje turi likti bent vienas aktyvus administratorius.", "roles");
+            throw new BusinessRuleException("At least one active administrator must remain.", "roles");
         }
 
-        // Atėmus „Vadovas“ iš kitų darbuotojų vadovo, jų išlaidų niekas nematytų (R12)
-        var removesManager = current.Contains(AppRoles.Vadovas) && !requested.Contains(AppRoles.Vadovas);
+        // If the manager of other employees lost the "Manager" role, nobody would see their expenses
+        var removesManager = current.Contains(AppRoles.Manager) && !requested.Contains(AppRoles.Manager);
         if (removesManager && employee is not null &&
             await db.Employees.AnyAsync(e => e.ManagerId == employee.Id && e.IsActive, ct))
         {
             throw new BusinessRuleException(
-                "Šis darbuotojas yra kitų darbuotojų vadovas – pirmiausia jiems priskirkite kitą vadovą (meniu „Darbuotojai“).", "roles");
+                "This employee manages other people. First give them another manager on the \"People\" page.", "roles");
         }
 
         var toRemove = current.Except(requested).ToList();
@@ -115,48 +122,48 @@ public sealed class AdminUserService(
             await users.AddToRolesAsync(user, toAdd);
         }
 
-        // Pakeitus SecurityStamp, naujos teisės įsigalioja per ~1 min.
+        // After SecurityStamp changes, the new rights work within about 1 minute.
         await users.UpdateSecurityStampAsync(user);
         audit.Add(AuditActions.RolesChanged, "User", user.Id,
-            $"{FormatRoles(current)} → {FormatRoles(requested)}");
+            new("{0} → {1}", ForAudit(current), ForAudit(requested)));
         await db.SaveChangesAsync(ct);
     }
 
     public async Task LinkEmployeeAsync(string userId, int employeeId, CancellationToken ct)
     {
-        await currentUser.EnsureRoleAsync(ct, AppRoles.Administratorius);
-        var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException("Paskyra nerasta.");
+        await currentUser.EnsureRoleAsync(ct, AppRoles.Administrator);
+        var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException("Account not found.");
         var employee = await db.Employees.FirstOrDefaultAsync(e => e.Id == employeeId, ct)
-            ?? throw new BusinessRuleException("Darbuotojas nerastas.", "employeeId");
+            ?? throw new BusinessRuleException("Employee not found.", "employeeId");
 
         if (employee.IdentityUserId is not null && employee.IdentityUserId != user.Id)
         {
-            throw new ConflictException("Šis darbuotojas jau susietas su kita paskyra.");
+            throw new ConflictException("This employee is already linked to another account.");
         }
 
         if (await db.Employees.AnyAsync(e => e.IdentityUserId == user.Id && e.Id != employeeId, ct))
         {
-            throw new ConflictException("Ši paskyra jau susieta su kitu darbuotoju.");
+            throw new ConflictException("This account is already linked to another employee.");
         }
 
         employee.IdentityUserId = user.Id;
-        audit.Add(AuditActions.AccountLinked, "Employee", employee.Id.ToString(), "Paskyra susieta su darbuotoju");
+        audit.Add(AuditActions.AccountLinked, "Employee", employee.Id.ToString());
         await db.SaveChangesAsync(ct);
         await users.UpdateSecurityStampAsync(user);
     }
 
     private async Task<int> CountActiveAdminsAsync(string exceptUserId, CancellationToken ct)
     {
-        var adminIds = (await users.GetUsersInRoleAsync(AppRoles.Administratorius))
+        var adminIds = (await users.GetUsersInRoleAsync(AppRoles.Administrator))
             .Select(u => u.Id)
             .Where(id => id != exceptUserId)
             .ToList();
         return await db.Employees.CountAsync(e => e.IsActive && e.IdentityUserId != null && adminIds.Contains(e.IdentityUserId), ct);
     }
 
-    private static string FormatRoles(IEnumerable<string> roles)
+    private static List<string> ForAudit(IEnumerable<string> roles)
     {
         var list = roles.OrderBy(r => r).ToList();
-        return list.Count == 0 ? "be vaidmens" : string.Join(", ", list);
+        return list.Count == 0 ? ["No role"] : list;
     }
 }

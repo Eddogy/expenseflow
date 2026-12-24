@@ -1,4 +1,3 @@
-using System.Text.Json;
 using ExpenseFlow.Application.Common;
 using ExpenseFlow.Application.Entities;
 using ExpenseFlow.Application.Enums;
@@ -9,26 +8,29 @@ using Microsoft.Extensions.Logging;
 namespace ExpenseFlow.Infrastructure.Seed;
 
 /// <summary>
-/// Testiniai duomenys iš db/seed_data.json (≥ 25 įrašų lentelėse). Veikia tik tuščioje DB, vienoje transakcijoje.
-/// Id lieka kaip JSON, todėl naudojamas SET IDENTITY_INSERT ON (galioja tik toje pačioje jungtyje).
+/// Sample data from db/seed_data.json. Works only with an empty database, in one transaction.
+/// The Ids stay as in the JSON, so SET IDENTITY_INSERT ON is used (it works only within one connection).
 /// </summary>
 public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeeder> logger)
 {
-    private const int AccountantSeedId = 5; // vyriausioji buhalterė: pagal duomenis ji pažymėjo išlaidas apmokėtomis
+    /// <summary>Marks receipt files that are drawn by <see cref="Documents.SampleDocumentWriter"/>.</summary>
+    internal const string StoredNamePrefix = "seed-";
+
+    private const int AccountantSeedId = 5; // the chief accountant: she paid the expenses in the demo data
 
     public async Task SeedAsync(CancellationToken ct = default)
     {
         if (await db.Employees.AnyAsync(ct))
         {
-            logger.LogInformation("Testiniai duomenys jau įkelti – praleidžiama.");
+            logger.LogInformation("The demo data is already loaded.");
             return;
         }
 
-        var original = await LoadAsync(ct);
+        var original = await SeedData.LoadAsync(ct);
         var today = LtTime.Today(time);
         var data = SeedDates.Shift(original, today);
 
-        // Po laikinos klaidos blokas kartojamas – kiekvienas bandymas turi būti švarus
+        // After a temporary error the block runs again, so every attempt must start clean
         var strategy = db.Database.CreateExecutionStrategy();
         var attempt = 0;
         await strategy.ExecuteAsync(async () =>
@@ -43,8 +45,10 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
             await SeedVendorsAsync(data, ct);
             await SeedProjectsAsync(data, ct);
             await SeedExpensesAsync(data, ct);
+            await SeedTripsAsync(data, ct);
             await SeedReceiptsAsync(data, ct);
             await SeedApprovalsAsync(data, ct);
+            await SeedMessagesAsync(data, ct);
             if (transaction is not null)
             {
                 await transaction.CommitAsync(ct);
@@ -52,21 +56,10 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
         });
 
         logger.LogInformation(
-            "Įkelti testiniai duomenys: {Employees} darbuotojai, {Vendors} pardavėjai, {Projects} projektai, {Expenses} išlaidos, " +
-            "{Receipts} dokumentai, {Approvals} sprendimai. Datos perstumtos {Days} d.",
-            data.Employees.Count, data.Vendors.Count, data.Projects.Count, data.Expenses.Count,
+            "Demo data loaded: {Employees} employees, {Vendors} vendors, {Projects} projects, {Expenses} expenses, " +
+            "{Receipts} documents, {Approvals} decisions. Dates moved by {Days} days.",
+            data.Employees.Count, data.Vendors.Count, data.Projects.Count, data.Expenses.Count + data.Trips.Count,
             data.Receipts.Count, data.Approvals.Count, SeedDates.ShiftDays(original, today));
-    }
-
-    // JSON įdėtas į programą kaip resursas
-    private static async Task<SeedData> LoadAsync(CancellationToken ct)
-    {
-        await using var stream = typeof(DbSeeder).Assembly.GetManifestResourceStream("ExpenseFlow.Seed.seed_data.json")
-            ?? throw new InvalidOperationException("Resursas seed_data.json nerastas.");
-        using var reader = new StreamReader(stream); // StreamReader praleidžia UTF-8 BOM
-        var json = await reader.ReadToEndAsync(ct);
-        return JsonSerializer.Deserialize<SeedData>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
-            ?? throw new InvalidOperationException("Nepavyko perskaityti seed_data.json.");
     }
 
     private async Task SeedEmployeesAsync(SeedData data, CancellationToken ct)
@@ -84,7 +77,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
                 Iban = s.Iban,
                 HireDate = s.HireDate,
                 IsActive = s.IsActive,
-                ManagerId = s.ManagerId, // Id žinomi iš anksto, todėl vadovą nurodome tiesiog Id
+                ManagerId = s.ManagerId, // The Ids are known in advance, so the manager is given simply by Id
             }, s.Id));
         }
 
@@ -95,15 +88,17 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
     {
         foreach (var s in data.Vendors)
         {
-            db.Vendors.Add(WithId(new Vendor
+            var vendor = WithId(new Vendor
             {
                 Name = s.Name,
                 VatCode = s.VatCode,
                 CompanyCode = s.CompanyCode,
                 City = s.City,
-                Category = (ExpenseCategory)s.Category,
+                Category = s.Category,
                 IsActive = s.IsActive,
-            }, s.Id));
+            }, s.Id);
+            vendor.RecordVatCheck(VatRegistration.Registered, time.GetUtcNow().UtcDateTime);
+            db.Vendors.Add(vendor);
         }
 
         await SaveWithExplicitIdsAsync<Vendor>(ct);
@@ -133,53 +128,79 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
     {
         foreach (var s in data.Expenses)
         {
-            // Jei JSON nenurodo – tarifas pagal kategoriją, dokumentas pagal sumą
-            var category = (ExpenseCategory)s.Category;
-            var vatRate = s.VatRate ?? VatCalculator.DefaultRate(category);
-            var documentType = s.DocumentType is { } type
-                ? (DocumentType)type
-                : s.Amount <= 100m ? DocumentType.KasosKvitas : DocumentType.PvmSaskaitaFaktura;
+            var vatRate = s.VatRate ?? VatCalculator.DefaultRate(s.Category);
             var details = new ExpenseDetails(
                 s.VendorId, s.ProjectId, s.ExpenseDate, s.Amount, vatRate, VatCalculator.FromGross(s.Amount, vatRate),
-                category, documentType, s.Description, s.Participants, s.ReceiptNumber);
+                s.Category, s.DocumentType, s.Description, s.Participants, s.ReceiptNumber, s.BuyerNamed, s.CompanyCard);
 
-            // Create patikrina taisykles – blogų duomenų neįleistų
+            // Create checks the rules, so bad data would not get in
             var expense = WithId(Expense.Create(s.EmployeeId, details), s.Id);
             expense.CreatedAt = Utc(s.CreatedAt);
             expense.UpdatedAt = s.UpdatedAt is { } updatedAt ? Utc(updatedAt) : null;
+            // Corrected after a rejection: it waits again from that moment
+            expense.StampSubmission(Utc(s.Status == ExpenseStatus.Submitted && s.UpdatedAt is { } corrected ? corrected : s.CreatedAt));
             db.Expenses.Add(expense);
 
-            // Vienintelė išimtis iš „būseną keičia tik Expense metodai“: JSON turi galutines istorines būsenas
-            var entry = db.Entry(expense);
-            entry.Property(e => e.Status).CurrentValue = (ExpenseStatus)s.Status;
-            if (s.PaidAt is { } paidAt)
+            SetPast(expense, s.Status, s.PaidAt, s.PaymentReference);
+            if (data.Messages.LastOrDefault(m => m.ExpenseId == s.Id && m.Kind != MessageKind.Reminder) is { Kind: MessageKind.Question } open)
             {
-                entry.Property(e => e.PaidAt).CurrentValue = Utc(paidAt);
-                entry.Property(e => e.PaymentReference).CurrentValue = s.PaymentReference;
-                entry.Property(e => e.PaidById).CurrentValue = AccountantSeedId;
+                db.Entry(expense).Property(e => e.QuestionAskedAt).CurrentValue = Utc(open.SentAt);
             }
         }
 
         await SaveWithExplicitIdsAsync<Expense>(ct);
     }
 
+    private async Task SeedTripsAsync(SeedData data, CancellationToken ct)
+    {
+        foreach (var s in data.Trips)
+        {
+            var rate = PerDiemRates.Find(s.CountryCode)!.Rate;
+            var trip = new BusinessTrip(s.CountryCode, s.From, s.LeftAt, s.To, s.BackAt, rate, percent: 100);
+            var expense = WithId(Expense.CreateTrip(s.EmployeeId, s.ProjectId, s.Purpose, trip), s.Id);
+            expense.CreatedAt = Utc(s.CreatedAt);
+            expense.StampSubmission(expense.CreatedAt);
+            db.Expenses.Add(expense);
+            SetPast(expense, s.Status, s.PaidAt, s.PaymentReference);
+        }
+
+        await SaveWithExplicitIdsAsync<Expense>(ct);
+    }
+
+    /// <summary>The only exception to "only the methods of Expense change the status": the JSON has the final statuses of the past.</summary>
+    private void SetPast(Expense expense, ExpenseStatus status, DateTime? paidAt, string? paymentReference)
+    {
+        var entry = db.Entry(expense);
+        entry.Property(e => e.Status).CurrentValue = status;
+        if (paidAt is { } paid)
+        {
+            entry.Property(e => e.PaidAt).CurrentValue = Utc(paid);
+            entry.Property(e => e.PaymentReference).CurrentValue = paymentReference;
+            entry.Property(e => e.PaidById).CurrentValue = expense.CompanyCard ? null : AccountantSeedId;
+        }
+    }
+
     private async Task SeedReceiptsAsync(SeedData data, CancellationToken ct)
     {
+        var expenses = data.Expenses.ToDictionary(e => e.Id);
+        var vendors = data.Vendors.ToDictionary(v => v.Id);
         foreach (var s in data.Receipts)
         {
+            var expense = expenses[s.ExpenseId];
+            var isPhoto = expense.DocumentType == DocumentType.CashReceipt;
+            var recognized = s.RecognitionStatus == RecognitionStatus.Recognized;
             db.Receipts.Add(WithId(new Receipt
             {
                 ExpenseId = s.ExpenseId,
-                FileName = s.FileName,
-                StoredName = $"seed-{s.Id}.jpg", // tikras failas atsiras įkėlimo žingsnyje
-                ContentType = "image/jpeg",
-                FileSize = s.FileSize,
-                Sha256 = null,
+                // Named the way a phone names photos and sellers name invoices
+                FileName = isPhoto ? $"IMG_{s.UploadedAt:yyyyMMdd_HHmmss}.jpg" : $"{expense.ReceiptNumber}.pdf",
+                StoredName = $"{StoredNamePrefix}{s.Id}{(isPhoto ? ".jpg" : ".pdf")}",
+                ContentType = isPhoto ? "image/jpeg" : "application/pdf",
                 UploadedAt = Utc(s.UploadedAt),
-                RecognizedAmount = s.RecognizedAmount,
-                RecognizedDate = s.RecognizedDate,
-                RecognizedVendor = s.RecognizedVendor,
-                RecognitionStatus = (RecognitionStatus)s.RecognitionStatus,
+                RecognizedAmount = recognized ? expense.Amount : null,
+                RecognizedDate = recognized ? expense.ExpenseDate : null,
+                RecognizedVendor = recognized ? vendors[expense.VendorId].Name : null,
+                RecognitionStatus = s.RecognitionStatus,
             }, s.Id));
         }
 
@@ -194,7 +215,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
             {
                 ExpenseId = s.ExpenseId,
                 ApproverId = s.ApproverId,
-                Decision = (ApprovalDecision)s.Decision,
+                Decision = s.Decision,
                 Comment = s.Comment,
                 DecidedAt = Utc(s.DecidedAt),
             }, s.Id));
@@ -203,8 +224,25 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
         await SaveWithExplicitIdsAsync<Approval>(ct);
     }
 
+    private async Task SeedMessagesAsync(SeedData data, CancellationToken ct)
+    {
+        foreach (var s in data.Messages)
+        {
+            db.ExpenseMessages.Add(WithId(new ExpenseMessage
+            {
+                ExpenseId = s.ExpenseId,
+                AuthorId = s.AuthorId,
+                Kind = s.Kind,
+                Text = s.Text,
+                SentAt = Utc(s.SentAt),
+            }, s.Id));
+        }
+
+        await SaveWithExplicitIdsAsync<ExpenseMessage>(ct);
+    }
+
     /// <summary>
-    /// Išsaugo esybes su JSON Id: IDENTITY_INSERT įjungiamas vienai lentelei ir po jos išjungiamas.
+    /// Saves entities with the Ids of the JSON: IDENTITY_INSERT is switched on for one table and off after it.
     /// </summary>
     private async Task SaveWithExplicitIdsAsync<TEntity>(CancellationToken ct) where TEntity : Entity
     {
@@ -214,7 +252,7 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
             return;
         }
 
-        // Lentelės pavadinimas iš EF modelio, ne iš naudotojo – SQL įterpimo pavojaus nėra
+        // The table name comes from the EF model and not from a user, so there is no danger of SQL injection
 #pragma warning disable EF1002
         var table = $"[{db.Model.FindEntityType(typeof(TEntity))!.GetTableName()}]";
         await db.Database.ExecuteSqlRawAsync($"SET IDENTITY_INSERT {table} ON", ct);
@@ -235,6 +273,6 @@ public sealed class DbSeeder(AppDbContext db, TimeProvider time, ILogger<DbSeede
         return entity;
     }
 
-    // Duomenų bazėje laikas – tik UTC; JSON laikas neturi juostos, todėl pažymime kaip UTC
+    // The database holds only UTC; time in the JSON has no zone, so it is marked as UTC
     private static DateTime Utc(DateTime value) => DateTime.SpecifyKind(value, DateTimeKind.Utc);
 }

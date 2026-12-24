@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { auditQuery, auditUsersQuery } from '../../api/queries.ts';
 import { ActiveFilters, type FilterChip } from '../../components/ActiveFilters.tsx';
 import { Combobox } from '../../components/Combobox.tsx';
@@ -7,22 +8,24 @@ import { DateField } from '../../components/DateField.tsx';
 import { Empty, ErrorNotice, Loading } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { Pagination } from '../../components/Pagination.tsx';
-import { AUDIT_ACTIONS, entityTypeLabel } from '../../features/audit/auditActions.ts';
+import { auditActionLabel, auditActions, entityTypeLabel } from '../../features/audit/auditActions.ts';
+import { FilterPanel } from '../../features/expenses/FilterPanel.tsx';
 import { parseIso } from '../../lib/dates.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import { readPageSize } from '../../lib/pagination.ts';
 
-// P21: audito žurnalas (R18), tik skaitymas. Filtruoja ir puslapiuoja serveris, nes žurnalas nuolat auga.
+// The audit log, read only. The server filters and pages it, because the log keeps growing.
 
 const DEFAULT_PAGE_SIZE = 50;
-const isAction = (value: string): boolean => (AUDIT_ACTIONS as readonly string[]).includes(value);
-// Tinka tik tikra data (2026-13-45 – ne), kaip ir kalendoriuje
+const isAction = (value: string): boolean => (auditActions as readonly string[]).includes(value);
+// Only a real date is accepted (not 2026-13-45), as in the calendar
 const readDate = (value: string): string => (parseIso(value) === null ? '' : value);
 
 export function AuditLogPage() {
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
 
-  // Adresą gali pakeisti bet kas, todėl netinkamos reikšmės ignoruojamos (naudotojo Id tikrina serveris).
+  // Anybody can change the address, so invalid values are ignored (the server checks the user's Id).
   const from = readDate(params.get('from') ?? '');
   const to = readDate(params.get('to') ?? '');
   const user = params.get('user') ?? '';
@@ -37,7 +40,7 @@ export function AuditLogPage() {
   const userOptions = (users.data ?? []).map((u) => ({ value: u.id, label: u.email }));
   const userLabel = (id: string) => userOptions.find((o) => o.value === id)?.label ?? id;
 
-  // Keičiant filtrą grįžtama į 1 puslapį; tik užpildytos reikšmės rašomos į adresą
+  // A changed filter returns to page 1; only filled in values are written to the address
   function write(next: { from: string; to: string; user: string; action: string; page: number; size: number }) {
     const out = new URLSearchParams();
     if (next.from !== '') out.set('from', next.from);
@@ -51,34 +54,40 @@ export function AuditLogPage() {
   const change = (patch: Partial<{ from: string; to: string; user: string; action: string }>) =>
     write({ from, to, user, action, ...patch, page: 1, size: pageSize });
 
-  // „Išvalyti viską“ nuima filtrus, bet palieka puslapio dydį
+  // "Clear all" removes the filters but keeps the page size
   const chips: FilterChip[] = [];
-  if (from !== '') chips.push({ key: 'from', label: 'Nuo', value: from, onRemove: () => change({ from: '' }) });
-  if (to !== '') chips.push({ key: 'to', label: 'Iki', value: to, onRemove: () => change({ to: '' }) });
-  if (user !== '') chips.push({ key: 'user', label: 'Naudotojas', value: userLabel(user), onRemove: () => change({ user: '' }) });
-  if (action !== '') chips.push({ key: 'action', label: 'Veiksmas', value: action, onRemove: () => change({ action: '' }) });
+  if (from !== '') chips.push({ key: 'from', label: t('From'), value: from, onRemove: () => change({ from: '' }) });
+  if (to !== '') chips.push({ key: 'to', label: t('To'), value: to, onRemove: () => change({ to: '' }) });
+  if (user !== '') chips.push({ key: 'user', label: t('User'), value: userLabel(user), onRemove: () => change({ user: '' }) });
+  if (action !== '') chips.push({ key: 'action', label: t('Action'), value: auditActionLabel(action), onRemove: () => change({ action: '' }) });
 
   return (
     <>
-      <PageHeader title="Audito žurnalas" subtitle="Kas, kada ir ką pakeitė. Žurnalo keisti negalima." />
-
-      <form className="filters" onSubmit={(e) => e.preventDefault()}>
-        <DateField label="Nuo" value={from} max={to} onChange={(value) => change({ from: value })} />
-        <DateField label="Iki" value={to} min={from} onChange={(value) => change({ to: value })} />
-        {/* Naudotojų daug – sąrašas su paieška */}
-        <Combobox label="Naudotojas" value={user} options={userOptions} onChange={(value) => change({ user: value })} />
-        <label>
-          Veiksmas
-          <select className="input" value={action} onChange={(e) => change({ action: e.target.value })}>
-            <option value="">Visi</option>
-            {AUDIT_ACTIONS.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
-        </label>
-      </form>
+      <PageHeader
+        title={t('Audit log')}
+        subtitle={t('Who changed what and when. The log cannot be edited.')}
+        actions={
+          <FilterPanel activeCount={chips.length}>
+            <form className="filters" aria-label={t('Audit log filters')} onSubmit={(e) => e.preventDefault()}>
+              <DateField label={t('From')} value={from} max={to} onChange={(value) => change({ from: value })} />
+              <DateField label={t('To')} value={to} min={from} onChange={(value) => change({ to: value })} />
+              {/* There are many users, so the list has a search */}
+              <Combobox label={t('User')} value={user} options={userOptions} onChange={(value) => change({ user: value })} />
+              <label>
+                {t('Action')}
+                <select className="input" value={action} onChange={(e) => change({ action: e.target.value })}>
+                  <option value="">{t('All')}</option>
+                  {auditActions.map((value) => (
+                    <option key={value} value={value}>
+                      {auditActionLabel(value)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </form>
+          </FilterPanel>
+        }
+      />
 
       <ActiveFilters chips={chips} onClear={() => change({ from: '', to: '', user: '', action: '' })} />
 
@@ -86,30 +95,33 @@ export function AuditLogPage() {
       {audit.isError && <ErrorNotice error={audit.error} onRetry={() => void audit.refetch()} />}
       {audit.data &&
         (audit.data.totalCount === 0 ? (
-          <Empty>Pagal pasirinktus filtrus įrašų nerasta. Pakeiskite arba išvalykite filtrus.</Empty>
+          <Empty kind={chips.length > 0 ? 'search' : 'none'}>{chips.length > 0 ? t('No entries match these filters. Change or clear them.') : t('Nothing has been changed yet. Every sign-in, submission, decision and payment will appear here.')}</Empty>
         ) : (
           <>
-            <div className="table-wrap" role="region" aria-label="Audito žurnalo lentelė">
-              <table className="data">
+            <div className="table-wrap" role="region" aria-label={t('Audit log table')}>
+              <table className="data table-cards audit-table">
                 <thead>
                   <tr>
-                    <th scope="col">Laikas</th>
-                    <th scope="col">Naudotojas</th>
-                    <th scope="col">Veiksmas</th>
-                    <th scope="col">Įrašas</th>
-                    <th scope="col">Detalės</th>
+                    <th scope="col">{t('Time')}</th>
+                    <th scope="col">{t('User')}</th>
+                    <th scope="col">{t('Action')}</th>
+                    <th scope="col">{t('Record')}</th>
+                    <th scope="col">{t('Details of the change')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {audit.data.items.map((e) => (
                     <tr key={e.id}>
-                      <td className="nowrap">{formatDateTime(e.occurredAt)}</td>
-                      <td>{e.userEmail ?? <span className="muted">sistema</span>}</td>
-                      <td>{e.action}</td>
-                      <td className="nowrap">
+                      <td className="nowrap card-side">{formatDateTime(e.occurredAt)}</td>
+                      <td>{e.userEmail ?? <span className="muted">{t('system')}</span>}</td>
+                      <td className="card-main">
+                        {auditActionLabel(e.action)}
+                        <span className="card-sub">{e.userEmail ?? t('system')}</span>
+                      </td>
+                      <td className="nowrap card-value">
                         {entityTypeLabel(e.entityType)} #{e.entityId}
                       </td>
-                      <td>{e.details ?? '–'}</td>
+                      <td className={e.details ? 'card-note audit-details' : 'audit-details'}>{e.details ?? '–'}</td>
                     </tr>
                   ))}
                 </tbody>

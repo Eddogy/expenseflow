@@ -1,21 +1,26 @@
 <!doctype html>
-<html lang="lt">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- ?v=2 priverčia naršyklę atsisiųsti naują ikoną vietoj išsaugotos talpykloje -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <!-- ?v=2 makes the browser fetch the new icon instead of its saved one -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="ExpenseFlow – darbuotojų išlaidų apskaita ir tvirtinimas" />
-    <!-- Vidinė sistema, paieškos sistemoms jos indeksuoti nereikia -->
+    <meta name="description" content="ExpenseFlow: employee expenses, from the receipt to the payment" />
+    <!-- An internal system, search engines have nothing to index here -->
     <meta name="robots" content="noindex, nofollow" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#0b1a14" />
-    <!-- Tema nustatoma prieš pirmą piešimą, kad tamsi tema nemirktelėtų šviesiai -->
+    <meta name="theme-color" content="#040a07" />
+    <!-- The theme is set before the first paint, so the dark theme does not flash white -->
     <script src="/theme-init.js"></script>
     <title>ExpenseFlow</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Seen for a moment on a slow line: the bar with the logo stands ready before the script arrives and draws the page over it -->
+      <div class="start-bar night">
+        <span class="logo"><img class="logo-mark" src="/favicon.svg?v=3" alt="" /><span class="logo-text">Expense<b>Flow</b></span></span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

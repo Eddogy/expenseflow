@@ -1,0 +1,122 @@
+/* Paper things that several pages share: a till receipt, a stamp, the tickets of a table.
+   Torn teeth belong only to a real receipt, and a page has one receipt (or one pile of them on the home desk). */
+
+/* ---- A sheet torn at the bottom. A mask cuts the teeth, so the colour of the page behind shows through. ---- */
+
+.torn {
+  --tooth: 7px;
+
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--tooth)) 51% repeat-x,
+    linear-gradient(#000 0 0) top / 100% 51% no-repeat;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--tooth)) 51% repeat-x,
+    linear-gradient(#000 0 0) top / 100% 51% no-repeat;
+}
+
+/* A torn sheet cannot have a shadow of its own (the mask would cut it), so its parent gives it */
+.paper {
+  filter: var(--sheet-drop);
+}
+
+/* ---- A strip of tickets: between two of them there is a dashed line and a notch at each end, so one can be torn off.
+   The notches are real holes: --cut-… are the masks of a corner, a cell takes the ones it needs. ---- */
+
+:is(.table-wrap, .ledger, .queue-head, .queue-list) {
+  --hole: #0000 6px, #000 6.6px;
+  --cut-top-left: radial-gradient(circle at 0 0, var(--hole));
+  --cut-top-right: radial-gradient(circle at 100% 0, var(--hole));
+  --cut-bottom-left: radial-gradient(circle at 0 100%, var(--hole));
+  --cut-bottom-right: radial-gradient(circle at 100% 100%, var(--hole));
+  --cut-top: var(--cut-top-left), var(--cut-top-right);
+  --cut-bottom: var(--cut-bottom-left), var(--cut-bottom-right);
+  --dash: repeating-linear-gradient(90deg, var(--border-strong) 0 5px, #0000 5px 10px) 0 0 / 100% 1px no-repeat;
+  --ticket: var(--surface); /* the paper of one row; it changes under the mouse and when it is ticked */
+}
+
+/* Safari 15 (an iPhone 7 stops there) draws nothing where two masks are combined, so there the tickets are without notches */
+@supports not (text-align-last: left) {
+  .queue-head,
+  .queue-item,
+  .ledger li,
+  .table-cards tbody tr,
+  table.data :is(th, td) {
+    -webkit-mask: none !important;
+    mask: none !important;
+  }
+}
+
+/* ---- A till receipt: the only place with a monospaced font. It is white paper in the dark theme too. ---- */
+
+.slip {
+  position: relative;
+  padding: 1.7em 1.3em 2.2em;
+  background: var(--slip);
+  color: var(--slip-ink);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.slip p {
+  margin: 0;
+}
+
+.slip hr {
+  margin: 0.65em 0;
+  border: 0;
+  border-top: 1px dashed #9aa8a0;
+}
+
+.slip-center {
+  text-align: center;
+}
+
+.slip-shop {
+  font-size: 1.1em;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.slip-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8em;
+}
+
+.slip-line > :last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.slip-total {
+  font-size: 1.45em;
+  font-weight: 700;
+}
+
+/* A barcode is only decoration: lines of three widths */
+.slip-bars {
+  height: 2.9em;
+  margin: 0.9em 1.2em 0;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, #0000 2px 4px, currentColor 4px 5px, #0000 5px 9px, currentColor 9px 12px, #0000 12px 14px);
+}
+
+/* ---- A stamp: tilted, in ink, a little of the paper shows through ---- */
+
+.stamp {
+  display: inline-block;
+  padding: 0.08em 0.5em 0.05em;
+  border: 0.12em solid var(--ink, var(--st-approved));
+  border-radius: 0.22em;
+  color: var(--ink, var(--st-approved));
+  font: 700 1rem/1.3 var(--mono);
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-8deg);
+}
+
+.slip .stamp {
+  mix-blend-mode: multiply;
+}

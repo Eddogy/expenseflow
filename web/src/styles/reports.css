@@ -1,0 +1,196 @@
+/* The monthly report of the accountant and the team report of a manager. */
+
+/* The black top: a large year and its months. */
+.year-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3rem;
+  align-items: end;
+  margin-top: calc(-1 * var(--page-top)); /* up to the bar: the tab and the top are one piece */
+  margin-bottom: 1.8rem;
+  padding-block: 1.8rem 1.4rem;
+}
+
+.year-head h1 {
+  font-size: 4.6rem;
+  line-height: 0.9;
+}
+
+/* The name of the report is small and the year is large: the menu above already says which report it is */
+.year-title {
+  display: block;
+  margin-bottom: 0.35rem;
+  font: 600 1.05rem/1.2 var(--font);
+  letter-spacing: 0;
+}
+
+/* The months are a menu: the chosen one is a lighter field with a mint amount */
+.year-months {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.year-months a {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.6rem 0.2rem 0.65rem;
+  border-radius: var(--radius);
+  color: var(--night-muted);
+  text-align: center;
+  text-decoration: none;
+}
+
+.year-months b {
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.year-months a.is-empty b {
+  color: var(--night-muted);
+  font-weight: 400;
+}
+
+.year-months a:hover {
+  background: rgb(255 255 255 / 6%);
+  color: #fff;
+}
+
+.year-months a[aria-current] {
+  background: rgb(61 220 151 / 12%);
+  color: #fff;
+}
+
+.year-months a[aria-current] b {
+  color: var(--mint);
+}
+
+.year-switch {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.7rem;
+}
+
+.year-switch a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: 1.75rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.year-switch a:hover {
+  color: var(--text-strong);
+}
+
+.year-part {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1.5rem;
+  margin: 0.8rem 0 1rem;
+}
+
+/* ---- The chosen month: a receipt on the left, tables on the right ---- */
+
+.month-cols {
+  display: grid;
+  grid-template-columns: 21rem minmax(0, 1fr);
+  gap: 2.75rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+
+.month-side {
+  position: sticky;
+  top: calc(var(--bar-h) + 1.5rem);
+}
+
+.month-slip {
+  padding: 1.9em 1.7em 2.6em;
+  font-size: 0.88rem;
+}
+
+.month-slip .stamp {
+  display: block;
+  width: fit-content;
+  margin: 1.5rem auto 0.7rem;
+  font-size: min(1.6rem, 7.4vw); /* "The month is not over" fits on the narrowest paper */
+  transform: rotate(-4deg);
+}
+
+.month-files {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
+.month-tables,
+.month-tables-short {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.4rem;
+}
+
+.month-tables h2 {
+  margin-bottom: 0.9rem;
+}
+
+/* The short tables stay next to the receipt, the long table of expenses goes under both and takes the whole width */
+@media (max-width: 1400px) {
+  .month-cols {
+    gap: 2.4rem 2.2rem;
+  }
+
+  .month-side {
+    position: static;
+  }
+
+  .month-tables {
+    display: contents;
+  }
+
+  .month-rows {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .month-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .month-side {
+    width: min(100%, 26rem);
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .year-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
+  }
+
+  .year-head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 640px) {
+  .year-head h1 {
+    font-size: 3.6rem;
+  }
+
+  .year-months {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 0.5rem;
+  }
+}

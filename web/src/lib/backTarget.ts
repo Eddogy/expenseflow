@@ -1,36 +1,38 @@
-// Nuoroda „Atgal“ veda ten, iš kur atėjai (su filtrais); priimami tik leidžiami adresai.
+// The "Back" link leads to where the user came from (with filters); only allowed addresses are accepted.
+
+import { t, type TextKey } from '../i18n/index.ts';
 
 export interface BackTarget {
   to: string;
   label: string;
 }
 
-// Istorijos būseną gali pakeisti bet kas, todėl grįžti leidžiama tik į šiuos puslapius.
-const allowed = new Map([
-  ['/', 'Pradžia'],
-  ['/expenses', 'Mano išlaidos'],
-  ['/all-expenses', 'Visos išlaidos'],
-  ['/approvals', 'Tvirtinimo eilė'],
-  ['/payments', 'Apmokėjimai'],
-  ['/reports/monthly', 'Mėnesio ataskaita'],
+// Anybody can change the history state, so returning is allowed only to these pages.
+const allowed = new Map<string, TextKey>([
+  ['/', 'Home'],
+  ['/expenses', 'My expenses'],
+  ['/all-expenses', 'All expenses'],
+  ['/approvals', 'Approvals'],
+  ['/payments', 'Payments'],
+  ['/reports/monthly', 'Monthly report'],
 ]);
 
-// Pardavėjo, projekto ar darbuotojo peržiūra (/vendors/12): adresas su numeriu, todėl tikrinamas atskira išraiška
-const catalogPages: Record<string, string> = { vendors: 'Pardavėjas', projects: 'Projektas', employees: 'Darbuotojas' };
+// The page of a vendor, project or employee (/vendors/12): the address has a number, so it has its own expression
+const catalogPages: Record<string, TextKey> = { vendors: 'Vendor', projects: 'Project', employees: 'Employee' };
 const catalogPath = /^\/(vendors|projects|employees)\/[1-9][0-9]{0,8}$/;
 
-const fallback: BackTarget = { to: '/expenses', label: 'Mano išlaidos' };
+const fallback = (): BackTarget => ({ to: '/expenses', label: t('My expenses') });
 
-// Užklausos dalis (po „?“): tik raidės, skaitmenys ir kelios įprastos rašybos ženklai; be „#“, tarpų, brūkšnių atgal.
+// The query (after "?"): only letters, digits and a few usual characters; no "#", spaces or backslashes.
 const safeQuery = /^(\?[\w\-.%=&+:,~]*)?$/;
 
-/** Nuorodos būsena „iš kur atėjai“: <Link to="/expenses/5" state={cameFrom(location)}> */
+/** The state of a link, "where the user came from": <Link to="/expenses/5" state={cameFrom(location)}> */
 export function cameFrom(location: { pathname: string; search: string }): { from: string } {
   return { from: location.pathname + location.search };
 }
 
-/** Saugus „atgal“ adresas iš nuorodos būsenos; kitaip – fallbackTo. */
-export function readBackTarget(state: unknown, fallbackTo: BackTarget = fallback): BackTarget {
+/** A safe "back" address from the state of the link; otherwise fallbackTo. */
+export function readBackTarget(state: unknown, fallbackTo: BackTarget = fallback()): BackTarget {
   if (typeof state !== 'object' || state === null || !('from' in state) || typeof state.from !== 'string') return fallbackTo;
 
   const cut = state.from.indexOf('?');
@@ -40,5 +42,5 @@ export function readBackTarget(state: unknown, fallbackTo: BackTarget = fallback
   const catalog = catalogPath.exec(path);
   const label = allowed.get(path) ?? (catalog ? catalogPages[catalog[1] ?? ''] : undefined);
   if (label === undefined || query.length > 400 || !safeQuery.test(query)) return fallbackTo;
-  return { to: path + query, label };
+  return { to: path + query, label: t(label) };
 }

@@ -1,16 +1,18 @@
-// API klaidos (ProblemDetails) paverčiamos ApiError su lietuvišku pranešimu.
+// Turns API errors (ProblemDetails) into an ApiError with a message for the user.
 
-const fallbackMessages: Record<number, string> = {
-  400: 'Patikrinkite įvestus duomenis.',
-  401: 'Sesija baigėsi – prisijunkite iš naujo.',
-  403: 'Šis veiksmas jums neleidžiamas.',
-  404: 'Įrašas nerastas.',
-  409: 'Duomenys ką tik pasikeitė – atnaujinkite.',
-  413: 'Failas per didelis (leidžiama iki 5 MB).',
-  429: 'Per daug bandymų – palaukite minutę.',
+import { t, type TextKey } from '@/i18n';
+
+const fallbackMessages: Record<number, TextKey> = {
+  400: 'Check the entered data.',
+  401: 'Your session has ended. Sign in again.',
+  403: 'You are not allowed to do this.',
+  404: 'Record not found.',
+  409: 'The data has just changed. Refresh it.',
+  413: 'The file is too large. The limit is 5 MB.',
+  429: 'Too many attempts. Wait a minute.',
 };
 
-/** Laukų klaidos: lauko vardas → pranešimai (serveris grąžina ValidationProblemDetails.errors). */
+/** Field errors: field name → messages (the server sends them as ValidationProblemDetails.errors). */
 export type FieldErrors = Record<string, string[]>;
 
 export class ApiError extends Error {
@@ -26,28 +28,28 @@ export class ApiError extends Error {
 }
 
 /**
- * Sesijos atnaujinti nepavyko dėl laikinos bėdos (nėra ryšio, 429, 5xx). Naudotojas lieka prisijungęs –
- * rodome ne „Sesija baigėsi“, o kvietimą pabandyti vėliau.
+ * The session could not be refreshed because of a temporary problem (no connection, 429, 5xx). The user stays signed in
+ * and sees an invitation to try later, not "session ended".
  */
 export class ServerUnavailableError extends Error {
   constructor() {
-    super('Serveris nepasiekiamas – bandykite vėliau.');
+    super(t('The server cannot be reached. Try again later.'));
     this.name = 'ServerUnavailableError';
   }
 }
 
 /**
- * Užklausa nepasiekė serverio (nėra interneto, serveris išjungtas, baigėsi laukimo laikas). Mestį ją klientas pats
- * (client.ts), nes skirtingos aplinkos (Expo, Jest) nepavykusį fetch baigia skirtingų tipų klaidomis.
+ * The request did not reach the server (no internet, server is off, timeout). The client throws this itself
+ * (client.ts), because Expo and Jest end a failed fetch with errors of different types.
  */
 export class NetworkError extends Error {
   constructor() {
-    super('Nėra ryšio su serveriu. Patikrinkite internetą ir bandykite dar kartą.');
+    super(t('No connection to the server. Check the internet and try again.'));
     this.name = 'NetworkError';
   }
 }
 
-/** Ar klaida – ryšio problema (tada naudotojui rodome „nėra ryšio“, o ne bendrą klaidą). */
+/** Is it a connection problem? Then the user sees "no connection" and not a general error. */
 export function isNetworkError(error: unknown): boolean {
   return error instanceof NetworkError || error instanceof ServerUnavailableError || error instanceof TypeError;
 }
@@ -56,16 +58,20 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-/** Serverio atsakymas su klaida → ApiError. Pirmenybė serverio `detail`, kitaip – mūsų lietuviškas tekstas. */
+/** An error answer of the server → ApiError. The server's `detail` comes first, then our own text. */
 export function toApiError(response: Response, body: unknown): ApiError {
-  let message =
-    fallbackMessages[response.status] ?? (response.status >= 500 ? 'Serverio klaida – bandykite vėliau.' : `Klaida (${response.status}).`);
+  const fallback = fallbackMessages[response.status];
+  let message = fallback
+    ? t(fallback)
+    : response.status >= 500
+      ? t('Server error. Try again later.')
+      : t('Error ({{status}}).', { status: response.status });
   const fieldErrors: FieldErrors = {};
   if (isRecord(body)) {
     if (typeof body.detail === 'string') message = body.detail;
     if (isRecord(body.errors)) {
       for (const [key, value] of Object.entries(body.errors)) {
-        // „$.amount“, „Expense.VendorId“ → „amount“, „vendorId“ (taip vadinasi formos laukai).
+        // "$.amount", "Expense.VendorId" → "amount", "vendorId" (the names of the form fields).
         const name = (key.replace(/^\$\./, '').split('.').pop() ?? '').replace(/^./, (c) => c.toLowerCase());
         if (Array.isArray(value)) fieldErrors[name] = value.filter((m): m is string => typeof m === 'string');
       }
@@ -74,10 +80,10 @@ export function toApiError(response: Response, body: unknown): ApiError {
   return new ApiError(response.status, message, fieldErrors);
 }
 
-/** Klaida → tekstas naudotojui. */
+/** An error → the text for the user. */
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError || error instanceof ServerUnavailableError || error instanceof NetworkError) return error.message;
-  // TypeError – senasis fetch ryšio klaidos tipas; paliekame kaip atsarginį atvejį.
+  // TypeError is how the old fetch reports a connection error; kept as a fallback.
   if (error instanceof TypeError) return new NetworkError().message;
-  return 'Įvyko nenumatyta klaida.';
+  return t('An unexpected error occurred.');
 }

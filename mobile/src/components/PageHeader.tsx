@@ -1,65 +1,60 @@
-// Ekrano antraštė: tamsi juosta su grįžimo nuoroda, pavadinimu ir veiksmais; tęsiasi ir po būsenos juosta.
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { makeStyles, useTheme } from '@/theme';
+import { fixed, makeStyles } from '@/theme';
+
+import { Icon } from './Icon';
+import { Night } from './Night';
 
 interface PageHeaderProps {
   title: string;
-  /** Grįžimo nuorodos tekstas (pvz., „Mano išlaidos“); nėra – grįžimo nuorodos nerodome. */
-  back?: string;
-  /** Trumpas paaiškinimas po pavadinimu. */
-  subtitle?: string;
-  /** Veiksmų mygtukai dešinėje (pvz., „Taisyti“, „Ištrinti“). */
+  /** Where the back arrow leads (e.g. "My expenses"). */
+  back: string;
+  /** Icons on the right of the back link. */
   actions?: ReactNode;
+  /** What stands under the title. */
+  children?: ReactNode;
 }
 
-export function PageHeader({ title, back, subtitle, actions }: PageHeaderProps) {
-  const { colors } = useTheme();
+/** The top of every screen except home: where one came from, the title, and what is special about this screen. */
+export function PageHeader({ title, back, actions, children }: PageHeaderProps) {
+  const { t } = useTranslation();
   const styles = useStyles();
-  const router = useRouter();
-  const insets = useSafeAreaInsets();
-
-  /** Atidarius per nuorodą, ankstesnio ekrano gali nebūti – tada grįžtame į pradžią. */
-  function goBack() {
-    if (router.canGoBack()) router.back();
-    else router.replace('/');
-  }
-
+  const goBack = useGoBack();
   return (
-    <View style={[styles.band, { paddingTop: insets.top + 10 }]}>
-      {/* Tamsi juosta – šviesūs būsenos juostos simboliai abiejose temose. */}
-      <StatusBar style="light" />
-      {back && (
-        <Pressable onPress={goBack} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Atgal: ${back}`} style={styles.back}>
-          <Ionicons name="arrow-back" size={18} color={colors.inkText} />
-          <Text style={styles.backText}>{back}</Text>
-        </Pressable>
-      )}
-      <View style={styles.titleRow}>
-        <View style={styles.titleText}>
-          <Text style={styles.title} accessibilityRole="header">
-            {title}
+    <Night>
+      <View style={styles.bar}>
+        <Pressable onPress={goBack} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('Back: {{back}}', { back })} style={styles.back}>
+          <Icon name="arrowLeft" size={20} color={fixed.nightText} />
+          <Text style={styles.backText} numberOfLines={1}>
+            {back}
           </Text>
-          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
-        </View>
-        {actions ? <View style={styles.actions}>{actions}</View> : null}
+        </Pressable>
+        {actions && <View style={styles.actions}>{actions}</View>}
       </View>
-    </View>
+      <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={1.5}>
+        {title}
+      </Text>
+      {children}
+    </Night>
   );
 }
 
-const useStyles = makeStyles((t) => ({
-  band: { backgroundColor: t.colors.ink, paddingHorizontal: 20, paddingBottom: 22, gap: 14 },
-  back: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', paddingVertical: 4 },
-  backText: { fontSize: 15, color: t.colors.inkText },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  titleText: { flex: 1, gap: 4 },
-  title: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5, color: '#ffffff' },
-  subtitle: { fontSize: 15, color: t.colors.inkMuted },
-  actions: { flexDirection: 'row', gap: 8 },
+/** Opened from a link, there may be no previous screen; then home. */
+export function useGoBack(): () => void {
+  const router = useRouter();
+  return () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
+}
+
+const useStyles = makeStyles(() => ({
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, gap: 12 },
+  back: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 44 },
+  backText: { flexShrink: 1, fontSize: 16, color: fixed.nightText },
+  actions: { flexDirection: 'row', marginRight: -10 },
+  title: { fontSize: 28, fontWeight: '700', letterSpacing: -0.6, lineHeight: 34, color: fixed.white, marginTop: 6 },
 }));

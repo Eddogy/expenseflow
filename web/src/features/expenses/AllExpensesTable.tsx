@@ -1,77 +1,68 @@
+import { useTranslation } from 'react-i18next';
 import { ClickableRow } from '../../components/ClickableRow.tsx';
-import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
-import { useRole } from '../../auth/useAuth.ts';
 import { SortableTh } from '../../components/SortableTh.tsx';
 import { StatusBadge } from '../../components/Badges.tsx';
 import { cameFrom } from '../../lib/backTarget.ts';
 import { formatDate, formatMoney } from '../../lib/format.ts';
-import { categoryLabels } from '../../lib/labels.ts';
+import { categoryLabel } from '../../lib/labels.ts';
 import type { AllExpenseRow } from '../../api/types.ts';
 import { nextSort, sortDirection, type ExpenseSort } from './filterExpenses.ts';
 
-// P11 plati lentelė: kiekviena eilutė – iš keturių lentelių (išlaidos, darbuotojai, pardavėjai, projektai).
-// showStatus = false – kai būsena pasirinkta skirtuke.
+// The wide table of all expenses: each row comes from four tables (expenses, employees, vendors, projects).
+// showStatus = false – when the status is already chosen in a tab.
 export function AllExpensesTable({ items, sort, onSort, showStatus = true }: { items: readonly AllExpenseRow[]; sort: ExpenseSort; onSort: (sort: ExpenseSort) => void; showStatus?: boolean }) {
-  // Dabartinis adresas – kad iš išlaidos būtų kur grįžti
+  const { t } = useTranslation();
+  // The current address, so that the expense page knows where to return
   const location = useLocation();
-  // Administratorius svetimų išlaidų neatidaro – eilutės be nuorodų
-  const canOpen = useRole() === 'Buhalteris';
-  const Row = canOpen ? ClickableRow : PlainRow;
 
   return (
-    <div className="table-wrap" role="region" aria-label="Visų išlaidų lentelė">
+    <div className="table-wrap" role="region" aria-label={t('Table of all expenses')}>
       <table className="data table-cards">
         <thead>
           <tr>
-            <th scope="col">Nr.</th>
-            <SortableTh label="Data" direction={sortDirection(sort, 'date')} onSort={() => onSort(nextSort(sort, 'date'))} />
-            <SortableTh label="Darbuotojas" direction={sortDirection(sort, 'employee')} onSort={() => onSort(nextSort(sort, 'employee'))} />
-            <th scope="col" className="hide-sm">Skyrius</th>
-            <th scope="col">Pardavėjas</th>
-            <th scope="col">Projektas</th>
-            <th scope="col" className="hide-sm">Kategorija</th>
-            <SortableTh label="Suma" className="num" direction={sortDirection(sort, 'amount')} onSort={() => onSort(nextSort(sort, 'amount'))} />
-            <th scope="col" className="num hide-sm">
-              PVM
+            <th scope="col">{t('No.')}</th>
+            <SortableTh label={t('Date')} direction={sortDirection(sort, 'date')} onSort={() => onSort(nextSort(sort, 'date'))} />
+            <SortableTh label={t('Employee')} direction={sortDirection(sort, 'employee')} onSort={() => onSort(nextSort(sort, 'employee'))} />
+            <th scope="col" className="col-from-xl">{t('Department')}</th>
+            <th scope="col">{t('Vendor')}</th>
+            <th scope="col">{t('Project')}</th>
+            <th scope="col">{t('Category')}</th>
+            <SortableTh label={t('Amount')} className="num" direction={sortDirection(sort, 'amount')} onSort={() => onSort(nextSort(sort, 'amount'))} />
+            <th scope="col" className="num col-from-xl">
+              {t('VAT')}
             </th>
-            {showStatus && <th scope="col">Būsena</th>}
+            {showStatus && <th scope="col">{t('Status')}</th>}
           </tr>
         </thead>
         <tbody>
           {items.map((e) => (
-            <Row key={e.id} to={`/expenses/${e.id}`} state={cameFrom(location)}>
-              <td data-label="Nr.">
-                {canOpen ? (
-                  <Link to={`/expenses/${e.id}`} state={cameFrom(location)} className="id-link" aria-label={`Išlaida #${e.id}`}>
+            <ClickableRow key={e.id} to={`/expenses/${e.id}`} state={cameFrom(location)}>
+              <td>
+                <Link to={`/expenses/${e.id}`} state={cameFrom(location)} className="id-link row-link" aria-label={t('Expense #{{id}}', { id: e.id })}>
                   #{e.id}
                 </Link>
-                ) : (
-                  <span>#{e.id}</span>
-                )}
               </td>
-              <td className="nowrap" data-label="Data">{formatDate(e.expenseDate)}</td>
-              <td data-label="Darbuotojas">{e.employeeName}</td>
-              <td className="hide-sm">{e.department}</td>
-              <td data-label="Pardavėjas">{e.vendorName}</td>
-              <td className="nowrap" data-label="Projektas">{e.projectCode}</td>
-              <td className="hide-sm">{categoryLabels[e.category]}</td>
-              <td className="num" data-label="Suma">{formatMoney(e.amount)}</td>
-              <td className="num hide-sm">{formatMoney(e.vatAmount)}</td>
+              <td className="nowrap">{formatDate(e.expenseDate)}</td>
+              <td className="card-main">
+                {e.employeeName}
+                <span className="card-sub"><span className="nowrap">{formatDate(e.expenseDate)}</span> · {e.vendorName}</span>
+              </td>
+              <td className="col-from-xl">{e.department}</td>
+              <td>{e.vendorName}</td>
+              <td className="nowrap">{e.projectCode}</td>
+              <td>{categoryLabel(e.category)}</td>
+              <td className="num card-value">{formatMoney(e.amount)}</td>
+              <td className="num col-from-xl">{formatMoney(e.vatAmount)}</td>
               {showStatus && (
-                <td data-label="Būsena">
+                <td className="card-side">
                   <StatusBadge status={e.status} />
                 </td>
               )}
-            </Row>
+            </ClickableRow>
           ))}
         </tbody>
       </table>
     </div>
   );
-}
-
-/** Eilutė be nuorodos (administratoriui). Priima tuos pačius parametrus kaip ClickableRow. */
-function PlainRow({ children }: { to?: string; state?: unknown; children: ReactNode }) {
-  return <tr>{children}</tr>;
 }

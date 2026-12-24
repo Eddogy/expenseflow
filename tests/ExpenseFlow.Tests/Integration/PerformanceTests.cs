@@ -7,15 +7,16 @@ using ExpenseFlow.Application.Contracts;
 using ExpenseFlow.Application.Entities;
 using ExpenseFlow.Application.Enums;
 using ExpenseFlow.Infrastructure.Persistence;
+using ExpenseFlow.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ExpenseFlow.Tests.Integration;
 
-// Našumo testai su 10 000 išlaidų; serveris veikia tame pačiame procese, todėl matuojamas serverio ir DB darbas, ne tinklas (NF9–NF11).
-// Paleisti: dotnet test --project tests/ExpenseFlow.Tests --filter-trait "Category=Performance"
+// Performance tests with 10,000 expenses. The server runs in the same process, so they measure the server and the database, not the network.
+// Run: dotnet test --project tests/ExpenseFlow.Tests --filter-trait "Category=Performance"
 
-/// <summary>Bendra programa ir laikina DB su 10 000 išlaidų visiems našumo testams; rezultatai rašomi į failą.</summary>
+/// <summary>One program and a temporary database with 10,000 expenses for all performance tests; the results go to a file.</summary>
 public sealed class PerformanceFixture : IAsyncLifetime
 {
     public const int TotalExpenses = 10_000;
@@ -26,7 +27,7 @@ public sealed class PerformanceFixture : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         await Factory.InitializeAsync();
-        using var scope = Factory.Services.CreateScope(); // pirmas kreipimasis paleidžia API su migracijomis ir testiniais duomenimis
+        using var scope = Factory.Services.CreateScope(); // the first call starts the API with migrations and sample data
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await SeedAsync(db);
     }
@@ -38,7 +39,7 @@ public sealed class PerformanceFixture : IAsyncLifetime
         await Factory.DisposeAsync();
     }
 
-    /// <summary>70 % išlaidų – 2026 m. spalį (sunkiausias ataskaitos mėnuo); kuriamos per Expense metodus, kaip tikroje programoje.</summary>
+    /// <summary>70% of the expenses are in October 2026 (the hardest month for the report); made with the methods of Expense, as in the real program.</summary>
     private static async Task SeedAsync(AppDbContext db)
     {
         var employees = await db.Employees.Select(e => e.Id).ToListAsync();
@@ -46,8 +47,8 @@ public sealed class PerformanceFixture : IAsyncLifetime
         var projects = await db.Projects.Select(p => p.Id).ToListAsync();
         var categories = new[]
         {
-            ExpenseCategory.Degalai, ExpenseCategory.Maitinimas, ExpenseCategory.Transportas, ExpenseCategory.Apgyvendinimas,
-            ExpenseCategory.Iranga, ExpenseCategory.Kita, ExpenseCategory.Rysiai,
+            ExpenseCategory.Fuel, ExpenseCategory.Meals, ExpenseCategory.Transport, ExpenseCategory.Accommodation,
+            ExpenseCategory.Equipment, ExpenseCategory.Other, ExpenseCategory.Communications,
         };
         var now = DateTime.UtcNow;
         var random = new Random(2026);
@@ -64,8 +65,8 @@ public sealed class PerformanceFixture : IAsyncLifetime
                     vendors[random.Next(vendors.Count)], projects[random.Next(projects.Count)], date,
                     Math.Round(5m + (decimal)random.NextDouble() * 900m, 2), 21, null,
                     categories[random.Next(categories.Length)],
-                    i % 3 == 0 ? DocumentType.PvmSaskaitaFaktura : DocumentType.KasosKvitas,
-                    $"Našumo bandymas nr. {i}", null, $"PERF-{i:D5}");
+                    i % 3 == 0 ? DocumentType.VatInvoice : DocumentType.CashReceipt,
+                    $"Performance test no. {i}", null, $"PERF-{i:D5}");
                 var expense = Expense.Create(author, details);
                 expense.AddReceipt(new Receipt
                 {
@@ -79,7 +80,7 @@ public sealed class PerformanceFixture : IAsyncLifetime
                 var bucket = i % 10;
                 if (bucket < 6)
                 {
-                    // Keturių akių principas: tvirtintojas ir apmokėtojas – ne autorius ir skirtingi žmonės (R11)
+                    // Four eyes: the approver and the payer are different people, and neither is the author
                     var approver = new[] { 2, 3, 4 }.First(id => id != author);
                     expense.Approve(approver, null, now);
                     if (bucket % 2 == 0)
@@ -90,28 +91,27 @@ public sealed class PerformanceFixture : IAsyncLifetime
                 }
                 else if (bucket == 9)
                 {
-                    expense.Reject(new[] { 2, 3, 4 }.First(id => id != author), "Netinkamas dokumentas (našumo bandymas)", now);
+                    expense.Reject(new[] { 2, 3, 4 }.First(id => id != author), "Wrong document (performance test)", now);
                 }
 
                 db.Expenses.Add(expense);
             }
 
             await db.SaveChangesAsync();
-            db.ChangeTracker.Clear(); // kad sekiklis neaugtų su kiekvienu paketu
+            db.ChangeTracker.Clear(); // so that change tracking does not grow with every batch
         }
     }
 }
 
-[Trait("Category", "Integration")] // kad greitų testų filtras (be Docker) jų nepaleistų
+[Trait("Category", "Integration")] // so that the filter of the quick tests (without Docker) does not run them
 [Trait("Category", "Performance")]
 public sealed class PerformanceTests(PerformanceFixture fixture) : IClassFixture<PerformanceFixture>
 {
-    private const string Worker = "paulius.jankauskas@expenseflow.lt";
-    private const string Manager = "egle.petrauskiene@expenseflow.lt";
-    private const string Accountant = "gabija.zukauskiene@expenseflow.lt";
-    private static readonly byte[] JpegStart = [0xFF, 0xD8, 0xFF, 0xE0];
+    private const string Worker = "paulius.jankauskas@logitera.lt";
+    private const string Manager = "egle.petrauskiene@logitera.lt";
+    private const string Accountant = "gabija.zukauskiene@logitera.lt";
 
-    /// <summary>Matuoja 4 kvietimus, įskaitant pirmą šaltą, ir vertina lėčiausią.</summary>
+    /// <summary>Measures 4 calls, the first cold one included, and judges by the slowest.</summary>
     private async Task<double> MeasureAsync(string name, double limitSeconds, Func<Task<HttpResponseMessage>> call)
     {
         var times = new List<double>();
@@ -119,7 +119,7 @@ public sealed class PerformanceTests(PerformanceFixture fixture) : IClassFixture
         {
             var watch = Stopwatch.StartNew();
             var response = await call();
-            await response.Content.ReadAsByteArrayAsync(); // laikas apima ir viso atsakymo gavimą
+            await response.Content.ReadAsByteArrayAsync(); // the time includes receiving the whole answer
             watch.Stop();
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             times.Add(watch.Elapsed.TotalSeconds);
@@ -127,7 +127,7 @@ public sealed class PerformanceTests(PerformanceFixture fixture) : IClassFixture
 
         var slowest = times.Max();
         fixture.Results.Add(string.Create(CultureInfo.InvariantCulture,
-            $"{name} | riba < {limitSeconds:0.#} s | lėčiausias {slowest:0.000} s (pirmas, šaltas: {times[0].ToString("0.000", CultureInfo.InvariantCulture)}; toliau: {string.Join("; ", times.Skip(1).Select(t => t.ToString("0.000", CultureInfo.InvariantCulture)))})"));
+            $"{name} | limit < {limitSeconds:0.#} s | slowest {slowest:0.000} s (first, cold: {times[0].ToString("0.000", CultureInfo.InvariantCulture)}; then: {string.Join("; ", times.Skip(1).Select(t => t.ToString("0.000", CultureInfo.InvariantCulture)))})"));
         Assert.True(slowest < limitSeconds, $"{name}: {slowest:0.000} s ≥ {limitSeconds} s");
         return slowest;
     }
@@ -138,39 +138,39 @@ public sealed class PerformanceTests(PerformanceFixture fixture) : IClassFixture
         using var scope = fixture.Factory.Services.CreateScope();
         var count = await scope.ServiceProvider.GetRequiredService<AppDbContext>().Expenses.CountAsync();
 
-        Assert.True(count >= PerformanceFixture.TotalExpenses, $"Išlaidų: {count}");
-        fixture.Results.Add($"Išlaidų duomenų bazėje: {count}");
+        Assert.True(count >= PerformanceFixture.TotalExpenses, $"Expenses: {count}");
+        fixture.Results.Add($"Expenses in the database: {count}");
     }
 
     [Fact]
-    public async Task MyExpenses_List50_Under2Seconds() // NF9: darbuotojo sąrašas
+    public async Task MyExpenses_List50_Under2Seconds() // the employee's list
     {
         var client = await fixture.Factory.LoginBrowserAsync(Worker);
-        await MeasureAsync("Mano išlaidos (50 įrašų)", 2, () => client.GetAsync("/api/v1/expenses?pageSize=50"));
+        await MeasureAsync("My expenses (50 rows)", 2, () => client.GetAsync("/api/v1/expenses?pageSize=50"));
     }
 
     [Fact]
-    public async Task AllExpenses_List50_Under2Seconds() // NF9: visos išlaidos (JOIN per 4 lenteles, visos 10 000)
+    public async Task AllExpenses_List50_Under2Seconds() // all expenses (4 tables joined, all 10,000 of them)
     {
         var client = await fixture.Factory.LoginBrowserAsync(Accountant);
-        // Įsitikiname, kad sąraše tikrai 10 000 išlaidų, o puslapyje – 50
+        // Make sure that the list really has 10,000 expenses and the page has 50
         var page = await client.GetFromJsonAsync<AllExpensesPage>("/api/v1/expenses/all?pageSize=50", Json.Options);
-        Assert.True(page!.TotalCount >= PerformanceFixture.TotalExpenses && page.Items.Count == 50, $"Iš viso: {page.TotalCount}, puslapyje: {page.Items.Count}");
-        await MeasureAsync("Visos išlaidos (50 iš 10 000, JOIN per 4 lenteles)", 2, () => client.GetAsync("/api/v1/expenses/all?pageSize=50"));
-        await MeasureAsync("Visos išlaidos, filtras „Pateikta“ ir rikiavimas pagal sumą", 2,
-            () => client.GetAsync("/api/v1/expenses/all?pageSize=50&status=Pateikta&sort=amount_desc"));
+        Assert.True(page!.TotalCount >= PerformanceFixture.TotalExpenses && page.Items.Count == 50, $"Total: {page.TotalCount}, on the page: {page.Items.Count}");
+        await MeasureAsync("All expenses (50 of 10,000, four tables joined)", 2, () => client.GetAsync("/api/v1/expenses/all?pageSize=50"));
+        await MeasureAsync("All expenses, only submitted, sorted by amount", 2,
+            () => client.GetAsync("/api/v1/expenses/all?pageSize=50&status=Submitted&sort=amount_desc"));
     }
 
     [Fact]
-    public async Task ApprovalQueue_AndDashboard_Under2Seconds() // NF9: vadovo eilė ir pradžios suvestinė
+    public async Task ApprovalQueue_AndDashboard_Under2Seconds() // the manager's queue and the home page
     {
         var manager = await fixture.Factory.LoginBrowserAsync(Manager);
-        await MeasureAsync("Tvirtinimo eilė (vadovė)", 2, () => manager.GetAsync("/api/v1/approvals"));
-        await MeasureAsync("Pradžios suvestinė (vadovė)", 2, () => manager.GetAsync("/api/v1/dashboard"));
+        await MeasureAsync("Approval queue (manager)", 2, () => manager.GetAsync("/api/v1/approvals"));
+        await MeasureAsync("Home page (manager)", 2, () => manager.GetAsync("/api/v1/dashboard"));
     }
 
     [Fact]
-    public async Task ExpenseWith5MbReceipt_Under3Seconds() // NF10: išlaida su didžiausiu leidžiamu dokumentu
+    public async Task ExpenseWith5MbReceipt_Under3Seconds() // an expense with the largest allowed document
     {
         var client = await fixture.Factory.LoginBrowserAsync(Worker);
         var form = await client.GetFromJsonAsync<ExpenseFormLookups>("/api/v1/lookups/expense-form", Json.Options);
@@ -178,15 +178,13 @@ public sealed class PerformanceTests(PerformanceFixture fixture) : IClassFixture
         var today = ExpenseFlow.Application.Common.LtTime.Today(TimeProvider.System);
         var project = form.Projects.First(p => p.StartDate <= today && (p.EndDate is null || p.EndDate >= today));
         var request = new ExpenseRequest(form.Vendors[2].Id, project.Id, today, 77.77m, 21, null,
-            ExpenseCategory.Transportas, DocumentType.KasosKvitas, "Išlaida su 5 MB dokumentu", null, "PERF-BIG-1");
+            ExpenseCategory.Transport, DocumentType.CashReceipt, "Expense with a 5 MB document", null, "PERF-BIG-1");
         var created = await client.PostAsJsonAsync("/api/v1/expenses", request, Json.Options);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var expense = await created.Content.ReadFromJsonAsync<ExpenseDetailsDto>(Json.Options);
 
-        // Šiek tiek mažiau nei 5 MB riba: JPEG parašas ir atsitiktiniai baitai
-        var bytes = new byte[5 * 1024 * 1024 - 1024];
-        new Random(7).NextBytes(bytes);
-        JpegStart.CopyTo(bytes, 0);
+        // Just under the 5 MB limit
+        var bytes = TestPhoto.Jpeg("big photo", 5 * 1024 * 1024 - 1024);
         using var form5 = new MultipartFormDataContent();
         var file = new ByteArrayContent(bytes);
         file.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
@@ -198,22 +196,22 @@ public sealed class PerformanceTests(PerformanceFixture fixture) : IClassFixture
         var uploadSeconds = watch.Elapsed.TotalSeconds;
         var receipt = await upload.Content.ReadFromJsonAsync<ReceiptDto>(Json.Options);
 
-        fixture.Results.Add(string.Create(CultureInfo.InvariantCulture, $"5 MB dokumento įkėlimas | riba < 3 s | išmatuota {uploadSeconds:0.000} s"));
-        Assert.True(uploadSeconds < 3, $"Įkėlimas: {uploadSeconds:0.000} s");
-        await MeasureAsync("Išlaidos peržiūra (su 5 MB dokumentu)", 3, () => client.GetAsync($"/api/v1/expenses/{expense.Id}"));
-        await MeasureAsync("5 MB dokumento atsisiuntimas", 3, () => client.GetAsync($"/api/v1/receipts/{receipt!.Id}/file"));
+        fixture.Results.Add(string.Create(CultureInfo.InvariantCulture, $"Uploading a 5 MB document | limit < 3 s | measured {uploadSeconds:0.000} s"));
+        Assert.True(uploadSeconds < 3, $"Upload: {uploadSeconds:0.000} s");
+        await MeasureAsync("One expense (with a 5 MB document)", 3, () => client.GetAsync($"/api/v1/expenses/{expense.Id}"));
+        await MeasureAsync("Downloading a 5 MB document", 3, () => client.GetAsync($"/api/v1/receipts/{receipt!.Id}/file"));
     }
 
     [Fact]
-    public async Task MonthlyReport_PdfAndCsv_Under10Seconds() // NF11: sunkiausias mėnuo (apie 6 000 patvirtintų ar apmokėtų išlaidų)
+    public async Task MonthlyReport_PdfAndCsv_Under10Seconds() // the hardest month (about 6,000 approved or paid expenses)
     {
         var client = await fixture.Factory.LoginBrowserAsync(Accountant);
-        // Ataskaitoje turi būti tūkstančiai eilučių, kitaip greitas laikas nieko neįrodytų
+        // The report must have thousands of rows, otherwise a quick time would prove nothing
         var report = await client.GetFromJsonAsync<MonthlyReportDto>("/api/v1/reports/monthly?year=2026&month=10", Json.Options);
-        Assert.True(report!.Rows.Count >= 3000, $"Ataskaitos eilučių: {report.Rows.Count}");
-        fixture.Results.Add($"Mėnesio ataskaitos (2026-10) eilučių skaičius: {report.Rows.Count}");
-        await MeasureAsync("Mėnesio ataskaita (JSON, 2026-10)", 10, () => client.GetAsync("/api/v1/reports/monthly?year=2026&month=10"));
-        await MeasureAsync("Mėnesio ataskaita PDF (2026-10)", 10, () => client.GetAsync("/api/v1/reports/monthly/pdf?year=2026&month=10"));
-        await MeasureAsync("Mėnesio eksportas CSV (2026-10)", 10, () => client.GetAsync("/api/v1/exports/monthly/csv?year=2026&month=10"));
+        Assert.True(report!.Rows.Count >= 3000, $"Rows of the report: {report.Rows.Count}");
+        fixture.Results.Add($"Rows of the monthly report (2026-10): {report.Rows.Count}");
+        await MeasureAsync("Monthly report (JSON, 2026-10)", 10, () => client.GetAsync("/api/v1/reports/monthly?year=2026&month=10"));
+        await MeasureAsync("Monthly report PDF (2026-10)", 10, () => client.GetAsync("/api/v1/reports/monthly/pdf?year=2026&month=10"));
+        await MeasureAsync("Monthly export CSV (2026-10)", 10, () => client.GetAsync("/api/v1/exports/monthly/csv?year=2026&month=10"));
     }
 }

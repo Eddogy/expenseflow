@@ -5,10 +5,11 @@ public interface IApprovalService
     Task<IReadOnlyList<ApprovalQueueItem>> GetQueueAsync(CancellationToken ct);
     Task ApproveAsync(int expenseId, ApproveRequest request, CancellationToken ct);
     Task RejectAsync(int expenseId, RejectRequest request, CancellationToken ct);
+    Task AskAsync(int expenseId, AskRequest request, CancellationToken ct);
 }
 
 /// <summary>
-/// Vadovo tvirtinimas. Servisas tikrina teises ir įrašo, o pačios taisyklės – Expense.Approve / Reject.
+/// Approval by a manager. The service checks the rights and saves; the rules themselves are in Expense.Approve / Reject.
 /// </summary>
 public sealed class ApprovalService(
     IAppDbContext db,
@@ -17,13 +18,13 @@ public sealed class ApprovalService(
     TimeProvider time,
     ExpenseWarningCalculator warnings) : IApprovalService
 {
-    /// <summary>Tvirtinimo eilė: pateiktos pavaldinių išlaidos ir darbuotojų be aktyvaus vadovo, seniausios pirma.</summary>
+    /// <summary>The approval queue: submitted expenses of the team and of employees without an active manager, the oldest first.</summary>
     public async Task<IReadOnlyList<ApprovalQueueItem>> GetQueueAsync(CancellationToken ct)
     {
-        var me = await currentUser.EnsureRoleAsync(ct, AppRoles.Vadovas);
+        var me = await currentUser.EnsureRoleAsync(ct, AppRoles.Manager);
 
         var rows = await db.Expenses.AsNoTracking()
-            .Where(e => e.Status == ExpenseStatus.Pateikta)
+            .Where(e => e.Status == ExpenseStatus.Submitted)
             .ApprovableBy(me.Id)
             .OrderBy(e => e.ExpenseDate).ThenBy(e => e.Id)
             .Select(e => new
@@ -32,7 +33,7 @@ public sealed class ApprovalService(
                 e.ExpenseDate,
                 e.EmployeeId,
                 EmployeeName = e.Employee.FirstName + " " + e.Employee.LastName,
-                VendorName = e.Vendor.Name,
+                VendorName = ExpenseTitle.Of(e.Vendor!.Name, e.Trip!.CountryCode),
                 ProjectCode = e.Project.Code,
                 e.Category,
                 e.Amount,
@@ -41,14 +42,23 @@ public sealed class ApprovalService(
                 e.ProjectId,
                 e.ReceiptNumber,
                 e.DocumentType,
+                e.VatAmount,
+                e.BuyerNamed,
+                VatRegistered = e.Vendor == null ? null : e.Vendor.VatRegistered,
                 e.Status,
+                e.CreatedAt,
+                e.SubmittedAt,
+                Reminded = e.Messages.Any(m => m.Kind == MessageKind.Reminder && m.SentAt >= e.SubmittedAt),
+                WaitsForAnswer = e.QuestionAskedAt != null,
+                Answer = e.QuestionAskedAt != null ? null : e.Messages.Where(m => m.Kind == MessageKind.Answer && m.SentAt >= e.SubmittedAt)
+                    .OrderByDescending(m => m.SentAt).Select(m => m.Text).FirstOrDefault(),
                 e.RowVersion,
             })
             .ToListAsync(ct);
 
         var subjects = rows
             .Select(r => new WarningSubject(r.Id, r.EmployeeId, r.VendorId, r.ProjectId, r.ExpenseDate,
-                r.Amount, r.ReceiptNumber, r.Category, r.DocumentType, r.Status))
+                r.Amount, r.ReceiptNumber, r.Category, r.DocumentType, r.Status, r.VatAmount, r.BuyerNamed, r.VatRegistered))
             .ToList();
         var warningMap = await warnings.ForReviewersAsync(subjects, ct);
 
@@ -57,6 +67,10 @@ public sealed class ApprovalService(
                 r.Id, r.ExpenseDate, r.EmployeeId, r.EmployeeName, r.VendorName, r.ProjectCode,
                 r.Category, r.Amount, r.ReceiptCount,
                 warningMap.TryGetValue(r.Id, out var list) ? list : [],
+                r.SubmittedAt ?? r.CreatedAt,
+                r.Reminded,
+                r.WaitsForAnswer,
+                r.Answer,
                 r.RowVersion))
             .ToList();
     }
@@ -64,10 +78,10 @@ public sealed class ApprovalService(
     public async Task ApproveAsync(int expenseId, ApproveRequest request, CancellationToken ct)
     {
         var (expense, me) = await LoadForDecisionAsync(expenseId, ct);
-        db.UseClientRowVersion(expense, request.RowVersion); // sprendžiama dėl tos versijos, kurią vadovas matė (R17)
+        db.UseClientRowVersion(expense, request.RowVersion); // the decision is about the version the manager saw
 
         expense.Approve(me.Id, request.Comment, LtTime.UtcNow(time));
-        audit.Add(AuditActions.ExpenseApproved, nameof(Expense), expense.Id.ToString(), "Pateikta → Patvirtinta");
+        audit.Add(AuditActions.ExpenseApproved, nameof(Expense), expense.Id.ToString(), new("{0} → {1}", ExpenseStatus.Submitted, expense.Status));
         await db.SaveWithConcurrencyCheckAsync(ct);
     }
 
@@ -75,25 +89,35 @@ public sealed class ApprovalService(
     {
         var (expense, me) = await LoadForDecisionAsync(expenseId, ct);
 
-        db.UseClientRowVersion(expense, request.RowVersion); // R17
+        db.UseClientRowVersion(expense, request.RowVersion); // somebody else may have changed it in the meantime
         expense.Reject(me.Id, request.Comment, LtTime.UtcNow(time));
-        audit.Add(AuditActions.ExpenseRejected, nameof(Expense), expense.Id.ToString(), "Pateikta → Atmesta");
+        audit.Add(AuditActions.ExpenseRejected, nameof(Expense), expense.Id.ToString(), new("{0} → {1}", ExpenseStatus.Submitted, ExpenseStatus.Rejected));
+        await db.SaveWithConcurrencyCheckAsync(ct);
+    }
+
+    public async Task AskAsync(int expenseId, AskRequest request, CancellationToken ct)
+    {
+        var (expense, me) = await LoadForDecisionAsync(expenseId, ct);
+
+        db.UseClientRowVersion(expense, request.RowVersion);
+        expense.Ask(me.Id, request.Text, LtTime.UtcNow(time));
+        audit.Add(AuditActions.QuestionAsked, nameof(Expense), expense.Id.ToString()); // the words stay with the expense
         await db.SaveWithConcurrencyCheckAsync(ct);
     }
 
     /// <summary>
-    /// Užkrauna išlaidą su dokumentais (taisyklei „be dokumento netvirtinama“), tik jei vadovas ją gali tvirtinti;
-    /// kitaip – 404.
+    /// Loads the expense with its documents (for the rule "no document, no approval"), only if the manager may approve it;
+    /// otherwise a 404.
     /// </summary>
     private async Task<(Expense Expense, CurrentEmployee Me)> LoadForDecisionAsync(int expenseId, CancellationToken ct)
     {
-        var me = await currentUser.EnsureRoleAsync(ct, AppRoles.Vadovas);
+        var me = await currentUser.EnsureRoleAsync(ct, AppRoles.Manager);
         var expense = await db.Expenses
             .Include(e => e.Receipts)
             .Include(e => e.Approvals)
             .ApprovableBy(me.Id)
             .FirstOrDefaultAsync(e => e.Id == expenseId, ct)
-            ?? throw new NotFoundException("Išlaida nerasta arba jos tvirtinti negalite.");
+            ?? throw new NotFoundException("The expense was not found, or you may not approve it.");
         return (expense, me);
     }
 }

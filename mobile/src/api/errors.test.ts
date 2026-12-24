@@ -5,34 +5,34 @@ function response(status: number): Response {
 }
 
 describe('toApiError', () => {
-  it('serverio „detail“ turi pirmenybę prieš mūsų tekstą', () => {
-    const error = toApiError(response(409), { detail: 'Tokia išlaida jau pateikta.' });
-    expect(error.message).toBe('Tokia išlaida jau pateikta.');
+  it("the server's \"detail\" goes before our own text", () => {
+    const error = toApiError(response(409), { detail: 'This expense has already been submitted.' });
+    expect(error.message).toBe('This expense has already been submitted.');
     expect(error.status).toBe(409);
   });
 
-  it('be „detail“ – lietuviškas tekstas pagal kodą', () => {
-    expect(toApiError(response(401), undefined).message).toBe('Sesija baigėsi – prisijunkite iš naujo.');
-    expect(toApiError(response(503), undefined).message).toBe('Serverio klaida – bandykite vėliau.');
+  it('without "detail": a text by the status code', () => {
+    expect(toApiError(response(401), undefined).message).toBe('Your session has ended. Sign in again.');
+    expect(toApiError(response(503), undefined).message).toBe('Server error. Try again later.');
   });
 
-  it('laukų vardai: „$.amount“ ir „Expense.VendorId“ → „amount“, „vendorId“', () => {
-    const error = toApiError(response(400), { errors: { '$.amount': ['Per didelė.'], 'Expense.VendorId': ['Privaloma.'] } });
-    expect(error.fieldErrors).toEqual({ amount: ['Per didelė.'], vendorId: ['Privaloma.'] });
+  it('field names: "$.amount" and "Expense.VendorId" become "amount" and "vendorId"', () => {
+    const error = toApiError(response(400), { errors: { '$.amount': ['Too large.'], 'Expense.VendorId': ['Required.'] } });
+    expect(error.fieldErrors).toEqual({ amount: ['Too large.'], vendorId: ['Required.'] });
   });
 });
 
-describe('errorMessage ir isNetworkError', () => {
-  it('ryšio klaida rodoma kaip „Nėra ryšio“, o ne „nenumatyta“', () => {
-    expect(errorMessage(new NetworkError())).toContain('Nėra ryšio');
+describe('errorMessage and isNetworkError', () => {
+  it('a connection error reads "No connection", not "unexpected"', () => {
+    expect(errorMessage(new NetworkError())).toContain('No connection');
     expect(isNetworkError(new NetworkError())).toBe(true);
   });
 
-  it('serverio klaida nėra ryšio klaida', () => {
+  it('a server error is not a connection error', () => {
     expect(isNetworkError(new ApiError(500, 'x'))).toBe(false);
   });
 
-  it('nežinoma klaida – bendras tekstas', () => {
-    expect(errorMessage('keista')).toBe('Įvyko nenumatyta klaida.');
+  it('an unknown error gets the general text', () => {
+    expect(errorMessage('keista')).toBe('An unexpected error occurred.');
   });
 });

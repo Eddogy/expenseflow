@@ -1,40 +1,65 @@
-import type { DocumentType, ExpenseCategory } from '../api/types.ts';
+import type { DocumentType, ExpenseCategory, VatLoss } from '../api/types.ts';
 
-// PVM skaičiavimas (R13) ir kasos kvito riba (R14); galutinę sumą skaičiuoja serveris (VatCalculator).
+// VAT calculation and the limit of a till receipt; the server calculates the final amount (VatCalculator).
 
-/** Leidžiami PVM tarifai Lietuvoje (%): bendras 21, apgyvendinimas 12, kai kurios prekės 5, neapmokestinama 0. */
+/** VAT rates allowed in Lithuania (%): standard 21, accommodation 12, some goods 5, not taxed 0. */
 export const VAT_RATES = [21, 12, 5, 0] as const;
 
-/** R13: numatytasis tarifas pagal kategoriją – apgyvendinimui 12 %, kitoms 21 % (žmogus gali pakeisti). */
+/** The default rate of a category: 12% for accommodation, 21% for the others (a person can change it). */
 export function defaultVatRate(category: ExpenseCategory): number {
-  return category === 'Apgyvendinimas' ? 12 : 21;
+  return category === 'Accommodation' ? 12 : 21;
 }
 
 /**
- * PVM iš sumos su PVM: suma × tarifas / (100 + tarifas), apvalinama nuo nulio (NF12). Pvz., 12,10 € ir 21 % → 2,10 €.
- * Skaičiuojama sveikais centais: su trupmenomis 0,045 virstų 0,04499… ir suapvalėtų į 0,04.
+ * VAT from an amount with VAT: amount × rate / (100 + rate), rounded away from zero. E.g. €12.10 and 21% → €2.10.
+ * Calculated in whole cents: with fractions 0.045 would become 0.04499… and round down to 0.04.
  */
 export function vatFromGross(gross: number, rate: number): number {
   if (rate <= 0 || gross <= 0) return 0;
-  const numerator = Math.round(gross * 100) * rate; // centai × tarifas – sveikas skaičius
+  const numerator = Math.round(gross * 100) * rate; // cents × rate is a whole number
   const denominator = 100 + rate;
   const whole = Math.floor(numerator / denominator);
   const remainder = numerator - whole * denominator;
-  // Liekana ≥ pusei daliklio → apvaliname į viršų (tai ir yra „nuo nulio“ teigiamiems skaičiams)
+  // Remainder ≥ half of the divisor → round up (for positive numbers this is "away from zero")
   return (remainder * 2 >= denominator ? whole + 1 : whole) / 100;
 }
 
-/** R13: didžiausias galimas PVM – pagal didžiausią tarifą (21 %); ranka įvestas PVM negali būti didesnis. */
+/** The largest possible VAT is by the highest rate (21%); VAT typed by hand cannot be more. */
 export function maxVat(gross: number): number {
   return vatFromGross(gross, 21);
 }
 
-/** R14: kasos kvitas pagrindžia išlaidą tik iki šios sumos su PVM (degalams – 150 €, kitoms – 100 €). */
+/** A till receipt proves an expense only up to this amount with VAT (€150 for fuel, €100 for the others). */
 export function cashReceiptLimit(category: ExpenseCategory): number {
-  return category === 'Degalai' ? 150 : 100;
+  return category === 'Fuel' ? 150 : 100;
 }
 
-/** R14: ar reikėtų prašyti sąskaitos faktūros – kasos kvitas ir suma virš ribos (lyginama centais). */
+/** Can the receipt name the buyer and so replace an invoice? By law only a fuel receipt up to the limit can. */
+export function canNameBuyer(documentType: DocumentType, category: ExpenseCategory | '', amount: number | null): boolean {
+  return documentType === 'CashReceipt' && category === 'Fuel' && (amount === null || Math.round(amount * 100) <= cashReceiptLimit('Fuel') * 100);
+}
+
+interface VatQuestion {
+  vatAmount: number;
+  amount: number;
+  documentType: DocumentType;
+  category: ExpenseCategory;
+  buyerNamed: boolean;
+  vendorVatCode: string;
+}
+
+/** How much VAT the company gets back, how much it loses because of the document, and why. The same rules as VatCalculator.ReturnOf. */
+export function vatReturn({ vatAmount, amount, documentType, category, buyerNamed, vendorVatCode }: VatQuestion): { back: number; lost: number; reason: VatLoss } {
+  if (vatAmount <= 0) return { back: 0, lost: 0, reason: 'None' };
+  if (!vendorVatCode.startsWith('LT')) return { back: 0, lost: 0, reason: 'AnotherCountry' };
+  const half = category === 'ClientEntertainment';
+  const most = half ? Math.round((vatAmount * 100) / 2) / 100 : vatAmount;
+  const fuelReceipt = canNameBuyer(documentType, category, amount);
+  if (documentType === 'VatInvoice' || (fuelReceipt && buyerNamed)) return { back: most, lost: 0, reason: half ? 'ClientEntertainment' : 'None' };
+  return { back: 0, lost: most, reason: fuelReceipt ? 'BuyerNotNamed' : 'NoInvoice' };
+}
+
+/** Should an invoice be asked for: a till receipt and an amount over the limit (compared in cents)? */
 export function invoiceRecommended(documentType: DocumentType, category: ExpenseCategory, amount: number): boolean {
-  return documentType === 'KasosKvitas' && Math.round(amount * 100) > cashReceiptLimit(category) * 100;
+  return documentType === 'CashReceipt' && Math.round(amount * 100) > cashReceiptLimit(category) * 100;
 }

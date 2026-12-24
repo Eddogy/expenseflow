@@ -1,0 +1,927 @@
+/* Fields, and also filters, the calendar, lists with a search, files, ticks. */
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  background-color: var(--input-bg); /* not "background", otherwise the arrow of a list would disappear */
+  color: var(--text-strong);
+  font: 400 1rem/1.35 var(--font);
+}
+
+.input[type='search'] {
+  -webkit-appearance: textfield;
+  appearance: textfield; /* older Safari draws its own white search field */
+}
+
+.input:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+
+.input:focus-visible {
+  border-color: var(--primary);
+  outline: 3px solid var(--ring);
+  outline-offset: 0;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.input[aria-invalid='true']:focus-visible {
+  outline-color: color-mix(in srgb, var(--danger) 28%, transparent);
+}
+
+.input:disabled {
+  background-color: var(--surface-2);
+  color: var(--muted);
+}
+
+.input::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+/* Browsers paint a remembered value yellow or blue; an inner shadow covers it */
+.input:autofill {
+  box-shadow: inset 0 0 0 100px var(--input-bg);
+  -webkit-text-fill-color: var(--text-strong);
+}
+
+textarea.input {
+  min-height: 5.5rem;
+  resize: vertical; /* sideways it would break the form */
+}
+
+/* ---- A label, a field, a hint or an error ---- */
+
+.field {
+  margin-bottom: 1.15rem;
+}
+
+.field-label,
+.date-field-label {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+/* A required field: the asterisk is not red, red means an error */
+.req {
+  color: var(--muted);
+}
+
+.field-hint {
+  max-width: 75ch;
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.field-error {
+  margin: 0.4rem 0 0;
+  color: var(--danger);
+  font-size: 0.96rem;
+  font-weight: 600;
+}
+
+/* A long form in parts: a title over each */
+.form-chapter {
+  margin: 2rem 0 1rem;
+  font-size: 1.35rem;
+}
+
+.input.percent {
+  max-width: 7rem;
+}
+
+/* Two columns from 720 px; a long field takes both */
+.form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 1.4rem;
+}
+
+@media (min-width: 720px) {
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .form-grid .span-2 {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ============================================================================
+   A FORM PAGE: one white sheet. The buttons stay at the bottom of the screen, so they are always reachable.
+   ============================================================================ */
+
+.form-page {
+  padding: 1.6rem clamp(1rem, 3vw, 2.4rem) 0;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--sheet-shadow);
+}
+
+.form-page:not(:has(.form-actions)) {
+  padding-bottom: 2rem;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.7rem;
+}
+
+.form-page .form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin-inline: calc(-1 * clamp(1rem, 3vw, 2.4rem));
+  padding: 0.85rem clamp(1rem, 3vw, 2.4rem) 1.05rem;
+  border-top: 1px dashed var(--border-strong);
+  border-radius: 0 0 var(--radius-l) var(--radius-l);
+  background: var(--surface);
+}
+
+/* A short form (own password): not wider than its fields need */
+.narrow {
+  max-width: 46rem;
+}
+
+/* A part of a form that appears after a choice */
+@media (prefers-reduced-motion: no-preference) {
+  .form-grid > .span-2:has(#participants),
+  .file-list li {
+    animation: field-in 0.2s ease-out;
+  }
+}
+
+@keyframes field-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+
+/* ============================================================================
+   FILTERS: a row of fields right on the page, above the table
+   ============================================================================ */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.8rem;
+  margin-bottom: 1.4rem;
+}
+
+.filters label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.filters .input {
+  min-width: 10rem;
+}
+
+.filters select.input {
+  white-space: nowrap;
+}
+
+.filters .date-field-label {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.filter-search {
+  flex: 1 1 16rem;
+  max-width: 26rem;
+}
+
+.filters .filters-check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+/* On a phone the filters are folded (FilterPanel) */
+.filter-panel {
+  margin-bottom: 1.2rem;
+}
+
+.filter-panel > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: fit-content; /* the same button, open or closed */
+  min-height: 46px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  background: var(--input-bg);
+  color: var(--text-strong);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.filter-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.filter-panel > summary::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.25rem 0.2rem 0 auto;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(45deg);
+}
+
+.filter-panel[open] > summary::after {
+  margin-top: 0.25rem;
+  transform: rotate(-135deg);
+}
+
+.filter-panel .filters {
+  margin: 0.9rem 0 0;
+}
+
+.filter-count {
+  min-width: 1.5rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 3px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* Half a screen: full rows of three, so no field is left alone on the second row */
+@media (min-width: 641px) and (max-width: 900px) {
+  .filters:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .filters:has(> :nth-child(4)):not(:has(> :nth-child(6))) .filter-search {
+    grid-column: 1 / -1;
+  }
+
+  .filters:has(> :nth-child(4)):not(:has(.filter-search)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1080px) {
+  .filters:has(> :nth-child(6)) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .filters:has(> :nth-child(4)) :is(.input, .combo, .filter-search) {
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(max(9rem, 40%), 100%), 1fr)); /* two in a row, one where even two do not fit */
+  }
+
+  .filters .input {
+    min-width: 0;
+  }
+
+  .filter-search,
+  .filters :is(.button, .filters-check) {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+}
+
+/* ---- The filters that are on: small labels that can be torn off ---- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: -0.4rem 0 1.2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 34px;
+  padding: 0 0.2rem 0 0.7rem;
+  border-radius: 3px;
+  background: var(--hover-strong);
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.chip-label {
+  font-weight: 400;
+}
+
+.chip-remove {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.chip-remove .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.chip-remove:hover {
+  background: color-mix(in srgb, var(--text-strong) 14%, transparent);
+}
+
+.chip-clear,
+.date-link,
+.link-button {
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--link);
+  font: 600 1rem/1.2 var(--font);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.date-link:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ============================================================================
+   LISTS: our own arrow, a list with a search (Combobox), the list of <select>
+   ============================================================================ */
+
+select.input {
+  appearance: none;
+  padding-right: 2.4rem;
+  background-image: var(--arrow);
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 17px;
+  cursor: pointer;
+}
+
+select.input option {
+  background-color: var(--input-bg); /* Firefox sometimes leaves light text on a light background */
+  color: var(--text-strong);
+}
+
+/* "– choose –" is paler than a real value */
+select.input:has(> option[value='']:checked) {
+  color: var(--muted);
+}
+
+/* With a mouse the opened list is ours too (a newer browser); a phone keeps its own, easier for a finger */
+@supports (appearance: base-select) {
+  @media (pointer: fine) {
+    select.input,
+    select.input::picker(select) {
+      appearance: base-select;
+    }
+
+    select.input {
+      display: flex;
+      align-items: center;
+    }
+
+    select.input::picker-icon {
+      display: none;
+    }
+
+    select.input::picker(select) {
+      margin-top: 3px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--lift);
+      color: var(--text-strong);
+    }
+
+    select.input option {
+      padding: 0.55rem 0.9rem;
+      background: transparent;
+      font-size: 1rem;
+    }
+
+    select.input option::checkmark {
+      display: none;
+    }
+
+    select.input option:checked {
+      font-weight: 700;
+    }
+
+    select.input option:is(:hover, :focus-visible) {
+      background: var(--hover-strong);
+      outline: none;
+    }
+  }
+}
+
+.combo {
+  position: relative;
+}
+
+/* This label wraps the field, so the gap goes under the words, the same as in other fields */
+.combo .field-label {
+  margin: 0;
+}
+
+.combo .field-label > span:first-child {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.filters .combo {
+  flex: 1 1 11rem;
+  max-width: 17rem;
+}
+
+.combo .input {
+  min-width: 0;
+  padding-right: 2.4rem;
+  text-overflow: ellipsis;
+}
+
+.combo-icon,
+.date-field-icon {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 14px;
+  width: 17px;
+  height: 17px;
+  color: var(--muted);
+  pointer-events: none; /* a press goes through to the field */
+}
+
+/* A sheet that opens under a field */
+.combo-list,
+.date-popup {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  z-index: 40;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--lift);
+  color: var(--text-strong);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.combo-list {
+  min-width: 100%;
+  width: max-content;
+  max-width: min(24rem, 90vw);
+  max-height: 18rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.combo-option,
+.combo-empty {
+  padding: 0.55rem 0.9rem;
+}
+
+.combo-option {
+  cursor: pointer;
+}
+
+.combo-option.is-selected {
+  font-weight: 700;
+}
+
+.combo-option.is-active {
+  background: var(--hover-strong); /* under the mouse or reached with the arrow keys */
+}
+
+.combo-empty {
+  color: var(--muted);
+}
+
+/* ============================================================================
+   A DATE WITH OUR OWN CALENDAR (DateField)
+   ============================================================================ */
+
+.date-field {
+  position: relative;
+}
+
+.filters .date-field {
+  flex: 0 1 10.5rem;
+}
+
+.date-field .input {
+  min-width: 0;
+  padding-right: 2.4rem;
+  cursor: pointer;
+}
+
+.date-popup {
+  width: 19rem;
+  padding: 0.8rem 0.9rem 0.6rem;
+}
+
+/* When it would not fit, the calendar lines up with the right edge of the field */
+.date-popup.is-right {
+  right: 0;
+  left: auto;
+}
+
+.date-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.date-title {
+  flex: 1;
+  font-weight: 700;
+  text-align: center;
+}
+
+.date-nav {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.date-weekdays,
+.date-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.date-weekdays span {
+  padding: 0.2rem 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.date-day {
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:is(.date-day, .date-nav):hover {
+  background: var(--hover-strong);
+}
+
+/* Today is underlined, the chosen day is filled */
+.date-day.is-today {
+  box-shadow: inset 0 -3px 0 -1px var(--primary);
+  font-weight: 700;
+}
+
+.date-day.is-selected {
+  background: var(--mint);
+  color: var(--on-mint);
+  font-weight: 700;
+}
+
+.date-day.is-off {
+  color: var(--muted);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.date-foot {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.4rem -0.5rem 0;
+}
+
+@media (max-width: 640px) {
+  .filters :is(.combo, .date-field) {
+    max-width: none;
+  }
+
+  .combo-list {
+    width: 100%;
+  }
+}
+
+/* ============================================================================
+   A PASSWORD WITH AN EYE
+   ============================================================================ */
+
+.password-field {
+  position: relative;
+  display: block;
+}
+
+.password-input {
+  padding-right: 3rem;
+}
+
+.password-toggle {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: var(--text-strong);
+}
+
+.password-toggle:focus-visible {
+  outline-offset: -4px;
+}
+
+/* ============================================================================
+   TICKS AND CHOICES: the real <input> stays, so the keyboard and screen readers work as usual
+   ============================================================================ */
+
+input:is([type='checkbox'], [type='radio']) {
+  appearance: none;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-content: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: 0;
+  border: 1.5px solid var(--input-border);
+  border-radius: 5px;
+  background: var(--input-bg);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+input[type='radio'] {
+  border-radius: 50%;
+}
+
+input:is([type='checkbox'], [type='radio']):hover:not(:disabled) {
+  border-color: var(--primary);
+}
+
+input:is([type='checkbox'], [type='radio']):checked {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+input:is([type='checkbox'], [type='radio']):disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* A finger needs a larger box */
+@media (max-width: 900px) {
+  :is(input[type='checkbox'], input[type='radio']) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+/* The tick is a stroke of a pen, the same as in Icon.tsx */
+input[type='checkbox']:checked::after {
+  content: '';
+  width: 1.05rem;
+  height: 1.05rem;
+  background: var(--on-primary);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.9 13.1 5.7 11c1.3 1.2 2.4 2.7 3.3 4.4C11.6 10.5 15.4 6.3 20.6 3l.9 1.2C16.3 8.6 12.4 14.2 10 21H8.2C7 17.9 5.3 15.3 2.9 13.1Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.9 13.1 5.7 11c1.3 1.2 2.4 2.7 3.3 4.4C11.6 10.5 15.4 6.3 20.6 3l.9 1.2C16.3 8.6 12.4 14.2 10 21H8.2C7 17.9 5.3 15.3 2.9 13.1Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+input[type='radio']:checked::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--on-primary);
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start; /* level with the first line of a long text */
+  gap: 0.6rem;
+}
+
+.checkbox small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+/* A small action next to a text, not as loud as a button. Lined up with the text around it */
+.link-button {
+  padding-inline: 0;
+  text-align: left;
+}
+
+/* Two of them under each other (what else the accountant can do with an expense) */
+.pay-open {
+  display: block;
+  margin-top: 0.4rem;
+}
+
+/* After a value on the same line */
+dd .link-button {
+  margin-left: 0.7rem;
+  padding-block: 0;
+}
+
+.link-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ---- A vendor by its VAT number: a field with a button ---- */
+
+.with-button {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.with-button .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.new-vendor-found {
+  margin: 0.8rem 0 0;
+  color: var(--text-strong);
+}
+
+.new-vendor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1.2rem;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 480px) {
+  .with-button:has(.button) {
+    flex-wrap: wrap;
+  }
+
+  .with-button .input {
+    flex-basis: 12rem;
+  }
+
+  .with-button .button {
+    flex: 1 0 auto;
+  }
+}
+
+/* ============================================================================
+   FILES: a place to drop them and the list of chosen ones
+   The real field is see-through and covers the whole place, so it can be pressed and files can be dropped on it.
+   ============================================================================ */
+
+.file-drop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.35rem;
+  min-height: 6.5rem;
+  padding: 1.2rem;
+  border-radius: var(--radius);
+  background: var(--hover);
+  color: var(--text);
+  text-align: center;
+}
+
+.file-drop b {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.file-drop-icon {
+  width: 30px;
+  height: 30px;
+  color: var(--primary);
+}
+
+.file-drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-drop input:disabled {
+  cursor: default;
+}
+
+.file-drop:hover,
+.file-drop.is-over {
+  background: var(--hover-strong);
+}
+
+.file-drop:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.file-list {
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.file-list-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--primary);
+}
+
+.file-list .file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-strong);
+  font-weight: 600;
+  text-overflow: ellipsis; /* a long name is cut and does not break the row */
+  white-space: nowrap;
+}
+
+.file-list .file-name small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 400;
+  white-space: normal; /* the size and the date are never cut */
+}
+
+.file-list li.is-shown {
+  border-bottom-color: var(--primary);
+}

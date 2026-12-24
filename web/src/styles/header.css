@@ -1,0 +1,212 @@
+/* The top of every page: black, with the money flowing behind. The title, a sentence, the tools. */
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.3rem 2rem;
+  margin: calc(-1 * var(--page-top)) 0 var(--page-head-gap); /* up to the bar: the tab of the menu and this part are one piece */
+  padding: 2.2rem 0 1.9rem;
+}
+
+.page-head-text {
+  min-width: 0;
+}
+
+.page-head h1 {
+  overflow-wrap: anywhere; /* a long name of a vendor breaks instead of widening the page */
+}
+
+.page-sub {
+  max-width: 68ch;
+  margin: 0.5rem 0 0;
+  color: var(--night-text);
+  font-size: 1.07rem;
+}
+
+.page-sub b,
+.page-sub strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.page-actions .button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* The filters take their own row under the title */
+.page-actions:has(.filters) {
+  width: 100%;
+}
+
+.page-actions .filters {
+  flex: 1;
+  margin: 0;
+}
+
+/* On a phone the button of the page goes under the filters */
+@media (max-width: 640px) {
+  /* A short filter leaves room, so its button stands next to the choice and not on a row of its own */
+  .page-actions:has(> form.filters) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .page-actions > form.filters {
+    display: contents;
+  }
+
+  .page-actions > .filters {
+    flex-basis: 100%;
+  }
+
+  .page-actions .filter-panel {
+    margin: 0;
+  }
+
+  .page-actions .filter-panel[open] {
+    flex: 1 1 100%;
+  }
+}
+
+@media (min-width: 1081px) {
+  .page-actions:has(.filters) {
+    flex-wrap: nowrap;
+    align-items: end;
+  }
+
+  .page-actions .filters {
+    flex-wrap: nowrap;
+  }
+
+  .page-actions .filter-search {
+    max-width: none;
+  }
+
+  .page-actions .filters-check {
+    white-space: nowrap;
+  }
+}
+
+/* The money does not swim under the words of a label */
+.page-head .filters :is(label, .date-field-label) {
+  text-shadow:
+    0 0 8px var(--night),
+    0 0 4px var(--night);
+}
+
+/* ---- The way back lies on the black part too; the title moves down a little ---- */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 1.75rem;
+  color: var(--night-muted);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.app-main > .back-link {
+  position: absolute;
+  z-index: 1;
+  margin-top: -0.9rem;
+}
+
+.back-link + .page-head {
+  padding-top: 3.7rem;
+}
+
+.back-link:hover {
+  color: #fff;
+}
+
+.back-link .icon {
+  transition: transform 0.15s;
+}
+
+.back-link:hover .icon {
+  transform: translateX(-3px);
+}
+
+/* ============================================================================
+   THE FLOW (FlowBackground.tsx moves the signs): waves with glowing signs of money
+   ============================================================================ */
+
+.flow-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.flow-drawing {
+  position: absolute;
+  top: calc(50% - 235px);
+  right: 0;
+  width: 1440px; /* the drawing keeps its size, a narrow window shows a part of it */
+  height: 470px;
+}
+
+.flow-bg.is-quiet .flow-drawing {
+  opacity: 0.62;
+}
+
+/* On a narrow page the words take the whole width, so the money shows only at the right */
+@media (max-width: 900px) {
+  .page-head .flow-bg {
+    -webkit-mask: linear-gradient(90deg, #0000 35%, #000 80%);
+    mask: linear-gradient(90deg, #0000 35%, #000 80%);
+  }
+}
+
+/* A sentence under the title is long, and a sign between its words looks like a wrong letter */
+.page-head:has(.page-sub) .flow-bg {
+  -webkit-mask: linear-gradient(90deg, #0000 45%, #000 80%);
+  mask: linear-gradient(90deg, #0000 45%, #000 80%);
+}
+
+@media (max-width: 640px) {
+  .page-head:has(.page-sub) .flow-sign {
+    display: none;
+  }
+}
+
+.flow-sign {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--mint);
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1;
+  text-shadow:
+    0 0 10px rgb(61 220 151 / 95%),
+    0 0 26px rgb(61 220 151 / 60%);
+}
+
+.flow-sign.is-near {
+  font-size: 28px;
+}
+
+.flow-sign.is-far {
+  color: rgb(61 220 151 / 62%);
+  font-size: 19px;
+}
+
+/* The number next to the heading of a part ("Expenses 6") */
+.section-count {
+  margin-left: 0.5rem;
+  color: var(--muted);
+  font-size: 0.72em;
+}

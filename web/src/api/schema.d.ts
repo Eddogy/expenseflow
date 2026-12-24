@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Pradžios puslapio (P3) duomenys pagal prisijungusio žmogaus vaidmenį: laukiantys darbai ir skaičiai. */
+        /** The home page for the role of the signed-in person: waiting tasks and numbers. */
         get: {
             parameters: {
                 query?: never;
@@ -30,7 +30,7 @@ export interface paths {
                         "application/json": components["schemas"]["DashboardDto"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -46,7 +46,75 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/waiting-times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many days the money usually takes to come back, and on which step it waits. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WaitingTimesDto"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -79,7 +147,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Visi prisijungusio žmogaus asmeniniai duomenys (BDAR – teisė susipažinti su savo duomenimis). */
+        /** All personal data of the signed-in person (GDPR: the right of access to one's own data). */
         get: {
             parameters: {
                 query?: never;
@@ -98,7 +166,7 @@ export interface paths {
                         "application/json": components["schemas"]["MyDataDto"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -114,7 +182,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -147,7 +215,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Naudotojai, turintys įrašų (filtro sąrašui). */
+        /** Users who have entries (for the list of the filter). */
         get: {
             parameters: {
                 query?: never;
@@ -166,7 +234,7 @@ export interface paths {
                         "application/json": components["schemas"]["AuditUserDto"][];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -182,7 +250,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -215,7 +283,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Audito žurnalo įrašai (P16) su filtrais: laikotarpis, naudotojas, veiksmas; puslapiais po 50. */
+        /** Entries of the audit log, filtered by period, user and action; 50 per page. */
         get: {
             parameters: {
                 query?: {
@@ -241,7 +309,7 @@ export interface paths {
                         "application/json": components["schemas"]["AuditPage"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -260,7 +328,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -276,7 +344,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -309,7 +377,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Visos paskyros su vaidmenimis ir susietu darbuotoju (P17). */
+        /** All accounts with their roles and linked employee. */
         get: {
             parameters: {
                 query?: never;
@@ -328,7 +396,7 @@ export interface paths {
                         "application/json": components["schemas"]["AdminUserDto"][];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -344,7 +412,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -378,7 +446,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Vaidmenų keitimas. Administratoriaus vaidmens sau atimti negalima (R20). */
+        /** Changes the roles. Administrators cannot take the administrator role away from themselves. */
         put: {
             parameters: {
                 query?: never;
@@ -414,7 +482,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -430,7 +498,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -446,7 +514,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -479,7 +547,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Paskyros susiejimas su darbuotoju (R20). */
+        /** Links an account with an employee. */
         put: {
             parameters: {
                 query?: never;
@@ -506,7 +574,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -525,7 +593,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -541,7 +609,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -557,7 +625,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -591,6 +659,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{id}/password-reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One-time link for a new password. Ends the person's sessions; the administrator never learns the password. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PasswordResetLink"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/approvals": {
         parameters: {
             query?: never;
@@ -598,7 +745,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Tvirtinimo eilė: pavaldinių pateiktos išlaidos (R2) ir autorių be aktyvaus vadovo (R12), su įspėjimais. */
+        /** The approval queue with warnings: submitted expenses of the manager's team and of employees without an active manager. */
         get: {
             parameters: {
                 query?: never;
@@ -617,7 +764,7 @@ export interface paths {
                         "application/json": components["schemas"]["ApprovalQueueItem"][];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -633,7 +780,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -668,7 +815,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Patvirtinti (R3 – su dokumentu, R11 – ne savo, R17 – su RowVersion). */
+        /** Approve: the expense needs a document, must not be the manager's own, and must be the version the manager saw. */
         post: {
             parameters: {
                 query?: never;
@@ -695,7 +842,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -714,7 +861,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -730,7 +877,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -746,7 +893,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -788,7 +935,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Atmesti su privalomu komentaru (R4). */
+        /** Reject with a comment, which is required. */
         post: {
             parameters: {
                 query?: never;
@@ -824,7 +971,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -840,7 +987,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -856,7 +1003,117 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approvals/{expenseId}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the author something without rejecting: until the answer the expense waits for the author. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    expenseId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AskRequest"];
+                    "text/json": components["schemas"]["AskRequest"];
+                    "application/*+json": components["schemas"]["AskRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -898,7 +1155,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Prisijungimas: teisingas el. paštas ir slaptažodis → serveris nustato slapuką (galioja 30 min. be veiklos). */
+        /** Sign in: with the right email and password the server sets a cookie (valid for 30 minutes without activity). */
         post: {
             parameters: {
                 query?: never;
@@ -923,7 +1180,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -942,7 +1199,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Per daug bandymų – palaukite minutę. */
+                /** @description Too many attempts: wait a minute. */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -975,7 +1232,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Atsijungimas: slapukas pašalinamas. */
+        /** Sign out: the cookie is removed. */
         post: {
             parameters: {
                 query?: never;
@@ -1010,8 +1267,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Kas dabar prisijungęs ir kokie jo vaidmenys. Neprisijungus – 401. Kartu išduoda CSRF žetoną (slapukas XSRF-TOKEN):
-         *         jis susietas su prisijungusiu naudotoju, todėl svetainė šį adresą kviečia atidarius ir iškart po prisijungimo.
+         * Who is signed in and with what roles; 401 if nobody. Also issues the CSRF token (cookie XSRF-TOKEN), which belongs
+         *         to the signed-in user, so the website calls this address when it opens and right after signing in.
          */
         get: {
             parameters: {
@@ -1031,7 +1288,7 @@ export interface paths {
                         "application/json": components["schemas"]["MeDto"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -1067,9 +1324,9 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Registracija tik darbo el. paštu (R20). Paskyra sukuriama be vaidmens, kol administratorius jos nesusies su
-         *     darbuotoju (P20). Atsakymas vienodas (204) ir naujai, ir jau esamai paskyrai: kitaip pagal atsakymą būtų galima
-         *     sužinoti, kurie el. paštai užregistruoti (paskyrų atspėjimas, A07).
+         * Registration, only with a work email. The account has no role until the administrator links it with an
+         *     employee. The answer is the same (204) for a new and an existing account: otherwise it would reveal
+         *     which emails are registered.
          */
         post: {
             parameters: {
@@ -1104,7 +1361,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Per daug bandymų – palaukite minutę. */
+                /** @description Too many attempts: wait a minute. */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -1137,7 +1394,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Programėlei: prisijungimas gaunant prieigos JWT (15 min.) ir atnaujinimo žetoną (14 d.). Slapuko nenustato. */
+        /** For the app: signs in and returns an access JWT (15 minutes) and a refresh token (14 days). Sets no cookie. */
         post: {
             parameters: {
                 query?: never;
@@ -1162,7 +1419,7 @@ export interface paths {
                         "application/json": components["schemas"]["TokenResponse"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1181,7 +1438,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Per daug bandymų – palaukite minutę. */
+                /** @description Too many attempts: wait a minute. */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -1215,8 +1472,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Programėlei: nauja žetonų pora (rotacija). Senasis atnaujinimo žetonas atšaukiamas; jo pakartotinis
-         *         panaudojimas (vagystės požymis) atšaukia visas naudotojo sesijas. Netinkamas žetonas – 401.
+         * For the app: a new pair of tokens (rotation). The old refresh token is revoked, and using it again
+         *         (a sign of theft) revokes all sessions of the user. An invalid token gets a 401.
          */
         post: {
             parameters: {
@@ -1242,7 +1499,7 @@ export interface paths {
                         "application/json": components["schemas"]["TokenResponse"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1261,7 +1518,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Per daug bandymų – palaukite minutę. */
+                /** @description Too many attempts: wait a minute. */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -1294,7 +1551,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Programėlei: atsijungiant atnaujinimo žetonas atšaukiamas. Nežinomas žetonas klaidos negrąžina. */
+        /** For the app: signing out revokes the refresh token. An unknown token is not an error. */
         post: {
             parameters: {
                 query?: never;
@@ -1319,7 +1576,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1346,6 +1603,709 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Changes your own password. Other devices are signed out, this browser stays signed in. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangePasswordRequest"];
+                    "text/json": components["schemas"]["ChangePasswordRequest"];
+                    "application/*+json": components["schemas"]["ChangePasswordRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sets a new password with the one-time link received from an administrator. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ResetPasswordRequest"];
+                    "text/json": components["schemas"]["ResetPasswordRequest"];
+                    "application/*+json": components["schemas"]["ResetPasswordRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Says "changed" whenever expenses or payments change (text/event-stream). It carries no data: ask for what you show again. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/event-stream": string;
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/event-stream": components["schemas"]["ProblemDetails"];
+                        "application/json": unknown;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/company": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The company with its bank account. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanyDto"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        /** Changes all the data. 409 if another administrator has changed it in the meantime. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateCompanyRequest"];
+                    "text/json": components["schemas"]["UpdateCompanyRequest"];
+                    "application/*+json": components["schemas"]["UpdateCompanyRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanyDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/company/registry/{vatCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The name and the address by the VAT number, from the register of VAT payers. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    vatCode: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanyLookupDto"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/company": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The website: sends the browser to the service of the company. 404 if the company has none. */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    lang?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Found */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Wrong field values. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                            errors?: {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/company/phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The app opens this address in the browser of the phone. The answer comes back to the app as expenseflow://sign-in. */
+        get: {
+            parameters: {
+                query: {
+                    challenge: string;
+                    state: string;
+                    lang?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Found */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Wrong field values. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                            errors?: {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/company/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The app changes the code from the link into its tokens. The code works once, for a minute, and only with the secret of this app. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CompanyTokenRequest"];
+                    "text/json": components["schemas"]["CompanyTokenRequest"];
+                    "application/*+json": components["schemas"]["CompanyTokenRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TokenResponse"];
+                    };
+                };
+                /** @description Wrong field values. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                            errors?: {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/employees": {
         parameters: {
             query?: never;
@@ -1353,7 +2313,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Darbuotojų sąrašas (tik administratorius) su filtrais: aktyvumas ir paieška. */
+        /** The list of employees (administrator only), filtered by activity and search. */
         get: {
             parameters: {
                 query?: {
@@ -1375,7 +2335,7 @@ export interface paths {
                         "application/json": components["schemas"]["EmployeeDto"][];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1394,7 +2354,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -1410,7 +2370,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -1429,7 +2389,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Naujas darbuotojas. Sėkmė – 201 Created ir antraštė Location; pasikartojantis el. paštas – 400 prie lauko „email“. */
+        /** A new employee. Success is 201 Created with a Location header; an email already in use is a 400 on the field "email". */
         post: {
             parameters: {
                 query?: never;
@@ -1454,7 +2414,7 @@ export interface paths {
                         "application/json": components["schemas"]["EmployeeDto"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1473,7 +2433,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -1489,7 +2449,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -1520,7 +2480,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Vienas darbuotojas. Jei jo nėra – 404. */
+        /** One employee; 404 if there is none. */
         get: {
             parameters: {
                 query?: never;
@@ -1541,7 +2501,7 @@ export interface paths {
                         "application/json": components["schemas"]["EmployeeDto"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -1557,7 +2517,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -1573,7 +2533,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -1591,7 +2551,7 @@ export interface paths {
                 };
             };
         };
-        /** Darbuotojo pakeitimas: pakeičiami visi laukai. */
+        /** Changes an employee: all fields are replaced. */
         put: {
             parameters: {
                 query?: never;
@@ -1618,7 +2578,7 @@ export interface paths {
                         "application/json": components["schemas"]["EmployeeDto"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1637,7 +2597,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -1653,7 +2613,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -1669,7 +2629,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -1688,7 +2648,7 @@ export interface paths {
             };
         };
         post?: never;
-        /** Darbuotojo trynimas. 204 No Content – pavyko; jei darbuotojas turi susijusių įrašų – 409 (galima tik deaktyvuoti). */
+        /** Deletes an employee: 204 No Content on success, 409 if there are related records (then the employee can only be made inactive). */
         delete: {
             parameters: {
                 query?: never;
@@ -1709,7 +2669,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -1725,7 +2685,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -1741,7 +2701,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -1773,29 +2733,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/expenses": {
+    "/api/v1/employees/import/check": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Mano išlaidos (P4) su filtrais ir puslapiais po 50. */
-        get: {
+        get?: never;
+        put?: never;
+        /** How a list copied from Excel is understood and what has to be corrected. Saves nothing. */
+        post: {
             parameters: {
-                query?: {
-                    status?: components["schemas"]["ExpenseStatus"];
-                    projectId?: number;
-                    from?: string;
-                    to?: string;
-                    page?: number;
-                    pageSize?: number;
-                };
+                query?: never;
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PeopleImportRequest"];
+                    "text/json": components["schemas"]["PeopleImportRequest"];
+                    "application/*+json": components["schemas"]["PeopleImportRequest"];
+                };
+            };
             responses: {
                 /** @description OK */
                 200: {
@@ -1803,10 +2764,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ExpensePage"];
+                        "application/json": components["schemas"]["PeopleImportResult"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1825,7 +2786,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -1841,7 +2802,304 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/employees/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds everybody from the list or nobody: with a mistake in any line nothing is saved and the answer says where it is. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PeopleImportRequest"];
+                    "text/json": components["schemas"]["PeopleImportRequest"];
+                    "application/*+json": components["schemas"]["PeopleImportRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PeopleImportResult"];
+                    };
+                };
+                /** @description Wrong field values. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                            errors?: {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/employees/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Links with which people create their passwords. For those who have not joined yet; valid for 14 days and for one use. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["InvitePeopleRequest"];
+                    "text/json": components["schemas"]["InvitePeopleRequest"];
+                    "application/*+json": components["schemas"]["InvitePeopleRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InvitationDto"][];
+                    };
+                };
+                /** @description Wrong field values. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                            errors?: {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My expenses with filters, 50 per page. The search looks at the vendor, description, project, document no., category, number (#63) and amount (12.40). */
+        get: {
+            parameters: {
+                query?: {
+                    status?: components["schemas"]["ExpenseStatus"];
+                    projectId?: number;
+                    from?: string;
+                    to?: string;
+                    search?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExpensePage"];
+                    };
+                };
+                /** @description Wrong field values. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                            errors?: {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -1860,7 +3118,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Nauja išlaida (P5; R5, R8, R13–R16). Sėkmė – 201 Created ir antraštė Location; dublikatas – 409. */
+        /** A new expense. Success is 201 Created with a Location header, a duplicate is a 409. */
         post: {
             parameters: {
                 query?: never;
@@ -1894,7 +3152,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -1910,7 +3168,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -1950,7 +3208,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Visos išlaidos (P11): duomenys iš keturių lentelių. Tik buhalteris ir administratorius. */
+        /** All expenses, with data from four tables. Accountant only. */
         get: {
             parameters: {
                 query?: {
@@ -1979,7 +3237,7 @@ export interface paths {
                         "application/json": components["schemas"]["AllExpensesPage"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1998,7 +3256,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2014,7 +3272,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2047,7 +3305,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Vienos išlaidos peržiūra (P6). Svetima ar neegzistuojanti išlaida – 404. */
+        /** One expense. Somebody else's or a missing expense is a 404. */
         get: {
             parameters: {
                 query?: never;
@@ -2068,7 +3326,7 @@ export interface paths {
                         "application/json": components["schemas"]["ExpenseDetailsDto"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2084,7 +3342,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2100,7 +3358,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -2118,7 +3376,7 @@ export interface paths {
                 };
             };
         };
-        /** Išlaidos taisymas (P7, R1). Jei išlaidą ką tik pakeitė kitas naudotojas – 409 (R17). */
+        /** Corrects an expense. If another user has just changed it, the answer is a 409. */
         put: {
             parameters: {
                 query?: never;
@@ -2154,7 +3412,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2170,7 +3428,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2186,7 +3444,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -2214,7 +3472,7 @@ export interface paths {
             };
         };
         post?: never;
-        /** Trynimas (R1, R19): tik savo „Pateikta“ ar „Atmesta“ išlaida; kartu šalinami dokumentų failai. */
+        /** Deletes the user's own "Submitted" or "Rejected" expense together with its document files. */
         delete: {
             parameters: {
                 query?: never;
@@ -2235,7 +3493,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2251,7 +3509,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2267,7 +3525,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -2290,6 +3548,292 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/expenses/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One expense as a PDF for the archive: its data, who decided what and when, and its documents.
+         *         For the same people who may open the documents.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                        "application/pdf": unknown;
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/expenses/{id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answers the manager's question about the user's own expense. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AnswerRequest"];
+                    "text/json": components["schemas"]["AnswerRequest"];
+                    "application/*+json": components["schemas"]["AnswerRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/expenses/{id}/remind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Moves the user's own expense to the top of the manager's list. Possible after three days of waiting, then once in three days. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/lookups/expense-form": {
         parameters: {
             query?: never;
@@ -2297,7 +3841,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Aktyvūs pardavėjai ir projektai (R16), PVM tarifai ir numatytasis tarifas pagal kategoriją (R13). */
+        /** Active vendors and projects, VAT rates and the default rate of each category. */
         get: {
             parameters: {
                 query?: never;
@@ -2316,7 +3860,7 @@ export interface paths {
                         "application/json": components["schemas"]["ExpenseFormLookups"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2332,7 +3876,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2365,7 +3909,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Projektų filtras „Mano išlaidose“: aktyvūs projektai ir tie, kuriuose turite savo išlaidų. */
+        /** The project filter of "My expenses": active projects and those where the user has expenses. */
         get: {
             parameters: {
                 query?: never;
@@ -2384,7 +3928,7 @@ export interface paths {
                         "application/json": components["schemas"]["ProjectOption"][];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2400,7 +3944,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2433,7 +3977,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Patvirtintos išlaidos, laukiančios apmokėjimo (su IBAN: buhalteriui pilnu, direktoriui maskuotu). */
+        /** Approved expenses waiting for payment (the accountant sees the full IBAN, the director a masked one). */
         get: {
             parameters: {
                 query?: never;
@@ -2452,7 +3996,7 @@ export interface paths {
                         "application/json": components["schemas"]["PaymentItem"][];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2468,7 +4012,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2494,92 +4038,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/payments/batch": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Apmokėti kelias išlaidas per banką (R7, R11, R17): sistema pati siunčia pavedimus ir įrašo banko mokėjimo numerius.
-         *     Atsakymas visada 200 su kiekvienos išlaidos rezultatu – dalis gali būti apmokėta, dalis atmesta.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["BatchPaymentRequest"];
-                    "text/json": components["schemas"]["BatchPaymentRequest"];
-                    "application/*+json": components["schemas"]["BatchPaymentRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["BatchPaymentResult"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ValidationProblemDetails"];
-                    };
-                };
-                /** @description Neprisijungta arba sesija pasibaigė. */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": {
-                            type?: null | string;
-                            title?: null | string;
-                            /** Format: int32 */
-                            status?: null | number;
-                            detail?: null | string;
-                            instance?: null | string;
-                        };
-                    };
-                };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": {
-                            type?: null | string;
-                            title?: null | string;
-                            /** Format: int32 */
-                            status?: null | number;
-                            detail?: null | string;
-                            instance?: null | string;
-                        };
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/payments/{expenseId}": {
         parameters: {
             query?: never;
@@ -2589,7 +4047,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Pažymėti apmokėta ranka, įrašant mokėjimo numerį (R7, R11, R17) – kai mokėta ne per sistemą. */
+        /** Marks an expense as paid with a payment number typed by hand, for payments made outside the system. */
         post: {
             parameters: {
                 query?: never;
@@ -2625,7 +4083,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2641,7 +4099,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2657,7 +4115,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -2690,6 +4148,739 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payments/{expenseId}/send-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The accountant found a mistake: the approved expense goes back to its author to be corrected and approved again. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    expenseId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RejectRequest"];
+                    "text/json": components["schemas"]["RejectRequest"];
+                    "application/*+json": components["schemas"]["RejectRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How this person can pay (through the bank, with a file) and the payment orders that are not finished yet. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentDesk"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Starts one payment order for up to 50 expenses. Through the bank it comes back with a link where the person confirms it;
+         *     no money moves before that. All or nothing: if one expense cannot be paid, no order is made.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StartPaymentRequest"];
+                    "text/json": components["schemas"]["StartPaymentRequest"];
+                    "application/*+json": components["schemas"]["StartPaymentRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentOrderDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One payment order as it is written down here; the bank is not asked. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentOrderDto"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/orders/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Asks the bank what has happened to the order and writes it down. Safe to repeat as often as needed. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentOrderDto"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels an order nobody has confirmed. If it was confirmed a moment ago, the answer shows that instead. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentOrderDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/orders/{id}/paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A person has seen in the bank that the money left: only for a file, or when the bank does not know the order. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentOrderDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/orders/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The SEPA file (pain.001) of an open order, ready to be uploaded to the website of the company's bank. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                        "application/xml": unknown;
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects": {
         parameters: {
             query?: never;
@@ -2697,7 +4888,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Projektų sąrašas (P13) su filtrais: aktyvumas ir paieška. */
+        /** The list of projects, filtered by activity and search. */
         get: {
             parameters: {
                 query?: {
@@ -2719,7 +4910,7 @@ export interface paths {
                         "application/json": components["schemas"]["ProjectDto"][];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -2738,7 +4929,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2754,7 +4945,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2773,7 +4964,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Naujas projektas (tik buhalteris). Sėkmė – 201 Created ir antraštė Location; pasikartojantis kodas – 400 prie lauko „code“. */
+        /** A new project. Success is 201 Created with a Location header; a code already in use is a 400 on the field "code". */
         post: {
             parameters: {
                 query?: never;
@@ -2798,7 +4989,7 @@ export interface paths {
                         "application/json": components["schemas"]["ProjectDto"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -2817,7 +5008,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2833,7 +5024,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2864,7 +5055,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Vadovų pasirinkimas projekto formoje (tik buhalteris). */
+        /** Managers to choose from in the project form. */
         get: {
             parameters: {
                 query?: never;
@@ -2883,7 +5074,7 @@ export interface paths {
                         "application/json": components["schemas"]["ManagerOptionDto"][];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2899,7 +5090,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2932,7 +5123,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Vienas projektas. Jei jo nėra – 404. */
+        /** One project; 404 if there is none. */
         get: {
             parameters: {
                 query?: never;
@@ -2953,7 +5144,7 @@ export interface paths {
                         "application/json": components["schemas"]["ProjectDto"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -2969,7 +5160,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -2985,7 +5176,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -3003,7 +5194,7 @@ export interface paths {
                 };
             };
         };
-        /** Projekto pakeitimas (tik buhalteris): pakeičiami visi laukai. */
+        /** Changes a project: all fields are replaced. */
         put: {
             parameters: {
                 query?: never;
@@ -3030,7 +5221,7 @@ export interface paths {
                         "application/json": components["schemas"]["ProjectDto"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3049,7 +5240,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3065,7 +5256,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3081,7 +5272,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -3100,7 +5291,7 @@ export interface paths {
             };
         };
         post?: never;
-        /** Projekto trynimas (tik buhalteris). 204 No Content – pavyko; jei projektas turi išlaidų – 409 (galima tik deaktyvuoti). */
+        /** Deletes a project: 204 No Content on success, 409 if it has expenses (then it can only be made inactive). */
         delete: {
             parameters: {
                 query?: never;
@@ -3121,7 +5312,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3137,7 +5328,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3153,7 +5344,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -3194,7 +5385,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Čekio pridėjimas: JPG, PNG arba PDF iki 5 MB (tipas – pagal turinį), ne daugiau kaip 5 failai išlaidai. */
+        /** Adds a document: JPG, PNG or PDF up to 5 MB (the type is checked by the content), at most 5 files per expense. */
         post: {
             parameters: {
                 query?: never;
@@ -3236,7 +5427,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3252,7 +5443,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3268,7 +5459,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -3309,8 +5500,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Čekio failo atsisiuntimas (R10): autoriui, tvirtinti galinčiam vadovui ir buhalteriui.
-         *         Paveikslėliai rodomi naršyklėje, PDF – atsisiunčiamas.
+         * Downloads a document: for the author, the manager who may approve it and the accountant.
+         *         Pictures open in the browser, a PDF is downloaded.
          */
         get: {
             parameters: {
@@ -3335,7 +5526,7 @@ export interface paths {
                         "application/pdf": unknown;
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3351,7 +5542,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3367,7 +5558,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -3403,7 +5594,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Čekio šalinimas (R1, R19) – tik kol išlaidą galima taisyti. */
+        /** Removes a document, only while the expense can still be corrected. */
         delete: {
             parameters: {
                 query?: never;
@@ -3424,7 +5615,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3440,7 +5631,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3456,7 +5647,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -3487,8 +5678,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Skyriaus suvestinė (P10): pavaldinių išlaidų kiekiai pagal būsenas, patvirtintos ir apmokėtos sumos
-         *         pagal darbuotoją ir mėnesį.
+         * The team report: how many expenses the team has in each status, and the approved and paid amounts
+         *         by employee and month.
          */
         get: {
             parameters: {
@@ -3510,7 +5701,7 @@ export interface paths {
                         "application/json": components["schemas"]["DepartmentSummaryDto"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3529,7 +5720,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3545,7 +5736,96 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/monthly/totals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The amounts of the 12 months of a year, to choose a month from. */
+        get: {
+            parameters: {
+                query?: {
+                    year?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MonthTotalDto"][];
+                    };
+                };
+                /** @description Wrong field values. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                            errors?: {
+                                [key: string]: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3579,8 +5859,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Mėnesio ataskaita (P15): suvestinė pagal skyrius ir darbuotojus, patvirtintos ir apmokėtos išlaidos,
-         *         atskaitomas PVM (R14, R15).
+         * The monthly report: a summary by department and employee, approved and paid expenses,
+         *         and reclaimable VAT.
          */
         get: {
             parameters: {
@@ -3603,7 +5883,7 @@ export interface paths {
                         "application/json": components["schemas"]["MonthlyReportDto"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3622,7 +5902,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3638,7 +5918,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3671,7 +5951,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Mėnesio ataskaita PDF formatu (QuestPDF). */
+        /** The monthly report as a PDF (QuestPDF). */
         get: {
             parameters: {
                 query?: {
@@ -3694,7 +5974,7 @@ export interface paths {
                         "application/pdf": unknown;
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3713,7 +5993,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3729,7 +6009,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3762,7 +6042,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Eksportas buhalterinei programai: format = csv (UTF-8 su BOM, skirtukas ;) arba xml. */
+        /** Export for accounting software: format = csv (UTF-8 with BOM, separator ;) or xml. */
         get: {
             parameters: {
                 query?: {
@@ -3788,7 +6068,7 @@ export interface paths {
                         "application/xml": unknown;
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3807,7 +6087,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3823,7 +6103,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3839,7 +6119,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -3865,6 +6145,718 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Is the system still empty, and whose emails may register themselves? */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SetupStatus"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Saves the company and its first administrator and signs that person in. Works once. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetupRequest"];
+                    "text/json": components["schemas"]["SetupRequest"];
+                    "application/*+json": components["schemas"]["SetupRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/company": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Checks the setup code and finds the name and the address of the company by its VAT number, so that they do not have to be typed. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetupLookupRequest"];
+                    "text/json": components["schemas"]["SetupLookupRequest"];
+                    "application/*+json": components["schemas"]["SetupLookupRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanyLookupDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Countries with their official rates, and the projects. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TripFormLookups"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/per-diem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How much would be paid for such a trip. Nothing is saved. */
+        get: {
+            parameters: {
+                query?: {
+                    CountryCode?: string;
+                    From?: string;
+                    LeftAt?: string;
+                    To?: string;
+                    BackAt?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PerDiemDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submits a per diem. Days that are already in another trip are a 409. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TripRequest"];
+                    "text/json": components["schemas"]["TripRequest"];
+                    "application/*+json": components["schemas"]["TripRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExpenseDetailsDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trips/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Corrects a trip; the amount is worked out again. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateTripRequest"];
+                    "text/json": components["schemas"]["UpdateTripRequest"];
+                    "application/*+json": components["schemas"]["UpdateTripRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExpenseDetailsDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-registry/{vatCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who has this VAT number: a vendor of our list, or a company of the public register. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    vatCode: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VendorLookupDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-registry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds the company to our vendors under the name the register gives. If it is there already, returns that one. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["VendorByVatCodeRequest"];
+                    "text/json": components["schemas"]["VendorByVatCodeRequest"];
+                    "application/*+json": components["schemas"]["VendorByVatCodeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VendorOption"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vendors": {
         parameters: {
             query?: never;
@@ -3872,7 +6864,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Pardavėjų sąrašas (P12) su neprivalomais filtrais: aktyvumas ir paieška pagal pavadinimą. */
+        /** The list of vendors with optional filters: activity and a search by name. */
         get: {
             parameters: {
                 query?: {
@@ -3894,7 +6886,7 @@ export interface paths {
                         "application/json": components["schemas"]["VendorDto"][];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3913,7 +6905,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -3929,7 +6921,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -3948,7 +6940,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Naujas pardavėjas (tik buhalteris). Sėkmė – 201 Created ir antraštė Location su naujo įrašo adresu; pasikartojantis PVM kodas – 409. */
+        /** A new vendor. Success is 201 Created with the address of the new record in the Location header; a VAT code already in use is a 409. */
         post: {
             parameters: {
                 query?: never;
@@ -3973,7 +6965,7 @@ export interface paths {
                         "application/json": components["schemas"]["VendorDto"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3992,7 +6984,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -4008,7 +7000,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -4048,7 +7040,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Vienas pardavėjas. Jei jo nėra – 404. */
+        /** One vendor; 404 if there is none. */
         get: {
             parameters: {
                 query?: never;
@@ -4069,7 +7061,7 @@ export interface paths {
                         "application/json": components["schemas"]["VendorDto"];
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -4085,7 +7077,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -4101,7 +7093,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -4119,7 +7111,7 @@ export interface paths {
                 };
             };
         };
-        /** Pardavėjo pakeitimas (tik buhalteris): pakeičiami visi laukai. */
+        /** Changes a vendor: all fields are replaced. */
         put: {
             parameters: {
                 query?: never;
@@ -4146,7 +7138,7 @@ export interface paths {
                         "application/json": components["schemas"]["VendorDto"];
                     };
                 };
-                /** @description Neteisingi duomenys (laukų klaidos). */
+                /** @description Wrong field values. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4165,7 +7157,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -4181,7 +7173,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -4197,7 +7189,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -4225,7 +7217,7 @@ export interface paths {
             };
         };
         post?: never;
-        /** Pardavėjo trynimas (tik buhalteris). 204 No Content – pavyko; jei pardavėjas turi išlaidų – 409 (galima tik deaktyvuoti). */
+        /** Deletes a vendor: 204 No Content on success, 409 if it has expenses (then it can only be made inactive). */
         delete: {
             parameters: {
                 query?: never;
@@ -4246,7 +7238,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description Neprisijungta arba sesija pasibaigė. */
+                /** @description Not signed in, or the session has ended. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -4262,7 +7254,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Šio vaidmens naudotojui veiksmas draudžiamas. */
+                /** @description This role may not do this. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -4278,7 +7270,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Įrašo nėra arba jis svetimas. */
+                /** @description The record does not exist or belongs to someone else. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -4310,6 +7302,117 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vendors/{id}/vat-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Asks the register of VAT payers about the vendor again and keeps the answer. 409 if the register does not answer. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VendorDto"];
+                    };
+                };
+                /** @description Not signed in, or the session has ended. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description This role may not do this. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description The record does not exist or belongs to someone else. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too many attempts: wait a minute. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type?: null | string;
+                            title?: null | string;
+                            /** Format: int32 */
+                            status?: null | number;
+                            detail?: null | string;
+                            instance?: null | string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4329,13 +7432,10 @@ export interface components {
             /** Format: int32 */
             activeEmployees: number;
             /** Format: int32 */
-            totalEmployees: number;
-            /** Format: int32 */
-            activeProjects: number;
-            /** Format: int32 */
-            totalProjects: number;
+            notJoined: number;
             /** Format: int32 */
             pendingAccounts: number;
+            setup: null | components["schemas"]["SetupSteps"];
         };
         AdminUserDto: {
             id: string;
@@ -4344,6 +7444,7 @@ export interface components {
             /** Format: int32 */
             employeeId: null | number;
             employeeName: null | string;
+            hasJoined: boolean;
             isLockedOut: boolean;
         };
         AllExpenseRow: {
@@ -4364,7 +7465,7 @@ export interface components {
             employeeName: string;
             department: string;
             /** Format: int32 */
-            vendorId: number;
+            vendorId: null | number;
             vendorName: string;
             /** Format: int32 */
             projectId: number;
@@ -4383,8 +7484,11 @@ export interface components {
             /** Format: int32 */
             pageSize: number;
         };
+        AnswerRequest: {
+            text: string;
+        };
         /** @enum {unknown} */
-        ApprovalDecision: "Patvirtinta" | "Atmesta";
+        ApprovalDecision: "Approved" | "Rejected";
         ApprovalDto: {
             /** Format: int32 */
             id: number;
@@ -4410,11 +7514,21 @@ export interface components {
             /** Format: int32 */
             receiptCount: number;
             warnings: components["schemas"]["WarningDto"][];
+            /** Format: date-time */
+            waitingSince: string;
+            reminded: boolean;
+            waitsForAnswer: boolean;
+            answer: null | string;
             /** Format: byte */
             rowVersion: string;
         };
         ApproveRequest: {
             comment: null | string;
+            /** Format: byte */
+            rowVersion: string;
+        };
+        AskRequest: {
+            text: string;
             /** Format: byte */
             rowVersion: string;
         };
@@ -4452,35 +7566,62 @@ export interface components {
             id: string;
             email: string;
         };
-        BatchPaymentItem: {
-            /** Format: int32 */
-            expenseId: number;
-            /** Format: byte */
-            rowVersion: string;
-        };
-        BatchPaymentLine: {
-            /** Format: int32 */
-            expenseId: number;
-            paid: boolean;
-            paymentReference: null | string;
-            error: null | string;
-        };
-        BatchPaymentRequest: {
-            items: components["schemas"]["BatchPaymentItem"][];
-        };
-        BatchPaymentResult: {
-            /** Format: int32 */
-            paidCount: number;
-            /** Format: int32 */
-            failedCount: number;
-            /** Format: double */
-            paidAmount: number;
-            lines: components["schemas"]["BatchPaymentLine"][];
-        };
+        /** @enum {unknown} */
+        BankContact: "Answered" | "Silent" | "Unknown";
+        /** @enum {unknown} */
+        BankTransferStatus: "Sent" | "Accepted" | "Rejected" | "Cancelled";
         CategoryOption: {
             category: components["schemas"]["ExpenseCategory"];
             /** Format: int32 */
             defaultVatRate: number;
+        };
+        ChangePasswordRequest: {
+            currentPassword: string;
+            newPassword: string;
+        };
+        CompanyCard: {
+            name: string;
+            code: string;
+            vatCode: string;
+            address: string;
+        };
+        CompanyDto: {
+            name: string;
+            code: string;
+            vatCode: string;
+            address: string;
+            iban: string;
+            bic: string;
+            emailDomain: string;
+            perDiemBasis: components["schemas"]["PerDiemBasis"];
+            /** Format: int32 */
+            perDiemPercent: number;
+            /** Format: byte */
+            rowVersion: string;
+        };
+        CompanyLookupDto: {
+            found: boolean;
+            name: null | string;
+            address: null | string;
+        };
+        CompanyRequest: {
+            name: string;
+            code: null | string;
+            vatCode: null | string;
+            address: null | string;
+            iban: null | string;
+            bic: null | string;
+            emailDomain: null | string;
+            perDiemBasis?: components["schemas"]["PerDiemBasis"];
+            /**
+             * Format: int32
+             * @default 100
+             */
+            perDiemPercent: number;
+        };
+        CompanyTokenRequest: {
+            code: string;
+            secret: string;
         };
         DashboardDto: {
             displayName: string;
@@ -4525,7 +7666,7 @@ export interface components {
             paidAmount: number;
         };
         /** @enum {unknown} */
-        DocumentType: "KasosKvitas" | "PvmSaskaitaFaktura" | "SaskaitaFaktura" | "Kitas";
+        DocumentType: "CashReceipt" | "VatInvoice" | "Invoice" | "Other" | "PerDiemCalculation";
         EmployeeDto: {
             /** Format: int32 */
             id: number;
@@ -4537,7 +7678,7 @@ export interface components {
             department: string;
             iban: string;
             /** Format: date */
-            hireDate: string;
+            hireDate: null | string;
             isActive: boolean;
             /** Format: int32 */
             managerId: null | number;
@@ -4545,23 +7686,25 @@ export interface components {
             hasAccount: boolean;
             /** Format: int32 */
             expenseCount: number;
+            /** Format: int32 */
+            activeProjectCount: number;
         };
         EmployeeRequest: {
             firstName: string;
             lastName: string;
             email: string;
-            phone: string;
+            phone: null | string;
             position: string;
             department: string;
-            iban: string;
+            iban: null | string;
             /** Format: date */
-            hireDate: string;
+            hireDate: null | string;
             isActive: boolean;
             /** Format: int32 */
             managerId: null | number;
         };
         /** @enum {unknown} */
-        ExpenseCategory: "Degalai" | "Maitinimas" | "Transportas" | "Apgyvendinimas" | "Iranga" | "Kita" | "Reprezentacija" | "Rysiai";
+        ExpenseCategory: "Fuel" | "Meals" | "Transport" | "Accommodation" | "Equipment" | "Other" | "ClientEntertainment" | "Communications" | "PerDiem";
         ExpenseDetailsDto: {
             /** Format: int32 */
             id: number;
@@ -4569,7 +7712,7 @@ export interface components {
             employeeId: number;
             employeeName: string;
             /** Format: int32 */
-            vendorId: number;
+            vendorId: null | number;
             vendorName: string;
             vendorVatCode: string;
             /** Format: int32 */
@@ -4589,6 +7732,9 @@ export interface components {
             description: string;
             participants: null | string;
             receiptNumber: string;
+            buyerNamed: boolean;
+            companyCard: boolean;
+            trip: null | components["schemas"]["PerDiemDto"];
             status: components["schemas"]["ExpenseStatus"];
             /** Format: date-time */
             createdAt: string;
@@ -4600,6 +7746,14 @@ export interface components {
             paidByName: null | string;
             receipts: components["schemas"]["ReceiptDto"][];
             approvals: components["schemas"]["ApprovalDto"][];
+            messages: components["schemas"]["MessageDto"][];
+            waitsForAnswer: boolean;
+            /** Format: date-time */
+            submittedAt: string;
+            /** Format: date-time */
+            remindedAt: null | string;
+            /** Format: int32 */
+            openPaymentOrderId: null | number;
             /** Format: byte */
             rowVersion: string;
             permissions: components["schemas"]["ExpensePermissions"];
@@ -4609,8 +7763,9 @@ export interface components {
             projects: components["schemas"]["ProjectOption"][];
             vatRates: number[];
             categories: components["schemas"]["CategoryOption"][];
+            company: components["schemas"]["CompanyCard"];
             /** Format: date */
-            hireDate: string;
+            hireDate: null | string;
         };
         ExpenseListItem: {
             /** Format: int32 */
@@ -4618,7 +7773,7 @@ export interface components {
             /** Format: date */
             expenseDate: string;
             /** Format: int32 */
-            vendorId: number;
+            vendorId: null | number;
             vendorName: string;
             /** Format: int32 */
             projectId: number;
@@ -4634,6 +7789,7 @@ export interface components {
             receiptCount: number;
             description: string;
             receiptNumber: string;
+            waitsForAnswer: boolean;
         };
         ExpensePage: {
             items: components["schemas"]["ExpenseListItem"][];
@@ -4648,7 +7804,10 @@ export interface components {
             canEdit: boolean;
             canDelete: boolean;
             canApprove: boolean;
+            canAnswer: boolean;
+            canRemind: boolean;
             canPay: boolean;
+            canSendBack: boolean;
             canViewReceipts: boolean;
         };
         ExpenseRequest: {
@@ -4669,11 +7828,44 @@ export interface components {
             description: string;
             participants: null | string;
             receiptNumber: string;
+            /** @default false */
+            buyerNamed: boolean;
+            /** @default false */
+            companyCard: boolean;
         };
         /** @enum {unknown} */
-        ExpenseStatus: "Pateikta" | "Patvirtinta" | "Atmesta" | "Apmoketa";
+        ExpenseStatus: "Submitted" | "Approved" | "Rejected" | "Paid";
+        FirstPersonRequest: {
+            firstName: string;
+            lastName: string;
+            position: string;
+            email: string;
+            password: string;
+        };
         /** Format: binary */
         IFormFile: string;
+        ImportedPersonDto: {
+            /** Format: int32 */
+            line: number;
+            name: string;
+            email: string;
+            position: string;
+            department: string;
+            manager: null | string;
+            isManager: boolean;
+            problems: string[];
+        };
+        InvitationDto: {
+            /** Format: int32 */
+            employeeId: number;
+            name: string;
+            email: string;
+            userId: string;
+            token: string;
+        };
+        InvitePeopleRequest: {
+            employeeIds: number[];
+        };
         LinkEmployeeRequest: {
             /** Format: int32 */
             employeeId: number;
@@ -4681,6 +7873,14 @@ export interface components {
         LoginRequest: {
             email: string;
             password: string;
+        };
+        LostVatRow: {
+            vendorName: string;
+            reason: components["schemas"]["VatLoss"];
+            /** Format: int32 */
+            expenseCount: number;
+            /** Format: double */
+            amount: number;
         };
         ManagerDashboard: {
             /** Format: int32 */
@@ -4704,6 +7904,7 @@ export interface components {
             employeeId: null | number;
             displayName: null | string;
             isPending: boolean;
+            hasPassword: boolean;
         };
         MenuCounts: {
             /** Format: int32 */
@@ -4715,6 +7916,17 @@ export interface components {
             /** Format: int32 */
             pendingAccounts: number;
         };
+        MessageDto: {
+            /** Format: int32 */
+            id: number;
+            authorName: string;
+            kind: components["schemas"]["MessageKind"];
+            text: string;
+            /** Format: date-time */
+            sentAt: string;
+        };
+        /** @enum {unknown} */
+        MessageKind: "Question" | "Answer" | "Reminder";
         MonthlyDepartmentSummary: {
             department: string;
             employees: components["schemas"]["MonthlyEmployeeSummary"][];
@@ -4753,6 +7965,13 @@ export interface components {
             totalVat: number;
             /** Format: double */
             totalDeductibleVat: number;
+            /** Format: double */
+            totalCompanyCard: number;
+            lostVat: components["schemas"]["LostVatRow"][];
+            /** Format: double */
+            totalLostVat: number;
+            /** Format: double */
+            yearLostVat: number;
             /** Format: date-time */
             generatedAt: string;
         };
@@ -4778,8 +7997,11 @@ export interface components {
             vatAmount: number;
             /** Format: double */
             deductibleVat: number;
+            /** Format: double */
+            lostVat: number;
             status: components["schemas"]["ExpenseStatus"];
             paymentReference: null | string;
+            companyCard: boolean;
         };
         MonthTotalDto: {
             month: string;
@@ -4793,8 +8015,42 @@ export interface components {
             roles: string[];
             employee: null | components["schemas"]["EmployeeDto"];
             expenses: components["schemas"]["ExpenseListItem"][];
+            messages: components["schemas"]["MyMessageDto"][];
+            trips: components["schemas"]["MyTripDto"][];
             /** Format: date-time */
             exportedAt: string;
+        };
+        MyMessageDto: {
+            /** Format: int32 */
+            expenseId: number;
+            kind: components["schemas"]["MessageKind"];
+            text: string;
+            /** Format: date-time */
+            sentAt: string;
+        };
+        MyTripDto: {
+            /** Format: int32 */
+            expenseId: number;
+            countryCode: string;
+            /** Format: date */
+            from: string;
+            /** Format: time */
+            leftAt: string;
+            /** Format: date */
+            to: string;
+            /** Format: time */
+            backAt: string;
+        };
+        PasswordResetLink: {
+            userId: string;
+            token: string;
+        };
+        /** @enum {unknown} */
+        PaymentChannel: "Bank" | "File";
+        PaymentDesk: {
+            canPayThroughBank: boolean;
+            canPayWithFile: boolean;
+            openOrders: components["schemas"]["PaymentOrderDto"][];
         };
         PaymentItem: {
             /** Format: int32 */
@@ -4814,13 +8070,101 @@ export interface components {
             approvedAt: null | string;
             canPay: boolean;
             warnings: components["schemas"]["WarningDto"][];
+            lastRefusal: null | string;
             /** Format: byte */
             rowVersion: string;
         };
+        PaymentOrderDto: {
+            /** Format: int32 */
+            id: number;
+            number: string;
+            channel: components["schemas"]["PaymentChannel"];
+            status: components["schemas"]["PaymentOrderStatus"];
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: date-time */
+            finishedAt: null | string;
+            requestedByName: string;
+            /** Format: double */
+            total: number;
+            /** Format: double */
+            paidTotal: number;
+            confirmUrl: null | string;
+            canDecide: boolean;
+            contact: components["schemas"]["BankContact"];
+            lines: components["schemas"]["PaymentOrderLine"][];
+        };
+        PaymentOrderItem: {
+            /** Format: int32 */
+            expenseId: number;
+            /** Format: byte */
+            rowVersion: string;
+        };
+        PaymentOrderLine: {
+            /** Format: int32 */
+            expenseId: number;
+            employeeName: string;
+            iban: string;
+            vendorName: string;
+            /** Format: double */
+            amount: number;
+            status: components["schemas"]["BankTransferStatus"];
+            reference: null | string;
+            reason: null | string;
+        };
+        /** @enum {unknown} */
+        PaymentOrderStatus: "Waiting" | "Processing" | "Finished" | "Cancelled";
         PaymentRequest: {
             paymentReference: string;
             /** Format: byte */
             rowVersion: string;
+        };
+        PeopleImportRequest: {
+            text: string;
+        };
+        PeopleImportResult: {
+            people: components["schemas"]["ImportedPersonDto"][];
+            problems: string[];
+            savedIds: number[];
+            isReady?: boolean;
+        };
+        /** @enum {unknown} */
+        PerDiemBasis: "Official" | "CollectiveAgreement" | "CompanyPolicy";
+        PerDiemCountryOption: {
+            code: string;
+            name: string;
+            /** Format: int32 */
+            rate: number;
+        };
+        PerDiemDto: {
+            countryCode: string;
+            countryName: string;
+            /** Format: date */
+            from: string;
+            /** Format: time */
+            leftAt: string;
+            /** Format: date */
+            to: string;
+            /** Format: time */
+            backAt: string;
+            /** Format: int32 */
+            days: number;
+            /** Format: int32 */
+            officialRate: number;
+            /** Format: int32 */
+            percent: number;
+            lines: components["schemas"]["PerDiemLineDto"][];
+            /** Format: double */
+            total: number;
+        };
+        PerDiemLineDto: {
+            /** Format: int32 */
+            days: number;
+            /** Format: double */
+            perDay: number;
+            /** Format: double */
+            amount: number;
+            isShort: boolean;
         };
         ProblemDetails: {
             type?: null | string;
@@ -4892,7 +8236,7 @@ export interface components {
             recognitionStatus: components["schemas"]["RecognitionStatus"];
         };
         /** @enum {unknown} */
-        RecognitionStatus: "Neapdorota" | "Atpazinta" | "Nepavyko";
+        RecognitionStatus: "NotProcessed" | "Recognized" | "Failed";
         RefreshRequest: {
             refreshToken: string;
         };
@@ -4905,8 +8249,36 @@ export interface components {
             /** Format: byte */
             rowVersion: string;
         };
+        ResetPasswordRequest: {
+            userId: string;
+            token: string;
+            newPassword: string;
+        };
         SetRolesRequest: {
             roles: string[];
+        };
+        SetupLookupRequest: {
+            setupCode: string;
+            vatCode: null | string;
+        };
+        SetupRequest: {
+            setupCode: string;
+            company: components["schemas"]["CompanyRequest"];
+            person: components["schemas"]["FirstPersonRequest"];
+        };
+        SetupStatus: {
+            isNeeded: boolean;
+            emailDomain: string;
+            companySignIn: null | string;
+        };
+        SetupSteps: {
+            hasCompanyAccount: boolean;
+            hasPeople: boolean;
+            hasAccountant: boolean;
+        };
+        StartPaymentRequest: {
+            channel: components["schemas"]["PaymentChannel"];
+            items: components["schemas"]["PaymentOrderItem"][];
         };
         StatusTotal: {
             status: components["schemas"]["ExpenseStatus"];
@@ -4921,8 +8293,46 @@ export interface components {
             expiresIn: number;
             refreshToken: string;
         };
+        TripDates: {
+            countryCode: string;
+            /** Format: date */
+            from: string;
+            /** Format: time */
+            leftAt: string;
+            /** Format: date */
+            to: string;
+            /** Format: time */
+            backAt: string;
+        };
+        TripFormLookups: {
+            countries: components["schemas"]["PerDiemCountryOption"][];
+            projects: components["schemas"]["ProjectOption"][];
+            /** Format: date */
+            ratesFrom: string;
+            /** Format: date */
+            ratesUntil: string;
+            ratesSource: string;
+            /** Format: date */
+            hireDate: null | string;
+        };
+        TripRequest: {
+            dates: components["schemas"]["TripDates"];
+            /** Format: int32 */
+            projectId: number;
+            purpose: string;
+        };
+        UpdateCompanyRequest: {
+            company: components["schemas"]["CompanyRequest"];
+            /** Format: byte */
+            rowVersion: null | string;
+        };
         UpdateExpenseRequest: {
             expense: components["schemas"]["ExpenseRequest"];
+            /** Format: byte */
+            rowVersion: string;
+        };
+        UpdateTripRequest: {
+            trip: components["schemas"]["TripRequest"];
             /** Format: byte */
             rowVersion: string;
         };
@@ -4937,6 +8347,13 @@ export interface components {
                 [key: string]: string[];
             };
         };
+        /** @enum {unknown} */
+        VatLoss: "None" | "NoInvoice" | "BuyerNotNamed" | "ClientEntertainment" | "AnotherCountry";
+        /** @enum {unknown} */
+        VatRegistration: "Unknown" | "Registered" | "NotRegistered";
+        VendorByVatCodeRequest: {
+            vatCode: string;
+        };
         VendorDto: {
             /** Format: int32 */
             id: number;
@@ -4948,6 +8365,17 @@ export interface components {
             isActive: boolean;
             /** Format: int32 */
             expenseCount: number;
+            vatRegistered: null | boolean;
+            /** Format: date-time */
+            vatCheckedAt: null | string;
+        };
+        VendorLookupDto: {
+            vatCode: string;
+            registration: components["schemas"]["VatRegistration"];
+            name: null | string;
+            city: null | string;
+            existing: null | components["schemas"]["VendorOption"];
+            inactiveVendor: boolean;
         };
         VendorOption: {
             /** Format: int32 */
@@ -4964,8 +8392,18 @@ export interface components {
             category: components["schemas"]["ExpenseCategory"];
             isActive: boolean;
         };
+        WaitingTimesDto: {
+            /** Format: int32 */
+            moneyBackDays: null | number;
+            /** Format: int32 */
+            decisionDays: null | number;
+            /** Format: int32 */
+            paymentDays: null | number;
+            /** Format: int32 */
+            myDecisionDays: null | number;
+        };
         /** @enum {unknown} */
-        WarningCode: "BudgetExceeded" | "PossibleDuplicate" | "CashReceiptOverLimit" | "InvoiceRecommended";
+        WarningCode: "BudgetExceeded" | "PossibleDuplicate" | "CashReceiptOverLimit" | "BuyerNotNamed" | "VendorNotRegistered" | "MealsOnTrip";
         WarningDto: {
             code: components["schemas"]["WarningCode"];
             message: string;

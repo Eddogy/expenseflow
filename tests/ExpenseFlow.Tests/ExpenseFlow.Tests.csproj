@@ -1,18 +1,26 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- xUnit v3 testų projektas yra paleidžiama programa -->
+  <!-- An xUnit v3 test project is a program that can be run -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
-    <!-- Nereikalaujame visur perduoti TestContext.Current.CancellationToken -->
+    <!-- Passing TestContext.Current.CancellationToken everywhere is not required -->
     <NoWarn>$(NoWarn);xUnit1051</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ExpenseFlow.Application\ExpenseFlow.Application.csproj" />
     <ProjectReference Include="..\..\src\ExpenseFlow.Infrastructure\ExpenseFlow.Infrastructure.csproj" />
-    <!-- Api – paskyrų taisyklių ir CSRF filtro testams -->
+    <!-- Api: for the tests of account rules and the CSRF filter -->
     <ProjectReference Include="..\..\src\ExpenseFlow.Api\ExpenseFlow.Api.csproj" />
+    <!-- The test bank and the test accounts run inside the tests, so our side is tested against their real answers -->
+    <ProjectReference Include="..\..\src\ExpenseFlow.TestBank\ExpenseFlow.TestBank.csproj" />
+    <ProjectReference Include="..\..\src\ExpenseFlow.TestIdentity\ExpenseFlow.TestIdentity.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The official schema of the payment file (iso20022.org): a file that does not fit it is refused by every bank -->
+    <EmbeddedResource Include="Support\Schemas\pain.001.001.09.xsd" LogicalName="pain.001.001.09.xsd" />
   </ItemGroup>
 
   <ItemGroup>
@@ -20,9 +28,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Kodo padengimo matavimas (dotnet test su parametru coverage) -->
+    <!-- Measuring code coverage (dotnet test with the parameter coverage) -->
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
-    <!-- Integraciniai testai: programa paleidžiama testo viduje, DB – laikinas SQL Server konteineris -->
+    <!-- Integration tests: the program runs inside the test, the database is a temporary SQL Server container -->
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Testcontainers.MsSql" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />

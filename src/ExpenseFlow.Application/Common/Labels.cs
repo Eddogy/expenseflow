@@ -1,35 +1,31 @@
 namespace ExpenseFlow.Application.Common;
 
-/// <summary>Lietuviški enum reikšmių pavadinimai tekstams, kuriuos mato žmogus (pvz., audito žurnale).</summary>
+/// <summary>Names of enum values for people, in the language of the current request.</summary>
 public static class Labels
 {
-    public static string Of(ExpenseStatus status) => status switch
+    public static string Of(ExpenseStatus status) => Texts.Get(status.ToString()); // the names are already plain words
+
+    public static string Of(ExpenseCategory category) => Texts.Get(English(category));
+
+    public static string Of(DocumentType type) => Texts.Get(English(type));
+
+    /// <summary>The English name, for texts whose language is chosen later (the audit log).</summary>
+    public static string English(ExpenseCategory category) => category switch
     {
-        ExpenseStatus.Pateikta => "Pateikta",
-        ExpenseStatus.Patvirtinta => "Patvirtinta",
-        ExpenseStatus.Atmesta => "Atmesta",
-        ExpenseStatus.Apmoketa => "Apmokėta",
-        _ => status.ToString(),
-    };
-    public static string Of(ExpenseCategory category) => category switch
-    {
-        ExpenseCategory.Degalai => "Degalai",
-        ExpenseCategory.Maitinimas => "Maitinimas",
-        ExpenseCategory.Transportas => "Transportas",
-        ExpenseCategory.Apgyvendinimas => "Apgyvendinimas",
-        ExpenseCategory.Iranga => "Įranga ir biuro prekės",
-        ExpenseCategory.Kita => "Kita",
-        ExpenseCategory.Reprezentacija => "Reprezentacija",
-        ExpenseCategory.Rysiai => "Ryšiai",
+        ExpenseCategory.Equipment => "Equipment and office supplies",
+        ExpenseCategory.ClientEntertainment => "Client entertainment",
+        ExpenseCategory.Communications => "Phone and internet",
+        ExpenseCategory.PerDiem => "Per diem",
         _ => category.ToString(),
     };
 
-    public static string Of(DocumentType type) => type switch
+    /// <inheritdoc cref="English(ExpenseCategory)"/>
+    public static string English(DocumentType type) => type switch
     {
-        DocumentType.KasosKvitas => "Kasos kvitas",
-        DocumentType.PvmSaskaitaFaktura => "PVM sąskaita faktūra",
-        DocumentType.SaskaitaFaktura => "Sąskaita faktūra",
-        DocumentType.Kitas => "Kitas dokumentas",
+        DocumentType.CashReceipt => "Till receipt",
+        DocumentType.VatInvoice => "VAT invoice",
+        DocumentType.Other => "Other document",
+        DocumentType.PerDiemCalculation => "Per diem calculation",
         _ => type.ToString(),
     };
 }

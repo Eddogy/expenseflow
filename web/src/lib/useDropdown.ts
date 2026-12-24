@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Išskleidžiamas langelis be HTML „popover“: iOS 16 jo nepalaiko ir langelio nebūtų galima uždaryti.
+// A drop-down panel without HTML "popover": iOS 16 does not support it, and the panel could not be closed.
 export function useDropdown() {
   const [open, setOpen] = useState(false);
-  // Mygtukas ir langelis: paspaudimas jų viduje langelio neuždaro
+  // The button and the panel: a click inside them does not close the panel
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -12,7 +12,10 @@ export function useDropdown() {
       if (event.target instanceof Node && !ref.current?.contains(event.target)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key !== 'Escape') return;
+      // The panel disappears together with the focus, so the focus goes back to the button
+      if (ref.current?.contains(document.activeElement)) ref.current.querySelector<HTMLElement>('[aria-expanded]')?.focus();
+      setOpen(false);
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);

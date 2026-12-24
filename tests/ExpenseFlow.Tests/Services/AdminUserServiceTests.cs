@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace ExpenseFlow.Tests.Services;
 
-// Vaidmenų keitimo taisyklės: tik susietai paskyrai, ne sau ir ne paskutiniam administratoriui (R20).
+// Rules for changing roles: only for a linked account, not one's own and not the last administrator's.
 public class AdminUserServiceTests
 {
     private static readonly CancellationToken Ct = CancellationToken.None;
@@ -21,7 +21,7 @@ public class AdminUserServiceTests
     {
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
-        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        world.LoginAs(world.Accountant, AppRoles.Accountant);
 
         await Assert.ThrowsAsync<ForbiddenException>(() => identity.Admin().ListAsync(Ct));
     }
@@ -31,11 +31,11 @@ public class AdminUserServiceTests
     {
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
-        var stranger = await AddStrangerAsync(identity, "svetimas@expenseflow.lt");
+        world.LoginAs(world.Admin, AppRoles.Administrator);
+        var stranger = await AddStrangerAsync(identity, "svetimas@logitera.lt");
 
         var error = await Assert.ThrowsAsync<BusinessRuleException>(() =>
-            identity.Admin().SetRolesAsync(stranger.Id, [AppRoles.Darbuotojas], Ct));
+            identity.Admin().SetRolesAsync(stranger.Id, [AppRoles.Employee], Ct));
 
         Assert.Equal("roles", error.Field);
     }
@@ -45,11 +45,11 @@ public class AdminUserServiceTests
     {
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
-        var me = await identity.AddAccountAsync(world.Admin, AppRoles.Administratorius);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
+        var me = await identity.AddAccountAsync(world.Admin, AppRoles.Administrator);
 
         await Assert.ThrowsAsync<BusinessRuleException>(() =>
-            identity.Admin().SetRolesAsync(me.Id, [AppRoles.Darbuotojas], Ct));
+            identity.Admin().SetRolesAsync(me.Id, [AppRoles.Employee], Ct));
     }
 
     [Fact]
@@ -57,19 +57,19 @@ public class AdminUserServiceTests
     {
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
-        // Greta – vienintelė aktyvi administratorė, o prisijungęs administratorius (Lukas) deaktyvuotas
-        var lukas = await identity.AddAccountAsync(world.Admin, AppRoles.Administratorius, AppRoles.Darbuotojas);
-        var greta = await identity.AddAccountAsync(world.Colleague, AppRoles.Administratorius);
+        // Greta is the only active administrator, and the signed-in one (Lukas) is inactive
+        var lukas = await identity.AddAccountAsync(world.Admin, AppRoles.Administrator, AppRoles.Employee);
+        var greta = await identity.AddAccountAsync(world.Colleague, AppRoles.Administrator);
         world.Admin.IsActive = false;
         await world.Db.SaveChangesAsync(Ct);
-        world.LoginAs(world.Colleague, AppRoles.Administratorius);
+        world.LoginAs(world.Colleague, AppRoles.Administrator);
         _ = lukas;
 
-        // Atimti vaidmenį iš Lukaso galima (Greta lieka), bet iš Gretos – ne: ji būtų paskutinė aktyvi
-        await identity.Admin().SetRolesAsync(lukas.Id, [AppRoles.Darbuotojas], Ct);
-        world.LoginAs(world.Director, AppRoles.Administratorius);
+        // Lukas can lose the role (Greta stays), but Greta cannot: she would be the last active one
+        await identity.Admin().SetRolesAsync(lukas.Id, [AppRoles.Employee], Ct);
+        world.LoginAs(world.Director, AppRoles.Administrator);
         await Assert.ThrowsAsync<BusinessRuleException>(() =>
-            identity.Admin().SetRolesAsync(greta.Id, [AppRoles.Darbuotojas], Ct));
+            identity.Admin().SetRolesAsync(greta.Id, [AppRoles.Employee], Ct));
     }
 
     [Fact]
@@ -77,12 +77,12 @@ public class AdminUserServiceTests
     {
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
-        await identity.AddAccountAsync(world.Admin, AppRoles.Administratorius);
-        var manager = await identity.AddAccountAsync(world.Manager, AppRoles.Vadovas, AppRoles.Darbuotojas); // Eglė turi pavaldinių
+        world.LoginAs(world.Admin, AppRoles.Administrator);
+        await identity.AddAccountAsync(world.Admin, AppRoles.Administrator);
+        var manager = await identity.AddAccountAsync(world.Manager, AppRoles.Manager, AppRoles.Employee); // Eglė has people in her team
 
         await Assert.ThrowsAsync<BusinessRuleException>(() =>
-            identity.Admin().SetRolesAsync(manager.Id, [AppRoles.Darbuotojas], Ct));
+            identity.Admin().SetRolesAsync(manager.Id, [AppRoles.Employee], Ct));
     }
 
     [Fact]
@@ -90,14 +90,28 @@ public class AdminUserServiceTests
     {
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
-        await identity.AddAccountAsync(world.Admin, AppRoles.Administratorius);
-        var worker = await identity.AddAccountAsync(world.Worker, AppRoles.Darbuotojas);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
+        await identity.AddAccountAsync(world.Admin, AppRoles.Administrator);
+        var worker = await identity.AddAccountAsync(world.Worker, AppRoles.Employee);
 
-        await identity.Admin().SetRolesAsync(worker.Id, [AppRoles.Darbuotojas, AppRoles.Buhalteris], Ct);
+        await identity.Admin().SetRolesAsync(worker.Id, [AppRoles.Employee, AppRoles.Accountant], Ct);
 
-        Assert.True(await identity.Users.IsInRoleAsync(worker, AppRoles.Buhalteris));
+        Assert.True(await identity.Users.IsInRoleAsync(worker, AppRoles.Accountant));
         Assert.Contains(world.Db.AuditLogs.Local, a => a.Action == AuditActions.RolesChanged);
+    }
+
+    [Fact]
+    public async Task SetRoles_AccountantAndAdministratorTogether_IsRefused()
+    {
+        using var world = new TestWorld();
+        using var identity = new IdentityWorld(world);
+        world.LoginAs(world.Admin, AppRoles.Administrator);
+        var worker = await identity.AddAccountAsync(world.Worker, AppRoles.Employee);
+
+        await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            identity.Admin().SetRolesAsync(worker.Id, [AppRoles.Accountant, AppRoles.Administrator], Ct));
+
+        Assert.Equal([AppRoles.Employee], await identity.Users.GetRolesAsync(worker));
     }
 
     [Fact]
@@ -105,10 +119,10 @@ public class AdminUserServiceTests
     {
         using var world = new TestWorld();
         using var identity = new IdentityWorld(world);
-        world.LoginAs(world.Admin, AppRoles.Administratorius);
-        await identity.AddAccountAsync(world.Admin, AppRoles.Administratorius);
-        await identity.AddAccountAsync(world.Worker, AppRoles.Darbuotojas);
-        var stranger = await AddStrangerAsync(identity, "naujas@expenseflow.lt");
+        world.LoginAs(world.Admin, AppRoles.Administrator);
+        await identity.AddAccountAsync(world.Admin, AppRoles.Administrator);
+        await identity.AddAccountAsync(world.Worker, AppRoles.Employee);
+        var stranger = await AddStrangerAsync(identity, "naujas@logitera.lt");
 
         await Assert.ThrowsAsync<ConflictException>(() =>
             identity.Admin().LinkEmployeeAsync(stranger.Id, world.Worker.Id, Ct));

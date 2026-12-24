@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
-    "target": "es2023",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "target": "es2021",
+    "lib": ["ES2021", "DOM", "DOM.Iterable"], // newer methods, such as findLast, are missing on phones with iOS 15
     "module": "esnext",
     "types": ["vite/client"],
     "skipLibCheck": true,
@@ -15,7 +15,7 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
-    /* Griežtas tikrinimas (TypeScript – strict, be any) */
+    /* Strict checks, no any */
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,
@@ -23,5 +23,6 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/demo/workers"]
 }

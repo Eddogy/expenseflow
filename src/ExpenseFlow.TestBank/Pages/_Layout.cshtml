@@ -1,0 +1,32 @@
+@model BankPage
+<!DOCTYPE html>
+<html lang="@Model.Language">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>@ViewData["Title"] – @Model.Say("Test bank", "Bandomasis bankas")</title>
+    <link rel="icon" href="~/rosette.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="~/bank.css" asp-append-version="true">
+</head>
+<body>
+    <header>
+        <div class="bar">
+            <img src="~/rosette.svg" alt="" width="40" height="40">
+            <span class="name">@Model.Say("Test bank", "Bandomasis bankas")</span>
+            <nav aria-label="@Model.Say("Language", "Kalba")">
+                <a href="?lang=lt" lang="lt" aria-current="@(Model.Language == BankText.Lt ? "true" : null)">Lietuvių</a>
+                <a href="?lang=en" lang="en" aria-current="@(Model.Language == BankText.Lt ? null : "true")">English</a>
+            </nav>
+        </div>
+    </header>
+    <main>
+        @RenderBody()
+    </main>
+    <footer>
+        <p>@Model.Say(
+            "This is not a real bank. It answers with the codes real banks use, but no money moves.",
+            "Tai ne tikras bankas. Jis atsako tikrų bankų kodais, bet pinigai niekur nejuda.")</p>
+    </footer>
+</body>
+</html>

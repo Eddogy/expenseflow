@@ -1,0 +1,196 @@
+/* Basics that every page uses: text, headings, focus, small helpers, touch screens. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 93.75%; /* 15 px: a table of a working program, not an article */
+  -webkit-text-size-adjust: 100%; /* the text does not grow when a phone is turned */
+  scroll-padding-top: calc(var(--bar-h) + 1rem); /* a focused element never hides under the bar (WCAG 2.4.11) */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums; /* digits of equal width, so amounts line up without a monospaced font */
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The black parts are as wide as the window, a little wider than the page next to a scroll bar */
+html {
+  overflow-x: hidden; /* not "clip": Safari 15 then stops drawing half of the page */
+}
+
+@media (max-width: 640px) {
+  html {
+    font-size: 100%;
+  }
+}
+
+/* Selected text and the text cursor are green too, not the blue of the browser */
+::selection {
+  background: var(--mint);
+  color: var(--on-mint);
+}
+
+input,
+textarea {
+  caret-color: var(--primary);
+}
+
+h1,
+h2 {
+  margin: 0;
+  color: var(--text-strong);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(1.9rem, 1.6rem + 1.4vw, 2.8rem);
+}
+
+h2 {
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+a {
+  color: var(--link);
+  font-weight: 600;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--primary-hover);
+}
+
+/* The focus ring is shown only when the keyboard is used */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---- Helpers ---- */
+
+.muted {
+  color: var(--muted);
+}
+
+.strong {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.text-danger {
+  color: var(--danger); /* there is always a word next to it, not only a colour */
+  font-weight: 600;
+}
+
+/* A second line in the same cell */
+.block,
+.cell-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+/* Codes and account numbers are never broken, so they are easy to compare */
+.mono,
+.iban {
+  white-space: nowrap;
+}
+
+.upper {
+  text-transform: uppercase;
+}
+
+.upper::placeholder {
+  text-transform: none;
+}
+
+/* An icon takes the size and colour of the text next to it */
+.icon {
+  flex-shrink: 0;
+  width: 1.2em;
+  height: 1.2em;
+}
+
+/* Only for screen readers; display: none would hide it from them too */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+/* Things in a row; what does not fit goes to the next one */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.stack {
+  display: grid;
+  gap: 1.1rem;
+}
+
+/* A plain white sheet */
+.panel {
+  background: var(--surface);
+}
+
+/* ---- Touch screens: iOS zooms the page when a field has a font below 16 px ---- */
+
+@media (pointer: coarse) {
+  .input {
+    font-size: 16px !important; /* wins over the smaller fields of filters and paging */
+  }
+
+  /* A double tap does not zoom and a press does not wait 0.3 s */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+}

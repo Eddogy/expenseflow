@@ -3,6 +3,7 @@ using ExpenseFlow.Application.Contracts;
 using ExpenseFlow.Application.Entities;
 using ExpenseFlow.Application.Enums;
 using ExpenseFlow.Application.Interfaces;
+using ExpenseFlow.Application.Options;
 using ExpenseFlow.Application.Services;
 using ExpenseFlow.Infrastructure.Audit;
 using ExpenseFlow.Infrastructure.Persistence;
@@ -11,10 +12,10 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace ExpenseFlow.Tests.Support;
 
-/// <summary>Servisų testų aplinka: InMemory DB, sustabdytas laikas ir keli darbuotojai; kiekvienam testui – nauja.</summary>
+/// <summary>The world of the service tests: an InMemory database, stopped time and a few employees; a new one for each test.</summary>
 public sealed class TestWorld : IDisposable
 {
-    /// <summary>„Dabar“ visuose testuose – 2026-09-15 12:00 Lietuvos laiku (09:00 UTC).</summary>
+    /// <summary>"Now" in all tests is 2026-09-15 12:00 in Lithuania (09:00 UTC).</summary>
     public static readonly DateTimeOffset Now = new(2026, 9, 15, 9, 0, 0, TimeSpan.Zero);
     public static readonly DateOnly Today = new(2026, 9, 15);
 
@@ -22,12 +23,12 @@ public sealed class TestWorld : IDisposable
     {
         Time = new FakeTimeProvider(Now);
 
-        // Kiekvienam testui – atskira DB atmintyje
+        // Each test has its own database in memory
         _options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.InMemoryEventId.TransactionIgnoredWarning)).Options;
         Db = new AppDbContext(_options, Time);
         User = new FakeCurrentUser();
 
-        // Organizacijos schema: direktorius → vadovai → darbuotojai
+        // The structure: director → managers → employees
         Director = AddEmployee("Tomas", "Kazlauskas", managerId: null);
         Manager = AddEmployee("Eglė", "Petrauskienė", Director.Id);
         OtherManager = AddEmployee("Mantas", "Jankauskas", Director.Id);
@@ -36,11 +37,11 @@ public sealed class TestWorld : IDisposable
         Accountant = AddEmployee("Gabija", "Žukauskienė", Director.Id);
         Admin = AddEmployee("Lukas", "Butkus", Director.Id);
 
-        Vendor = new Vendor { Name = "Circle K", VatCode = "LT100000001", CompanyCode = "100000001", City = "Kaunas", Category = ExpenseCategory.Degalai };
+        Vendor = new Vendor { Name = "Oktana, UAB", VatCode = "LT100000001", CompanyCode = "100000001", City = "Kaunas", Category = ExpenseCategory.Fuel };
         Project = new Project
         {
             Code = "PRJ-2026-001",
-            Name = "Bandomasis projektas",
+            Name = "Test project",
             ClientName = "Klientas",
             BudgetLimit = 1000m,
             StartDate = new DateOnly(2026, 1, 1),
@@ -50,11 +51,11 @@ public sealed class TestWorld : IDisposable
         Db.Projects.Add(Project);
         Db.SaveChanges();
 
-        GiveRole(Accountant, AppRoles.Buhalteris); // buhalterė ir tada, kai prisijungęs kitas
-        // Kitų vadovu galima paskirti tik turintį vaidmenį „Vadovas“
-        GiveRole(Director, AppRoles.Vadovas);
-        GiveRole(Manager, AppRoles.Vadovas);
-        GiveRole(OtherManager, AppRoles.Vadovas);
+        GiveRole(Accountant, AppRoles.Accountant); // she is the accountant even when somebody else is signed in
+        // Only a person with the "Manager" role can be somebody's manager
+        GiveRole(Director, AppRoles.Manager);
+        GiveRole(Manager, AppRoles.Manager);
+        GiveRole(OtherManager, AppRoles.Manager);
     }
 
     private readonly DbContextOptions<AppDbContext> _options;
@@ -77,15 +78,15 @@ public sealed class TestWorld : IDisposable
 
     public MemoryReceiptStorage Storage { get; } = new();
 
-    /// <summary>Naujas kontekstas į tą pačią DB, kaip tikroje užklausoje: pagauna trūkstamą Include.</summary>
+    /// <summary>A new context for the same database, as in a real request: it catches a missing Include.</summary>
     public AppDbContext FreshDb() => new(_options, Time);
 
     public FakeUserDirectory Directory { get; } = new();
 
-    /// <summary>Susieja darbuotoją su paskyra ir suteikia vaidmenį, kad servisai galėtų jį patikrinti.</summary>
+    /// <summary>Links an employee with an account and gives a role, so that the services can check it.</summary>
     public void GiveRole(Employee employee, string role)
     {
-        employee.IdentityUserId = $"user-{employee.Id}"; // toks pat Id, kokį grąžina FakeCurrentUser
+        employee.IdentityUserId = $"user-{employee.Id}"; // the same Id as FakeCurrentUser returns
         Db.SaveChanges();
         Directory.Roles.Add((employee.IdentityUserId, role));
     }
@@ -97,35 +98,56 @@ public sealed class TestWorld : IDisposable
     public ExpenseWarningCalculator Warnings => new(Db);
     public ApprovalService ApprovalService() => new(Db, User, Audit, Time, Warnings);
     public FakeBankGateway Bank { get; } = new();
-    public PaymentService PaymentService() => new(Db, User, Directory, Audit, Time, Warnings, Bank);
-    public DashboardService DashboardService() => new(Db, User, Directory, ApprovalService(), PaymentService(), Time);
+    public CompanyOptions Company { get; } = new() { Name = "Logitera, UAB", Iban = "LT781000022202000300" };
+    private PayerRules Payers => new(Db, User, Directory);
+    public PaymentService PaymentService() => new(Db, User, Payers, Audit, Time, Warnings);
+    public PaymentOrderUpdater PaymentOrderUpdater() => new(Db, Bank, Audit, Time);
+    public PaymentOrderService PaymentOrderService() => new(Db, Payers, PaymentOrderUpdater(), Bank,
+        new ExpenseFlow.Infrastructure.Bank.SepaPaymentFile(), CompanyService(), Time);
+    public DashboardService DashboardService() => new(Db, User, Directory, ApprovalService(), PaymentService(), CompanyService(), Time);
     public AuditQueryService AuditQueryService() => new(Db, User, Directory);
     public MyDataService MyDataService() => new(Db, User, Time);
     public ReportService ReportService() => new(Db, User, Time, new ExpenseFlow.Infrastructure.Reports.PdfReportGenerator(), [new ExpenseFlow.Infrastructure.Export.CsvExportFormat(), new ExpenseFlow.Infrastructure.Export.XmlExportFormat()]);
 
-    public ExpenseService ExpenseService() => new(Db, User, Audit, Storage, Time);
-    public ReceiptService ReceiptService() => new(Db, User, Storage, Audit, Time);
+    public FakeVatRegistry Registry { get; } = new();
+    public VendorService VendorService() => new(Db, User, Registry, Time);
+    public VendorRegistryService VendorRegistryService() => new(Db, User, Registry, VendorService(), Audit, Time);
+    public CompanyService CompanyService() => new(Db, User, Registry, Audit, Microsoft.Extensions.Options.Options.Create(Company));
+    public LookupService LookupService() => new(Db, User, CompanyService());
+    public FakeInvitedAccounts Accounts { get; } = new();
+    public PeopleImportService PeopleImportService() => new(Db, User, Accounts, Directory, Audit, Time);
 
-    /// <summary>Tinkama išlaidos kūrimo užklausa, kaip ją atsiųstų svetainė.</summary>
+    private ExpenseDateRules DateRules => new(Db, Time);
+    public ExpenseService ExpenseService() => new(Db, User, Audit, Storage, DateRules, Time);
+    public TripService TripService() => new(Db, User, Audit, DateRules, ExpenseService(), CompanyService());
+    public ReceiptService ReceiptService() => new(Db, User, Storage, Audit, Time);
+    public ExpenseSheetService ExpenseSheetService(IExpenseSheetPdf pdf) => new(ExpenseService(), ReceiptService(), CompanyService(), pdf, Time);
+
+    /// <summary>A valid request to create an expense, as the website would send it.</summary>
     public ExpenseRequest Request(decimal amount = 50m, DateOnly? date = null, string receipt = "CK-0001",
         int? vendorId = null, int? projectId = null, int vatRate = 21,
-        ExpenseCategory category = ExpenseCategory.Degalai, string? participants = null) =>
+        ExpenseCategory category = ExpenseCategory.Fuel, string? participants = null) =>
         new(vendorId ?? Vendor.Id, projectId ?? Project.Id, date ?? Today.AddDays(-1), amount, vatRate, null,
-            category, DocumentType.KasosKvitas, "Kuras komandiruotei", participants, receipt);
+            category, DocumentType.CashReceipt, "Fuel for a business trip", participants, receipt);
 
-    /// <summary>Tinkama taisymo užklausa; versija tuščia, nes InMemory DB jos netikrina.</summary>
+    /// <summary>A valid request to correct one; the version is empty, because the InMemory database does not check it.</summary>
     public UpdateExpenseRequest UpdateRequest(decimal amount = 50m, DateOnly? date = null, string receipt = "CK-0001",
         int? vendorId = null, int? projectId = null, int vatRate = 21,
-        ExpenseCategory category = ExpenseCategory.Degalai, string? participants = null) =>
+        ExpenseCategory category = ExpenseCategory.Fuel, string? participants = null) =>
         new(Request(amount, date, receipt, vendorId, projectId, vatRate, category, participants), []);
 
-    /// <summary>Tinkamos išlaidos laukai: kiekvienas testas pakeičia tik tai, kas jam svarbu.</summary>
-    public ExpenseDetails Details(decimal amount = 50m, DateOnly? date = null, string receipt = "CK-0001",
-        ExpenseCategory category = ExpenseCategory.Degalai, DocumentType document = DocumentType.KasosKvitas) =>
-        new(Vendor.Id, Project.Id, date ?? Today.AddDays(-1), amount, 21, null, category,
-            document, "Kuras komandiruotei", null, receipt);
+    /// <summary>Two full days in Latvia, back yesterday: 2 × €44.</summary>
+    public TripRequest Trip(DateOnly? from = null, DateOnly? to = null, string country = "LV", string leftAt = "07:00", string backAt = "19:30") =>
+        new(new TripDates(country, from ?? Today.AddDays(-2), TimeOnly.Parse(leftAt), to ?? Today.AddDays(-1), TimeOnly.Parse(backAt)),
+            Project.Id, "Meeting with the client in Riga");
 
-    /// <summary>Išlaida duomenų bazėje: pagal nutylėjimą – darbuotojo, su vienu čekiu, būsena „Pateikta“.</summary>
+    /// <summary>The fields of a valid expense: each test changes only what matters to it.</summary>
+    public ExpenseDetails Details(decimal amount = 50m, DateOnly? date = null, string receipt = "CK-0001",
+        ExpenseCategory category = ExpenseCategory.Fuel, DocumentType document = DocumentType.CashReceipt) =>
+        new(Vendor.Id, Project.Id, date ?? Today.AddDays(-1), amount, 21, null, category,
+            document, "Fuel for a business trip", null, receipt);
+
+    /// <summary>An expense in the database: by default the employee's, with one document and the status "Submitted".</summary>
     public Expense AddExpense(Employee? author = null, ExpenseDetails? details = null, bool withReceipt = true)
     {
         var who = author ?? Worker;
@@ -134,7 +156,7 @@ public sealed class TestWorld : IDisposable
         {
             var storedName = Guid.NewGuid() + ".jpg";
             expense.AddReceipt(new Receipt { FileName = "c.jpg", StoredName = storedName, ContentType = "image/jpeg", UploadedAt = Time.GetUtcNow().UtcDateTime }, who.Id);
-            Storage.Files.Add(storedName); // „failas“ yra netikroje saugykloje
+            Storage.Files.Add(storedName); // the "file" is in the fake store
         }
 
         Db.Expenses.Add(expense);
@@ -142,7 +164,7 @@ public sealed class TestWorld : IDisposable
         return expense;
     }
 
-    /// <summary>Prisijungia kaip nurodytas darbuotojas su nurodytais vaidmenimis.</summary>
+    /// <summary>Signs in as the given employee with the given roles.</summary>
     public void LoginAs(Employee employee, params string[] roles) => User.Set(employee, roles);
 
     private Employee AddEmployee(string first, string last, int? managerId)
@@ -151,9 +173,10 @@ public sealed class TestWorld : IDisposable
         {
             FirstName = first,
             LastName = last,
-            Email = $"{first}.{last}@expenseflow.lt".ToLowerInvariant(),
+            Email = $"{first}.{last}@logitera.lt".ToLowerInvariant(),
             ManagerId = managerId,
             HireDate = new DateOnly(2020, 1, 1),
+            Iban = "LT717300010123456789",
         };
         Db.Employees.Add(employee);
         Db.SaveChanges();
@@ -163,7 +186,7 @@ public sealed class TestWorld : IDisposable
     public void Dispose() => Db.Dispose();
 }
 
-/// <summary>Netikras prisijungęs naudotojas: testas pats nurodo, kas jis ir kokie jo vaidmenys.</summary>
+/// <summary>A fake signed-in user: the test says who it is and with what roles.</summary>
 public sealed class FakeCurrentUser : ICurrentUser
 {
     private CurrentEmployee? _employee;
@@ -182,7 +205,7 @@ public sealed class FakeCurrentUser : ICurrentUser
         _roles.AddRange(roles);
     }
 
-    /// <summary>Paskyra, nesusieta su darbuotoju.</summary>
+    /// <summary>An account not linked with an employee.</summary>
     public void Clear()
     {
         _employee = null;
@@ -190,7 +213,7 @@ public sealed class FakeCurrentUser : ICurrentUser
     }
 }
 
-/// <summary>Netikras paskyrų katalogas: žino tik tai, kam testas suteikė vaidmenį (pora „paskyros Id + vaidmuo“).</summary>
+/// <summary>A fake directory of accounts: knows only the roles the test has given (pairs of account Id + role).</summary>
 public sealed class FakeUserDirectory : IUserDirectory
 {
     public HashSet<(string UserId, string Role)> Roles { get; } = [];
@@ -199,15 +222,35 @@ public sealed class FakeUserDirectory : IUserDirectory
     public Task<IReadOnlyList<(string Id, string Email)>> ListPendingAccountsAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<(string Id, string Email)>>([]);
     public Task<int> CountAccountsAsync(CancellationToken ct = default) => Task.FromResult(Roles.Count);
+    public Task<int> CountNotJoinedAsync(CancellationToken ct = default) => Task.FromResult(0);
 
     public Task<IReadOnlyDictionary<string, string>> GetEmailsAsync(IEnumerable<string> userIds, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyDictionary<string, string>>(new Dictionary<string, string>());
 
     public Task<bool> IsInRoleAsync(string userId, string role, CancellationToken ct = default) =>
         Task.FromResult(Roles.Contains((userId, role)));
+
+    public Task<IReadOnlyList<string>> ListUserIdsInRoleAsync(string role, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<string>>([.. Roles.Where(r => r.Role == role).Select(r => r.UserId)]);
 }
 
-/// <summary>Netikra failų saugykla: saugo tik vardus, kad būtų galima patikrinti trynimą.</summary>
+/// <summary>Fake accounts of invited people: remembers who got which rights.</summary>
+public sealed class FakeInvitedAccounts : IInvitedAccounts
+{
+    public HashSet<string> Registered { get; } = [];
+    public Dictionary<string, IReadOnlyCollection<string>> Created { get; } = [];
+
+    public Task<IReadOnlySet<string>> WhichExistAsync(IReadOnlyCollection<string> emails, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlySet<string>>(emails.Where(Registered.Contains).ToHashSet());
+
+    public Task<string> CreateAsync(string email, IReadOnlyCollection<string> roles, CancellationToken ct = default)
+    {
+        Created[email] = roles;
+        return Task.FromResult("account of " + email);
+    }
+}
+
+/// <summary>A fake file store: keeps only the names, so that deleting can be checked.</summary>
 public sealed class MemoryReceiptStorage : IReceiptStorage
 {
     public HashSet<string> Files { get; } = [];
@@ -228,25 +271,85 @@ public sealed class MemoryReceiptStorage : IReceiptStorage
     }
 }
 
-/// <summary>Netikras bankas: duoda numerius TEST-1, TEST-2… ir atmeta IBAN iš RejectIbans.</summary>
-public sealed class FakeBankGateway : IBankGateway
+/// <summary>A register of VAT payers that knows only what the test has told it, and counts the questions.</summary>
+public sealed class FakeVatRegistry : IVatRegistry
 {
-    public List<BankTransfer> Sent { get; } = [];
-    public HashSet<string> RejectIbans { get; } = [];
+    public Dictionary<string, VatRegistryAnswer> Answers { get; } = [];
+    public int Asked { get; private set; }
 
-    public Task<BankTransferResult> SendTransferAsync(BankTransfer transfer, CancellationToken ct = default)
+    public Task<VatRegistryAnswer> FindAsync(string vatCode, CancellationToken ct = default)
     {
-        if (RejectIbans.Contains(transfer.BeneficiaryIban))
-        {
-            return Task.FromResult(BankTransferResult.Rejected("Bankas atmetė: neteisinga gavėjo sąskaita."));
-        }
-
-        Sent.Add(transfer);
-        return Task.FromResult(BankTransferResult.Ok($"TEST-{Sent.Count}"));
+        Asked++;
+        return Task.FromResult(Answers.GetValueOrDefault(vatCode, VatRegistryAnswer.Unknown));
     }
 }
 
-/// <summary>Netikras sesijų nutraukimas: tik užsirašo, kam buvo iškviestas.</summary>
+/// <summary>A bank under the test's control: the test says what a person did on its page and how the bank answers.</summary>
+public sealed class FakeBankGateway : IBankGateway
+{
+    private readonly Dictionary<string, BankOrder> _orders = [];
+
+    public bool IsConnected { get; set; } = true;
+
+    /// <summary>What the bank says about each transfer. At first nobody has confirmed anything.</summary>
+    public Func<BankOrderLine, TransferAnswerKind> Decide { get; set; } = _ => TransferAnswerKind.NotConfirmed;
+
+    public LocalizedText Reason { get; set; } = "The bank does not know this account. Check the IBAN of the employee.";
+
+    /// <summary>No answer to anything.</summary>
+    public bool IsDown { get; set; }
+
+    /// <summary>The bank has lost its memory.</summary>
+    public bool HasForgotten { get; set; }
+
+    /// <summary>Runs while an order is being handed over, to look at the database at that moment.</summary>
+    public Action? DuringStart { get; set; }
+
+    /// <summary>Every order the bank has heard about.</summary>
+    public List<BankOrder> Started { get; } = [];
+
+    public void EverybodyIsPaid() => Decide = _ => TransferAnswerKind.Paid;
+
+    public Task<BankPayment> StartAsync(BankOrder order, CancellationToken ct = default)
+    {
+        DuringStart?.Invoke();
+        Started.Add(order);
+        if (IsDown)
+        {
+            throw new BankUnavailableException("No answer.");
+        }
+
+        var id = $"P{Started.Count}";
+        _orders[id] = order;
+        return Task.FromResult(new BankPayment(id, $"https://bank.test/pay/{id}"));
+    }
+
+    public Task<IReadOnlyList<TransferAnswer>> AskAsync(string bankPaymentId, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<TransferAnswer>>([.. Find(bankPaymentId).Lines.Select(line => Decide(line) switch
+        {
+            TransferAnswerKind.Paid => new TransferAnswer(line.EndToEndId, TransferAnswerKind.Paid, "BANK-" + line.EndToEndId),
+            TransferAnswerKind.Refused => new TransferAnswer(line.EndToEndId, TransferAnswerKind.Refused, Reason: Reason),
+            var other => new TransferAnswer(line.EndToEndId, other),
+        })]);
+
+    public Task<bool> CancelAsync(string bankPaymentId, CancellationToken ct = default)
+    {
+        if (Find(bankPaymentId).Lines.Any(line => Decide(line) != TransferAnswerKind.NotConfirmed))
+        {
+            return Task.FromResult(false);
+        }
+
+        Decide = _ => TransferAnswerKind.Cancelled;
+        return Task.FromResult(true);
+    }
+
+    private BankOrder Find(string id) =>
+        IsDown ? throw new BankUnavailableException("No answer.")
+        : HasForgotten ? throw new BankPaymentUnknownException(id)
+        : _orders[id];
+}
+
+/// <summary>Fake ending of sessions: only writes down for whom it was called.</summary>
 public sealed class FakeAccountSessions : IAccountSessions
 {
     public List<string> Invalidated { get; } = [];

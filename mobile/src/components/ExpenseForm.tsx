@@ -1,432 +1,428 @@
-// Bendra išlaidos forma naujai išlaidai ir taisymui; ką daryti pateikus, sprendžia ekranas.
-import { Ionicons } from '@expo/vector-icons';
-import { useState, type ReactNode } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Pressable, ScrollView, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+// One form for a new expense and for correcting one; the screen decides what happens with the request.
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useController, useForm, useWatch, type Control } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { Text, TextInput, View } from 'react-native';
 
 import { ApiError, errorMessage } from '@/api/errors';
-import type { DocumentType, ExpenseCategory, ExpenseFormLookups } from '@/api/types';
-import type { ReceiptPhoto as Photo } from '@/api/upload';
-import { Button } from '@/components/Button';
-import { useFeedback } from '@/components/Feedback';
-import { AmountField, FormCard, SelectField, TextField, type Option } from '@/components/FormFields';
-import { Notice } from '@/components/Notice';
-import { PageHeader } from '@/components/PageHeader';
-import { valuesFromReceipt, type ExpenseFormValues, type ExpenseRequest } from '@/lib/expenseForm';
-import { addDays, AMOUNT, parseAmount, RECEIPT_NUMBER, validateExpenseDate } from '@/lib/format';
-import { categoryLabels, documentLabels } from '@/lib/labels';
-import { CameraPermissionError, pickReceiptPhoto } from '@/lib/photo';
-import { parseReceipt } from '@/lib/receiptParser';
-import { canRecognizeText, recognizeText } from '@/lib/textRecognition';
-import { makeStyles, useTheme } from '@/theme';
+import { myExpensesQuery } from '@/api/queries';
+import type { ExpenseFormLookups, ExpenseRequest, VendorOption } from '@/api/types';
+import type { ReceiptPhoto } from '@/api/upload';
+import { toExpenseRequest, type ExpenseFormValues } from '@/lib/expenseForm';
+import { formatAmount, formatMoney, formatPercent, parseAmount, RECEIPT_NUMBER, validateExpenseDate } from '@/lib/format';
+import { categoryLabel, categoryValues, documentLabel, documentTypeValues } from '@/lib/labels';
+import type { PhotoSource } from '@/lib/photo';
+import { readReceipt } from '@/lib/readReceipt';
+import { useReceiptPhoto } from '@/lib/useReceiptPhoto';
+import { canNameBuyer, maxVat, vatFromGross } from '@/lib/vat';
+import { fixed, makeStyles } from '@/theme';
 
-/** Vienai išlaidai – ne daugiau kaip 5 dokumentai (taip pat tikrina serveris). */
-const MAX_RECEIPTS = 5;
+import { useFieldPlace } from './fieldPlaces';
+import { CheckField, DateField, FormSheet, SelectField, TextField } from './FormFields';
+import { FormFrame } from './FormFrame';
+import { NewVendor } from './NewVendor';
+import { Notice } from './Notice';
+import { PageHeader } from './PageHeader';
+import { ReceiptPicture } from './ReceiptPicture';
+import { VatAnswer } from './VatAnswer';
 
-// Serverio klaidų laukų vardai, kuriuos galime parodyti prie formos laukų.
-const fieldNames: readonly (keyof ExpenseFormValues)[] = [
-  'expenseDate', 'vendorId', 'projectId', 'category', 'amount', 'vatRate', 'documentType', 'receiptNumber', 'description', 'participants',
-];
-const isFormField = (name: string): name is keyof ExpenseFormValues => (fieldNames as readonly string[]).includes(name);
-
-const categories = Object.keys(categoryLabels) as ExpenseCategory[];
-const documentTypes = Object.keys(documentLabels) as DocumentType[];
+// Fields that an error of the server can stand next to
+const fieldNames = ['expenseDate', 'vendorId', 'projectId', 'category', 'amount', 'vatRate', 'vatAmount', 'documentType', 'receiptNumber', 'description', 'participants'] as const;
 
 interface ExpenseFormProps {
-  /** Ekrano pavadinimas tamsioje juostoje ir grįžimo nuorodos tekstas. */
   title: string;
   back: string;
-  /** Trumpas paaiškinimas juostoje po pavadinimu (pvz., kodėl vadovas atmetė). */
-  subtitle?: string;
+  actions?: ReactNode;
+  /** Said above the form, e.g. why the manager returned the expense. */
+  note?: ReactNode;
   lookups: ExpenseFormLookups;
   defaultValues: ExpenseFormValues;
-  /** „Šiandien“ Lietuvos laiku – nuo jo skaičiuojamos datos ribos ir mygtukai „Šiandien“ / „Vakar“. */
+  /** "Today" in Lithuanian time. */
   today: string;
   submitTitle: string;
-  /** Taisant – jau išsaugota data: jai 90 dienų riba netaikoma (kaip ir serveryje). */
+  /** When correcting: the expense itself (it is not its own duplicate) and its saved date. */
+  expenseId?: number;
   originalDate?: string;
-  /** Kiek dokumentų jau pridėta (taisant): nuo to priklauso tekstas ir ar dar galima pridėti. */
-  existingReceipts?: number;
-  /** Turinys formos viršuje, pvz., kodėl vadovas atmetė. */
-  header?: ReactNode;
-  /** Siunčia į serverį; nepavykus meta klaidą – forma parodo ją prie laukų arba viršuje. */
-  onSubmit: (request: ExpenseRequest, photo: Photo | null) => Promise<void>;
+  /** A new expense can have a photo; `initialPhoto` was taken before the form opened. */
+  withPhoto?: boolean;
+  initialPhoto?: ReceiptPhoto | null;
+  /** Throws when it fails; the form then shows the error. */
+  onSubmit: (request: ExpenseRequest, photo: ReceiptPhoto | null, vendorName: string) => Promise<void>;
 }
 
-export function ExpenseForm({ title, back, subtitle, lookups, defaultValues, today, submitTitle, originalDate, existingReceipts = 0, header, onSubmit }: ExpenseFormProps) {
-  const { common } = useTheme();
-  const styles = useStyles();
-  const insets = useSafeAreaInsets();
-  const { toast, confirm } = useFeedback();
-  const [photo, setPhoto] = useState<Photo | null>(null);
-  const [recognizing, setRecognizing] = useState(false);
-  const [recognized, setRecognized] = useState<string | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
+export function ExpenseForm({ title, back, actions, note, lookups, defaultValues, today, submitTitle, expenseId, originalDate, withPhoto = false, initialPhoto = null, onSubmit }: ExpenseFormProps) {
+  const { t } = useTranslation();
   const { control, handleSubmit, setValue, getValues, setError, formState } = useForm<ExpenseFormValues>({ defaultValues });
-  const category = useWatch({ control, name: 'category' });
+  const [formError, setFormError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false); // stays true after success: the screen is already leaving
+  const [newVendor, setNewVendor] = useState(false);
+  const { company, vendors, projects } = lookups;
 
-  const vendorOptions: Option[] = lookups.vendors.map((v) => ({ value: String(v.id), label: `${v.name} (${v.vatCode})` }));
-  const projectOptions: Option[] = lookups.projects.map((p) => ({ value: String(p.id), label: `${p.code} – ${p.name}` }));
-  const categoryOptions: Option[] = categories.map((c) => ({ value: c, label: categoryLabels[c] }));
-  const documentOptions: Option[] = documentTypes.map((d) => ({ value: d, label: documentLabels[d] }));
-  const rateOptions: Option[] = lookups.vatRates.map((r) => ({ value: String(r), label: `${r} %` }));
+  const values = useWatch({ control }) as ExpenseFormValues;
+  const amount = parseAmount(values.amount);
+  const vendor = vendors.find((v) => String(v.id) === values.vendorId);
+  const vendorHasVat = vendor?.vatCode !== ''; // without a VAT number the seller may not charge VAT at all
+  const category = categoryValues.find((c) => c === values.category);
+  const documentType = documentTypeValues.find((d) => d === values.documentType);
+  const computedVat = amount === null ? null : vatFromGross(amount, Number(values.vatRate));
+  const vatAmount = values.vatAmount.trim() === '' ? computedVat : parseAmount(values.vatAmount);
+  const duplicate = useDuplicate(values, expenseId);
 
-  /** R13: numatytasis PVM tarifas pagal kategoriją (apgyvendinimui – 12 %). */
-  function applyDefaultRate(value: string) {
-    const rate = lookups.categories.find((c) => c.category === value)?.defaultVatRate;
-    if (rate !== undefined) setValue('vatRate', String(rate));
+  const receipt = useReceipt({ lookups, today, initialPhoto, getValues, fill });
+
+  /** Puts in what the phone read. */
+  function fill(updates: Partial<ExpenseFormValues>) {
+    for (const [name, value] of Object.entries(updates) as [keyof ExpenseFormValues, string][]) {
+      setValue(name, value, { shouldValidate: formState.isSubmitted });
+    }
+    const chosen = vendors.find((v) => String(v.id) === updates.vendorId);
+    if (chosen) applyVendor(chosen);
+    else if (updates.category) applyCategory(updates.category);
   }
 
-  /**
-   * FR-14: ML Kit perskaito čekio tekstą, o forma užpildo tik tuščius laukus.
-   * Žmogus viską mato ir gali pataisyti.
-   */
-  async function recognize(uri: string): Promise<Photo> {
-    if (!canRecognizeText()) return { uri, recognition: null }; // Expo Go ar telefonas be Google Play paslaugų
-    setRecognizing(true);
-    setRecognized(null);
-    try {
-      const result = await recognizeText(uri);
-      if (result.kind !== 'text') {
-        // Tiksliai pasakome, kodėl nepavyko, kad neatrodytų, jog kalta nuotrauka.
-        setRecognized(
-          result.kind === 'modelLoading'
-            ? 'Telefonas dar atsisiunčia čekio atpažinimo modelį – po minutės spauskite „Iš naujo“. Kol kas užpildykite laukus patys.'
-            : result.kind === 'failed'
-              ? // tikroji priežastis, kad būtų lengviau išsiaiškinti
-                `Čekio perskaityti nepavyko (${result.reason.slice(0, 80)}). Užpildykite laukus patys.`
-              : 'Čekio atpažinimas šiame telefone neveikia – užpildykite laukus patys.',
-        );
-        return { uri, recognition: result.kind === 'failed' ? { amount: null, date: null, vendor: null, status: 'Nepavyko' } : null };
-      }
-      const texts = result.texts;
-      const guess = parseReceipt(texts, lookups.vendors);
-      const { updates, filled } = valuesFromReceipt(
-        getValues(),
-        guess,
-        lookups.vendors,
-        today,
-        (date) => validateExpenseDate(date, today) === true,
-        (number) => RECEIPT_NUMBER.test(number),
-      );
-      for (const [field, value] of Object.entries(updates) as [keyof ExpenseFormValues, string][]) {
-        setValue(field, value, { shouldValidate: formState.isSubmitted });
-      }
-      if (updates.category) applyDefaultRate(updates.category);
-      const found = guess.amount !== null || guess.date !== null || guess.vendorId !== null;
-      setRecognized(
-        filled.length > 0
-          ? `Iš čekio užpildyta: ${filled.join(', ')}. Patikrinkite.`
-          : found
-            ? 'Čekis perskaitytas, bet laukai jau užpildyti – nieko nekeitėme.'
-            : texts.join('').trim() === ''
-              ? 'Nuotraukoje teksto nerasta – nufotografuokite čekį arčiau ir ryškiau arba užpildykite laukus patys.'
-              : 'Čekio perskaityti nepavyko – užpildykite laukus patys.',
-      );
-      return {
-        uri,
-        recognition: {
-          amount: guess.amount,
-          date: guess.date,
-          vendor: guess.vendorText,
-          status: found ? 'Atpazinta' : 'Nepavyko',
-        },
-      };
-    } finally {
-      setRecognizing(false);
-    }
+  function applyRate(rate: number) {
+    if (String(rate) === getValues('vatRate')) return;
+    setValue('vatRate', String(rate));
+    setValue('vatAmount', '');
   }
 
-  async function addPhoto(source: 'camera' | 'library') {
-    try {
-      const uri = await pickReceiptPhoto(source);
-      if (uri) setPhoto(await recognize(uri));
-    } catch (e) {
-      if (e instanceof CameraPermissionError) {
-        const open = await confirm({
-          title: 'Kamera neleidžiama',
-          text: 'Leiskite naudoti kamerą: Nustatymai → Programos → ExpenseFlow → Leidimai.',
-          confirmLabel: 'Atidaryti nustatymus',
-        });
-        if (open) void Linking.openSettings();
-        return;
-      }
-      // Pvz., kamera nepasiekiama – be pranešimo mygtukas atrodytų neveikiantis.
-      toast(
-        source === 'camera'
-          ? 'Kamera nepasiekiama. Pabandykite dar kartą arba pasirinkite nuotrauką iš galerijos.'
-          : 'Nuotraukos atidaryti nepavyko. Pasirinkite kitą nuotrauką.',
-        'danger',
-      );
-    }
+  function applyCategory(value: string) {
+    const rate = lookups.categories.find((c) => c.category === value)?.defaultVatRate; // 12% for accommodation
+    const seller = vendors.find((v) => String(v.id) === getValues('vendorId'));
+    if (rate !== undefined && seller?.vatCode !== '') applyRate(rate);
+  }
+
+  /** A vendor suggests what this person chose for it the last time; a vendor without VAT leaves only 0%. */
+  function applyVendor(chosen: VendorOption) {
+    if (getValues('category') === '' && chosen.category !== 'Other') setValue('category', chosen.category, { shouldValidate: formState.isSubmitted });
+    if (chosen.vatCode === '') applyRate(0);
+    else applyCategory(getValues('category') || 'Other');
   }
 
   const submit = handleSubmit(async (v) => {
     setFormError(null);
-    const expenseCategory = categories.find((c) => c === v.category);
-    const documentType = documentTypes.find((d) => d === v.documentType);
-    if (!expenseCategory || !documentType) return;
+    const request = toExpenseRequest(v);
+    if (!request) return;
+    setSending(true);
     try {
-      await onSubmit(
-        {
-          vendorId: Number(v.vendorId),
-          projectId: Number(v.projectId),
-          expenseDate: v.expenseDate.trim(),
-          amount: parseAmount(v.amount) ?? 0,
-          vatRate: Number(v.vatRate),
-          vatAmount: null, // PVM apskaičiuoja serveris (R13)
-          category: expenseCategory,
-          documentType,
-          description: v.description.trim(),
-          participants: expenseCategory === 'Reprezentacija' ? v.participants.trim() : null,
-          receiptNumber: v.receiptNumber.trim().toUpperCase(),
-        },
-        photo,
-      );
+      await onSubmit(request, receipt.photo, vendor?.name ?? '');
     } catch (e) {
-      if (e instanceof ApiError) {
-        // Laukų klaidos rodomos prie laukų, kitos (pvz., 409) – formos viršuje.
-        let attached = false;
-        for (const [field, messages] of Object.entries(e.fieldErrors)) {
-          if (isFormField(field)) {
-            setError(field, { type: 'server', message: messages.join(' ') });
-            attached = true;
-          }
-        }
-        if (!attached) setFormError(e.message);
-      } else {
-        setFormError(errorMessage(e));
-      }
+      setSending(false);
+      const errors = e instanceof ApiError ? e.fieldErrors : {};
+      const own = fieldNames.filter((name) => errors[name]);
+      own.forEach((name) => setError(name, { type: 'server', message: errors[name]?.join(' ') }));
+      const others = Object.keys(errors).filter((name) => !(fieldNames as readonly string[]).includes(name)).flatMap((name) => errors[name] ?? []);
+      if (own.length === 0) setFormError(errorMessage(e));
+      else if (others.length > 0) setFormError(others.join(' '));
     }
   });
 
   return (
-    // „padding“ ir Android'e: nuo Android 15 langas su klaviatūra nebemažėja, todėl ji uždengtų laukus.
-    <KeyboardAvoidingView style={common.screen} behavior="padding">
-      <PageHeader title={title} back={back} subtitle={subtitle} />
-      <ScrollView contentContainerStyle={[common.content, styles.content]} keyboardShouldPersistTaps="handled">
-        {header}
-        {formError && (
-          <Notice text={formError} />
-        )}
+    <FormFrame
+      top={
+        <PageHeader title={title} back={back} actions={actions}>
+          <BigAmount control={control} onTyped={() => setValue('vatAmount', '')} />
+        </PageHeader>
+      }
+      error={formError}
+      marked={Object.keys(formState.errors).length > 0}
+      attempts={formState.submitCount}
+      changed={formState.isDirty || (receipt.photo !== null && receipt.photo !== initialPhoto)}
+      submitTitle={submitTitle}
+      busy={sending}
+      onSubmit={() => void submit()}
+    >
+      {note}
+      {withPhoto && <ReceiptPicture uri={receipt.uri} reading={receipt.reading} message={receipt.message} onTake={receipt.take} onRemove={receipt.remove} />}
 
-        <AmountField
+      {/* What is printed on the document, in the order it is usually read */}
+      <FormSheet title={t('On the document')}>
+        {newVendor ? (
+          <NewVendor
+            onCancel={() => setNewVendor(false)}
+            onChosen={(chosen) => {
+              setValue('vendorId', String(chosen.id), { shouldValidate: true });
+              applyVendor(chosen);
+              setNewVendor(false);
+            }}
+          />
+        ) : (
+          <SelectField
+            control={control}
+            name="vendorId"
+            label={t('Vendor')}
+            required
+            options={vendors.map((v) => ({ value: String(v.id), label: v.name, note: v.vatCode }))}
+            rules={{ required: t('Choose a vendor.') }}
+            onSelected={(id) => {
+              const chosen = vendors.find((v) => String(v.id) === id);
+              if (chosen) applyVendor(chosen);
+            }}
+            other={{ label: t('Not in the list? Add the seller by its VAT number'), onPress: () => setNewVendor(true) }}
+          />
+        )}
+        <DateField
           control={control}
-          name="amount"
-          label="Suma su PVM *"
-          hint="Pvz., 12,40"
+          name="expenseDate"
+          label={t('Date')}
+          required
+          max={today}
           rules={{
-            required: 'Suma privaloma.',
-            pattern: { value: AMOUNT, message: 'Suma – skaičius, pvz., 12,40.' },
-            validate: (value) => {
-              const amount = parseAmount(value);
-              return (amount !== null && amount >= 0.01 && amount <= 100000) || 'Suma turi būti nuo 0,01 iki 100 000 €.';
+            validate: (value, all) => {
+              const result = validateExpenseDate(value, today, originalDate ?? null, lookups.hireDate);
+              if (result !== true) return result;
+              const project = projects.find((p) => String(p.id) === all.projectId);
+              return (
+                !project ||
+                (value >= project.startDate && (project.endDate === null || value <= project.endDate)) ||
+                t('The date must be within the project period ({{startDate}} – {{endDate}}).', { startDate: project.startDate, endDate: project.endDate ?? '…' })
+              );
             },
           }}
         />
-
-        {existingReceipts < MAX_RECEIPTS && (
-          <ReceiptPhoto
-            photo={photo?.uri ?? null}
-            existing={existingReceipts}
-            recognizing={recognizing}
-            recognized={recognized}
-            onPick={(source) => void addPhoto(source)}
-            onRemove={() => {
-              setPhoto(null);
-              setRecognized(null);
-            }}
-          />
-        )}
-
-        <Text style={styles.groupTitle}>Kas ir kam</Text>
-        <FormCard>
-          <SelectField control={control} name="vendorId" label="Pardavėjas *" options={vendorOptions} rules={{ required: 'Pasirinkite pardavėją.' }} />
-          <SelectField control={control} name="projectId" label="Projektas *" options={projectOptions} rules={{ required: 'Pasirinkite projektą.' }} />
-          <SelectField
-            control={control}
-            name="category"
-            label="Kategorija *"
-            options={categoryOptions}
-            onSelected={applyDefaultRate}
-            rules={{ required: 'Pasirinkite kategoriją.' }}
-          />
+        <SelectField control={control} name="documentType" label={t('Document type')} required options={documentTypeValues.map((d) => ({ value: d, label: documentLabel(d) }))} />
+        <TextField
+          control={control}
+          name="receiptNumber"
+          label={t('Document no.')}
+          required
+          hint={t('E.g. 190/098')}
+          rules={{ validate: (value) => RECEIPT_NUMBER.test(value.trim().toUpperCase()) || t('Document no.: 3–30 letters, digits, "-" or "/".') }}
+          input={{ autoCapitalize: 'characters', maxLength: 30 }}
+        />
+        <SelectField
+          control={control}
+          name="vatRate"
+          label={t('VAT rate')}
+          required
+          hint={vendorHasVat ? undefined : t('This vendor is not a VAT payer')}
+          options={lookups.vatRates.filter((rate) => vendorHasVat || rate === 0).map((rate) => ({ value: String(rate), label: formatPercent(rate) }))}
+          onSelected={() => setValue('vatAmount', '')}
+        />
+        {values.vatRate !== '0' && (
           <TextField
             control={control}
-            name="expenseDate"
-            label="Data *"
-            hint="Formatas MMMM-MM-DD"
-            rules={{ validate: (value) => (originalDate !== undefined && value.trim() === originalDate) || validateExpenseDate(value, today) }}
-            input={{ keyboardType: 'numbers-and-punctuation', placeholder: today }}
-          />
-          {/* Dažniausios datos vienu paspaudimu: čekį dažniausiai pateikia tą pačią ar kitą dieną. */}
-          <View style={styles.quickDates}>
-            <TextAction icon="today-outline" title="Šiandien" onPress={() => setValue('expenseDate', today, { shouldValidate: true })} />
-            <TextAction icon="time-outline" title="Vakar" onPress={() => setValue('expenseDate', addDays(today, -1), { shouldValidate: true })} />
-          </View>
-        </FormCard>
-
-        <Text style={styles.groupTitle}>Dokumentas</Text>
-        <FormCard>
-          <SelectField control={control} name="documentType" label="Dokumento tipas *" options={documentOptions} rules={{ required: true }} />
-          <TextField
-            control={control}
-            name="receiptNumber"
-            label="Dokumento Nr. *"
+            name="vatAmount"
+            label={t('VAT amount, €')}
+            hint={
+              computedVat === null
+                ? t('If left empty, it is calculated from the rate.')
+                : t('If left empty, it will be {{computedVat}}. Fill in only if the document says otherwise.', { computedVat: formatMoney(computedVat) })
+            }
             rules={{
-              required: 'Dokumento Nr. privalomas.',
-              validate: (value) =>
-                RECEIPT_NUMBER.test(value.trim().toUpperCase()) || 'Dokumento Nr.: 3–30 raidžių, skaitmenų, „-“ arba „/“.',
-            }}
-            input={{ autoCapitalize: 'characters', placeholder: 'Pvz., CK-2026-0412' }}
-          />
-          <SelectField control={control} name="vatRate" label="PVM tarifas *" options={rateOptions} rules={{ required: true }} />
-        </FormCard>
-
-        <Text style={styles.groupTitle}>Aprašymas</Text>
-        <FormCard>
-          <TextField
-            control={control}
-            name="description"
-            label="Ką pirkote ir kodėl *"
-            rules={{
-              required: 'Aprašymas privalomas.',
-              // Ilgis – be tarpų kraštuose, kaip serveryje.
-              validate: (value) => {
-                const length = value.trim().length;
-                return (length >= 5 && length <= 300) || 'Aprašymas – nuo 5 iki 300 simbolių.';
+              validate: (value, all) => {
+                if (value.trim() === '') return true;
+                const vat = parseAmount(value);
+                if (vat === null) return t('VAT is a number, e.g. 2.10.');
+                const most = maxVat(parseAmount(all.amount) ?? 0);
+                return most === 0 || Math.round(vat * 100) <= Math.round(most * 100) || t('VAT cannot be more than {{gross}}.', { gross: formatMoney(most) });
               },
             }}
-            // 300 simbolių riba, kaip serveryje.
-            input={{ multiline: true, maxLength: 300, placeholder: 'Pvz., kuras komandiruotei į Vilnių' }}
+            input={{ keyboardType: 'decimal-pad', maxLength: 10 }}
           />
-          {category === 'Reprezentacija' && (
-            <TextField
-              control={control}
-              name="participants"
-              label="Dalyviai ir tikslas *"
-              hint="Kas dalyvavo ir koks susitikimo tikslas."
-              rules={{ validate: (value) => value.trim().length >= 5 || 'Nurodykite dalyvius ir tikslą.' }}
-              input={{ multiline: true, maxLength: 300 }}
-            />
-          )}
-        </FormCard>
-
-        {/* Forma ilga, todėl klaida viršuje galėtų likti nepastebėta. */}
-        {Object.keys(formState.errors).length > 0 && (
-          <Text style={common.error} accessibilityLiveRegion="polite">
-            Patikrinkite pažymėtus laukus.
-          </Text>
         )}
-      </ScrollView>
+        {documentType && canNameBuyer(documentType, category ?? '', amount) && (
+          <CheckField
+            control={control}
+            name="buyerNamed"
+            label={t('{{company}} is printed on the receipt', { company: company.name })}
+            hint={t('The till prints it when you show the company card. Written by hand does not count.')}
+          />
+        )}
+        {duplicate && (
+          <Notice
+            text={t('This expense already exists – #{{id}}', { id: duplicate.id }) + `. ${duplicate.vendorName}, ${duplicate.expenseDate}, ${formatMoney(duplicate.amount)}, ${t('no.')} ${duplicate.receiptNumber}.`}
+          />
+        )}
+        {amount !== null && vatAmount !== null && vendor && category && documentType && (
+          <VatAnswer amount={amount} vatAmount={vatAmount} documentType={documentType} category={category} buyerNamed={values.buyerNamed} vendorVatCode={vendor.vatCode} company={company} />
+        )}
+      </FormSheet>
 
-      {/* Pagrindinis mygtukas pritvirtintas apačioje, kad nereikėtų jo ieškoti po ilga forma. */}
-      <View style={[styles.bar, { paddingBottom: 12 + insets.bottom }]}>
-        <Button title={submitTitle} onPress={() => void submit()} busy={formState.isSubmitting} />
-      </View>
-    </KeyboardAvoidingView>
+      {/* What only the person who paid knows */}
+      <FormSheet title={t('What it was for')}>
+        <SelectField
+          control={control}
+          name="category"
+          label={t('Category')}
+          required
+          options={categoryValues.map((c) => ({ value: c, label: categoryLabel(c) }))}
+          onSelected={applyCategory}
+          rules={{ required: t('Choose a category.') }}
+        />
+        <SelectField
+          control={control}
+          name="projectId"
+          label={t('Project')}
+          required
+          options={projects.map((p) => ({ value: String(p.id), label: p.name, note: p.code }))}
+          rules={{ required: t('Choose a project.'), deps: ['expenseDate'] }}
+        />
+        <TextField
+          control={control}
+          name="description"
+          label={t('Description')}
+          required
+          hint={t('For what and why, e.g. "Fuel for a trip to a client in Klaipėda"')}
+          rules={{
+            // The length without spaces at the ends, as on the server
+            validate: (value) => (value.trim().length >= 5 && value.trim().length <= 300) || t('The description must be 5 to 300 characters long.'),
+          }}
+          input={{ multiline: true, maxLength: 300 }}
+        />
+        {category === 'ClientEntertainment' && (
+          <TextField
+            control={control}
+            name="participants"
+            label={t('Participants and purpose')}
+            required
+            hint={t('Who took part and what the meeting was about, e.g. "Client Ltd – J. Smith; contract terms"')}
+            rules={{ validate: (value) => value.trim().length >= 5 || t('Enter the participants and the purpose.') }}
+            input={{ multiline: true, maxLength: 300 }}
+          />
+        )}
+        <CheckField control={control} name="companyCard" label={t("Paid with the company's bank card")} hint={t('Then nothing is paid back to you.')} />
+      </FormSheet>
+    </FormFrame>
   );
 }
 
-interface ReceiptPhotoProps {
-  photo: string | null;
-  /** Kiek dokumentų išlaidoje jau yra (taisant). */
-  existing: number;
-  /** ML Kit dabar skaito čekį. */
-  recognizing: boolean;
-  /** Atpažinimo rezultatas žmogui (kas užpildyta) arba null. */
-  recognized: string | null;
-  onPick: (source: 'camera' | 'library') => void;
-  onRemove: () => void;
+/** The same vendor, day, and amount or document number among the expenses that the phone already has. The server checks all of them. */
+function useDuplicate(values: ExpenseFormValues, expenseId: number | undefined) {
+  const mine = useInfiniteQuery(myExpensesQuery()).data?.pages.flatMap((p) => p.items);
+  const amount = parseAmount(values.amount);
+  const number = values.receiptNumber.trim().toUpperCase();
+  return mine?.find(
+    (e) =>
+      e.id !== expenseId &&
+      String(e.vendorId) === values.vendorId &&
+      e.expenseDate === values.expenseDate &&
+      ((amount !== null && Math.round(e.amount * 100) === Math.round(amount * 100)) || (number !== '' && e.receiptNumber.toUpperCase() === number)),
+  );
 }
 
-/** Čekio nuotrauka: be jos – kvietimas nufotografuoti; su ja – miniatiūra ir veiksmai. */
-function ReceiptPhoto({ photo, existing, recognizing, recognized, onPick, onRemove }: ReceiptPhotoProps) {
-  const { colors, type } = useTheme();
+interface ReceiptOptions {
+  lookups: ExpenseFormLookups;
+  today: string;
+  initialPhoto: ReceiptPhoto | null;
+  getValues: () => ExpenseFormValues;
+  fill: (updates: Partial<ExpenseFormValues>) => void;
+}
+
+/** The photo of the form: taking it, reading it, and telling what was read. */
+function useReceipt({ lookups, today, initialPhoto, getValues, fill }: ReceiptOptions) {
+  const takePhoto = useReceiptPhoto();
+  const [photo, setPhoto] = useState(initialPhoto);
+  const [reading, setReading] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const latest = useRef<string | null>(null); // a photo taken again makes the reading of the first one useless
+
+  const read = useCallback(
+    async (uri: string) => {
+      latest.current = uri;
+      setPhoto({ uri, recognition: null });
+      setMessage(null);
+      setReading(true);
+      const result = await readReceipt(uri, getValues, lookups, today);
+      if (latest.current !== uri) return;
+      setReading(false);
+      setPhoto(result.photo);
+      setMessage(result.message);
+      fill(result.updates);
+    },
+    // `fill` is new on every render, but it only passes values to the form
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [getValues, lookups, today],
+  );
+
+  // A photo taken on the home screen is read as soon as the form opens
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || !initialPhoto || initialPhoto.recognition) return;
+    started.current = true;
+    void read(initialPhoto.uri);
+  }, [initialPhoto, read]);
+
+  return {
+    photo,
+    uri: photo?.uri ?? null,
+    reading,
+    message,
+    take: (source: PhotoSource) => void takePhoto(source).then((uri) => (uri ? read(uri) : undefined)),
+    remove: () => {
+      latest.current = null;
+      setReading(false);
+      setPhoto(null);
+      setMessage(null);
+    },
+  };
+}
+
+/** "How much" is what people think of first, so the amount is typed into the black top, as large as it is shown later. */
+function BigAmount({ control, onTyped }: { control: Control<ExpenseFormValues>; onTyped: () => void }) {
+  const { t } = useTranslation();
   const styles = useStyles();
-  if (photo) {
-    return (
-      <View style={styles.photoRow}>
-        <Image source={{ uri: photo }} style={styles.thumb} resizeMode="cover" accessibilityLabel="Čekio nuotrauka" />
-        <View style={styles.photoText}>
-          {recognizing ? (
-            <View style={styles.recognizing} accessibilityLiveRegion="polite">
-              <ActivityIndicator color={colors.accent} />
-              <Text style={type.strong}>Skaitomas čekis…</Text>
-            </View>
-          ) : (
-            <Text style={type.strong}>Nuotrauka paruošta</Text>
-          )}
-          <Text style={type.meta} accessibilityLiveRegion="polite">
-            {recognized ?? 'Bus pridėta prie išlaidos.'}
-          </Text>
-          <View style={styles.photoActions}>
-            <TextAction icon="camera-outline" title="Iš naujo" onPress={() => onPick('camera')} />
-            <TextAction icon="trash-outline" title="Pašalinti" onPress={onRemove} />
-          </View>
-        </View>
-      </View>
-    );
-  }
+  const { field, fieldState } = useController({
+    control,
+    name: 'amount',
+    rules: {
+      validate: (value) => {
+        if (value.trim() === '') return t('Enter the amount.');
+        const amount = parseAmount(value);
+        if (amount === null) return t('The amount is a number with up to 2 decimals, e.g. 12.40.');
+        return (amount >= 0.01 && amount <= 100000) || t('The amount must be between €0.01 and €100,000.');
+      },
+    },
+  });
+  const error = fieldState.error?.message;
+  const place = useFieldPlace(error);
   return (
-    <View style={styles.photoEmpty}>
-      <View style={styles.photoIcon}>
-        <Ionicons name="receipt-outline" size={24} color={colors.primaryText} />
-      </View>
-      <View style={styles.photoText}>
-        {existing > 0 ? (
-          <>
-            <Text style={type.strong}>Pridėti dar vieną dokumentą</Text>
-            <Text style={type.meta}>Jau pridėta: {existing}. Nauja nuotrauka bus pridėta prie jų.</Text>
-          </>
-        ) : (
-          <>
-            <Text style={type.strong}>Pridėkite čekio nuotrauką</Text>
-            <Text style={type.meta}>Be dokumento vadovas negalės patvirtinti išlaidos.</Text>
-          </>
-        )}
-        <View style={styles.photoActions}>
-          <TextAction icon="camera-outline" title="Fotografuoti" onPress={() => onPick('camera')} />
-          <TextAction icon="images-outline" title="Galerija" onPress={() => onPick('library')} />
-        </View>
-      </View>
+    <View ref={place} collapsable={false} style={styles.amount}>
+      <Text style={styles.amountLabel}>{t('Amount incl. VAT, €')}</Text>
+      <TextInput
+        style={[styles.amountInput, error ? styles.amountWrong : undefined]}
+        value={field.value}
+        onChangeText={(text) => {
+          field.onChange(text);
+          onTyped();
+        }}
+        onBlur={field.onBlur}
+        keyboardType="decimal-pad"
+        keyboardAppearance="dark"
+        maxLength={10}
+        placeholder={formatAmount(0)}
+        placeholderTextColor="#5d7a6d"
+        accessibilityLabel={t('Amount incl. VAT, €')}
+        cursorColor={fixed.mint}
+        selectionHandleColor={fixed.mint}
+        selectionColor="rgba(61,220,151,0.35)"
+        maxFontSizeMultiplier={1.3}
+      />
+      {error && (
+        <Text style={styles.amountError} accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      )}
     </View>
   );
 }
 
-function TextAction({ icon, title, onPress }: { icon: keyof typeof Ionicons.glyphMap; title: string; onPress: () => void }) {
-  const { colors } = useTheme();
-  const styles = useStyles();
-  return (
-    <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={title} style={styles.textAction}>
-      <Ionicons name={icon} size={18} color={colors.primaryText} />
-      <Text style={styles.textActionLabel}>{title}</Text>
-    </Pressable>
-  );
-}
-
-const useStyles = makeStyles((t) => ({
-  content: { padding: 20, paddingBottom: 28, gap: 18 },
-  groupTitle: { fontSize: 18, fontWeight: '700', color: t.colors.textStrong, marginTop: 6 },
-  photoEmpty: {
-    flexDirection: 'row',
-    gap: 14,
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: t.colors.primaryLine,
-    backgroundColor: t.colors.surface,
+const useStyles = makeStyles(() => ({
+  amount: { marginTop: 14 },
+  amountLabel: { fontSize: 15, lineHeight: 21, color: fixed.nightMuted },
+  amountInput: {
+    fontSize: 42,
+    fontWeight: '700',
+    letterSpacing: -1.2,
+    color: fixed.white,
+    paddingHorizontal: 0,
+    paddingTop: 0,
+    paddingBottom: 4,
+    borderBottomWidth: 1.5,
+    borderBottomColor: '#55766a',
+    fontVariant: ['tabular-nums'],
   },
-  photoRow: { flexDirection: 'row', gap: 16, paddingVertical: 4 },
-  photoIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: t.colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  thumb: { width: 72, height: 96, borderRadius: 10, backgroundColor: t.colors.surface2 },
-  photoText: { flex: 1, gap: 3 },
-  recognizing: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  quickDates: { flexDirection: 'row', gap: 24, marginTop: -4 },
-  photoActions: { flexDirection: 'row', gap: 18, marginTop: 8 },
-  textAction: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  textActionLabel: { color: t.colors.primaryText, fontWeight: '600', fontSize: 15 },
-  bar: { paddingHorizontal: 16, paddingTop: 12, backgroundColor: t.colors.surface, borderTopWidth: 1, borderTopColor: t.colors.border },
+  amountWrong: { borderBottomColor: fixed.nightDanger },
+  amountError: { fontSize: 15, fontWeight: '500', lineHeight: 21, color: fixed.nightDanger, marginTop: 8 },
 }));

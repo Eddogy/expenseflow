@@ -1,10 +1,10 @@
 namespace ExpenseFlow.Application.Options;
 
-/// <summary>Čekių failų vieta diske (už wwwroot ribų, kad failų negalėtų atsisiųsti tiesiog įvedus adresą).</summary>
+/// <summary>Where document files are on the disk (outside wwwroot, so that nobody can download them by typing an address).</summary>
 public sealed class StorageOptions
 {
     public const string Section = "Storage";
 
-    /// <summary>Kuriant – App_Data/receipts (Program.cs paverčia pilnu keliu), Docker'yje – prijungtas tomas.</summary>
+    /// <summary>App_Data/receipts in development (Program.cs turns it into a full path), a mounted volume in Docker.</summary>
     public string ReceiptsPath { get; set; } = "App_Data/receipts";
 }

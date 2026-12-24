@@ -1,276 +1,212 @@
-# ExpenseFlow paskelbimas internete
+# Putting ExpenseFlow on the internet
 
-**Tikslas:** svetainė pasiekiama adresu `https://<domenas>`, programėlė atsisiunčiama iš `https://<domenas>/downloads/expenseflow.apk`.
+[Lietuviškai](README.lt.md)
 
-- Veiksmus Azure portale, DuckDNS ir serveryje (paskyros, slaptažodžiai, mokamos paslaugos) atlieka sistemos savininkas.
-- ⚠ `docker compose down -v` serveryje ištrintų DB ir čekius – **niekada**.
+The result: the website at `https://<your domain>`, and the Android app downloaded from `https://<your domain>/downloads/expenseflow.apk`.
+To only try the system, none of this is needed: `start.ps1` or `start.sh` runs it on your own computer.
 
-## 0. Kaip tai atrodo
+> `docker compose down -v` on the server deletes the database and all receipts. Never run it there.
+
+## How it looks
 
 ```
-Naudotojo naršyklė / telefonas
-   │  https://<domenas>   (internete atviri tik 80 ir 443; 22 – SSH administravimui)
+browser or phone
+   │  https://<your domain>      (open to the internet: 80 and 443, and 22 for the administrator)
    ▼
-caddy (HTTPS sertifikatas) ──► web (nginx: svetainė, /downloads) ──/api──► api (.NET) ──► db (SQL Server Express)
-                                                    tomai: sqldata (DB), receipts (čekiai), dpkeys (raktai), caddy_data (sertifikatas)
-Visi konteineriai – vienoje Linux virtualioje mašinoje (Azure, Ubuntu 24.04 LTS, 2 vCPU, 4 GB RAM).
+caddy (HTTPS certificate) ──► web (nginx: the website, /downloads) ──/api──► api (.NET) ──► db (SQL Server Express)
 ```
 
-| Failas | Kam |
+Everything runs in containers on one Linux machine. The database, the receipts, the keys and the certificate are kept in Docker volumes.
+
+| File | What it is for |
 |---|---|
-| `docker-compose.yml` | tas pats kaip kompiuteryje: `web`, `api`, `db` |
-| `deploy/docker-compose.prod.yml` | tik skirtumai serveriui: `caddy`, SQL Server Express, APK aplankas, žurnalų ribos |
-| `deploy/Caddyfile` | HTTPS ir persiuntimas į nginx |
-| `deploy/backup.sh` | atsarginė kopija: DB + čekiai |
-| `.env` (tik serveryje, ne git) | slaptažodžiai, domenas |
+| `docker-compose.yml` | The same as on your own computer: `web`, `api`, `db`. The test bank and the test accounts are not started on a server |
+| `deploy/docker-compose.prod.yml` | What a server adds: HTTPS, SQL Server Express, a folder for the APK, limits for logs |
+| `deploy/docker-compose.company.yml` | For a real company: an empty system without the made-up people |
+| `deploy/make-env.sh` | Makes `.env` with random secrets |
+| `deploy/backup.sh` | A copy of the database and the receipts |
 
-## 1. Ko reikės ir kiek kainuoja
+## 1. What you need
 
-- **Azure prenumerata.** VM `Standard_B2s` (2 vCPU, 4 GB RAM) ≈ 30–40 $/mėn. (+ diskas ir IP – keli $). Išlaidos – Azure → *Cost Management*.
-- **Domenas:** DuckDNS (duckdns.org, prisijungimas per GitHub) – nemokamas `<vardas>.duckdns.org`. Kiti būdai – 3 skyriuje.
-- **SSH raktas** savo kompiuteryje (PowerShell): `ssh-keygen -t ed25519` (Enter, Enter) → viešasis raktas – `$HOME\.ssh\id_ed25519.pub`. Privatusis raktas (`id_ed25519`) niekur nesiunčiamas.
-- Laiko pirmą kartą – ~1–2 val.
+- **A Linux server** with an x64 processor, 2 cores and 4 GB of memory (SQL Server does not run on ARM). The steps below were tried on Ubuntu 24.04 in Azure,
+  size `Standard_B2s`, about 30–40 $ a month.
+- **A domain** with an A record to the server's address. A free one: duckdns.org, or the *DNS name label* of the public address in Azure.
+- **An SSH key**: `ssh-keygen -t ed25519`. Only the `.pub` file goes to the server.
 
-## 2. Virtuali mašina (Azure portalas)
+In Azure: *Virtual machines* → *Create*, image *Ubuntu Server 24.04 LTS x64*, sign-in with your SSH public key, ports 22, 80 and 443, a static public address.
+If a region is refused with `RequestDisallowedByAzure`, choose another one.
 
-portal.azure.com → **Virtual machines** → **Create** → **Azure virtual machine**:
+Use the firewall of the provider (in Azure, the network rules) and not `ufw`: ports published by Docker go around it.
 
-| Laukas | Reikšmė |
-|---|---|
-| Subscription | jūsų prenumerata |
-| Resource group | naujas `expenseflow-rg` (vėliau viskas ištrinama vienu kartu) |
-| Virtual machine name | `expenseflow-vm` |
-| Region | arčiausias leidžiamas: *Poland Central*, *Sweden Central*, *North Europe*… Kai kurios prenumeratos leidžia ne visus – jei klaida `RequestDisallowedByAzure`, rinktis kitą |
-| Image | **Ubuntu Server 24.04 LTS – x64 Gen2** (SQL Server konteineris veikia tik x64) |
-| Size | **Standard_B2s** arba **Standard_B2als_v2** (2 vCPU, 4 GiB) – SQL Server reikia ≥ 2 GB |
-| Authentication type | SSH public key; Username `azureuser`; *Use existing public key* → įklijuoti `id_ed25519.pub` turinį |
-| Public inbound ports | **SSH (22), HTTP (80), HTTPS (443)** |
-| Disks → OS disk type | Standard SSD (30 GB pakanka) |
-| Networking → Public IP | naujas (Standard – statinis: perkrovus VM, IP nesikeičia) |
-
-**Review + create** → **Create**. Po ~2 min. VM puslapyje matomas **Public IP address**.
-
-SSH galima apriboti savo IP: VM → **Networking** → taisyklė *SSH* → *Source*: **My IP address** → *Save* (pasikeitus tinklui – atnaujinti). Jei IP dažnai keičiasi (pvz., mobilusis internetas), apribojimas gali užrakinti prieigą; tada pakanka to, kad SSH slaptažodžiai išjungti (Azure su SSH raktu juos išjungia pats) – įleidžiamas tik raktas.
-
-> Ugniasienė – **Azure tinklo taisyklės** (NSG). `ufw` serveryje nepasikliauk: Docker publikuojami prievadai jį apeina.
-
-## 3. Domenas (DNS)
-
-1. duckdns.org → prisijungti → *sub domain* `<vardas>` → **add domain**.
-2. *current ip* → įrašyti VM viešą IP → **update ip**.
-3. Patikra (PowerShell): `Resolve-DnsName <vardas>.duckdns.org` → rodo VM IP.
-
-Kiti būdai: Azure viešas IP → *Configuration* → *DNS name label* → `<vardas>.<regionas>.cloudapp.azure.com` (be papildomos paskyros); arba nuosavas domenas – jo DNS nustatymuose A įrašas → VM IP.
-
-## 4. Serverio paruošimas (vieną kartą)
-
-Prisijungti: `ssh azureuser@<IP arba domenas>`
+## 2. Preparing the server (once)
 
 ```bash
-# 4.1 Atnaujinimai (vėliau saugumo atnaujinimus Ubuntu diegia pats – unattended-upgrades)
 sudo apt-get update && sudo apt-get -y upgrade
 
-# 4.2 Swap 4 GB: veikimui 4 GB RAM užtenka, bet kompiliuojant (dotnet, npm) šalia SQL Server – pritrūktų
+# 4 GB of swap: the system runs in 4 GB of memory, but building it next to SQL Server needs more
 sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 
-# 4.3 Docker Engine + Compose iš oficialios Docker saugyklos (docs.docker.com/engine/install/ubuntu)
-sudo apt-get install -y ca-certificates curl
+# Docker from its own repository (docs.docker.com/engine/install/ubuntu)
+sudo apt-get install -y ca-certificates curl git
 sudo install -m 0755 -d /etc/apt/keyrings
 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 sudo chmod a+r /etc/apt/keyrings/docker.asc
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 sudo apt-get update
 sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-sudo usermod -aG docker $USER   # docker be sudo; tada „exit“ ir prisijungti iš naujo
+sudo usermod -aG docker $USER   # then "exit" and sign in again
 ```
 
-Patikra: `docker compose version`. (`docker` grupė = administratoriaus teisės; priimtina, kai serveriu naudojasi tik administratorius.)
+Being in the `docker` group is the same as being an administrator, so only the administrator should have an account on this server.
 
-## 5. Kodas ir paslaptys
+## 3. The code and the secrets
 
 ```bash
-# 5.1 Prieiga prie GitHub saugyklos – tik skaitymo „deploy key“ (ne asmeninis slaptažodis ir ne žetonas)
-ssh-keygen -t ed25519 -f ~/.ssh/github_deploy -N "" -C "expenseflow-vm"
-cat ~/.ssh/github_deploy.pub   # GitHub → saugykla → Settings → Deploy keys → Add deploy key („Allow write access“ – NE)
-printf 'Host github.com\n  IdentityFile ~/.ssh/github_deploy\n' >> ~/.ssh/config
-git clone git@github.com:<savininkas>/ExpenseFlow.git ~/ExpenseFlow
+git clone https://github.com/Eddogy/expenseflow.git ~/ExpenseFlow
 cd ~/ExpenseFlow
-
-# 5.2 .env – tik serveryje (į git nekeliamas)
-cp .env.example .env
-nano .env                    # reikšmės – lentelėje žemiau; išsaugoti – Ctrl+O, Enter, Ctrl+X
-chmod 600 .env               # skaityti gali tik savininkas
-mkdir -p deploy/downloads    # APK aplankas (8 sk.); sukurtas savo naudotoju – todėl į jį galima kelti failus
+mkdir -p deploy/downloads                          # the APK goes here
+bash deploy/make-env.sh <your domain> --company    # an empty system for a real company
 ```
 
-| Kintamasis | Kaip gauti (serveryje) |
-|---|---|
-| `SA_PASSWORD` | `echo "Sa1-$(openssl rand -hex 12)"` |
-| `JWT_KEY` | `openssl rand -base64 48` |
-| `DEMO_PASSWORD` | `echo "Ef1-$(openssl rand -hex 4)"` – trumpas (įvedamas telefone), bet atsitiktinis; **ne** `Expense123!` |
-| `DOMAIN` | `<vardas>.duckdns.org` |
-| `COMPOSE_FILE` | `docker-compose.yml:deploy/docker-compose.prod.yml` – tada užtenka `docker compose …` be dviejų `-f` |
+Without `--company` the system starts with made-up people, so that there is something to show.
 
-⚠ `DEMO_PASSWORD` įrašomas tik į **tuščią** DB (pirmą kartą). Vėliau pakeitus `.env`, paskyrų slaptažodžiai nebepasikeis.
+`make-env.sh` makes `.env`, which only you can read, and shows the password of the made-up accounts once. It changes nothing if `.env` exists.
+That password works only for an **empty** database: changing it in `.env` later does not change the accounts.
 
-## 6. Paleidimas ir patikra
+## 4. Start and check
 
 ```bash
-cd ~/ExpenseFlow
-docker compose up -d --build     # pirmą kartą ~10–15 min. (siunčiami atvaizdai, kompiliuojama)
-docker compose ps                # po 1–2 min.: db ir web – healthy, api ir caddy – running
+docker compose up -d --build     # the first time 10–15 minutes
+docker compose ps                # after a minute or two: db and web are healthy, api and caddy are running
 docker compose logs caddy | grep -i "certificate obtained"
 ```
 
-Iš savo kompiuterio:
-- Naršyklėje `https://<domenas>` – prisijungimo puslapis, spynelė (sertifikatas galioja).
-- `https://<domenas>/api/v1/health` → `Healthy`; `/swagger` ir `/scalar` atsidaro.
-- PowerShell `curl.exe -sI https://<domenas>` – yra `strict-transport-security`, `content-security-policy`, `x-frame-options`.
-- `curl.exe -sI http://<domenas>` → `308` ir `Location: https://…` (HTTP nukreipiamas į HTTPS).
-- `Test-NetConnection <domenas> -Port 1433` ir `-Port 8080` → `TcpTestSucceeded : False` (DB ir nginx iš interneto nepasiekiami).
-- Pasirinktinai: securityheaders.com ir ssllabs.com/ssltest – nepriklausomas įvertinimas.
+From your own computer:
 
-## 7. Paskyros ir demonstraciniai duomenys
+- `https://<your domain>` shows the sign-in page, and `/api/v1/health` answers `Healthy`.
+- `curl -sI http://<your domain>` answers `308` and sends to `https://`.
+- `curl -sI https://<your domain>` has `strict-transport-security`, `content-security-policy` and `x-frame-options`.
+- Ports 1433 and 8080 do not answer (in PowerShell: `Test-NetConnection <your domain> -Port 1433`).
 
-Pirmą kartą seederis įkelia demo duomenis (26 darbuotojai, 72 išlaidos, 66 čekiai…) ir paskyras visiems darbuotojams su `DEMO_PASSWORD`. Datos perstumiamos taip, kad naujausia išlaida būtų prieš 3 dienas **įkėlimo dieną**, o taisyti galima tik 90 d. – todėl pirmą kartą paleisti likus ≤ 2–3 savaitėms iki demonstracijos.
+## 5. A real company: the first start
 
-| Vaidmuo | Paskyra | Ką parodyti |
-|---|---|---|
-| D1 Darbuotojas | `paulius.jankauskas@expenseflow.lt` | nauja išlaida, čekis, programėlė |
-| V1 Vadovė | `egle.petrauskiene@expenseflow.lt` | tvirtinimas ir atmetimas |
-| V1 Direktorius | `tomas.kazlauskas@expenseflow.lt` | vadovų išlaidos (R12) |
-| B1 Buhalterė | `gabija.zukauskiene@expenseflow.lt` | apmokėjimas, ataskaitos, CSV |
-| A1 Administratorius | `lukas.butkus@expenseflow.lt` | naudotojai ir vaidmenys |
-
-- Slaptažodį perduoti tiesiogiai tiems, kam jo reikia – ne saugykloje ir ne viešai.
-- 5 klaidingi bandymai → paskyra užrakinama 15 min. (NF17, apsauga nuo slaptažodžių spėliojimo – OWASP A07). Verta turėti atsarginę tos pačios rolės paskyrą (V1 – Eglė ir Tomas).
-- Tik išgalvoti duomenys: tikrų čekių ir asmens duomenų į viešą serverį nekelti (BDAR).
-- Pradinius duomenis grąžinti – 9.4 su „pradine“ kopija (9.3).
-
-## 8. Programėlės APK atsisiuntimas
-
-APK surenkamas savo kompiuteryje su `EXPO_PUBLIC_API_URL=https://<domenas>` – žr. [`mobile/README.md`](../mobile/README.md). Įkelti į serverį (PowerShell, aplankas `mobile`):
-
-```powershell
-scp android\app\build\outputs\apk\release\app-release.apk azureuser@<domenas>:~/ExpenseFlow/deploy/downloads/expenseflow.apk
-```
-
-Atsisiuntimo nuoroda: `https://<domenas>/downloads/expenseflow.apk` (patogu pateikti ir QR kodu). Naujo atvaizdo ir perkrovimo nereikia – nginx failą ima iš aplanko `deploy/downloads`.
-
-Diegimas telefone (Android):
-1. Atidaryti nuorodą Chrome → atsisiųsti → **Atidaryti**.
-2. Telefonas paprašys leisti **Chrome** diegti nežinomas programas – leisti.
-3. Google Play Protect gali perspėti apie nežinomą kūrėją → **Daugiau informacijos → Vis tiek įdiegti**. Samsung su įjungtu **Auto Blocker** (Nustatymai → Sauga ir privatumas) diegti neleis – laikinai išjungti.
-4. Pirmam čekio atpažinimui reikia interneto: ML Kit modelį vieną kartą atsiunčia „Google Play paslaugos“; toliau atpažįstama telefone, nuotrauka niekur nesiunčiama. Telefone be Google Play paslaugų atpažinimo nebus – forma pildoma ranka.
-5. Prisijungti ta pačia paskyra kaip svetainėje.
-
-> Google paskelbė, kad ir už Play ribų platinamas programas reikės registruoti patvirtintam kūrėjui (pirmiausia keliose šalyse nuo 2026 m. rugsėjo, kitur – vėliau). Prieš platinant patikrinti, ar tai jau taikoma Lietuvoje; jei taip – programėlę diegti per `adb` arba naudoti emuliatoriuje.
-
-## 9. Atsarginės kopijos
-
-### 9.1 Kas naktį (cron)
+With `--company` the system is empty. The first page asks for a code that only the owner of the server can see:
 
 ```bash
-bash ~/ExpenseFlow/deploy/backup.sh     # pirmas bandymas ranka → ~/expenseflow-backups/expenseflow-<data>.tar.gz
-crontab -e                              # pridėti eilutę (kasdien 02:30 UTC):
+docker compose logs api | grep "Setup code"
+```
+
+The rest is on the page: the company, the first administrator, the list of people from Excel and their invitations. The accountant pays people back with a file
+for the company's own bank, because there is no test bank here.
+
+## 6. Signing in with Microsoft or Google
+
+Not required. People then use the account of their work email, need no new password, and when somebody leaves, the company closes one account.
+The return address is the same for both: `https://<your domain>/api/v1/auth/company/callback`.
+
+**Microsoft** (entra.microsoft.com)
+
+1. *App registrations* → *New registration*. Accounts of **this organisation only** (single tenant). *Redirect URI*: *Web* and the return address.
+2. *Certificates & secrets* → *New client secret*. Copy the *Value*: it is shown once, and it expires.
+3. *Token configuration* → *Add optional claim* → *ID* → `email`.
+
+**Google** (console.cloud.google.com, needs Google Workspace)
+
+1. *Google Auth Platform* → *Audience*: **Internal**. Otherwise anybody with a Google account could try to sign in.
+2. *Clients* → *Create client* → *Web application* → *Authorized redirect URIs*: the return address.
+
+Put the values into `.env` and run `docker compose up -d`:
+
+| Variable | Microsoft | Google |
+|---|---|---|
+| `COMPANY_SIGN_IN_URL` | `https://login.microsoftonline.com/<Directory (tenant) ID>/v2.0` | `https://accounts.google.com` |
+| `COMPANY_SIGN_IN_ID` | Application (client) ID | Client ID |
+| `COMPANY_SIGN_IN_SECRET` | The value of the client secret | Client secret |
+| `COMPANY_SIGN_IN_NAME` | `Microsoft` | `Google` |
+| `COMPANY_SIGN_IN_TRUST_EMAILS` | `true` | leave it out |
+
+The server refuses the addresses `/common`, `/organizations` and `/consumers`: they would let in accounts of any company.
+
+This was tried with the test service that comes with the project (`src/ExpenseFlow.TestIdentity`), which speaks the same protocol, and not yet with a real
+Microsoft or Google company.
+
+## 7. The Android app
+
+[Build the APK](../mobile/README.md) on your own computer and copy it to the server. One APK is enough for everybody: it asks for the address of the server.
+
+```bash
+scp app-release.apk <user>@<your domain>:~/ExpenseFlow/deploy/downloads/expenseflow.apk
+```
+
+It can be downloaded at once, without a restart. On the phone:
+
+1. Open the link in Chrome, download, open. Allow Chrome to install unknown apps.
+2. Play Protect may warn about an unknown developer: *More details* → *Install anyway*. A Samsung phone with *Auto Blocker* turned on refuses it.
+3. The first reading of a receipt needs the internet: Google Play services download the model once. After that the phone reads receipts by itself and the photo goes nowhere.
+
+Google has announced that apps from outside its store will also need a registered developer. Check whether this already applies in your country.
+
+## 8. Backups
+
+```bash
+bash ~/ExpenseFlow/deploy/backup.sh     # try it by hand: ~/expenseflow-backups/expenseflow-<date>.tar.gz
+crontab -e                              # and add this line, every night at 02:30:
 30 2 * * * bash $HOME/ExpenseFlow/deploy/backup.sh >> $HOME/expenseflow-backups/backup.log 2>&1
 ```
 
-Archyve – `ExpenseFlowDb.bak` (SQL Server `BACKUP DATABASE`: nuosekli DB kopija, net kai sistema veikia; DB failų „gyvai“ kopijuoti negalima) ir `receipts/` (čekių failai). Laikoma 14 dienų.
+The archive has the database (`BACKUP DATABASE`, so it is consistent while people work) and the receipts. Copies are kept for 14 days.
 
-### 9.2 Kopija ne serveryje
+A broken disk would take the copies with it, so download them once a week: `scp "<user>@<your domain>:~/expenseflow-backups/expenseflow-*.tar.gz" .`
+They contain personal data: keep them only where nobody else can read them, and delete the old ones.
 
-Disko gedimas ar ištrinta VM nusineštų ir kopijas – kartą per savaitę jas parsisiųsti į savo kompiuterį (PowerShell):
-
-```powershell
-mkdir C:\ExpenseFlow-kopijos -Force
-scp "azureuser@<domenas>:~/expenseflow-backups/expenseflow-*.tar.gz" C:\ExpenseFlow-kopijos\
-```
-
-Kopijose – asmens duomenys: laikyti tik savo kompiuteryje, nebereikalingas ištrinti.
-
-### 9.3 „Pradinė“ kopija
-
-Iškart po pirmo paleidimo (6 sk.) – kopija, į kurią galima grįžti prieš demonstraciją (bandymai duomenis pakeis):
-
-```bash
-bash ~/ExpenseFlow/deploy/backup.sh
-mkdir -p ~/expenseflow-backups/pradine && mv ~/expenseflow-backups/expenseflow-*.tar.gz ~/expenseflow-backups/pradine/
-```
-
-Poaplankio `pradine` 14 d. valymas neliečia.
-
-### 9.4 Atkūrimas
-
-⚠ **Pakeičia dabartinius duomenis kopijos turiniu** – tik sąmoningai.
+**Restoring replaces everything that is in the system now:**
 
 ```bash
 cd ~/ExpenseFlow
-mkdir -p /tmp/atkurimas && tar -xzf ~/expenseflow-backups/pradine/expenseflow-<data>.tar.gz -C /tmp/atkurimas
-docker compose stop api                       # atkuriant DB niekas neturi ja naudotis
+mkdir -p /tmp/restore && tar -xzf ~/expenseflow-backups/expenseflow-<date>.tar.gz -C /tmp/restore
+docker compose stop api                       # nobody may use the database while it is being restored
 docker compose exec -T db mkdir -p /var/opt/mssql/backup
-docker compose cp /tmp/atkurimas/ExpenseFlowDb.bak db:/var/opt/mssql/backup/restore.bak
-docker compose exec -T -u root db chown mssql:root /var/opt/mssql/backup/restore.bak   # SQL Server turi galėti skaityti failą (kitaip „Access is denied“)
+docker compose cp /tmp/restore/ExpenseFlowDb.bak db:/var/opt/mssql/backup/restore.bak
+docker compose exec -T -u root db chown mssql:root /var/opt/mssql/backup/restore.bak
 docker compose exec -T db sh -c '/opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -P "$MSSQL_SA_PASSWORD"' <<'SQL'
 RESTORE DATABASE [ExpenseFlowDb] FROM DISK = N'/var/opt/mssql/backup/restore.bak' WITH REPLACE;
 GO
 SQL
 docker compose start api
-docker compose cp /tmp/atkurimas/receipts/. api:/app/data/receipts/
-docker compose exec -u root api chown -R 1654:1654 /app/data/receipts   # failai turi priklausyti API naudotojui (APP_UID)
-rm -rf /tmp/atkurimas
+docker compose cp /tmp/restore/receipts/. api:/app/data/receipts/
+docker compose exec -u root api chown -R 1654:1654 /app/data/receipts   # the user the API runs as
+rm -rf /tmp/restore
 ```
 
-## 10. Atnaujinimas
+## 9. Updating
 
 ```bash
 cd ~/ExpenseFlow && bash deploy/backup.sh && git pull && docker compose up -d --build
-docker image prune -f    # pašalina nebenaudojamus senus atvaizdus (tomų – DB ir čekių – neliečia)
+docker image prune -f    # removes old images; the database and the receipts stay
 ```
 
-**Jei serveryje nėra git saugyklos** (kodas perkeltas be git, „deploy key“ nereikia): iš savo kompiuterio (Git Bash, ne PowerShell – PowerShell sugadina dvejetainį srautą), projekto aplanke:
+The database is changed to the new version at the start, so always make a copy first.
 
-```bash
-H=azureuser@<domenas>
-ssh $H 'cd ~/ExpenseFlow && bash deploy/backup.sh'
-git archive --format=tar HEAD -- . ':(exclude)docs' ':(exclude)design' | ssh $H 'tar -x -C ~/ExpenseFlow'
-ssh $H 'cd ~/ExpenseFlow && docker compose up -d --build'
-```
+## 10. Security checklist
 
-Siunčiami tik į git įtraukti failai, todėl `.env` (jo git nesiunčia) nepaliečiamas.
+- [ ] Only 80 and 443 are open to everybody. SSH takes a key and no password, if possible only from your own address.
+- [ ] 1433 and 8080 do not answer from outside.
+- [ ] `.env` can be read only by its owner and is not in git.
+- [ ] `http://` leads to `https://`.
+- [ ] The nightly copy works, and there is a copy outside the server.
+- [ ] `OpenApi__Enabled` is `"false"` in `deploy/docker-compose.prod.yml` when nobody needs the description of the API (with `--company` it already is).
+- [ ] With the made-up people: no real receipts or personal data in the system. Five wrong passwords lock an account for 15 minutes.
 
-- Migracijos pritaikomos pačios (`Database__MigrateOnStartup`), todėl prieš atnaujinimą – visada atsarginė kopija.
-- Atvaizdų versijos (`docker-compose.yml`, Dockerfile'ai) atnaujinamos sąmoningai (NF14: planiniai atnaujinimai – kartą per mėnesį, kritinės saugumo pataisos – per 2 darbo dienas) – nauja versija išbandoma kompiuteryje ir tik tada įkeliama į serverį.
+## 11. When something does not work
 
-## 11. Saugumo kontrolinis sąrašas (NF19 „tik HTTPS“; OWASP A02, A04, A07)
-
-- [ ] Internete atviri tik 80 ir 443; SSH 22 – tik raktu (jei įmanoma – tik iš savo IP).
-- [ ] Iš išorės DB (1433) ir nginx (8080) nepasiekiami (`Test-NetConnection` → False).
-- [ ] `.env` – `chmod 600`, ne git; `DEMO_PASSWORD` ≠ `Expense123!`.
-- [ ] HTTPS, HSTS ir nukreipimas http → https (`curl.exe -sI`).
-- [ ] Veikia naktinė kopija (9.1) ir yra kopija savo kompiuteryje (9.2).
-- [ ] Kai Swagger nebereikia – `OpenApi__Enabled: "false"` (`deploy/docker-compose.prod.yml`) arba VM sustabdyta.
-
-## 12. Sustabdymas ir pašalinimas
-
-- Laikinai: Azure → VM → **Stop** – už procesorių nebemokama (diskas ir IP – keli $/mėn.). Vėl įjungus – tas pats IP, sistema pasileidžia pati (`restart: unless-stopped`).
-- Visam laikui: pirmiausia `backup.sh` ir kopija į kompiuterį (9.2), tada Azure → *Resource groups* → `expenseflow-rg` → **Delete** (⚠ VM, diskas ir duomenys ištrinami negrįžtamai).
-
-## 13. Dažnos bėdos
-
-| Požymis | Priežastis ir sprendimas |
+| What you see | Why, and what to do |
 |---|---|
-| Caddy žurnale „challenge failed“, „no such host“ | DNS dar nerodo į IP (DuckDNS – *update ip*, palaukti kelias min.) arba Azure taisyklėse uždaryti 80 / 443 |
-| Let's Encrypt „rate limit“ | per daug bandymų – palaukti valandą; tomo `caddy_data` netrinti (ten sertifikatas) |
-| `502 Bad Gateway` | API dar kyla arba nukrito: `docker compose logs api` |
-| `api` nuolat persikrauna, žurnale „DemoPassword netenkina“ | per silpnas `DEMO_PASSWORD` (reikia didžiosios raidės, skaičiaus ir simbolio) – pataisyti `.env`, `docker compose up -d` |
-| Kompiliuojant – `Killed` / „out of memory“ | nėra swap (4.2) |
-| `bash: $'\r': command not found` | `backup.sh` su Windows eilučių pabaigomis: `sed -i 's/\r$//' deploy/backup.sh`; saugykloje – `.gitattributes` eilutė `*.sh text eol=lf` |
-| Azure: `RequestDisallowedByAzure` | prenumerata neleidžia to regiono ar dydžio – rinktis kitą |
-| Telefone „App not installed“ | jau įdiegta programėlė pasirašyta kitu raktu (pašalinti seną) arba naujo APK `versionCode` mažesnis |
-| Programėlėje „Serveris nepasiekiamas“ | APK surinktas su kitu `EXPO_PUBLIC_API_URL`, serveris išjungtas arba sertifikatas negalioja |
-
-## 14. Atsarginis planas
-
-Jei serveris neveikia: svetainę galima paleisti savo kompiuteryje (`docker compose up -d` → `http://localhost:8080`), programėlę – emuliatoriuje ar telefone per `adb reverse tcp:8080 tcp:8080` (development build). Abu būdus verta patikrinti iš anksto.
+| "challenge failed" or "no such host" in the Caddy log | The domain does not point to the server yet, or ports 80 and 443 are closed |
+| Let's Encrypt "rate limit" | Too many tries: wait an hour. Do not delete the `caddy_data` volume, the certificate is there |
+| `502 Bad Gateway` | The API is still starting or has stopped: `docker compose logs api` |
+| `api` restarts again and again, "does not meet the password rules" in its log | `DEMO_PASSWORD` is too weak: it needs a capital letter, a digit and a symbol |
+| `Killed` or "out of memory" while building | There is no swap (step 2) |
+| `bash: $'\r': command not found` | The file has Windows line ends: `sed -i 's/\r$//' deploy/backup.sh` |
+| "App not installed" on the phone | An app signed with another key is already there: remove it first. Or the new APK has a lower `versionCode` |
+| The app does not reach the server | A wrong address (*Change the address* on the sign-in screen), or the certificate is not valid |

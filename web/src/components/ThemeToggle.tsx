@@ -1,25 +1,26 @@
 import { useSyncExternalStore } from 'react';
+import { useTranslation } from 'react-i18next';
 import { chooseTheme, readTheme, subscribeTheme, type Theme } from '../lib/theme.ts';
 import { Icon } from './Icon.tsx';
 
-// Šviesios / tamsios temos jungiklis; keliose vietose, visi rodo tą patį.
+// The switch between the light and dark themes; it is in several places and they all show the same.
 
-// compact = true – tik ikona (siaura juosta telefone); false – ikona ir žodžiai (ištraukiamas meniu).
+// compact = true – only the icon (the narrow bar on a phone); false – the icon and words (the slide-out menu).
 export function ThemeToggle({ compact = false }: { compact?: boolean }) {
-  // useSyncExternalStore – visi jungikliai skaito tą patį data-theme atributą ant <html>
+  const { t } = useTranslation();
+  // useSyncExternalStore: all switches read the same data-theme attribute of <html>
   const theme = useSyncExternalStore(subscribeTheme, readTheme);
 
-  // Rodome ne dabartinę, o TOKIĄ temą, į kurią paspaudus persijungsime (įprasta jungikliams).
+  // It shows not the current theme but the one a click will switch to (as switches usually do).
   const next: Theme = theme === 'dark' ? 'light' : 'dark';
-  const label = next === 'light' ? 'Šviesi tema' : 'Tamsi tema';
+  const label = next === 'light' ? t('Light theme') : t('Dark theme');
 
   return (
     <button
       type="button"
-      className={compact ? 'icon-btn' : 'theme-toggle'}
+      className={compact ? 'icon-button' : 'theme-toggle'}
       onClick={() => chooseTheme(next)}
       aria-label={label}
-      title={label}
     >
       <Icon name={next === 'light' ? 'sun' : 'moon'} />
       {!compact && <span>{label}</span>}

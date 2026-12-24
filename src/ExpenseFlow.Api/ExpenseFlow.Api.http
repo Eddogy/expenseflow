@@ -1,12 +1,12 @@
-# API bandymas tiesiai iš Visual Studio: paspausk „Send request“ virš užklausos.
-# Adresas, el. paštas ir slaptažodis imami iš http-client.env.json (aplinka „dev“) ir asmeninio
-# http-client.env.json.user (slaptažodis, į git nepatenka). Aplinką pasirink lango viršuje.
-# Žetonas iš prisijungimo atsakymo įrašomas į @token – ranka kopijuoti nereikia.
+# Try the API straight from Visual Studio: press "Send request" above a request.
+# The address and email come from http-client.env.json (environment "dev"), the password from your own
+# http-client.env.json.user, which never goes to git. Choose the environment at the top of the window.
+# The token from the sign-in answer goes into @token by itself, no copying.
 
-### Sveikatos patikra (be prisijungimo) – 200
+### Health check (no sign-in) – 200
 GET {{api}}/health
 
-### Programėlės prisijungimas: prieigos JWT (15 min.) ir atnaujinimo žetonas (14 d.)
+### Sign-in of the mobile app: an access JWT (15 minutes) and a refresh token (14 days)
 # @name login
 POST {{api}}/auth/token
 Content-Type: application/json
@@ -20,15 +20,15 @@ Content-Type: application/json
 @token = {{login.response.body.$.accessToken}}
 @refresh = {{login.response.body.$.refreshToken}}
 
-### Mano išlaidos – 200
+### My expenses – 200
 GET {{api}}/expenses?page=1&pageSize=10
 Authorization: Bearer {{token}}
 
-### Sąrašai išlaidos formai (aktyvūs pardavėjai ir projektai, PVM tarifai) – 200
+### Lists for the expense form (active vendors and projects, VAT rates) – 200
 GET {{api}}/lookups/expense-form
 Authorization: Bearer {{token}}
 
-### Nauja išlaida – 201. Pakartojus tą pačią užklausą – 409 (dublikatas). Datą pakeisk į šiandienos.
+### New expense – 201. The same request again – 409 (duplicate). Change the date to today.
 POST {{api}}/expenses
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -40,21 +40,21 @@ Content-Type: application/json
   "amount": 23.45,
   "vatRate": 21,
   "vatAmount": null,
-  "category": "Maitinimas",
-  "documentType": "KasosKvitas",
-  "description": "Pietūs su klientu",
+  "category": "Meals",
+  "documentType": "CashReceipt",
+  "description": "Lunch during a trip to Vilnius",
   "participants": null,
   "receiptNumber": "TEST-0001"
 }
 
-### Darbuotojas neturi buhalterio teisės – 403
+### An employee does not have the rights of an accountant – 403
 GET {{api}}/expenses/all
 Authorization: Bearer {{token}}
 
-### Be žetono – 401
+### Without a token – 401
 GET {{api}}/expenses
 
-### Žetono atnaujinimas (rotacija): grąžina NAUJĄ porą, senas atnaujinimo žetonas nebegalios
+### Refresh (rotation): returns a NEW pair, the old refresh token stops working
 POST {{api}}/auth/refresh
 Content-Type: application/json
 
@@ -62,7 +62,7 @@ Content-Type: application/json
   "refreshToken": "{{refresh}}"
 }
 
-### Atsijungimas programėlėje: atnaujinimo žetonas atšaukiamas – 204
+### Sign-out in the mobile app: the refresh token is revoked – 204
 POST {{api}}/auth/revoke
 Content-Type: application/json
 

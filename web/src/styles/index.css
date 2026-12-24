@@ -1,0 +1,24 @@
+/* All styles of the website, imported once in main.tsx. Components use only class names, there are no inline styles.
+   The order matters: when two rules are equally specific, the later file wins, so general files come first. */
+@import './fonts.css';
+@import './theme.css';
+@import './base.css';
+@import './paper.css';
+@import './logo.css';
+@import './buttons.css';
+@import './layout.css';
+@import './header.css';
+@import './status.css';
+@import './tables.css';
+@import './forms.css';
+@import './messages.css';
+@import './home.css';
+@import './expense.css';
+@import './queues.css';
+@import './reports.css';
+@import './records.css';
+@import './public.css';
+@import './help.css';
+@import './low-window.css';
+@import './reduced-motion.css';
+@import './print.css';

@@ -8,10 +8,10 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace ExpenseFlow.Tests.Seed;
 
-// Testiniai duomenys: ar jų pakanka, ar datos perstumiamos ir ar antras paleidimas nieko nedubliuoja.
+// Sample data: is there enough of it, are the dates moved, and does a second start duplicate nothing.
 public class DbSeederTests
 {
-    // Sustabdytas laikas, kad testai nepriklausytų nuo tikros datos
+    // The time is stopped, so that the tests do not depend on the real date
     private static readonly FakeTimeProvider Time = new(new DateTimeOffset(2026, 11, 24, 9, 0, 0, TimeSpan.Zero));
 
     private static AppDbContext NewDb() =>
@@ -48,26 +48,41 @@ public class DbSeederTests
     }
 
     [Fact]
+    public async Task Seed_HasTripsInDifferentStates_WithAmountsByTheRules()
+    {
+        await using var db = NewDb();
+
+        await NewSeeder(db).SeedAsync();
+
+        var trips = await db.Expenses.Where(e => e.Trip != null).ToListAsync();
+        Assert.Equal(3, trips.Select(t => t.Status).Distinct().Count());
+        Assert.All(trips, t => Assert.Equal(t.Trip!.Total, t.Amount));
+        Assert.Contains(trips, t => t.Trip!.Lines.Any(l => l.IsShort)); // one of them left late in the evening
+    }
+
+    [Fact]
     public async Task Seed_KeepsIdsFromJson()
     {
         await using var db = NewDb();
 
         await NewSeeder(db).SeedAsync();
 
-        // Darbuotojas Nr. 1 – direktorius, neturi vadovo
+        // Employee no. 1 is the director and has no manager
         var director = await db.Employees.SingleAsync(e => e.Id == 1);
         Assert.Null(director.ManagerId);
     }
 
     [Fact]
-    public async Task Seed_ShiftsDatesSoNewestExpenseIs3DaysAgo()
+    public async Task Seed_ShiftsDatesByWholeWeeks_NewestExpenseIs3To9DaysOld()
     {
         await using var db = NewDb();
 
         await NewSeeder(db).SeedAsync();
 
         var today = LtTime.Today(Time);
-        Assert.Equal(today.AddDays(-SeedDates.NewestExpenseAgeDays), await db.Expenses.MaxAsync(e => e.ExpenseDate));
+        var age = today.DayNumber - (await db.Expenses.MaxAsync(e => e.ExpenseDate)).DayNumber;
+        Assert.InRange(age, SeedDates.NewestExpenseMinAgeDays, SeedDates.NewestExpenseMinAgeDays + 6);
+        Assert.Equal(0, SeedDates.ShiftDays(await SeedData.LoadAsync(), today) % 7);
     }
 
     [Fact]
@@ -77,7 +92,7 @@ public class DbSeederTests
 
         await NewSeeder(db).SeedAsync();
 
-        // Jei reikia, seederis paankstina įdarbinimo datą (R8)
+        // If needed, the seeder moves the hire date earlier
         var expenses = await db.Expenses.Include(e => e.Employee).ToListAsync();
         Assert.All(expenses, e => Assert.True(e.ExpenseDate >= e.Employee.HireDate));
     }
@@ -89,10 +104,12 @@ public class DbSeederTests
 
         await NewSeeder(db).SeedAsync();
 
-        // Duomenyse yra visos keturios būsenos, o apmokėtos išlaidos turi mokėjimo numerį
+        // The data has all four statuses. What was paid back has a payment number; what the company's card paid for has none
         var statuses = await db.Expenses.Select(e => e.Status).Distinct().ToListAsync();
         Assert.Equal(4, statuses.Count);
-        var paid = await db.Expenses.Where(e => e.Status == ExpenseStatus.Apmoketa).ToListAsync();
-        Assert.All(paid, e => Assert.False(string.IsNullOrEmpty(e.PaymentReference)));
+        var paid = await db.Expenses.Where(e => e.Status == ExpenseStatus.Paid).ToListAsync();
+        Assert.Contains(paid, e => e.CompanyCard);
+        Assert.All(paid, e => Assert.Equal(e.CompanyCard, string.IsNullOrEmpty(e.PaymentReference)));
+        Assert.All(paid, e => Assert.NotNull(e.PaidAt));
     }
 }

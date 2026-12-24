@@ -7,27 +7,33 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ExpenseFlow.Api.Controllers;
 
-/// <summary>Ataskaitos ir eksportas (P10, P15).</summary>
+/// <summary>Reports and export.</summary>
 [Route("api/v1")]
 public sealed class ReportsController(IReportService reports) : ApiControllerBase
 {
-    /// <summary>Skyriaus suvestinė (P10): pavaldinių išlaidų kiekiai pagal būsenas, patvirtintos ir apmokėtos sumos
-    /// pagal darbuotoją ir mėnesį.</summary>
+    /// <summary>The team report: how many expenses the team has in each status, and the approved and paid amounts
+    /// by employee and month.</summary>
     [HttpGet("reports/department")]
-    [Authorize(Roles = AppRoles.Vadovas)]
+    [Authorize(Roles = AppRoles.Manager)]
     public Task<DepartmentSummaryDto> Department([FromQuery] int year, CancellationToken ct) =>
         reports.GetDepartmentSummaryAsync(year, ct);
 
-    /// <summary>Mėnesio ataskaita (P15): suvestinė pagal skyrius ir darbuotojus, patvirtintos ir apmokėtos išlaidos,
-    /// atskaitomas PVM (R14, R15).</summary>
+    /// <summary>The amounts of the 12 months of a year, to choose a month from.</summary>
+    [HttpGet("reports/monthly/totals")]
+    [Authorize(Roles = AppRoles.Accountant)]
+    public Task<IReadOnlyList<MonthTotalDto>> MonthlyTotals([FromQuery] int year, CancellationToken ct) =>
+        reports.GetYearAsync(year, ct);
+
+    /// <summary>The monthly report: a summary by department and employee, approved and paid expenses,
+    /// and reclaimable VAT.</summary>
     [HttpGet("reports/monthly")]
-    [Authorize(Roles = AppRoles.Buhalteris)]
+    [Authorize(Roles = AppRoles.Accountant)]
     public Task<MonthlyReportDto> Monthly([FromQuery] int year, [FromQuery] int month, CancellationToken ct) =>
         reports.GetMonthlyAsync(year, month, ct);
 
-    /// <summary>Mėnesio ataskaita PDF formatu (QuestPDF).</summary>
+    /// <summary>The monthly report as a PDF (QuestPDF).</summary>
     [HttpGet("reports/monthly/pdf")]
-    [Authorize(Roles = AppRoles.Buhalteris)]
+    [Authorize(Roles = AppRoles.Accountant)]
     [Produces("application/pdf")]
     public async Task<IActionResult> MonthlyPdf([FromQuery] int year, [FromQuery] int month, CancellationToken ct)
     {
@@ -35,9 +41,9 @@ public sealed class ReportsController(IReportService reports) : ApiControllerBas
         return File(file.Content, file.ContentType, file.FileName);
     }
 
-    /// <summary>Eksportas buhalterinei programai: format = csv (UTF-8 su BOM, skirtukas ;) arba xml.</summary>
+    /// <summary>Export for accounting software: format = csv (UTF-8 with BOM, separator ;) or xml.</summary>
     [HttpGet("exports/monthly/{format}")]
-    [Authorize(Roles = AppRoles.Buhalteris)]
+    [Authorize(Roles = AppRoles.Accountant)]
     [Produces("text/csv", "application/xml")]
     public async Task<IActionResult> Export(string format, [FromQuery] int year, [FromQuery] int month, CancellationToken ct)
     {

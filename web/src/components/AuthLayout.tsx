@@ -1,83 +1,81 @@
 import { Link, Outlet } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { formatAmount } from '../lib/format.ts';
 import { FlowBackground } from './FlowBackground.tsx';
 import { Logo } from './Logo.tsx';
+import { LanguageSwitch } from './LanguageSwitch.tsx';
 import { ThemeToggle } from './ThemeToggle.tsx';
 import { ToastHost } from './Toast.tsx';
 
-// Rėmas puslapiams be meniu: prisijungimas, registracija, laukimas patvirtinimo (P1, P2, P20).
+// The frame for pages without a menu: sign-in, registration, waiting for approval.
 export function AuthLayout() {
+  const { t } = useTranslation();
   return (
     <div className="auth-page">
       <aside className="auth-hero">
-        {/* Tas pats fonas kaip sistemos antraštėse */}
+        {/* The same background as in the headers of the app */}
         <FlowBackground />
         <Logo />
-        <div>
-          <h2>Čekis, sprendimas ir apmokėjimas vienoje vietoje</h2>
+        <div className="auth-words">
+          <h2>{t('Receipt in your phone, money in your pocket')}</h2>
           <p className="auth-lead">
-            Užregistruokite išlaidą su dokumentu. Vadovas ją patvirtins, o buhalterija apmokės – būseną matysite iškart.
+            {t('Expenses for small companies: take a photo of the receipt, your manager approves it, accounting pays it back.')}
           </p>
         </div>
 
-        {/* Kvitas su antspaudu – tik iliustracija, todėl skaitytuvui paslėptas */}
-        <div className="auth-receipt" aria-hidden="true">
-          <p className="rc rb">UAB „Vero Cafe“</p>
-          <p className="rc">Laisvės al. 10, Kaunas</p>
-          <p className="rc">PVM kodas LT100001234</p>
+        {/* The receipt with a stamp is only a picture, so it is hidden from screen readers */}
+        <div className="slip torn auth-receipt" aria-hidden="true">
+          <p className="slip-shop">{t('Coffee Stop')}</p>
+          <p className="slip-center">{t('131 Laisvės Ave, Kaunas')}</p>
+          <p className="slip-center">{t('VAT no. LT100048014311')}</p>
           <hr />
-          <p className="row">
-            <span>Kvitas</span>
-            <span>CK-2026-0451</span>
+          <p className="slip-line">
+            <span>{t('Receipt no.')}</span>
+            <span>190/098</span>
           </p>
-          <p className="row">
-            <span>Data</span>
+          <p className="slip-line">
+            <span>{t('Date')}</span>
             <span>2026-09-10 12:47</span>
           </p>
           <hr />
-          <p className="row">
-            <span>Latte 2 × 3,20</span>
-            <span>6,40</span>
+          <p className="slip-line">
+            <span>{t('Latte 2 × 3.20')}</span>
+            <span>{formatAmount(6.4)}</span>
           </p>
-          <p className="row">
-            <span>Sumuštinis</span>
-            <span>4,90</span>
+          <p className="slip-line">
+            <span>{t('Sandwich')}</span>
+            <span>{formatAmount(4.9)}</span>
           </p>
-          <p className="row">
-            <span>Vanduo</span>
-            <span>1,10</span>
-          </p>
-          <hr />
-          <p className="row tot">
-            <span>IŠ VISO EUR</span>
-            <span>12,40</span>
-          </p>
-          <p className="row">
-            <span>PVM 21 %</span>
-            <span>2,15</span>
+          <p className="slip-line">
+            <span>{t('Water')}</span>
+            <span>{formatAmount(1.1)}</span>
           </p>
           <hr />
-          <p className="rc">Ačiū, kad užsukote!</p>
-          <p className="auth-stamp">
-            PATVIRTINTA
-            <small>2026-09-11</small>
+          <p className="slip-line slip-total">
+            <span>{t('TOTAL EUR')}</span>
+            <span>{formatAmount(12.4)}</span>
           </p>
+          <p className="slip-line">
+            <span>{t('VAT 21%')}</span>
+            <span>{formatAmount(2.15)}</span>
+          </p>
+          <hr />
+          <p className="stamp">{t('APPROVED')}</p>
+          <div className="slip-bars" />
         </div>
       </aside>
 
       <div className="auth-side">
-        <main id="turinys" className="auth-card">
-          {/* Logotipas čia – tik telefone; kompiuteryje jis kairėje juostoje */}
-          <div className="auth-brand">
-            <Logo />
-          </div>
+        <main id="content" className="auth-card">
           <Outlet />
         </main>
 
-        {/* Pranešimas, pvz., „Registracija priimta…“ grįžus į prisijungimą */}
+        {/* A message, e.g. "Registration received…" after returning to sign-in */}
         <ToastHost />
         <footer className="auth-footer">
-          <span>ExpenseFlow v{__APP_VERSION__}</span>
-          <Link to="/privacy">Privatumo pranešimas</Link>
+          <span className="auth-version">ExpenseFlow v{__APP_VERSION__}</span>
+          <Link to="/privacy">{t('Privacy notice')}</Link>
+          <LanguageSwitch />
           <ThemeToggle compact />
         </footer>
       </div>

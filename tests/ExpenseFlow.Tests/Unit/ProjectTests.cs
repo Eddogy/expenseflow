@@ -2,23 +2,23 @@ using ExpenseFlow.Application.Entities;
 
 namespace ExpenseFlow.Tests.Unit;
 
-// Projekto laikotarpio taisyklė: išlaidos data turi patekti į projekto datas (imtinai).
+// The period of a project: the date of an expense must be within its dates (both included).
 public class ProjectTests
 {
     private static Project March() => new() { StartDate = new DateOnly(2026, 3, 1), EndDate = new DateOnly(2026, 3, 31) };
 
     [Theory]
-    [InlineData("2026-03-01", true)]  // pirma diena – dar tinka
-    [InlineData("2026-03-31", true)]  // paskutinė diena – dar tinka
-    [InlineData("2026-02-28", false)] // diena prieš pradžią
-    [InlineData("2026-04-01", false)] // diena po pabaigos
+    [InlineData("2026-03-01", true)]  // the first day is still fine
+    [InlineData("2026-03-31", true)]  // the last day is still fine
+    [InlineData("2026-02-28", false)] // the day before the start
+    [InlineData("2026-04-01", false)] // the day after the end
     public void Covers_ChecksBothEnds(string date, bool expected) =>
         Assert.Equal(expected, March().Covers(DateOnly.Parse(date)));
 
     [Fact]
     public void Covers_OpenEndedProject_AcceptsAnyLaterDate()
     {
-        // Neterminuotas projektas: EndDate nenurodyta (null), todėl viršutinės ribos nėra
+        // A project without an end: EndDate is null, so there is no upper limit
         var project = new Project { StartDate = new DateOnly(2026, 1, 1) };
 
         Assert.True(project.Covers(new DateOnly(2030, 12, 31)));

@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+dist-demo
 dist-ssr
 *.local
 
@@ -23,6 +24,6 @@ dist-ssr
 *.sln
 *.sw?
 
-# Playwright (naršyklės testai): rezultatai ir ataskaitos
+# Playwright (browser tests): results and reports
 test-results
 playwright-report

@@ -1,152 +1,95 @@
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { departmentReportQuery } from '../../api/queries.ts';
 import type { ExpenseStatus } from '../../api/types.ts';
 import { StatusBadge } from '../../components/Badges.tsx';
 import { Empty, ErrorNotice, Loading } from '../../components/Feedback.tsx';
-import { PageHeader } from '../../components/PageHeader.tsx';
-import { pivotByEmployee, type Pivot } from '../../features/reports/pivot.ts';
-import { currentYearLt, formatMoney } from '../../lib/format.ts';
-import { monthNames, monthShort } from '../../lib/labels.ts';
-import { parseId } from '../../lib/params.ts';
+import { teamMonths, teamReport } from '../../features/reports/team.ts';
+import { useReportPeriod } from '../../features/reports/useReportPeriod.ts';
+import { YearMonths } from '../../features/reports/YearMonths.tsx';
+import { formatMoney } from '../../lib/format.ts';
+import { monthName } from '../../lib/labels.ts';
 
-// P10: skyriaus suvestinė vadovui – tik pavaldinių išlaidos (R2, NF18) pagal būsenas ir mėnesius.
-// Sumas skaičiuoja serveris (GROUP BY), lentelę „darbuotojai × mėnesiai“ sudeda pivot.ts; metai – adrese.
+// The team report for a manager: who in the team spent how much, and where that money is now.
+// The whole year at first; a click on a month shows only that month, one more click brings the year back.
 
-// Stulpeliai pagal išlaidos kelią: pateikta → patvirtinta → apmokėta; atmesta – gale
-const statusColumns: readonly ExpenseStatus[] = ['Pateikta', 'Patvirtinta', 'Apmoketa', 'Atmesta'];
+// The columns follow the path of an expense: submitted, approved, paid; rejected is last
+const statusColumns: readonly ExpenseStatus[] = ['Submitted', 'Approved', 'Paid', 'Rejected'];
 
 export function DepartmentReportPage() {
-  const [params, setParams] = useSearchParams();
-  const thisYear = currentYearLt();
-  // Einamieji ir dveji ankstesni metai; kita adreso reikšmė keičiama einamaisiais
-  const years = [thisYear, thisYear - 1, thisYear - 2];
-  // Tik skaitmenys: Number('2.026e3') būtų 2026
-  const requested = parseId(params.get('year') ?? '') ?? 0;
-  const year = years.includes(requested) ? requested : thisYear;
-
+  const { t } = useTranslation();
+  const period = useReportPeriod();
+  const { year, month } = period;
   const query = useQuery(departmentReportQuery(year));
-  const pivot = query.data ? pivotByEmployee(query.data) : null;
+  const summary = query.data;
+  const team = summary && teamReport(summary, month);
 
   return (
     <>
-      <PageHeader
-        title="Skyriaus suvestinė"
-        subtitle={pivot === null || pivot.rows.length === 0 ? 'Pavaldinių išlaidos pagal būsenas ir mėnesius' : `Iš viso ${formatMoney(pivot.grandTotal)} (be atmestų)`}
-        actions={
-          <form className="period" aria-label="Laikotarpis" onSubmit={(e) => e.preventDefault()}>
-            <select className="input" aria-label="Metai" value={year} onChange={(e) => setParams({ year: e.target.value })}>
-              {years.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-          </form>
-        }
-      />
-
+      <YearMonths title={t('Team report')} period={period} totals={summary ? teamMonths(summary) : []} linkOf={(m) => (m === month ? `?year=${year}` : `?year=${year}&month=${m}`)} />
       {query.isPending && <Loading />}
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
-      {pivot !== null && (pivot.rows.length === 0 ? <Empty>{year} m. pavaldinių išlaidų nėra.</Empty> : <Tables summary={pivot} />)}
-    </>
-  );
-}
-
-function Tables({ summary }: { summary: Pivot }) {
-  return (
-    <>
-      <h2 className="section-title">Išlaidos pagal būsenas</h2>
-      <div className="table-wrap" role="region" aria-label="Išlaidos pagal būsenas">
-        <table className="data">
-          <thead>
-            <tr>
-              <th scope="col">Darbuotojas</th>
-              {statusColumns.map((s) => (
-                <th key={s} scope="col" className="num">
-                  <StatusBadge status={s} />
-                </th>
-              ))}
-              <th scope="col" className="num">
-                Patvirtinta suma
-              </th>
-              <th scope="col" className="num">
-                Apmokėta suma
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {summary.rows.map((row) => (
-              <tr key={row.employeeId}>
-                <th scope="row">{row.employeeName}</th>
-                {statusColumns.map((s) => (
-                  <td key={s} className="num">
-                    {row.counts[s]}
-                  </td>
-                ))}
-                <td className="num">{formatMoney(row.approvedAmount)}</td>
-                <td className="num">{formatMoney(row.paidAmount)}</td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <th scope="row">Iš viso</th>
-              {statusColumns.map((s) => (
-                <td key={s} className="num strong">
-                  {summary.counts[s]}
-                </td>
-              ))}
-              <td className="num strong">{formatMoney(summary.approvedAmount)}</td>
-              <td className="num strong">{formatMoney(summary.paidAmount)}</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-      <p className="field-hint">Patvirtinta suma – vadovo patvirtintos, bet dar neapmokėtos išlaidos.</p>
-
-      <h2 className="section-title">Sumos pagal mėnesius (be atmestų)</h2>
-      <div className="table-wrap" role="region" aria-label="Sumos pagal mėnesius">
-        <table className="data pivot">
-          <thead>
-            <tr>
-              <th scope="col">Darbuotojas</th>
-              {monthNames.map((m, i) => (
-                <th key={m} scope="col" className="num">
-                  <abbr title={m}>{monthShort[i]}</abbr>
-                </th>
-              ))}
-              <th scope="col" className="num">
-                Iš viso
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {summary.rows.map((row) => (
-              <tr key={row.employeeId}>
-                <th scope="row">{row.employeeName}</th>
-                {row.months.map((amount, i) => (
-                  <td key={monthNames[i]} className="num">
-                    {amount > 0 ? formatMoney(amount) : '–'}
-                  </td>
-                ))}
-                <td className="num strong">{formatMoney(row.total)}</td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <th scope="row">Iš viso</th>
-              {summary.monthTotals.map((amount, i) => (
-                <td key={monthNames[i]} className="num strong">
-                  {amount > 0 ? formatMoney(amount) : '–'}
-                </td>
-              ))}
-              <td className="num strong">{formatMoney(summary.grandTotal)}</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
+      {team !== undefined && (
+        <section aria-labelledby="team-people">
+          <div className="year-part">
+            <h2 id="team-people">
+              {month === null ? t('The whole year') : monthName(month - 1)}: {formatMoney(team.all.total)}
+            </h2>
+            {month !== null && <Link to={`?year=${year}`}>{t('Show the whole year')}</Link>}
+          </div>
+          {team.rows.length === 0 ? (
+            <Empty>{month === null ? t('There are no team expenses in {{year}}.', { year }) : t('The team spent nothing this month.')}</Empty>
+          ) : (
+            <div className="table-wrap" role="region" aria-label={t('By person')}>
+              <table className="data table-fit">
+                <thead>
+                  <tr>
+                    <th scope="col">{t('Employee')}</th>
+                    {statusColumns.map((s) => (
+                      <th key={s} scope="col" className="num col-from-l">
+                        <StatusBadge status={s} />
+                      </th>
+                    ))}
+                    <th scope="col" className="num col-from-l">{t('Waiting for payment')}</th>
+                    <th scope="col" className="num">{t('Paid out')}</th>
+                    <th scope="col" className="num">{t('Total')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {team.rows.map((row) => (
+                    <tr key={row.employeeId}>
+                      <th scope="row">{row.employeeName}</th>
+                      {statusColumns.map((s) => (
+                        <td key={s} className={row.counts[s] === 0 ? 'num col-from-l muted' : 'num col-from-l'}>
+                          {row.counts[s]}
+                        </td>
+                      ))}
+                      <td className="num col-from-l">{formatMoney(row.approvedAmount)}</td>
+                      <td className="num">{formatMoney(row.paidAmount)}</td>
+                      <td className="num strong">{formatMoney(row.total)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">{t('Total')}</th>
+                    {statusColumns.map((s) => (
+                      <td key={s} className="num col-from-l">
+                        {team.all.counts[s]}
+                      </td>
+                    ))}
+                    <td className="num col-from-l">{formatMoney(team.all.approvedAmount)}</td>
+                    <td className="num">{formatMoney(team.all.paidAmount)}</td>
+                    <td className="num">{formatMoney(team.all.total)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          )}
+          <p className="field-hint">{t('Rejected expenses are counted but not added to the amounts.')}</p>
+        </section>
+      )}
     </>
   );
 }

@@ -9,7 +9,7 @@ public interface IReceiptService
     Task DeleteAsync(int receiptId, CancellationToken ct);
 }
 
-/// <summary>Čekių failai (UC2; R5a, R9, R10, R18, R19).</summary>
+/// <summary>Document files: who may add, open and remove them, and what is accepted.</summary>
 public sealed class ReceiptService(
     IAppDbContext db,
     ICurrentUser currentUser,
@@ -21,34 +21,38 @@ public sealed class ReceiptService(
     {
         var me = await currentUser.RequireEmployeeAsync(ct);
         var viewer = await currentUser.GetViewerAsync(ct);
-        await LoadEditableAsync(expenseId, viewer, me.Id, ct); // R1, R10 – prieš skaitant failą
+        await LoadEditableAsync(expenseId, viewer, me.Id, ct); // the rights first, before reading the file
 
-        // R9: dydis – iki 5 MB (tikrinama ir naršyklės nurodytas, ir tikras dydis).
+        // size: up to 5 MB (both the size named by the browser and the real one are checked).
         if (upload.Length <= 0)
         {
-            throw new BusinessRuleException("Pasirinkite failą.", "file");
+            throw new BusinessRuleException("Choose a file.", "file");
         }
 
         if (upload.Length > FileSignature.MaxFileSize)
         {
-            throw new BusinessRuleException("Failas per didelis – leidžiama iki 5 MB.", "file");
+            throw new BusinessRuleException("The file is too large. The limit is 5 MB.", "file");
         }
 
         using var buffer = new MemoryStream();
         await upload.Content.CopyToAsync(buffer, ct);
         if (buffer.Length > FileSignature.MaxFileSize)
         {
-            throw new BusinessRuleException("Failas per didelis – leidžiama iki 5 MB.", "file");
+            throw new BusinessRuleException("The file is too large. The limit is 5 MB.", "file");
         }
 
         var bytes = buffer.ToArray();
 
-        // R9: tipas – pagal failo turinį, ne pagal plėtinį.
+        // type: by the content of the file, not by its extension.
         var type = FileSignature.Detect(bytes)
-            ?? throw new BusinessRuleException("Leidžiami tik JPG, PNG ir PDF failai.", "file");
+            ?? throw new BusinessRuleException("Only JPG, PNG and PDF files can be added.", "file");
 
-        // R5a: tas pats failas (SHA-256) bet kurioje išlaidoje – draudžiama.
-        // Kito darbuotojo išlaidos numeris neatskleidžiamas.
+        // Where and when the photo was taken is nobody's business; the hash below is of what we really keep
+        bytes = PhotoMetadata.Remove(bytes, type.ContentType)
+            ?? throw new BusinessRuleException("The photo is damaged or was not uploaded completely. Try again.", "file");
+
+        // the same file (SHA-256) in any expense is not allowed.
+        // The number of another employee's expense is not revealed.
         var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         var existing = await db.Receipts.AsNoTracking()
             .Where(r => r.Sha256 == hash)
@@ -57,13 +61,13 @@ public sealed class ReceiptService(
         if (existing is not null)
         {
             throw new ConflictException(existing.EmployeeId == me.Id
-                ? $"Šis čekio failas jau pridėtas prie išlaidos Nr. {existing.ExpenseId}."
-                : "Šis čekio failas jau pateiktas kitoje išlaidoje.");
+                ? new LocalizedText("This file is already added to expense no. {0}.", existing.ExpenseId)
+                : "This file is already used in another expense.");
         }
 
         var storedName = $"{Guid.NewGuid():N}{type.Extension}";
 
-        // Pirmiausia failas, tada DB įrašas; jei DB įrašymas nepavyko – failas ištrinamas.
+        // First the file, then the database record; if the database fails, the file is deleted.
         using (var content = new MemoryStream(bytes))
         {
             await storage.SaveAsync(storedName, content, ct);
@@ -71,7 +75,7 @@ public sealed class ReceiptService(
 
         try
         {
-            // Dokumentas ir audito įrašas – vienoje transakcijoje; po laikinos klaidos blokas kartojamas
+            // The document and the audit entry are saved in one transaction; after a temporary error the block runs again
             var strategy = db.Database.CreateExecutionStrategy();
             var attempt = 0;
             var receipt = await strategy.ExecuteAsync(async () =>
@@ -96,18 +100,18 @@ public sealed class ReceiptService(
                     RecognizedVendor = Truncate(upload.RecognizedVendor, 100),
                     RecognitionStatus = upload.RecognitionStatus,
                 };
-                expense.AddReceipt(added, me.Id); // R9: ne daugiau kaip 5 failai; R1: atmesta → vėl pateikta
-                // Keičiama ir išlaidos versija: vadovas, matęs senus dokumentus, patvirtinti nebegalės (409)
+                expense.AddReceipt(added, me.Id); // at most 5 files; a rejected expense becomes submitted again
+                // The version of the expense changes too: a manager who saw the old documents can no longer approve it (409)
                 expense.UpdatedAt = added.UploadedAt;
 
                 await using var transaction = await db.Database.BeginTransactionAsync(ct);
                 await db.SaveWithConcurrencyCheckAsync(ct);
-                // Audito žurnale – čekio Id, ne failo vardas: vardas gali turėti asmens duomenų (BDAR).
-                audit.Add(AuditActions.ReceiptAdded, nameof(Expense), expense.Id.ToString(), $"Čekis Nr. {added.Id}");
+                // The audit log has the Id of the document and not the file name, which may contain personal data (GDPR).
+                audit.Add(AuditActions.ReceiptAdded, nameof(Expense), expense.Id.ToString(), new("Document no. {0}", added.Id));
                 if (before != expense.Status)
                 {
                     audit.Add(AuditActions.ExpenseUpdated, nameof(Expense), expense.Id.ToString(),
-                        $"{Labels.Of(before)} → {Labels.Of(expense.Status)} (pridėtas čekis)");
+                        new("{0} → {1} (document added)", before, expense.Status));
                 }
 
                 await db.SaveWithConcurrencyCheckAsync(ct);
@@ -119,9 +123,9 @@ public sealed class ReceiptService(
         }
         catch (DbUpdateException ex) when (ex is not DbUpdateConcurrencyException)
         {
-            // Vienalaikis to paties failo įkėlimas: abu praėjo patikrą, bet unikalus indeksas (SHA-256) sustabdė antrąjį
+            // The same file uploaded twice at the same time: both passed the check, but the unique index (SHA-256) stopped the second one
             await storage.DeleteAsync(storedName, CancellationToken.None);
-            throw new ConflictException("Šis čekio failas jau pridėtas.");
+            throw new ConflictException("This file has already been added.");
         }
         catch
         {
@@ -130,15 +134,15 @@ public sealed class ReceiptService(
         }
     }
 
-    /// <summary>Išlaida su čekiais, kurią naudotojas mato (R10); svetima ar nematoma – „nerasta“.</summary>
+    /// <summary>An expense with its documents, if the user may see it; otherwise "not found".</summary>
     private async Task<Expense> LoadEditableAsync(int expenseId, Viewer viewer, int meId, CancellationToken ct)
     {
         var expense = await db.Expenses
             .Include(e => e.Receipts)
             .VisibleTo(viewer)
             .FirstOrDefaultAsync(e => e.Id == expenseId, ct)
-            ?? throw new NotFoundException("Išlaida nerasta.");
-        expense.EnsureCanBeModifiedBy(meId); // R1
+            ?? throw new NotFoundException("Expense not found.");
+        expense.EnsureCanBeModifiedBy(meId); // only one's own, and only while it is not approved
         return expense;
     }
 
@@ -148,23 +152,23 @@ public sealed class ReceiptService(
         var receipt = await db.Receipts.AsNoTracking()
             .Include(r => r.Expense).ThenInclude(e => e.Employee).ThenInclude(emp => emp.Manager)
             .FirstOrDefaultAsync(r => r.Id == receiptId, ct)
-            ?? throw new NotFoundException("Čekis nerastas.");
+            ?? throw new NotFoundException("Document not found.");
 
         if (!ExpenseAccess.CanViewReceipts(receipt.Expense, viewer))
         {
-            // A1 išlaidas mato, bet čekių failų – ne (R10). Kitiems – „nerasta“, kad neatskleistume, jog įrašas yra.
+            // The administrator sees expenses but not their files. Others get "not found", so that it is not revealed that the record exists.
             if (viewer.IsAdmin)
             {
-                throw new ForbiddenException("Administratorius čekių failų neatsisiunčia.");
+                throw new ForbiddenException("Administrators cannot open the documents of expenses.");
             }
 
-            throw new NotFoundException("Čekis nerastas.");
+            throw new NotFoundException("Document not found.");
         }
 
         var stream = await storage.OpenReadAsync(receipt.StoredName, ct)
-            ?? throw new NotFoundException("Čekio failas nerastas.");
+            ?? throw new NotFoundException("The file of the document is missing.");
 
-        // Plėtinys – pagal patikrintą turinį, ne pagal naudotojo nurodytą vardą (R9)
+        // The extension comes from the checked content and not from the name given by the user
         var downloadName = Path.ChangeExtension(receipt.FileName, Path.GetExtension(receipt.StoredName));
         return new FileDownload(stream, receipt.ContentType, downloadName);
     }
@@ -177,17 +181,17 @@ public sealed class ReceiptService(
             .Where(r => r.Id == receiptId)
             .Select(r => (int?)r.ExpenseId)
             .FirstOrDefaultAsync(ct)
-            ?? throw new NotFoundException("Čekis nerastas.");
+            ?? throw new NotFoundException("Document not found.");
 
         var expense = await db.Expenses
             .Include(e => e.Receipts)
             .VisibleTo(viewer)
             .FirstOrDefaultAsync(e => e.Id == expenseId, ct)
-            ?? throw new NotFoundException("Čekis nerastas.");
+            ?? throw new NotFoundException("Document not found.");
 
-        var removed = expense.RemoveReceipt(receiptId, me.Id); // R1, R19
-        audit.Add(AuditActions.ReceiptDeleted, nameof(Expense), expense.Id.ToString(), $"Čekis Nr. {removed.Id}"); // be failo vardo (BDAR)
-        expense.UpdatedAt = LtTime.UtcNow(time); // nauja išlaidos versija, kaip pridedant
+        var removed = expense.RemoveReceipt(receiptId, me.Id); // checks the same: one's own and not approved
+        audit.Add(AuditActions.ReceiptDeleted, nameof(Expense), expense.Id.ToString(), new("Document no. {0}", removed.Id)); // without the file name: it may have a person's name (GDPR)
+        expense.UpdatedAt = LtTime.UtcNow(time); // a new version of the expense, as when adding
         await db.SaveWithConcurrencyCheckAsync(ct);
         await storage.DeleteAsync(removed.StoredName, ct);
     }
@@ -196,14 +200,14 @@ public sealed class ReceiptService(
         r.Id, r.FileName, r.ContentType, r.FileSize, r.UploadedAt,
         r.RecognizedAmount, r.RecognizedDate, r.RecognizedVendor, r.RecognitionStatus);
 
-    /// <summary>Originalus vardas – tik rodymui: be kelio, iki 100 simbolių.</summary>
+    /// <summary>The original name, only for showing: without a path, up to 100 characters.</summary>
     private static string SafeFileName(string fileName)
     {
-        // Kai kurios naršyklės atsiunčia visą kelią (C:\...\cekis.jpg) – paliekame tik pavadinimą.
+        // Some browsers send the whole path (C:\...\receipt.jpg), so only the name is kept.
         var name = Path.GetFileName(fileName.Replace('\\', '/')).Trim();
         if (name.Length == 0)
         {
-            name = "cekis";
+            name = "document";
         }
 
         return name.Length > 100 ? name[..100] : name;

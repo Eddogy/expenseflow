@@ -1,130 +1,135 @@
-// Pradžios ekranas: grąžintina suma, suvestinė pagal būsenas ir išlaidos pagal mėnesį.
-import { Ionicons } from '@expo/vector-icons';
+// Home: how much the company still owes, what waits for the person, and all expenses by month. The camera is one tap away.
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { useCallback, useMemo } from 'react';
-import { Pressable, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { RefreshControl, SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { api, unwrap } from '@/api/client';
 import { ApiError, errorMessage, isNetworkError } from '@/api/errors';
-import type { ExpenseListItem, ExpenseStatus } from '@/api/types';
-import { useAuth } from '@/auth/useAuth';
+import { dashboardQuery, myExpensesQuery } from '@/api/queries';
+import type { Dashboard, ExpenseListItem } from '@/api/types';
+import { AccountSheet } from '@/components/AccountSheet';
+import { IconButton } from '@/components/Button';
+import { ExpenseTicket } from '@/components/ExpenseTicket';
 import { Logo } from '@/components/Logo';
+import { NewExpenseBar } from '@/components/NewExpenseBar';
+import { FlowBackground } from '@/components/FlowBackground';
+import { ClockCover, Night } from '@/components/Night';
 import { Notice } from '@/components/Notice';
 import { StateMessage } from '@/components/StateMessage';
-import { StatusBadge, StatusIcon, statusLabels } from '@/components/StatusBadge';
-import { formatMoney, vocative } from '@/lib/format';
+import { ToFix } from '@/components/ToFix';
+import { WaitingExpenses } from '@/components/WaitingExpenses';
+import { formatDateTimeLt, formatMoney, greetingName } from '@/lib/format';
 import { monthTitle } from '@/lib/labels';
-import { makeStyles, useTheme } from '@/theme';
+import { photoTakenBeforeRestart } from '@/lib/photo';
+import { useOutboxSending, useWaitingExpenses } from '@/offline/useOutbox';
+import { fixed, makeStyles, useTheme } from '@/theme';
 
-const PAGE_SIZE = 20;
+const SEARCH_FROM = 9; // fewer expenses are seen at a glance
 
-// 403 čia reiškia paskyrą be vaidmens ar be susieto darbuotojo, todėl rodome savo paaiškinimą.
-const NO_ACCESS_MESSAGE = 'Šiai paskyrai dar nepriskirtas vaidmuo. Kreipkitės į administratorių.';
-
-interface Section {
+interface Month {
   title: string;
   data: ExpenseListItem[];
 }
 
-/** Išlaidos (jau surikiuotos nuo naujausių) → skyriai pagal mėnesį. */
-function groupByMonth(items: readonly ExpenseListItem[]): Section[] {
-  const sections: Section[] = [];
+/** Expenses (already sorted, newest first) → months. */
+function byMonth(items: readonly ExpenseListItem[]): Month[] {
+  const months: Month[] = [];
   for (const item of items) {
     const title = monthTitle(item.expenseDate);
-    const last = sections[sections.length - 1];
+    const last = months[months.length - 1];
     if (last?.title === title) last.data.push(item);
-    else sections.push({ title, data: [item] });
+    else months.push({ title, data: [item] });
   }
-  return sections;
+  return months;
 }
 
-type Totals = { myExpenses: readonly { status: ExpenseStatus; count: number; sum: number }[] };
+/** Without a connection the screen keeps trying, so nobody has to pull it down again and again. */
+const untilConnected = (query: { state: { error: Error | null } }) => (isNetworkError(query.state.error) ? 15_000 : false);
 
-export default function MyExpensesScreen() {
-  const { colors, common } = useTheme();
+export default function HomeScreen() {
+  const { t } = useTranslation();
+  const { colors, common, type } = useTheme();
   const styles = useStyles();
-  const { signOut } = useAuth();
   const router = useRouter();
-  // Android piešia per visą ekraną: sąrašas neturi lįsti po būsenos ir navigacijos juostomis.
   const insets = useSafeAreaInsets();
 
-  const query = useInfiniteQuery({
-    queryKey: ['expenses', 'mine'],
-    queryFn: ({ pageParam }) =>
-      unwrap(api.GET('/api/v1/expenses', { params: { query: { page: pageParam, pageSize: PAGE_SIZE } } })),
-    initialPageParam: 1,
-    // Dar yra puslapių, kol parodyta mažiau įrašų nei iš viso; kitaip – undefined (daugiau nebus).
-    getNextPageParam: (last) => (last.page * last.pageSize < last.totalCount ? last.page + 1 : undefined),
-  });
-  const dashboard = useQuery({ queryKey: ['dashboard'], queryFn: () => unwrap(api.GET('/api/v1/dashboard')) });
-
+  const query = useInfiniteQuery({ ...myExpensesQuery(), refetchInterval: untilConnected });
+  const dashboard = useQuery({ ...dashboardQuery(), refetchInterval: untilConnected });
   const pages = query.data?.pages;
   const items = useMemo(() => pages?.flatMap((p) => p.items) ?? [], [pages]);
-  const sections = useMemo(() => groupByMonth(items), [items]);
+  const months = useMemo(() => byMonth(items), [items]);
+  // Here a 403 means an account without a role or an employee
   const noAccess = query.error instanceof ApiError && query.error.status === 403;
-  const { refetch: refetchList, isStale: listStale, isFetching: listFetching, isError: listFailed } = query;
-  const { refetch: refetchSummary } = dashboard;
+
+  const { refetch: refetchList, isStale, isFetching, isError } = query;
+  const { refetch: refetchTotals } = dashboard;
+  const sendWaiting = useOutboxSending();
   const refresh = useCallback(() => {
     void refetchList();
-    void refetchSummary();
-  }, [refetchList, refetchSummary]);
+    void refetchTotals();
+    void sendWaiting();
+  }, [refetchList, refetchTotals, sendWaiting]);
 
-  // Grįžus iš kito ekrano (pvz., pateikus naują išlaidą) duomenys pažymėti pasenusiais – parsisiunčiame iš naujo.
+  // Back from another screen. After a failure nothing is repeated by itself, or requests would never end
   useFocusEffect(
     useCallback(() => {
-      // Nepavykus (nėra ryšio) automatiškai nekartojame – kitaip užklausos eitų be galo; lieka „Bandyti dar kartą“.
-      if (listStale && !listFetching && !listFailed) refresh();
-    }, [listStale, listFetching, listFailed, refresh]),
+      if (isStale && !isFetching && !isError) refresh();
+    }, [isStale, isFetching, isError, refresh]),
   );
+
+  useEffect(() => {
+    void photoTakenBeforeRestart()
+      .then((photo) => photo && router.push({ pathname: '/new-expense', params: { photo } }))
+      .catch(() => undefined);
+  }, [router]);
 
   return (
     <View style={common.screen}>
-      <StatusBar style="light" />
-      <View style={[styles.statusBar, { height: insets.top }]} />
       <SectionList
-        sections={sections}
+        sections={months}
         keyExtractor={(e) => String(e.id)}
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={[styles.list, { paddingBottom: 32 + insets.bottom }]}
+        contentContainerStyle={[styles.list, { paddingBottom: 112 + insets.bottom }]}
         ListHeaderComponent={
           <>
-            <Band
-              name={dashboard.data?.displayName}
-              totals={noAccess ? undefined : dashboard.data}
-              canSubmit={!noAccess}
-              onNew={() => router.push('/new-expense')}
-              onSignOut={() => void signOut()}
-            />
-            {/* Sąrašas jau yra, bet atnaujinti nepavyko: paliekame senus duomenis ir rodome pastabą. */}
+            <Top dashboard={dashboard.data} items={items} canSearch={(pages?.[0]?.totalCount ?? 0) >= SEARCH_FROM} />
+            {/* The list is there, but refreshing failed: the old data stays */}
             {query.isError && items.length > 0 && (
               <View style={styles.banner}>
-                <Notice text={errorMessage(query.error)} />
+                {isNetworkError(query.error) ? (
+                  <Notice icon="offline" tone="warning" text={t('No connection. This is how it was on {{time}}.', { time: formatDateTimeLt(new Date(query.dataUpdatedAt).toISOString()) })} />
+                ) : (
+                  <Notice text={errorMessage(query.error)} tone="warning" />
+                )}
               </View>
             )}
-            {!noAccess && dashboard.data && <Summary totals={dashboard.data} />}
+            <WaitingExpenses />
           </>
         }
-        renderSectionHeader={({ section }) => <Text style={styles.sectionTitle}>{section.title}</Text>}
+        renderSectionHeader={({ section }) => (
+          <Text style={[type.section, styles.month]} accessibilityRole="header">
+            {section.title}
+          </Text>
+        )}
         renderItem={({ item, index, section }) => (
-          <ExpenseRow
+          <ExpenseTicket
             expense={item}
             first={index === 0}
             last={index === section.data.length - 1}
             onPress={() => router.push({ pathname: '/expenses/[id]', params: { id: String(item.id) } })}
           />
         )}
-        renderSectionFooter={() => <View style={styles.sectionGap} />}
         refreshControl={
           <RefreshControl
-            // isRefetching tampa „true“ ir kraunant kitą puslapį – be šios sąlygos viršuje sukiotųsi atnaujinimo skritulys.
+            // isRefetching is also true while the next page loads; that must not turn the sign at the top
             refreshing={query.isRefetching && !query.isFetchingNextPage}
             onRefresh={refresh}
             colors={[colors.accent]}
             progressBackgroundColor={colors.surface}
-            tintColor={colors.accent}
+            progressViewOffset={insets.top}
+            tintColor={fixed.mint}
           />
         }
         onEndReached={() => {
@@ -132,235 +137,100 @@ export default function MyExpensesScreen() {
         }}
         ListEmptyComponent={
           query.isPending ? (
-            <Text style={[common.muted, styles.loading]}>Įkeliama…</Text>
+            <Text style={[type.meta, styles.loading]}>{t('Loading…')}</Text>
           ) : noAccess ? (
-            <StateMessage icon="lock-closed-outline" title="Šios paskyros išlaidų nėra" text={NO_ACCESS_MESSAGE} />
+            <StateMessage icon="lock" title={t('This account has no expenses')} text={t('This account has no role yet. Ask your administrator.')} />
           ) : query.isError ? (
-            // Nepavykus įkelti „Išlaidų dar nėra“ būtų netiesa – rodome priežastį ir kvietimą bandyti dar kartą.
             <StateMessage
-              icon={isNetworkError(query.error) ? 'cloud-offline-outline' : 'alert-circle-outline'}
-              title={isNetworkError(query.error) ? 'Nėra ryšio' : 'Nepavyko įkelti išlaidų'}
+              icon={isNetworkError(query.error) ? 'offline' : 'alert'}
+              title={isNetworkError(query.error) ? t('No connection') : t('Could not load the expenses')}
               text={errorMessage(query.error)}
               onRetry={refresh}
             />
           ) : (
-            <StateMessage icon="receipt-outline" title="Išlaidų dar nėra" text="Nufotografuokite čekį ir pateikite pirmą išlaidą." />
+            <StateMessage icon="receipt" title={t('No expenses yet')} text={t('Paid for something at work? Take a photo of the receipt and get the money back.')} />
           )
         }
       />
+      <ClockCover />
+      {!noAccess && <NewExpenseBar />}
     </View>
   );
 }
 
-interface BandProps {
-  name: string | undefined;
-  totals: Totals | undefined;
-  /** Ar paskyra gali teikti išlaidas (be vaidmens – ne). */
-  canSubmit: boolean;
-  onNew: () => void;
-  onSignOut: () => void;
+interface TopProps {
+  dashboard: Dashboard | undefined;
+  items: readonly ExpenseListItem[];
+  canSearch: boolean;
 }
 
-/** Tamsi juosta: logotipas, veiksmai ir suma, kurią įmonė dar grąžins (pateikta + patvirtinta). */
-function Band({ name, totals, canSubmit, onNew, onSignOut }: BandProps) {
-  const { colors, scheme, toggle } = useTheme();
+/** The black top: the money that is on its way, and the expenses that wait for the person. */
+function Top({ dashboard, items, canSearch }: TopProps) {
+  const { t } = useTranslation();
   const styles = useStyles();
-  const insets = useSafeAreaInsets();
-  const sum = (status: ExpenseStatus) => totals?.myExpenses.find((t) => t.status === status)?.sum ?? 0;
-  const owed = sum('Pateikta') + sum('Patvirtinta');
-  const first = name?.split(' ')[0];
+  const router = useRouter();
+  const [account, setAccount] = useState(false);
+  const sum = (status: ExpenseListItem['status']) => dashboard?.myExpenses.find((row) => row.status === status)?.sum ?? 0;
+  const [submitted, approved] = [sum('Submitted'), sum('Approved')];
+  const owed = submitted + approved;
+  const name = dashboard?.displayName ?? '';
+  const waiting = useWaitingExpenses().length;
   return (
-    <View style={[styles.band, { paddingTop: insets.top + 10 }]}>
-      <View style={styles.topBar}>
-        <Logo size={34} textSize={20} />
-        <View style={styles.topActions}>
-          <Pressable
-            style={styles.iconButton}
-            onPress={toggle}
-            hitSlop={6}
-            accessibilityRole="button"
-            accessibilityLabel={scheme === 'dark' ? 'Įjungti šviesią temą' : 'Įjungti tamsią temą'}
-          >
-            <Ionicons name={scheme === 'dark' ? 'sunny-outline' : 'moon-outline'} size={20} color={colors.inkText} />
-          </Pressable>
-          <Pressable style={styles.iconButton} onPress={onSignOut} hitSlop={6} accessibilityRole="button" accessibilityLabel="Atsijungti">
-            <Ionicons name="log-out-outline" size={21} color={colors.inkText} />
-          </Pressable>
-          {canSubmit && (
-            <Pressable
-              style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
-              onPress={onNew}
-              accessibilityRole="button"
-              accessibilityLabel="Nauja išlaida"
-            >
-              <Ionicons name="add" size={26} color={colors.onPrimary} />
-            </Pressable>
-          )}
+    <Night style={styles.top}>
+      <View style={styles.bar}>
+        <Logo size={36} live />
+        <View style={styles.icons}>
+          {canSearch && <IconButton icon="search" label={t('Search')} color={fixed.nightText} onPress={() => router.push('/search')} />}
+          <IconButton icon="user" label={t('My account')} color={fixed.nightText} onPress={() => setAccount(true)} />
         </View>
       </View>
-      <Text style={styles.hello}>{first ? `Labas, ${vocative(first)}` : 'Labas'}</Text>
-      {totals && (
-        <Text style={styles.owed}>
-          {owed > 0 ? (
-            <>
-              Įmonė jums dar grąžins <Text style={styles.owedSum}>{formatMoney(owed)}</Text>.
-            </>
-          ) : (
-            'Visos išlaidos apmokėtos – įmonė jums nieko neskolinga.'
-          )}
-        </Text>
-      )}
-    </View>
-  );
-}
-
-// Kelio būsenos (be atmestų): juostoje ir stulpeliuose rodomos ta pačia tvarka kaip išlaida keliauja.
-const pathStatuses: readonly ExpenseStatus[] = ['Pateikta', 'Patvirtinta', 'Apmoketa'];
-const pathNotes: Record<string, string> = { Pateikta: 'laukia vadovo', Patvirtinta: 'laukia buhalterijos', Apmoketa: 'pervesta jums' };
-
-/** Suvestinė: bendra suma, juosta pagal būsenas ir kiekvienos būsenos suma bei kiekis. */
-function Summary({ totals }: { totals: Totals }) {
-  const { colors } = useTheme();
-  const styles = useStyles();
-  const of = (status: ExpenseStatus) => totals.myExpenses.find((t) => t.status === status) ?? { count: 0, sum: 0 };
-  const total = pathStatuses.reduce((acc, s) => acc + of(s).sum, 0);
-  const rejected = of('Atmesta');
-  return (
-    <View style={styles.summary}>
-      <Text style={styles.summaryTitle}>
-        {/* „Iš viso“ – tik kelyje esančios; atmestos grąžintos taisyti ir rodomos atskirai. */}
-        Mano išlaidos <Text style={styles.summaryTotal}>iš viso {formatMoney(total)}</Text>
-      </Text>
-      {/* Kiekvienos būsenos dalis pagal sumą. */}
-      {total > 0 && (
-        <View style={styles.bar}>
-          {pathStatuses.map((s) =>
-            of(s).sum > 0 ? <View key={s} style={[styles.barPart, { flex: of(s).sum, backgroundColor: colors.status[s] }]} /> : null,
-          )}
+      <View style={styles.words}>
+        {/* The money flows past the amount: below the greeting, and never behind the receipt */}
+        <View style={styles.flow}>
+          <FlowBackground height={118} down={8} />
         </View>
-      )}
-      <View style={styles.columns}>
-        {pathStatuses.map((s) => (
-          <View key={s} style={styles.column}>
-            <View style={styles.columnHead}>
-              <StatusIcon status={s} size={16} />
-              <Text style={styles.columnLabel}>{statusLabels[s]}</Text>
-            </View>
-            <Text style={styles.columnSum}>{formatMoney(of(s).sum)}</Text>
-            <Text style={styles.columnNote}>
-              {of(s).count} {countWord(of(s).count)}, {pathNotes[s]}
+        {dashboard && (
+          <>
+            <Text style={styles.hello}>
+              {t('Hello, {{name}}.', { name: greetingName(name.split(' ')[0] ?? '') })} {owed > 0 ? t('The company still owes you') : ''}
             </Text>
-          </View>
-        ))}
-      </View>
-      {rejected.count > 0 && (
-        <View style={styles.rejected}>
-          <View style={styles.columnHead}>
-            <StatusIcon status="Atmesta" size={16} />
-            <Text style={styles.columnLabel}>Atmesta</Text>
-          </View>
-          <Text style={styles.columnSum}>{formatMoney(rejected.sum)}</Text>
-          <Text style={styles.columnNote}>
-            {rejected.count} {countWord(rejected.count)}, grąžinta taisyti
-          </Text>
-        </View>
-      )}
-    </View>
-  );
-}
-
-/** „1 išlaida“, „2 išlaidos“, „10 išlaidų“ – lietuviški linksniai pagal skaičių. */
-function countWord(n: number): string {
-  const last = n % 10;
-  const lastTwo = n % 100;
-  if (last === 1 && lastTwo !== 11) return 'išlaida';
-  if (last >= 2 && last <= 9 && (lastTwo < 12 || lastTwo > 19)) return 'išlaidos';
-  return 'išlaidų';
-}
-
-/** Viena išlaidos eilutė: pardavėjas, suma, data, projektas ir būsena. */
-function ExpenseRow({ expense: e, first, last, onPress }: { expense: ExpenseListItem; first: boolean; last: boolean; onPress: () => void }) {
-  const styles = useStyles();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${e.vendorName}, ${formatMoney(e.amount)}, atidaryti išlaidą`}
-      style={({ pressed }) => [styles.row, first && styles.rowFirst, last && styles.rowLast, !first && styles.rowDivider, pressed && styles.rowPressed]}
-    >
-      <View style={styles.rowTop}>
-        <Text style={styles.vendor} numberOfLines={1}>
-          {e.vendorName}
-        </Text>
-        <Text style={styles.amount}>{formatMoney(e.amount)}</Text>
-      </View>
-      <Text style={styles.meta}>
-        #{e.id} · {e.expenseDate} · {e.projectCode}
-      </Text>
-      <View style={styles.rowStatus}>
-        <StatusBadge status={e.status} />
-        {e.receiptCount === 0 && (
-          <View style={styles.missing}>
-            <View style={styles.warnRing} />
-            <Text style={styles.meta}>Be dokumento</Text>
-          </View>
+            <Text style={owed > 0 ? styles.owed : styles.settled} adjustsFontSizeToFit numberOfLines={1} maxFontSizeMultiplier={1.3} accessibilityRole="header">
+              {owed > 0 ? formatMoney(owed) : dashboard.myExpenses.some((s) => s.count > 0) ? t('Everything is paid back') : t('Nothing to pay back yet')}
+            </Text>
+            {owed > 0 && (
+              <Text style={styles.where}>
+                {[submitted > 0 && t('With your manager: {{sum}}', { sum: formatMoney(submitted) }), approved > 0 && t('With accounting: {{sum}}', { sum: formatMoney(approved) })]
+                  .filter(Boolean)
+                  .join('\n')}
+              </Text>
+            )}
+          </>
         )}
       </View>
-    </Pressable>
+      {dashboard && <ToFix attention={dashboard.attention} items={items} />}
+      <AccountSheet
+        open={account}
+        onClose={() => setAccount(false)}
+        name={name}
+        signOutWarning={waiting > 0 ? t('Expenses on this phone that are not sent yet: {{number}}. If you sign out, they will be deleted.', { number: waiting }) : undefined}
+      />
+    </Night>
   );
 }
 
-const useStyles = makeStyles((t) => ({
+const useStyles = makeStyles(() => ({
   list: { flexGrow: 1 },
-  // Tamsus fonas po būsenos juosta, kad slenkant laikrodis liktų įskaitomas.
-  statusBar: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1, backgroundColor: t.colors.ink },
-  loading: { textAlign: 'center', paddingVertical: 32 },
-  banner: { marginHorizontal: 16, marginTop: 16 },
+  banner: { marginHorizontal: 20, marginTop: 18 },
+  loading: { paddingHorizontal: 20, paddingVertical: 32 },
+  month: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 10 },
 
-  band: { backgroundColor: t.colors.ink, paddingHorizontal: 20, paddingBottom: 24 },
-  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 22 },
-  topActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  iconButton: { width: 40, height: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  addButton: { width: 44, height: 44, borderRadius: 10, marginLeft: 4, backgroundColor: t.colors.primary, alignItems: 'center', justifyContent: 'center' },
-  pressed: { opacity: 0.85 },
-  hello: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5, color: '#ffffff' },
-  owed: { fontSize: 16, color: t.colors.inkText, marginTop: 6 },
-  owedSum: { fontWeight: '700', color: '#ffffff' },
-
-  summary: { paddingHorizontal: 20, paddingTop: 22, paddingBottom: 8, gap: 14 },
-  summaryTitle: { fontSize: 18, fontWeight: '700', color: t.colors.textStrong },
-  summaryTotal: { fontSize: 15, fontWeight: '400', color: t.colors.muted },
-  bar: { flexDirection: 'row', height: 8, gap: 3, borderRadius: 4, overflow: 'hidden' },
-  barPart: { height: 8 },
-  columns: { flexDirection: 'row', gap: 12 },
-  column: { flex: 1, gap: 2 },
-  columnHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  columnLabel: { fontSize: 14, fontWeight: '600', color: t.colors.textStrong },
-  columnSum: { fontSize: 17, fontWeight: '700', color: t.colors.textStrong, fontVariant: ['tabular-nums'], marginTop: 2 },
-  columnNote: { fontSize: 12, lineHeight: 16, color: t.colors.muted },
-  rejected: { gap: 2, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.colors.border },
-
-  sectionTitle: { fontSize: 13, fontWeight: '600', color: t.colors.muted, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 8 },
-  sectionGap: { height: 4 },
-  row: {
-    gap: 4,
-    marginHorizontal: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    backgroundColor: t.colors.surface,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderColor: t.colors.border,
-  },
-  rowPressed: { backgroundColor: t.colors.surface2 },
-  rowFirst: { borderTopWidth: 1, borderTopLeftRadius: 10, borderTopRightRadius: 10 },
-  rowLast: { borderBottomWidth: 1, borderBottomLeftRadius: 10, borderBottomRightRadius: 10 },
-  rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.borderStrong },
-  rowTop: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 },
-  vendor: { flex: 1, fontSize: 16, fontWeight: '600', color: t.colors.textStrong },
-  amount: { fontSize: 16, fontWeight: '600', color: t.colors.textStrong, fontVariant: ['tabular-nums'] },
-  meta: { fontSize: 13, color: t.colors.muted },
-  rowStatus: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
-  missing: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  warnRing: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: t.colors.status.Pateikta },
+  top: { paddingBottom: 26 },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
+  icons: { flexDirection: 'row', marginRight: -10 },
+  flow: { position: 'absolute', top: 0, bottom: -18, left: -20, right: -20 },
+  words: { minHeight: 128, justifyContent: 'center', paddingTop: 14, gap: 2 },
+  hello: { fontSize: 17, lineHeight: 24, color: fixed.nightText },
+  owed: { fontSize: 46, fontWeight: '700', letterSpacing: -1.6, lineHeight: 56, color: fixed.white, fontVariant: ['tabular-nums'] },
+  settled: { fontSize: 32, fontWeight: '700', letterSpacing: -0.8, lineHeight: 42, color: fixed.white },
+  where: { fontSize: 15, lineHeight: 22, color: fixed.nightMuted },
 }));

@@ -20,13 +20,13 @@
       {
         "patterns": [
           {
-            "group": ["*.css", "*.scss", "*.sass", "*.less", "!./site.css"],
-            "message": "Visi stiliai – tik web/src/site.css (išorinis CSS, projekto reikalavimas): CSS moduliai ir kiti stilių failai draudžiami."
+            "group": ["*.css", "*.scss", "*.sass", "*.less", "!./styles/index.css", "!../styles/demo.css"],
+            "message": "Styles live in web/src/styles and are imported once, in main.tsx. No CSS modules or style files next to components."
           }
         ]
       }
     ],
     "jsx-a11y/prefer-tag-over-role": "off"
   },
-  "ignorePatterns": ["dist", "src/api/schema.d.ts"]
+  "ignorePatterns": ["dist", "dist-demo", "src/api/schema.d.ts"]
 }

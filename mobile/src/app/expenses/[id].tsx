@@ -1,244 +1,176 @@
-// Išlaidos peržiūra: duomenys, eiga ir dokumentai; veiksmų mygtukai rodomi tik serveriui leidus.
-import { Ionicons } from '@expo/vector-icons';
+// One expense: where its money is now, what has to be answered, its document, the data and the history.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, KeyboardAvoidingView, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { api, ensureOk, unwrap } from '@/api/client';
-import { ApiError, errorMessage, isNetworkError } from '@/api/errors';
-import type { ExpenseDetails, ExpenseStatus } from '@/api/types';
-import { Button } from '@/components/Button';
+import { api, ensureOk } from '@/api/client';
+import { errorMessage } from '@/api/errors';
+import { expenseQuery, refreshExpenses } from '@/api/queries';
+import type { ExpenseDetails } from '@/api/types';
+import { Button, IconButton } from '@/components/Button';
+import { Documents } from '@/components/Documents';
+import { ExpenseFailed } from '@/components/ExpenseFailed';
 import { useFeedback } from '@/components/Feedback';
-import { PageHeader } from '@/components/PageHeader';
-import { StateMessage } from '@/components/StateMessage';
-import { StatusIcon } from '@/components/StatusBadge';
-import { formatDateTimeLt, formatMoney } from '@/lib/format';
-import { categoryLabels, documentLabels } from '@/lib/labels';
-import { makeStyles, useTheme } from '@/theme';
-
-const BACK = 'Mano išlaidos';
+import { History } from '@/components/History';
+import { ManagerQuestion } from '@/components/ManagerQuestion';
+import { ClockCover } from '@/components/Night';
+import { Notice } from '@/components/Notice';
+import { PageHeader, useGoBack } from '@/components/PageHeader';
+import { Dash } from '@/components/Paper';
+import { PerDiemSlip } from '@/components/PerDiemSlip';
+import { StatusBadge } from '@/components/StatusBadge';
+import { lastRejection } from '@/lib/expenseHistory';
+import { formatMoney, formatPercent } from '@/lib/format';
+import { categoryLabel, documentLabel } from '@/lib/labels';
+import { canNameBuyer } from '@/lib/vat';
+import { fixed, makeStyles, useTheme } from '@/theme';
 
 export default function ExpenseScreen() {
+  const { t } = useTranslation();
   const { colors, common } = useTheme();
-  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const insets = useSafeAreaInsets();
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const { toast, confirm } = useFeedback();
-  const expenseId = Number(id);
-  const query = useQuery({
-    queryKey: ['expenses', 'details', expenseId],
-    queryFn: () => unwrap(api.GET('/api/v1/expenses/{id}', { params: { path: { id: expenseId } } })),
-    enabled: Number.isInteger(expenseId),
-  });
+  const query = useQuery(expenseQuery(Number(id)));
+  if (query.data) return <Expense expense={query.data} refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />;
+  return (
+    <View style={common.screen}>
+      <PageHeader title={t('Expense #{{id}}', { id })} back={t('My expenses')} />
+      {query.isError ? (
+        <ExpenseFailed error={query.error} onRetry={() => void query.refetch()} />
+      ) : (
+        <View style={common.center}>
+          <ActivityIndicator color={colors.accent} />
+        </View>
+      )}
+    </View>
+  );
+}
 
-  // Trynimas (R1, R19): serveris kartu pašalina ir dokumentų failus; patvirtintos ar apmokėtos trinti neleidžia.
+function Expense({ expense: e, refreshing, onRefresh }: { expense: ExpenseDetails; refreshing: boolean; onRefresh: () => void }) {
+  const { t } = useTranslation();
+  const { colors, common, type } = useTheme();
+  const styles = useStyles();
+  const router = useRouter();
+  const goBack = useGoBack();
+  const insets = useSafeAreaInsets();
+  const client = useQueryClient();
+  const { toast, confirm } = useFeedback();
+  // The server says what is allowed, and it checks the right again when the action comes
+  const { canEdit, canDelete, canAnswer } = e.permissions;
+
   const remove = useMutation({
-    mutationFn: () => ensureOk(api.DELETE('/api/v1/expenses/{id}', { params: { path: { id: expenseId } } })),
+    mutationFn: () => ensureOk(api.DELETE('/api/v1/expenses/{id}', { params: { path: { id: e.id } } })),
     onSuccess: async () => {
-      // Peržiūra išmetama iš talpyklos; `refetchType: 'all'`, nes pradžios ekranas uždengtas ir jo užklausos neaktyvios.
-      queryClient.removeQueries({ queryKey: ['expenses', 'details', expenseId] });
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['expenses'], refetchType: 'all' }),
-        queryClient.invalidateQueries({ queryKey: ['dashboard'], refetchType: 'all' }),
-      ]);
-      toast(`Išlaida #${expenseId} ištrinta.`);
-      if (router.canGoBack()) router.back();
-      else router.replace('/');
+      client.removeQueries({ queryKey: ['expenses', 'details', e.id] });
+      await refreshExpenses(client);
+      toast(t('Expense #{{expenseId}} deleted.', { expenseId: e.id }));
+      goBack();
     },
     onError: (error) => {
-      toast(`Ištrinti nepavyko: ${errorMessage(error)}`, 'danger');
-      // Pvz., vadovas ką tik patvirtino – atnaujiname, kad mygtukai atitiktų naują būseną.
-      void query.refetch();
+      toast(t('Could not delete it: {{error}}', { error: errorMessage(error) }), 'danger');
+      onRefresh(); // e.g. the manager has just approved it, so the buttons are different now
     },
   });
 
-  /** „Ar tikrai?“ – trynimo atšaukti negalima, todėl paklausiame prieš siųsdami užklausą. */
-  async function confirmDelete() {
+  async function askAndDelete() {
     const ok = await confirm({
-      title: `Ištrinti išlaidą #${expenseId}?`,
-      text: 'Išlaida ir pridėti dokumentai bus pašalinti. Šio veiksmo atšaukti negalima.',
-      confirmLabel: 'Ištrinti',
+      title: t('Delete expense #{{expenseId}}?', { expenseId: e.id }),
+      text: t('The expense and its documents will be deleted. This cannot be undone.'),
+      confirmLabel: t('Delete'),
       danger: true,
     });
     if (ok) remove.mutate();
   }
 
-  const title = `Išlaida #${id}`;
-  if (query.isPending || query.isError) {
-    const notFound = query.error instanceof ApiError && query.error.status === 404;
-    return (
-      <View style={common.screen}>
-        <PageHeader title={title} back={BACK} />
-        <View style={styles.center}>
-          {query.isPending ? (
-            <ActivityIndicator color={colors.accent} />
-          ) : (
-            <StateMessage
-              icon={isNetworkError(query.error) ? 'cloud-offline-outline' : 'alert-circle-outline'}
-              title={notFound ? 'Išlaidos nerasta' : isNetworkError(query.error) ? 'Nėra ryšio' : 'Nepavyko įkelti'}
-              text={notFound ? 'Ji ištrinta arba nepriklauso jums.' : errorMessage(query.error)}
-              onRetry={notFound ? undefined : () => void query.refetch()}
-            />
-          )}
-        </View>
-      </View>
-    );
-  }
-
-  const e = query.data;
-  const { canEdit, canDelete } = e.permissions;
+  const edit = () => router.push(e.trip ? { pathname: '/trip', params: { id: String(e.id) } } : { pathname: '/edit-expense/[id]', params: { id: String(e.id) } });
+  const rejection = lastRejection(e);
 
   return (
-    <View style={common.screen}>
-      <PageHeader
-        title={title}
-        back={BACK}
-        // Kuriuos mygtukus rodyti, sprendžia serveris (permissions); veiksmo teisę jis tikrina ir pats.
-        actions={
-          <>
-            {canEdit && (
-              <Button
-                compact
-                // Atmestą išlaidą reikia pataisyti, todėl jai tai pagrindinis veiksmas.
-                variant={e.status === 'Atmesta' ? 'primary' : 'band'}
-                title="Taisyti"
-                onPress={() => router.push({ pathname: '/edit-expense/[id]', params: { id: String(e.id) } })}
-              />
-            )}
-            {canDelete && <Button compact variant="band" title="Ištrinti" onPress={() => void confirmDelete()} busy={remove.isPending} />}
-          </>
-        }
-      />
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 32 + insets.bottom }]}>
-        <Text style={styles.section}>Duomenys</Text>
-        <View style={styles.fields}>
-          <View style={styles.field}>
-            <Text style={styles.label}>Suma su PVM</Text>
-            <Text style={styles.amount}>{formatMoney(e.amount)}</Text>
-            <Text style={styles.meta}>
-              PVM {formatMoney(e.vatAmount)} ({e.vatRate} %)
-            </Text>
+    <KeyboardAvoidingView style={common.screen} behavior="padding">
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 36 + insets.bottom }}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.accent]} progressBackgroundColor={colors.surface} progressViewOffset={insets.top} tintColor={fixed.mint} />}
+      >
+        <PageHeader
+          title={e.vendorName}
+          back={t('My expenses')}
+          actions={
+            <>
+              {canEdit && <IconButton icon="pen" size={21} label={t('Edit')} color={fixed.nightText} onPress={edit} />}
+              {canDelete && <IconButton icon="trash" size={21} label={t('Delete')} color={fixed.nightText} onPress={() => void askAndDelete()} />}
+            </>
+          }
+        >
+          <Text style={styles.amount} maxFontSizeMultiplier={1.4} adjustsFontSizeToFit numberOfLines={1}>
+            {formatMoney(e.amount)}
+          </Text>
+          <View style={styles.state}>
+            <StatusBadge status={e.status} onNight />
+            <Text style={styles.number}>#{e.id}</Text>
           </View>
-          <Field label="Data" value={e.expenseDate} />
-          <Field label="Pardavėjas" value={e.vendorName} />
-          <Field label="Projektas" value={`${e.projectCode} ${e.projectName}`} />
-          <Field label="Kategorija" value={categoryLabels[e.category]} />
-          <Field label="Dokumentas" value={`${documentLabels[e.documentType]}, Nr. ${e.receiptNumber}`} />
-          <Field label="Aprašymas" value={e.description} />
-          {e.participants ? <Field label="Dalyviai ir tikslas" value={e.participants} /> : null}
-        </View>
+        </PageHeader>
 
-        <View style={styles.rule} />
-        <Text style={styles.section}>Eiga</Text>
-        <Flow expense={e} />
-
-        <View style={styles.rule} />
-        <Text style={styles.section}>Dokumentai</Text>
-        {e.receipts.length === 0 ? (
-          <View style={styles.missing}>
-            <View style={styles.warnRing} />
-            <Text style={styles.value}>Dokumentas nepridėtas – be jo vadovas negalės patvirtinti.</Text>
-          </View>
-        ) : (
-          e.receipts.map((r) => (
-            <View key={r.id} style={styles.file}>
-              <Ionicons name="document-attach-outline" size={20} color={colors.primaryText} />
-              <Text style={[styles.value, styles.fileName]} numberOfLines={1}>
-                {r.fileName}
-              </Text>
+        <View style={styles.content}>
+          {canAnswer && <ManagerQuestion expense={e} />}
+          {rejection && (
+            <View style={styles.returned}>
+              <Notice tone="warning" text={rejection.comment ? t('{{name}} returned this expense: "{{comment}}"', { name: rejection.approverName, comment: rejection.comment }) : t('{{name}} returned this expense.', { name: rejection.approverName })} />
+              {canEdit && <Button title={t('Correct it')} icon="pen" onPress={edit} />}
             </View>
-          ))
-        )}
-      </ScrollView>
-    </View>
-  );
-}
+          )}
 
-function Field({ label, value }: { label: string; value: string }) {
-  const styles = useStyles();
-  return (
-    <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={styles.value}>{value}</Text>
-    </View>
-  );
-}
+          {e.trip ? <PerDiemSlip trip={e.trip} /> : <Documents expense={e} />}
 
-/** Vienas eigos įvykis; status – kurį ženklą rodyti; null – žingsnis dar neįvyko (blankus). */
-interface FlowEvent {
-  key: string;
-  title: string;
-  status: ExpenseStatus | null;
-  note: string;
-  comment?: string | null;
-}
-
-/** Visa eiga: įvykę žingsniai ir likę iki apmokėjimo. */
-function flowOf(e: ExpenseDetails): FlowEvent[] {
-  const events: FlowEvent[] = [{ key: 'submitted', title: 'Pateikta', status: 'Pateikta', note: `${e.employeeName}, ${formatDateTimeLt(e.createdAt)}` }];
-  const decisions = [...e.approvals].sort((a, b) => a.decidedAt.localeCompare(b.decidedAt));
-  decisions.forEach((a, i) => {
-    events.push({ key: `a${a.id}`, title: a.decision, status: a.decision, note: `${a.approverName}, ${formatDateTimeLt(a.decidedAt)}`, comment: a.comment });
-    // Po atmetimo sekė kitas sprendimas ARBA išlaida nebe „Atmesta“ – vadinasi, darbuotojas ją pataisė ir pateikė iš naujo.
-    if (a.decision === 'Atmesta' && (i < decisions.length - 1 || e.status !== 'Atmesta')) {
-      events.push({ key: `r${a.id}`, title: 'Pataisyta ir pateikta iš naujo', status: 'Pateikta', note: e.employeeName });
-    }
-  });
-  if (e.paidAt) {
-    events.push({ key: 'paid', title: 'Apmokėta', status: 'Apmoketa', note: `${e.paidByName ?? 'Buhalterija'}, ${formatDateTimeLt(e.paidAt)}`, comment: e.paymentReference ? `Mokėjimo Nr. ${e.paymentReference}` : null });
-  }
-  // Likę žingsniai.
-  if (e.status === 'Pateikta') events.push({ key: 't1', title: 'Patvirtinta', status: null, note: 'Laukia vadovo sprendimo' }, { key: 't2', title: 'Apmokėta', status: null, note: '' });
-  if (e.status === 'Patvirtinta') events.push({ key: 't2', title: 'Apmokėta', status: null, note: 'Laukia buhalterijos' });
-  if (e.status === 'Atmesta') events.push({ key: 't3', title: 'Pateikta iš naujo', status: null, note: e.permissions.canEdit ? 'Pataisykite – išlaida grįš vadovui' : 'Laukia pataisymų' });
-  return events;
-}
-
-function Flow({ expense }: { expense: ExpenseDetails }) {
-  const styles = useStyles();
-  const events = flowOf(expense);
-  return (
-    <View>
-      {events.map((ev, i) => (
-        <View key={ev.key} style={styles.step}>
-          <View style={styles.stepRail}>
-            {ev.status ? <StatusIcon status={ev.status} size={20} /> : <View style={styles.todoDot} />}
-            {i < events.length - 1 && <View style={styles.stepLine} />}
+          <View style={styles.facts}>
+            {!e.trip && <Fact name={t('VAT')} value={`${formatMoney(e.vatAmount)} (${formatPercent(e.vatRate)})`} first />}
+            {!e.trip && <Fact name={t('Date')} value={e.expenseDate} />}
+            {!e.trip && <Fact name={t('Category')} value={categoryLabel(e.category)} />}
+            <Fact first={e.trip !== null} name={t('Project')} value={`${e.projectCode} ${e.projectName}`} />
+            <Fact name={documentLabel(e.documentType)} value={`${t('no.')}\u00A0${e.receiptNumber}`} />
+            {canNameBuyer(e.documentType, e.category, e.amount) && <Fact name={t('Company on the receipt')} value={e.buyerNamed ? t('Yes') : t('No')} />}
+            <Fact name={e.trip ? t('Purpose of the trip') : t('Description')} value={e.description} />
+            {e.participants ? <Fact name={t('Participants and purpose')} value={e.participants} /> : null}
+            {e.companyCard && <Fact name={t('Paid with')} value={t("Company's bank card")} />}
           </View>
-          <View style={styles.stepBody}>
-            <Text style={[styles.stepTitle, !ev.status && styles.todoText]}>{ev.title}</Text>
-            {ev.note ? <Text style={styles.meta}>{ev.note}</Text> : null}
-            {ev.comment ? <Text style={styles.value}>„{ev.comment}“</Text> : null}
-          </View>
+
+          <Text style={[type.section, styles.progress]} accessibilityRole="header">
+            {t('Progress')}
+          </Text>
+          <History expense={e} />
         </View>
-      ))}
+      </ScrollView>
+      <ClockCover />
+    </KeyboardAvoidingView>
+  );
+}
+
+/** A line of the data, as on a receipt: what it is on the left, the value on the right. */
+function Fact({ name, value, first = false }: { name: string; value: string; first?: boolean }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  return (
+    <View accessible>
+      {!first && <Dash color={colors.border} />}
+      <View style={styles.fact}>
+        <Text style={styles.factName}>{name}</Text>
+        <Text style={styles.factValue}>{value}</Text>
+      </View>
     </View>
   );
 }
 
 const useStyles = makeStyles((t) => ({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  content: { padding: 20, gap: 14 },
-  section: { fontSize: 18, fontWeight: '700', color: t.colors.textStrong, marginTop: 4 },
-  rule: { height: 1, backgroundColor: t.colors.border, marginVertical: 6 },
-  fields: { gap: 14 },
-  field: { gap: 3 },
-  label: { fontSize: 14, color: t.colors.muted },
-  value: { fontSize: 16, lineHeight: 23, color: t.colors.textStrong },
-  meta: { fontSize: 14, color: t.colors.muted },
-  amount: { fontSize: 38, fontWeight: '600', letterSpacing: -0.5, color: t.colors.textStrong, fontVariant: ['tabular-nums'] },
-  missing: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  warnRing: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: t.colors.status.Pateikta },
-  file: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
-  fileName: { flex: 1 },
-  step: { flexDirection: 'row', gap: 14 },
-  stepRail: { alignItems: 'center', width: 20 },
-  stepLine: { flex: 1, width: 1.5, backgroundColor: t.colors.borderStrong, marginVertical: 4 },
-  todoDot: { width: 14, height: 14, marginTop: 3, borderRadius: 7, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.colors.statusTodo },
-  stepBody: { flex: 1, gap: 2, paddingBottom: 18 },
-  stepTitle: { fontSize: 16, fontWeight: '600', color: t.colors.textStrong },
-  todoText: { color: t.colors.muted, fontWeight: '500' },
+  amount: { fontSize: 40, fontWeight: '700', letterSpacing: -1.2, lineHeight: 50, color: fixed.white, fontVariant: ['tabular-nums'], marginTop: 2 },
+  state: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 4 },
+  number: { fontSize: 15, color: fixed.nightMuted },
+  content: { padding: 16, gap: 18 },
+  returned: { gap: 14, padding: 16, borderRadius: 12, backgroundColor: t.colors.surface },
+  facts: { paddingHorizontal: 16, paddingVertical: 4, borderRadius: 12, backgroundColor: t.colors.surface },
+  // With large text the value goes to its own line
+  fact: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 16, rowGap: 1, paddingVertical: 11 },
+  factName: { fontSize: 15, lineHeight: 22, color: t.colors.muted },
+  factValue: { flexShrink: 1, flexGrow: 1, flexBasis: 170, textAlign: 'right', fontSize: 16, lineHeight: 22, color: t.colors.textStrong },
+  progress: { marginTop: 4 },
 }));

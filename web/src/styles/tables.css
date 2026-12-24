@@ -1,0 +1,629 @@
+/* Tables are strips of tickets: between the rows there is a dashed line with a notch at each end (the notches are in paper.css).
+   A table looks at its own width, not at the width of the screen: the same table can be on the whole page or next to a receipt.
+     up to 880 px  – every row is a ticket of two lines (.table-cards), the end of this file
+     up to 1120 px – columns closer together, headings may take two lines
+     wider         – everything
+   A column that is less important says from which width it is shown: .col-from-m (641 px), .col-from-l (881 px), .col-from-xl (1121 px). */
+
+.table-wrap {
+  container: sheet / inline-size;
+  position: relative; /* keeps .visually-hidden inside, so it does not widen a phone page */
+  overflow-x: auto;
+  filter: var(--sheet-drop);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+table.data {
+  width: 100%;
+  border-spacing: 0;
+}
+
+table.data :is(th, td) {
+  padding: 0.85rem 0.9rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+table.data :is(th, td):first-child {
+  padding-left: 1.5rem;
+}
+
+table.data :is(th, td):last-child {
+  padding-right: 1.5rem;
+}
+
+table.data thead th {
+  padding-block: 0.95rem 0.7rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Every row is a ticket: the line to tear along is above it, the first and the last cell have the notches */
+table.data :is(tbody, tfoot) :is(th, td) {
+  background: var(--dash), var(--ticket);
+}
+
+table.data :is(th, td):is(:first-child, :last-child) {
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+table.data :is(th, td):first-child {
+  -webkit-mask-image: var(--cut-top-left), var(--cut-bottom-left);
+  mask-image: var(--cut-top-left), var(--cut-bottom-left);
+}
+
+table.data :is(th, td):last-child {
+  -webkit-mask-image: var(--cut-top-right), var(--cut-bottom-right);
+  mask-image: var(--cut-top-right), var(--cut-bottom-right);
+}
+
+table.data thead th:first-child {
+  border-top-left-radius: var(--radius-l);
+  -webkit-mask-image: var(--cut-bottom-left);
+  mask-image: var(--cut-bottom-left);
+}
+
+table.data thead th:last-child {
+  border-top-right-radius: var(--radius-l);
+  -webkit-mask-image: var(--cut-bottom-right);
+  mask-image: var(--cut-bottom-right);
+}
+
+/* The strip ends with round corners, not with notches */
+table.data > :last-child > tr:last-child > :first-child {
+  border-bottom-left-radius: var(--radius-l);
+  -webkit-mask-image: var(--cut-top-left);
+  mask-image: var(--cut-top-left);
+}
+
+table.data > :last-child > tr:last-child > :last-child {
+  border-bottom-right-radius: var(--radius-l);
+  -webkit-mask-image: var(--cut-top-right);
+  mask-image: var(--cut-top-right);
+}
+
+table.data tbody th {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+table.data tbody tr.row-clickable:hover {
+  --ticket: var(--hover);
+}
+
+/* Links in a table are dark: a green word in every row would shout */
+table.data a:not(.button) {
+  color: var(--text-strong);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+table.data a:not(.button):hover {
+  text-decoration: underline;
+}
+
+table.data tfoot :is(th, td) {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+/* Amounts on the right, one under the other, printed as on a receipt */
+.num,
+table.data :is(th, td).num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+table.data td.num {
+  color: var(--text-strong);
+  font-family: var(--mono);
+  font-size: 1.06rem;
+  font-weight: 500;
+}
+
+table.data td.num .block {
+  font-family: var(--font);
+  font-weight: 400;
+}
+
+/* Easy to press: the padding is larger than the number */
+.id-link {
+  display: inline-block;
+  margin: -0.55rem -0.6rem;
+  padding: 0.55rem 0.6rem;
+}
+
+/* A click anywhere opens the record; codes and account numbers can still be selected and copied */
+.row-clickable {
+  cursor: pointer;
+}
+
+.row-clickable [data-copy] {
+  cursor: text;
+}
+
+table.data th abbr {
+  text-decoration: none;
+}
+
+.check-col {
+  width: 2.6rem;
+}
+
+/* A narrow table: long headings take two lines, columns are closer together */
+@container sheet (max-width: 1120px) {
+  .col-from-xl {
+    display: none;
+  }
+
+  table.data :is(th, td) {
+    padding-inline: 0.6rem;
+  }
+
+  table.data thead th {
+    vertical-align: bottom;
+    white-space: normal;
+  }
+}
+
+.table-wrap + .field-hint {
+  margin-top: 0.8rem;
+}
+
+/* A heading that sorts is a real button; the arrow is pale until the column is used */
+.th-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: -0.4rem 0;
+  padding: 0.4rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.th-sort-icon {
+  width: 15px;
+  height: 15px;
+  opacity: 0.5;
+}
+
+.th-sort:hover,
+.th-sort.is-active {
+  color: var(--text-strong);
+}
+
+.th-sort.is-active .th-sort-icon {
+  color: var(--primary);
+  opacity: 1;
+}
+
+/* The icon of a category; on a computer the category has its own column */
+.category-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: var(--hover);
+  color: var(--primary);
+}
+
+@container sheet (min-width: 881px) {
+  .card-icon .category-icon {
+    display: none;
+  }
+}
+
+/* ============================================================================
+   PAGING: how many are shown, the choice of size, the numbers of pages
+   ============================================================================ */
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1rem;
+  color: var(--muted);
+}
+
+.pagination-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.pager-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.pager-size .input {
+  width: auto;
+  min-height: 36px;
+  padding-block: 0.2rem;
+}
+
+.pager,
+.pager-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pager-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-strong);
+  font: 600 1rem/1 var(--font);
+  cursor: pointer;
+}
+
+.pager-btn:hover {
+  background: var(--hover-strong);
+}
+
+.pager-btn.is-current {
+  background: var(--text-strong);
+  color: var(--bg);
+  cursor: default;
+}
+
+.pager-gap {
+  padding: 0 0.2rem;
+}
+
+/* ============================================================================
+   SEVERAL ROWS ARE TICKED (SelectionBar): a bar at the bottom with the amount and the action
+   ============================================================================ */
+
+.selection-bar {
+  position: fixed;
+  inset: auto 1rem 1.25rem;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.8rem 0.9rem 0.95rem 1.4rem;
+  border-radius: var(--radius);
+  background: var(--night);
+  box-shadow: var(--lift);
+  color: #fff;
+  animation: selection-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes selection-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+.selection-bar-text {
+  margin-right: 0.4rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.selection-bar .selection-bar-clear {
+  --key: transparent;
+
+  color: var(--night-text);
+}
+
+.selection-bar .selection-bar-clear:hover {
+  --key: rgb(255 255 255 / 12%);
+
+  color: #fff;
+}
+
+/* Room for the bar, so it does not cover the last row */
+html.has-selection .app-main {
+  padding-bottom: 6.5rem;
+}
+
+@media (max-width: 640px) {
+  .selection-bar {
+    inset: auto 0 0;
+    width: auto;
+    padding: 0.8rem 1rem calc(0.95rem + env(safe-area-inset-bottom));
+    border-radius: 0;
+  }
+
+  .selection-bar-text {
+    flex-basis: 100%;
+    margin: 0;
+    text-align: center;
+  }
+
+  .selection-bar .button {
+    flex: 1;
+  }
+
+  /* A file for the bank is a job for a computer: on a phone the way to the bank is enough */
+  .selection-bar .button-second:has(+ .button-main) {
+    display: none;
+  }
+
+  html.has-selection .app-main {
+    padding-bottom: 9rem;
+  }
+}
+
+/* ============================================================================
+   A TABLE WITH LITTLE ROOM (.table-cards): every row is two lines
+   Who or what and the amount, under them the details and the date or status.
+   Only cells with a card-* class are shown: card-main (title), card-value (amount), card-side (date or status),
+   card-note (its own line), card-tick, card-icon. The other columns are on the page of the record.
+   ============================================================================ */
+
+/* The second line; on a computer the same data has its own columns */
+.card-sub,
+.card-only {
+  display: none;
+}
+
+@container sheet (max-width: 880px) {
+  /* Only hidden from the eyes, a screen reader still has the headings */
+  .table-cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  table.data.table-cards,
+  .table-cards tbody {
+    display: block;
+    min-width: 0;
+  }
+
+  .table-cards tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr; /* a long second line does not push the date down */
+    padding: 0.95rem 1.1rem;
+    background: var(--dash), var(--ticket);
+    -webkit-mask: var(--cut-top), var(--cut-bottom);
+    -webkit-mask-composite: source-in;
+    mask: var(--cut-top), var(--cut-bottom);
+    mask-composite: intersect;
+  }
+
+  /* The first ticket is the top of the strip, unless something is above it (the total of a payment list) */
+  .table-cards tbody tr:first-child {
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
+    background: var(--ticket);
+    -webkit-mask: var(--cut-bottom);
+    -webkit-mask-composite: source-in;
+    mask: var(--cut-bottom);
+    mask-composite: intersect;
+  }
+
+  .table-cards tbody tr:last-child {
+    border-radius: 0 0 var(--radius-l) var(--radius-l);
+    -webkit-mask: var(--cut-top);
+    -webkit-mask-composite: source-in;
+    mask: var(--cut-top);
+    mask-composite: intersect;
+  }
+
+  table.data.table-cards tbody tr > :is(th, td) {
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+  }
+
+  table.data.table-cards tbody td {
+    display: none;
+    padding: 0;
+    background: none;
+    white-space: normal;
+  }
+
+  table.data.table-cards tbody td[class*='card-'] {
+    display: block;
+  }
+
+  /* An empty cell would add a gap; the place of a checkbox stays, so all titles begin at the same line */
+  table.data.table-cards tbody td:empty:not(.card-tick) {
+    display: none;
+  }
+
+  table.data.table-cards .card-main {
+    grid-area: 1 / 2 / 3 / 3;
+    color: var(--text-strong);
+    font-weight: 700;
+  }
+
+  .table-cards .card-only {
+    display: inline;
+    font-family: var(--font);
+  }
+
+  .table-cards .card-sub {
+    display: block;
+    margin-top: 0.1rem;
+    color: var(--muted);
+    font-size: 0.94rem;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  table.data.table-cards .card-value {
+    grid-area: 1 / 3;
+    padding-left: 0.75rem;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  table.data.table-cards .card-side {
+    grid-area: 2 / 3;
+    margin-top: 0.1rem;
+    padding-left: 0.75rem;
+    color: var(--muted);
+    font-size: 0.94rem;
+    text-align: right;
+  }
+
+  /* A warning, rights or an action: the whole width under the two lines */
+  table.data.table-cards .card-note {
+    grid-column: 2 / -1;
+    margin-top: 0.4rem;
+  }
+
+  table.data.table-cards :is(.card-tick, .card-icon) {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: start;
+    width: auto;
+    min-width: 2.1rem;
+    padding-top: 0.1rem;
+  }
+
+  table.data.table-cards .card-icon {
+    min-width: 3.2rem;
+  }
+
+  /* What a computer shows on the second line of a cell is already in .card-sub */
+  .card-main:has(.card-sub) > .muted.block {
+    display: none;
+  }
+
+  /* The link of a row lies over the whole card, so a tap, the keyboard and a screen reader use the same real link.
+     Buttons, checkboxes and other links are above it. */
+  table.data.table-cards tbody td:has(> .row-link:only-child) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+  }
+
+  table.data.table-cards .row-link {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .table-cards tr:has(.row-link) :is(button, input, form, a:not(.row-link)) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Tables with many columns keep their width and scroll sideways */
+  table.data:not(.table-cards, .table-fit) {
+    min-width: 44rem;
+  }
+
+  .col-from-l {
+    display: none;
+  }
+
+  table.data.table-fit :is(th, td) {
+    padding-inline: 0.5rem;
+    white-space: normal;
+  }
+
+  table.data.table-fit :is(th, td):first-child {
+    padding-left: 1.1rem;
+  }
+
+  table.data.table-fit :is(th, td):last-child {
+    padding-right: 1.1rem;
+  }
+
+}
+
+@container sheet (max-width: 640px) {
+  .col-from-m {
+    display: none;
+  }
+}
+
+/* Phones up to 400 px: the date makes room for the account number, it is on the page of the expense */
+@container sheet (max-width: 370px) {
+  table.data.table-cards.pay-table tbody td.card-side {
+    display: none;
+  }
+
+  table.data.table-fit :is(th, td),
+  table.data.table-fit :is(th, td):is(:first-child, :last-child) {
+    padding-inline: 0.45rem;
+    font-size: 0.94rem;
+  }
+}
+
+/* The audit log on a phone: the date on the right would leave too little for the e-mail address, so it goes under it */
+@container sheet (max-width: 420px) {
+  table.data.audit-table .card-main {
+    grid-area: 1 / 1 / 2 / 4;
+  }
+
+  table.data.audit-table .card-value {
+    grid-area: 2 / 3;
+  }
+
+  table.data.audit-table .card-side {
+    grid-area: 2 / 1 / 3 / 3;
+    padding-left: 0;
+    text-align: left;
+  }
+
+  table.data.audit-table .card-note {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 320 px: the icon makes room for the name */
+@container sheet (max-width: 330px) {
+  table.data.table-cards .card-icon .category-icon {
+    display: none;
+  }
+
+  table.data.table-cards .card-icon {
+    min-width: 0;
+  }
+
+  table.data.table-fit :is(th, td),
+  table.data.table-fit :is(th, td):is(:first-child, :last-child) {
+    padding-inline: 0.3rem;
+    font-size: 0.86rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .pager-word {
+    display: none;
+  }
+}

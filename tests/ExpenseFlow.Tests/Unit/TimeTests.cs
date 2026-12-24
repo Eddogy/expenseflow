@@ -5,7 +5,7 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace ExpenseFlow.Tests.Unit;
 
-// Lietuvos „šiandien“ pagal UTC laiką, su žiemos ir vasaros laiku.
+// "Today" in Lithuania from UTC, in winter and summer time.
 public class LtTimeTests
 {
     private static FakeTimeProvider At(int year, int month, int day, int hour, int minute) =>
@@ -13,12 +13,12 @@ public class LtTimeTests
 
     [Fact]
     public void Today_WinterLateEvening_IsNextDayInVilnius() =>
-        // Žiemą Lietuva = UTC+2: 22:30 UTC jau yra 00:30 kitą dieną
+        // In winter Lithuania = UTC+2: 22:30 UTC is already 00:30 of the next day
         Assert.Equal(new DateOnly(2026, 1, 16), LtTime.Today(At(2026, 1, 15, 22, 30)));
 
     [Fact]
     public void Today_SummerEvening_IsNextDayInVilnius() =>
-        // Vasarą Lietuva = UTC+3: jau 21:30 UTC yra 00:30 kitą dieną
+        // In summer Lithuania = UTC+3: 21:30 UTC is already 00:30 of the next day
         Assert.Equal(new DateOnly(2026, 7, 16), LtTime.Today(At(2026, 7, 15, 21, 30)));
 
     [Fact]
@@ -32,7 +32,7 @@ public class LtTimeTests
 
 public class NotInFutureTests
 {
-    // Atributas laikrodį gauna per IServiceProvider, todėl paduodame netikrą
+    // The attribute gets the clock through IServiceProvider, so we give it a fake one
     private sealed class OneService(TimeProvider time) : IServiceProvider
     {
         public object? GetService(Type serviceType) => serviceType == typeof(TimeProvider) ? time : null;
@@ -40,7 +40,7 @@ public class NotInFutureTests
 
     private static ValidationResult? Check(DateOnly date)
     {
-        // „Dabar“ = 2026-09-15 22:30 UTC, t. y. Lietuvoje jau 2026-09-16 01:30
+        // "Now" = 2026-09-15 22:30 UTC, which is already 2026-09-16 01:30 in Lithuania
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 9, 15, 22, 30, 0, TimeSpan.Zero));
         var context = new ValidationContext(new object(), new OneService(time), null);
         return new NotInFutureAttribute().GetValidationResult(date, context);
@@ -48,15 +48,15 @@ public class NotInFutureTests
 
     [Fact]
     public void Today_InLithuania_IsAccepted() =>
-        // 2026-09-16 Lietuvoje jau šiandien, nors UTC dar 15-oji: Lietuvos laikas laimi
+        // 2026-09-16 is already today in Lithuania, although it is still the 15th in UTC: Lithuanian time wins
         Assert.Equal(ValidationResult.Success, Check(new DateOnly(2026, 9, 16)));
 
     [Fact]
     public void Tomorrow_IsRejected() =>
-        Assert.Equal("Data negali būti ateityje.", Check(new DateOnly(2026, 9, 17))?.ErrorMessage);
+        Assert.Equal("The date cannot be in the future.", Check(new DateOnly(2026, 9, 17))?.ErrorMessage);
 
     [Fact]
     public void LongPastDate_IsAcceptedHere() =>
-        // Senumą (90 dienų) šis atributas netikrina: tai daro servisas
+        // This attribute does not check the age (90 days): the service does
         Assert.Equal(ValidationResult.Success, Check(new DateOnly(2020, 1, 1)));
 }

@@ -1,5 +1,5 @@
-# Patikros kiekvienam PR ir main šakai: serveris, svetainė, programėlė, Docker.
-# Naršyklės (Playwright) ir našumo testai čia nepaleidžiami – jie lėti, paleidžiami ranka.
+# Checks for every PR and for main: server, website, demonstration, mobile app, Docker.
+# Performance tests do not run here: on a shared machine their times mean nothing.
 name: CI
 
 on:
@@ -10,14 +10,14 @@ on:
 permissions:
   contents: read
 
-# Naujas pakeitimas tame pačiame PR nutraukia seną, dar neužbaigtą patikrą
+# A new change in the same PR stops the old check that has not finished
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   api:
-    name: Serveris (kompiliavimas, formatas, testai)
+    name: Server (build, format, tests)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -26,14 +26,14 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet restore ExpenseFlow.slnx
-      # Įspėjimai = klaidos (Directory.Build.props)
+      # Warnings are errors (Directory.Build.props)
       - run: dotnet build ExpenseFlow.slnx --no-restore -c Release
       - run: dotnet format ExpenseFlow.slnx --verify-no-changes --no-restore
-      # Integraciniai testai paleidžia SQL Server per Testcontainers; našumo testai praleidžiami.
+      # Integration tests start SQL Server through Testcontainers; performance tests are skipped.
       - run: dotnet test --solution ExpenseFlow.slnx --no-build -c Release --filter-not-trait "Category=Performance"
 
   web:
-    name: Svetainė (lint, build, testai, auditas)
+    name: Website (lint, build, tests, audit)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -46,15 +46,80 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: web/package-lock.json
-      # npm ci – tiksliai pagal package-lock.json (tiekimo grandinė, OWASP A03)
+      # npm ci installs exactly what package-lock.json says (supply chain)
       - run: npm ci
       - run: npm run lint
+      # The TypeScript types must match the API description in git; a server test checks that description itself
+      - run: npm run api:check
       - run: npm run build
       - run: npm test
       - run: npm audit --audit-level=high
 
+  browser:
+    name: Browser tests (the whole way, accessibility)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: dotnet dev-certs https # the tests talk to the API over HTTPS
+      - run: dotnet build ../src/ExpenseFlow.Api
+      - run: dotnet build ../src/ExpenseFlow.TestBank
+      - run: dotnet build ../src/ExpenseFlow.TestIdentity
+      - run: npx playwright install --with-deps msedge
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v7
+        if: failure() # screenshots and traces of what went wrong
+        with:
+          name: playwright
+          path: web/test-results
+          retention-days: 7
+
+  demo:
+    name: Demonstration without a server (build, browser test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build:demo
+      - run: npx playwright install --with-deps msedge
+      - run: npm run e2e:demo
+
+  secrets:
+    name: Search for passwords and keys
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the whole history: a deleted key is still a leaked key
+      - run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --no-banner --redact
+
   mobile:
-    name: Programėlė (tipai, lint, testai)
+    name: Mobile app (types, lint, tests)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -68,31 +133,37 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci
-      # expo-env.d.ts kuria `expo start` ir jis neįtrauktas į git – CI sukuria pats
+      # expo-env.d.ts is made by `expo start` and is not in git, so CI creates it
       - run: echo '/// <reference types="expo/types" />' > expo-env.d.ts
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
 
   docker:
-    name: Konteinerių atvaizdai (docker build)
+    name: Docker (the start script on Linux)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      # Atvaizdai tik surenkami, niekur nesiunčiami.
-      - run: docker build -t expenseflow-api .
-      - run: docker build -f web/Dockerfile -t expenseflow-web .
-      # Tikrinama su netikromis reikšmėmis – tikrų paslapčių CI nereikia
+      # What the README tells a visitor to do: builds the four images, starts everything and waits until the system answers.
+      - run: bash start.sh
+      - run: docker compose logs --tail 40
+        if: failure()
+      - run: docker compose stop
+      # Checked with fake values: CI needs no real secrets
       - run: docker compose config --quiet
         env:
-          SA_PASSWORD: ci-netikras
-          JWT_KEY: ci-netikras
-          DEMO_PASSWORD: ci-netikras
-      # Tas pats serverio variantui (su Caddy)
+          SA_PASSWORD: ci-not-real
+          JWT_KEY: ci-not-real
+          DEMO_PASSWORD: ci-not-real
+          BANK_KEY: ci-not-real
+          IDENTITY_KEY: ci-not-real
+      # The same for the server version (with Caddy)
       - run: docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml config --quiet
         env:
-          SA_PASSWORD: ci-netikras
-          JWT_KEY: ci-netikras
-          DEMO_PASSWORD: ci-netikras
-          DOMAIN: pavyzdys.example
+          SA_PASSWORD: ci-not-real
+          JWT_KEY: ci-not-real
+          DEMO_PASSWORD: ci-not-real
+          BANK_KEY: ci-not-real
+          IDENTITY_KEY: ci-not-real
+          DOMAIN: shop.example

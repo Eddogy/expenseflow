@@ -1,0 +1,755 @@
+/* Work that waits: the manager's desk (approvals) and the payments of the accountant. */
+
+/* ============================================================================
+   THE MANAGER'S DESK: the pile on the left, the document in the middle, the sheet on the right.
+   The page scrolls the pile; the document and the sheet stay in front of the eyes.
+   ============================================================================ */
+
+.approve {
+  outline: none; /* it gets the focus after a decision, but is not a control */
+}
+
+@media (min-width: 1081px) {
+  .approve {
+    display: grid;
+    grid-template-columns: minmax(19rem, 25rem) minmax(0, 1fr);
+    gap: 1.4rem;
+    align-items: start;
+  }
+}
+
+.queue-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3.2rem;
+  padding: 0 1rem 0 0.8rem;
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  background: var(--surface);
+  color: var(--muted);
+  -webkit-mask: var(--cut-bottom);
+  -webkit-mask-composite: source-in;
+  mask: var(--cut-bottom);
+  mask-composite: intersect;
+}
+
+.queue-head b {
+  margin-left: auto;
+  color: var(--text-strong);
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+.queue-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The box that selects all stands exactly above the boxes of the rows */
+.queue .queue-head {
+  gap: 0.5rem;
+  padding-left: 0.6rem;
+}
+
+.queue .queue-head > input {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+/* The same tickets as in a table */
+.queue {
+  filter: var(--sheet-drop);
+}
+
+.queue-item {
+  position: relative;
+  background: var(--dash), var(--ticket);
+  -webkit-mask: var(--cut-top), var(--cut-bottom);
+  -webkit-mask-composite: source-in;
+  mask: var(--cut-top), var(--cut-bottom);
+  mask-composite: intersect;
+}
+
+.queue-item:last-child {
+  border-radius: 0 0 var(--radius-l) var(--radius-l);
+  -webkit-mask-image: var(--cut-top);
+  mask-image: var(--cut-top);
+}
+
+.queue-item > input {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.6rem;
+  z-index: 1;
+  width: 1.6rem; /* the row under it is a link, so there must be enough room to hit the box */
+  height: 1.6rem;
+}
+
+.queue-item > a {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.85rem 1rem 0.9rem 2.7rem;
+  color: var(--muted);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.queue-item > a:focus-visible {
+  outline-offset: -3px;
+}
+
+.queue-item:hover {
+  --ticket: var(--hover);
+}
+
+.queue-what,
+.queue-who {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.queue-what {
+  color: var(--text-strong);
+  font-size: 1.06rem;
+}
+
+.queue-what > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.queue-who > :last-child {
+  white-space: nowrap;
+}
+
+/* The line between what waits for me and what waits for somebody else's answer */
+.queue-part {
+  padding: 0.75rem 1rem 0.65rem 2.7rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+
+/* The words of the employee: an answer or a reminder */
+.queue-talk {
+  display: flex;
+  gap: 0.4rem;
+  color: var(--text-strong);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.queue-talk q {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The same colour as the warnings in messages.css */
+.queue-note {
+  display: flex;
+  gap: 0.4rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+:is(.queue-note, .queue-talk) .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 0.12em;
+}
+
+.queue-item.is-active,
+.queue-item.is-active:hover {
+  --ticket: var(--picked);
+}
+
+/* ---- The document and the sheet ---- */
+
+.decision {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 1081px) {
+  .decision {
+    position: sticky;
+    top: calc(var(--bar-h) + 1rem);
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 23rem);
+    gap: 1.4rem;
+    align-items: start;
+  }
+
+  .decision-doc {
+    padding: 1rem;
+    border-radius: var(--radius-l);
+    background: var(--tray);
+  }
+
+  .decision-doc .doc-preview {
+    background: none;
+  }
+
+  .decision-doc .doc-preview :is(img, canvas) {
+    max-height: calc(var(--screen) - 16.5rem);
+    box-shadow: 0 12px 28px -8px rgb(0 20 12 / 45%);
+  }
+
+  .decision-sheet {
+    display: flex;
+    flex-direction: column;
+    height: calc(var(--screen) - 20rem); /* down to the bottom of the screen, so the buttons are seen at once; a long sheet scrolls inside */
+    min-height: 26rem;
+    overflow-y: auto;
+    padding-bottom: 0;
+  }
+
+  /* When the black part has gone up, there is more room, and the sheet takes it */
+  @supports (animation-timeline: scroll()) {
+    .decision-sheet {
+      animation: sheet-grows linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 13rem;
+    }
+  }
+
+  /* The comment and the buttons are always in the same place: at the bottom of the sheet */
+  .decision-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: auto calc(-1 * clamp(1.1rem, 2.2vw, 1.8rem)) 0;
+    padding-inline: clamp(1.1rem, 2.2vw, 1.8rem);
+    border-top: 1px dashed var(--border-strong);
+    background: var(--surface);
+  }
+
+  /* On a low screen the data fades into the buttons: there is more to scroll, and no line is cut in half */
+  .decision-foot::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 calc(100% + 1px);
+    height: 1.8rem;
+    background: var(--surface);
+    -webkit-mask: linear-gradient(#0000, #000);
+    mask: linear-gradient(#0000, #000);
+    pointer-events: none;
+  }
+
+  .decision-sheet > :nth-last-child(2):not(.decision-foot) {
+    margin-bottom: 1.8rem;
+  }
+
+  .decision-foot .field {
+    margin: 0.8rem 0 0;
+  }
+
+  /* One line that grows while typing, so the data above keeps its room on a low screen */
+  .decision-foot .input {
+    min-height: 2.9rem;
+    max-height: 9rem;
+    field-sizing: content;
+  }
+}
+
+.decision-doc .file-list {
+  margin-top: 0.8rem;
+}
+
+.decision-sheet :is(.warning-list, .history, .notice) {
+  margin: 1.1rem 0 0;
+}
+
+.decision-sheet .field {
+  margin: 1.1rem 0;
+}
+
+.decision-actions,
+.decision-changed {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  gap: 0.6rem;
+  margin-inline: calc(-1 * clamp(1.1rem, 2.2vw, 1.8rem));
+  padding: 0.8rem clamp(1.1rem, 2.2vw, 1.8rem) 1.1rem;
+  background: var(--surface);
+}
+
+.decision-actions {
+  grid-template-columns: auto auto minmax(0, 1fr); /* no, a question, yes */
+}
+
+.decision-changed p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.decision-changed strong {
+  display: block;
+  color: var(--text-strong);
+}
+
+@media (max-width: 1080px) {
+  /* The receipt, the amount and the buttons fit on one screen; a click opens the receipt in full size */
+  .decision-doc .doc-preview :is(img, canvas) {
+    max-height: max(12.5rem, var(--screen) - 33.5rem);
+  }
+
+  .decision-sheet {
+    padding-bottom: 0;
+  }
+
+  /* On a phone only the buttons stay on the screen: a field above them would cover the expense */
+  .decision-foot {
+    display: contents;
+  }
+
+  .decision-actions,
+  .decision-changed {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+    border-top: 1px dashed var(--border-strong);
+  }
+}
+
+@keyframes sheet-grows {
+  to {
+    height: calc(var(--screen) - 7rem);
+  }
+}
+
+.decision-actions > .button {
+  padding-inline: 0.8rem;
+}
+
+@media (min-width: 1081px) {
+  .decision-actions > .button {
+    font-size: 1rem; /* three words must fit in the narrow sheet in both languages */
+  }
+}
+
+/* The same on a small phone */
+@media (max-width: 380px) {
+  .decision-actions {
+    gap: 0.45rem;
+  }
+
+  .decision-actions > .button {
+    padding-inline: clamp(0.35rem, 5vw - 0.65rem, 0.65rem);
+    font-size: 1rem;
+  }
+}
+
+/* ---- The question and the answer, next to the data they are about ---- */
+
+.talk {
+  margin: 1.1rem 0 0;
+}
+
+.talk dt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.8rem;
+  color: var(--muted);
+}
+
+.talk dd {
+  margin: 0 0 0.6rem;
+  color: var(--text-strong);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.talk dd:last-child {
+  margin-bottom: 0;
+}
+
+/* ---- A decided expense slides away from the pile ---- */
+
+.queue-item.is-leaving {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .queue-item.is-leaving {
+    animation: leave-pile 0.55s ease-in forwards;
+  }
+
+  .queue-item.is-new {
+    animation: join-pile 0.7s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+}
+
+@keyframes join-pile {
+  from {
+    opacity: 0;
+    transform: translateX(-2.5rem) rotate(-1.5deg);
+  }
+}
+
+@keyframes leave-pile {
+  35% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(-2.5rem) rotate(-1.5deg);
+  }
+}
+
+/* ============================================================================
+   PAYMENTS: the waiting expenses on the left, the payment order that adds them up on the right.
+   The order is the only receipt here: it comes out of a slot in the black part, like paper from a till.
+   ============================================================================ */
+
+.pay {
+  position: relative;
+
+  --rise: calc(var(--page-head-gap) + 0.7rem); /* how far the order goes up into the black part */
+}
+
+.pay-list {
+  position: relative;
+  z-index: 0;
+  filter: var(--sheet-drop);
+}
+
+/* The rows look at the width of the whole page part: four short columns fit next to the order too */
+.pay {
+  container: sheet / inline-size;
+}
+
+.pay-list .table-wrap {
+  container: none;
+  filter: none;
+}
+
+/* The paper is darker where it leaves the slot */
+.pay-side .slip {
+  background-image: linear-gradient(rgb(5 13 9 / 42%), #0000 16px);
+}
+
+.pay-list .queue-head {
+  padding: 0 1.5rem;
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  -webkit-mask: var(--cut-bottom);
+  -webkit-mask-composite: source-in;
+  mask: var(--cut-bottom);
+  mask-composite: intersect;
+}
+
+@container sheet (max-width: 880px) {
+  .pay-list .queue-head {
+    padding-inline: 1.1rem;
+  }
+
+  /* The total is above the first ticket, so it has notches at the top too */
+  .pay-table.table-cards tbody tr:first-child:not(:last-child) {
+    border-radius: 0;
+    background: var(--dash), var(--ticket);
+    -webkit-mask: var(--cut-top), var(--cut-bottom);
+    -webkit-mask-composite: source-in;
+    mask: var(--cut-top), var(--cut-bottom);
+    mask-composite: intersect;
+  }
+}
+
+@media (min-width: 1081px) {
+  .pay {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24.5rem;
+    align-items: start;
+    gap: 2.8rem;
+  }
+
+  /* The slot */
+  .pay::after {
+    content: '';
+    position: absolute;
+    top: calc(-1 * var(--rise) - 6px);
+    right: -12px;
+    width: calc(24.5rem + 24px);
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(#000, #0a1711);
+    box-shadow:
+      inset 0 1px 2px #000,
+      0 1px 0 rgb(61 220 151 / 34%),
+      0 0 26px rgb(61 220 151 / 26%);
+  }
+
+  .pay-side {
+    margin-top: calc(-1 * var(--rise));
+    position: sticky;
+    top: calc(var(--bar-h) + 1.2rem);
+    z-index: 1;
+    filter: drop-shadow(0 16px 24px rgb(6 26 18 / 24%));
+  }
+
+  .slip.pay-order {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(var(--screen) - var(--bar-h) - 2.4rem);
+  }
+}
+
+/* The paper is printed out of the slot when the page opens */
+@media (prefers-reduced-motion: no-preference) {
+  .pay-side {
+    animation: paper-out 0.45s steps(12) backwards;
+  }
+}
+
+@keyframes paper-out {
+  from {
+    clip-path: inset(0 -3rem 100%);
+  }
+
+  to {
+    clip-path: inset(0 -3rem -3rem);
+  }
+}
+
+table.data.pay-table td {
+  vertical-align: top;
+}
+
+table.data.pay-table .card-main > :is(p, .warning-list) {
+  margin: 0.35rem 0 0;
+}
+
+.pay-table td a.id-link:not(.button) {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* A ticked ticket is on the order */
+table.data tbody tr.is-selected,
+table.data tbody tr.is-selected:hover {
+  --ticket: var(--picked);
+}
+
+/* Next to the order there is room for the vendor only on a wide screen */
+@media (min-width: 1081px) and (max-width: 1299px) {
+  .pay-vendor {
+    display: none;
+  }
+}
+
+@media (min-width: 1300px) {
+  .pay-vendor .block {
+    white-space: nowrap;
+  }
+}
+
+/* An IBAN is never broken, so it is easy to compare with the one in the bank */
+.iban {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.86em;
+  white-space: nowrap;
+}
+
+.slip.pay-order {
+  padding: 2.1rem 1.7rem 2.6rem;
+  font-size: 0.95rem;
+}
+
+.pay-order-empty {
+  padding: 2.2rem 0.6rem;
+}
+
+.pay-people {
+  min-height: 4rem;
+  overflow-y: auto; /* a long order scrolls inside: the total and the button stay in sight */
+  scrollbar-width: thin;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pay-people li {
+  display: grid;
+  padding: 0.35rem 0;
+}
+
+.pay-people b {
+  overflow-wrap: anywhere;
+}
+
+.pay-people .is-refused {
+  color: var(--danger);
+}
+
+.pay-order-actions {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.3rem;
+  font-family: var(--font);
+  font-size: 1rem;
+}
+
+/* ---- Orders that are not finished yet, above the list ---- */
+
+.open-orders {
+  margin-bottom: 1.8rem;
+}
+
+.open-orders h2 {
+  margin-bottom: 0.8rem;
+}
+
+.open-orders .ledger a {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.open-orders .icon {
+  color: var(--muted);
+}
+
+.open-orders small {
+  display: block;
+  color: var(--muted);
+  font: 400 0.9rem/1.5 var(--mono);
+}
+
+/* ============================================================================
+   ONE PAYMENT ORDER: what is happening and what to do, next to it the order itself as a receipt
+   ============================================================================ */
+
+.order {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 25rem);
+  align-items: start;
+  gap: 2rem 3.5rem;
+  max-width: 68rem;
+}
+
+.order-now {
+  padding-top: 1.2rem;
+}
+
+.order-now h2 {
+  margin: 0;
+  font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.3rem);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.order-now p {
+  max-width: 34rem;
+  margin: 0.9rem 0 0;
+  font-size: 1.1rem;
+}
+
+/* While the bank is silent or working, a small coin of light turns next to the sentence */
+.order-now.is-waiting h2::after {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-left: 0.45em;
+  border-radius: 50%;
+  background: var(--primary);
+  vertical-align: 0.08em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .order-now.is-waiting h2::after {
+    animation: order-coin 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes order-coin {
+  50% {
+    opacity: 0.35;
+    transform: scaleX(0.12);
+  }
+}
+
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1.7rem;
+}
+
+.order-steps {
+  display: grid;
+  gap: 0.8rem;
+  flex-basis: 100%;
+  max-width: 34rem;
+  margin: 0 0 0.6rem;
+  padding-left: 1.4rem;
+  font-size: 1.1rem;
+}
+
+.order-steps li::marker {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.slip.order-slip {
+  padding: 2.1rem 1.7rem 2.6rem;
+  font-size: 0.95rem;
+  filter: drop-shadow(0 16px 24px rgb(6 26 18 / 18%));
+}
+
+.order-slip .pay-people {
+  overflow: visible;
+}
+
+/* The stamp has its own place under the total, so it covers no words */
+.order-slip .stamp {
+  display: block;
+  width: fit-content;
+  margin: 1.4rem auto 0.4rem;
+  font-size: 1.9rem;
+  transform: rotate(-5deg);
+
+  --ink: var(--st-paid);
+}
+
+.order-slip .stamp:is(.stamp-refused, .stamp-cancelled) {
+  --ink: var(--st-rejected);
+}
+
+@media (max-width: 860px) {
+  .order {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .order-now {
+    padding-top: 0;
+  }
+
+  .order-slip {
+    width: min(100%, 27rem);
+  }
+}
+
+/* The number of a payment made another way */
+.pay-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.pay-form > :is(.field-label, .field-hint, .field-error) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.upper {
+  text-transform: uppercase; /* the server keeps the number in capitals too */
+}

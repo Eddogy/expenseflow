@@ -1,37 +1,41 @@
-import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { makeStyles, useTheme } from '@/theme';
 
 import { Button } from './Button';
+import { Icon, type IconName } from './Icon';
 
 interface StateMessageProps {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   title: string;
   text: string;
-  /** Jei nurodyta – rodomas mygtukas „Bandyti dar kartą“. */
+  /** If given, a "Try again" button is shown. */
   onRetry?: () => void;
 }
 
-/** Tuščios ar nepavykusios būsenos vaizdas: ikona, antraštė ir paaiškinimas. */
+/** What an empty or failed screen says: what happened and what to do now. */
 export function StateMessage({ icon, title, text, onRetry }: StateMessageProps) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useStyles();
   return (
     <View style={styles.wrap} accessibilityLiveRegion="polite">
-      <View style={styles.iconCircle}>
-        <Ionicons name={icon} size={30} color={colors.muted} />
-      </View>
+      <Icon name={icon} size={40} color={colors.muted} />
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.text}>{text}</Text>
-      {onRetry && <Button title="Bandyti dar kartą" variant="ghost" onPress={onRetry} />}
+      {onRetry && (
+        <View style={styles.retry}>
+          <Button title={t('Try again')} variant="second" icon="again" onPress={onRetry} />
+        </View>
+      )}
     </View>
   );
 }
 
 const useStyles = makeStyles((t) => ({
-  wrap: { alignItems: 'center', gap: 10, paddingVertical: 48, paddingHorizontal: 24 },
-  iconCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: t.colors.quietBg, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 18, fontWeight: '600', color: t.colors.textStrong, textAlign: 'center' },
-  text: { fontSize: 15, color: t.colors.muted, textAlign: 'center', lineHeight: 22 },
+  wrap: { gap: 8, paddingVertical: 40, paddingHorizontal: 28 },
+  title: { fontSize: 21, fontWeight: '700', letterSpacing: -0.3, color: t.colors.textStrong, marginTop: 8 },
+  text: { fontSize: 16, color: t.colors.muted, lineHeight: 23 },
+  retry: { flexDirection: 'row', marginTop: 10 },
 }));

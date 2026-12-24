@@ -1,0 +1,529 @@
+/* Home: the black desk with the work of the day, and two quiet parts under it. */
+
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 30rem;
+  margin-top: calc(-1 * var(--page-top)); /* up to the bar: the tab "Home" and the desk are one piece */
+  padding-block: 2.6rem 3rem;
+  clip-path: inset(0 -100vmax); /* the shadows of the receipts stay on the black */
+}
+
+.desk h1 {
+  max-width: 13ch;
+  color: #fff;
+  font-size: clamp(2.3rem, 1.1rem + 2.9vw, 4.1rem);
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+
+.desk-words {
+  position: relative;
+  z-index: 1;
+}
+
+.desk-words p {
+  max-width: 36ch;
+  margin: 1.2rem 0 1.9rem;
+  font-size: 1.2rem;
+}
+
+.desk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+/* ---- The receipts: each lies in its own way, as if dropped by hand ---- */
+
+.desk-pile {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.desk-pile li {
+  flex: 0 1 11.6rem;
+  min-width: 0;
+  filter: drop-shadow(0 18px 20px rgb(0 0 0 / 55%));
+  transition: transform 0.18s ease-out;
+}
+
+.desk-pile li + li {
+  margin-left: -0.3rem;
+}
+
+.desk-pile li:nth-child(1) {
+  transform: translateY(10px) rotate(-5deg);
+}
+
+.desk-pile li:nth-child(2) {
+  transform: translateY(-20px) rotate(3deg);
+}
+
+.desk-pile li:nth-child(3) {
+  transform: translateY(22px) rotate(-2deg);
+}
+
+.desk-pile li:nth-child(4) {
+  transform: translateY(-14px) rotate(4deg);
+}
+
+.desk-pile li:nth-child(5) {
+  transform: translateY(16px) rotate(-4deg);
+}
+
+/* The receipt under the mouse is picked up */
+.desk-pile li:is(:hover, :focus-within) {
+  z-index: 1;
+  transform: translateY(-8px);
+}
+
+.desk-pile .slip {
+  display: block;
+  padding-bottom: 3.4em;
+  font-weight: 400;
+  text-decoration: none;
+  overflow-wrap: break-word;
+}
+
+/* The stamp stands under the amount, not on it */
+.desk-pile .is-stamped {
+  padding-bottom: 5.2em;
+}
+
+.desk-pile .slip-shop.is-long {
+  font-size: 0.9em;
+}
+
+.desk-pile li:nth-child(odd) .slip {
+  padding-bottom: 5em;
+}
+
+.desk-pile li:nth-child(odd) .is-stamped {
+  padding-bottom: 6em;
+}
+
+.desk-pile .slip:hover {
+  color: var(--slip-ink);
+}
+
+.desk-pile .stamp {
+  position: absolute;
+  right: 1rem;
+  bottom: 1.2rem;
+  font-size: 0.9rem;
+}
+
+.desk-pile .slip:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Five receipts beside the words: smaller print, so that the next receipt does not lie on the last digit of a sum */
+@media (min-width: 1181px) and (max-width: 1450px) {
+  .desk-pile .slip {
+    padding-inline: 0.9em;
+    font-size: clamp(0.68rem, 0.68rem + (100vw - 1181px) * 0.0072, 0.8rem);
+  }
+}
+
+/* On the first visit the receipts fall on the desk one after another */
+@media (prefers-reduced-motion: no-preference) {
+  .is-first .desk-pile .slip {
+    animation: slip-fall 0.42s cubic-bezier(0.3, 1.2, 0.5, 1) backwards;
+  }
+
+  .is-first .desk-pile li + li .slip {
+    transform-origin: right; /* it starts larger, and on a phone it would stick out of the screen */
+  }
+
+  .is-first .desk-pile li:nth-child(2) .slip {
+    animation-delay: 0.08s;
+  }
+
+  .is-first .desk-pile li:nth-child(3) .slip {
+    animation-delay: 0.16s;
+  }
+
+  .is-first .desk-pile li:nth-child(4) .slip {
+    animation-delay: 0.24s;
+  }
+
+  .is-first .desk-pile li:nth-child(5) .slip {
+    animation-delay: 0.32s;
+  }
+}
+
+@keyframes slip-fall {
+  from {
+    opacity: 0;
+    transform: translateY(-46px) scale(1.12);
+  }
+}
+
+/* On a narrow screen the words take the whole width, so the money flows only behind the receipts under them */
+@media (max-width: 1180px) {
+  .desk .flow-bg {
+    -webkit-mask: linear-gradient(#0000 45%, #000 66%);
+    mask: linear-gradient(#0000 45%, #000 66%);
+  }
+
+  .desk .flow-drawing {
+    top: auto;
+    bottom: -5rem;
+  }
+}
+
+/* ---- Under the desk ---- */
+
+.home-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 2.5rem 3rem;
+  align-items: start;
+  padding-top: 2.4rem;
+}
+
+.home-cols h2 {
+  margin-bottom: 1.1rem;
+}
+
+.home-more {
+  margin: 1rem 0 0;
+}
+
+.home-usual {
+  margin: 1rem 0 0;
+  color: var(--muted);
+}
+
+.home-usual + .home-more {
+  margin-top: 0.5rem;
+}
+
+/* A short list on the same tickets as a table: words on the left, money on the right */
+.ledger {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ledger li {
+  background: var(--dash), var(--ticket);
+  -webkit-mask: var(--cut-top), var(--cut-bottom);
+  -webkit-mask-composite: source-in;
+  mask: var(--cut-top), var(--cut-bottom);
+  mask-composite: intersect;
+}
+
+.ledger li:first-child {
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  background: var(--ticket);
+  -webkit-mask-image: var(--cut-bottom);
+  mask-image: var(--cut-bottom);
+}
+
+.ledger li:last-child {
+  border-radius: 0 0 var(--radius-l) var(--radius-l);
+  -webkit-mask-image: var(--cut-top);
+  mask-image: var(--cut-top);
+}
+
+.ledger li:only-child {
+  border-radius: var(--radius-l);
+  -webkit-mask: none;
+  mask: none;
+}
+
+.ledger li:has(a:hover) {
+  --ticket: var(--hover);
+}
+
+.ledger a,
+.ledger-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 2.5rem 8rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  color: var(--text-strong);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Months: the name, what still waits, the amount */
+.ledger-months a {
+  grid-template-columns: minmax(0, 1fr) auto 8rem;
+}
+
+.ledger-note {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.ledger a > :first-child {
+  display: grid; /* the receipt stands level with the word */
+}
+
+.ledger a > :nth-child(n + 3) {
+  text-align: right;
+}
+
+.ledger b {
+  font-family: var(--mono);
+  font-size: 1.06rem;
+  font-weight: 500;
+}
+
+.ledger-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.ledger-row .muted {
+  font-weight: 400;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.ledger-row small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.94rem;
+  font-weight: 400;
+}
+
+@media (max-width: 1180px) {
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.4rem;
+    padding-bottom: 3rem;
+  }
+
+  .desk h1 {
+    max-width: 18ch;
+  }
+
+  .desk-pile {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .desk-pile li + li {
+    margin-left: 0.25rem;
+  }
+}
+
+/* On a small phone two receipts: three would cover each other's amounts */
+@media (max-width: 420px) {
+  .desk-pile li:nth-child(n + 3) {
+    display: none;
+  }
+
+  .ledger a {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 0.6rem;
+    padding-inline: 1.1rem;
+  }
+
+  .ledger-months a {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  /* What, and under it who and when: two columns would break every e-mail address */
+  .ledger-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+    padding-inline: 1.1rem;
+  }
+
+  .ledger-row .muted {
+    text-align: left;
+  }
+}
+
+/* No room for how many: where and how much say more */
+@media (max-width: 350px) {
+  .ledger a {
+    gap: 0.45rem;
+    padding-inline: 0.8rem;
+  }
+
+  .ledger:not(.ledger-months) a {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .ledger:not(.ledger-months) a > .muted {
+    display: none;
+  }
+}
+
+/* How many: a small number that does not run into the amount */
+.ledger a > .muted {
+  min-width: 1.7rem;
+  padding: 0 0.45rem;
+  border-radius: 99px;
+  background: var(--hover);
+  font-size: 0.9rem;
+  text-align: center;
+  justify-self: end;
+}
+
+/* Alone (an employee), the money goes from left to right: manager, accounting, pocket */
+@media (min-width: 961px) {
+  .home-cols:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-cols > :only-child .ledger:has(a) {
+    display: flex;
+    overflow: hidden;
+    border-radius: var(--radius-l);
+    background: var(--surface);
+  }
+
+  .home-cols > :only-child .ledger li:has(a) {
+    flex: 1;
+    padding: 0;
+    border-radius: 0;
+    background: var(--ticket);
+    -webkit-mask: none;
+    mask: none;
+  }
+
+  .home-cols > :only-child .ledger li + li {
+    border-left: 1px dashed var(--border-strong);
+  }
+
+  .home-cols > :only-child .ledger a {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    column-gap: 0.8rem;
+    padding-block: 1.5rem;
+  }
+}
+
+@media (max-width: 960px) {
+  .home-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .desk-pile li:nth-child(n + 4) {
+    display: none; /* a phone has room for three */
+  }
+}
+
+@media (max-width: 640px) {
+  .ledger a {
+    grid-template-columns: auto minmax(0, 1fr) auto 6.5rem;
+    padding-inline: 1.1rem;
+  }
+
+  /* What still waits goes under the name of the month */
+  .ledger-months a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.1rem;
+  }
+
+  .ledger a > .ledger-note {
+    grid-area: 2 / 1 / 3 / 3;
+    text-align: left;
+  }
+
+  .ledger-note:empty {
+    display: none;
+  }
+
+  .desk {
+    min-height: 0;
+    padding-block: 1.9rem 2.2rem;
+    gap: 2rem;
+  }
+
+  .desk-words p {
+    margin: 0.9rem 0 1.3rem;
+    font-size: 1.1rem;
+  }
+
+  .desk-pile .slip {
+    padding: 1.3em 0.8em 2.4em;
+    font-size: 0.68rem;
+  }
+
+  .desk-pile li:nth-child(odd) .slip {
+    padding-bottom: 3.6em;
+  }
+
+  .desk-pile .stamp {
+    right: 0.6rem;
+    bottom: 0.95rem;
+    font-size: 0.7rem;
+  }
+
+  .desk-pile .is-stamped {
+    padding-bottom: 4em;
+  }
+}
+
+/* ---- A new company: what is left before people can start ---- */
+
+.desk-aside {
+  position: relative;
+  z-index: 1;
+  justify-self: end;
+  width: min(100%, 25rem);
+  filter: drop-shadow(0 18px 20px rgb(0 0 0 / 55%));
+  transform: rotate(2deg);
+}
+
+.setup-slip {
+  padding-bottom: 3.2em;
+  font-size: 1rem;
+}
+
+.setup-slip ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setup-slip li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+}
+
+.setup-slip a {
+  color: inherit;
+}
+
+.setup-slip .is-done a {
+  text-decoration: line-through;
+}
+
+.setup-slip .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--st-approved);
+}
+
+.setup-box {
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-right: 0.1rem;
+  border: 2px solid currentColor;
+}

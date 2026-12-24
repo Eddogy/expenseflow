@@ -7,16 +7,16 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ExpenseFlow.Api.Controllers;
 
-/// <summary>Naudotojai ir vaidmenys (P17): tik administratorius. Valdiklis plonas, taisyklės – AdminUserService.</summary>
+/// <summary>Users and roles, administrator only. The controller is thin, the rules are in AdminUserService.</summary>
 [Route("api/v1/admin/users")]
-[Authorize(Roles = AppRoles.Administratorius)]
-public sealed class AdminUsersController(AdminUserService admin) : ApiControllerBase
+[Authorize(Roles = AppRoles.Administrator)]
+public sealed class AdminUsersController(AdminUserService admin, PasswordService passwords) : ApiControllerBase
 {
-    /// <summary>Visos paskyros su vaidmenimis ir susietu darbuotoju (P17).</summary>
+    /// <summary>All accounts with their roles and linked employee.</summary>
     [HttpGet]
     public Task<IReadOnlyList<AdminUserDto>> List(CancellationToken ct) => admin.ListAsync(ct);
 
-    /// <summary>Vaidmenų keitimas. Administratoriaus vaidmens sau atimti negalima (R20).</summary>
+    /// <summary>Changes the roles. Administrators cannot take the administrator role away from themselves.</summary>
     [HttpPut("{id}/roles")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -26,7 +26,7 @@ public sealed class AdminUsersController(AdminUserService admin) : ApiController
         return NoContent();
     }
 
-    /// <summary>Paskyros susiejimas su darbuotoju (R20).</summary>
+    /// <summary>Links an account with an employee.</summary>
     [HttpPut("{id}/employee")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
@@ -34,5 +34,15 @@ public sealed class AdminUsersController(AdminUserService admin) : ApiController
     {
         await admin.LinkEmployeeAsync(id, request.EmployeeId, ct);
         return NoContent();
+    }
+
+    /// <summary>One-time link for a new password. Ends the person's sessions; the administrator never learns the password.</summary>
+    [HttpPost("{id}/password-reset")]
+    [ProducesResponseType<PasswordResetLink>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<PasswordResetLink> CreatePasswordReset(string id, CancellationToken ct)
+    {
+        Response.Headers.CacheControl = "no-store"; // the token must not stay in any cache
+        return await passwords.CreateResetLinkAsync(id, ct);
     }
 }

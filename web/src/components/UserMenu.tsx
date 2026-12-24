@@ -1,67 +1,83 @@
+import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon.tsx';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/useAuth.ts';
-import { roleLabels } from '../lib/labels.ts';
+import { roleLabel } from '../lib/labels.ts';
 import { useDropdown } from '../lib/useDropdown.ts';
 import type { Role } from '../api/types.ts';
+import { LanguageSwitch } from './LanguageSwitch.tsx';
 import { ThemeToggle } from './ThemeToggle.tsx';
 
-// Naudotojo meniu (ratukas su inicialais): mano duomenys, tema, atsijungimas.
-// Savas atidarymas (useDropdown), ne HTML popover – jo nepalaiko senesni iPhone. Telefone tas pats turinys
-// rodomas ištraukiamo meniu apačioje.
+// The user menu: my data, password, language, theme, sign out.
+// It opens with our own useDropdown and not HTML popover, which older iPhones do not support. On a phone the same content
+// is at the bottom of the slide-out menu.
 
 const PANEL_ID = 'user-panel';
 
-/** Vardas ir inicialai iš prisijungusio naudotojo (jei paskyra dar nesusieta su darbuotoju – pagal el. paštą). */
-function usePerson(): { name: string; initials: string } {
+/** The name of the signed-in user (the email if the account has no employee yet). */
+function usePersonName(): string {
+  const { t } = useTranslation();
   const { user } = useAuth();
-  const name = user?.displayName ?? user?.email ?? 'Naudotojas';
-  const parts = name.split(/[\s@.]+/).filter((p) => p.length > 0);
-  const initials = parts.slice(0, 2).map((p) => p.charAt(0).toUpperCase()).join('');
-  return { name, initials: initials || 'N' };
+  return user?.displayName ?? user?.email ?? t('User');
 }
 
-function AccountContent({ role, onNavigate }: { role: Role; onNavigate: () => void }) {
-  const person = usePerson();
-  const { logout } = useAuth();
+function AccountContent({ roles, onNavigate }: { roles: readonly Role[]; onNavigate: () => void }) {
+  const { t } = useTranslation();
+  const name = usePersonName();
+  const { user, logout } = useAuth();
   return (
     <>
       <div className="account-head">
-        <strong>{person.name}</strong>
-        <span>Vaidmuo: {roleLabels[role]}</span>
+        <strong>{name}</strong>
+        <span>{roles.map(roleLabel).join(', ') || t('No role')}</span>
       </div>
-      <Link to="/my-data" className="theme-toggle account-item" onClick={onNavigate}>
+      <Link to="/my-data" className="account-link" onClick={onNavigate}>
         <Icon name="user" />
-        Mano duomenys
+        {t('My data')}
       </Link>
+      {/* Whoever comes only with the company account has no password here */}
+      {user?.hasPassword && (
+        <Link to="/password" className="account-link" onClick={onNavigate}>
+          <Icon name="shield" />
+          {t('Change password')}
+        </Link>
+      )}
+      <div className="account-language">
+        <Icon name="globe" />
+        <span>{t('Language')}</span>
+        <LanguageSwitch />
+      </div>
       <ThemeToggle />
-      {/* Atsijungus serveris pašalina slapuką, Guard nukreipia į /login */}
+      {/* After signing out the server removes the cookie, and Guard sends to /login */}
       <button type="button" className="theme-toggle account-logout" onClick={logout}>
         <Icon name="logout" />
-        Atsijungti
+        {t('Sign out')}
       </button>
     </>
   );
 }
 
-export function UserMenu({ role, onNavigate }: { role: Role; onNavigate: () => void }) {
-  const person = usePerson();
-  // Paspaudus nuorodą langelis užsidaro
+export function UserMenu({ roles, onNavigate }: { roles: readonly Role[]; onNavigate: () => void }) {
+  const { t } = useTranslation();
+  const name = usePersonName();
+  // A click on a link closes the panel
   const { open, ref, toggle, close } = useDropdown();
 
   return (
     <>
       <div className="user-menu" ref={ref}>
-        {/* aria-label – rodomi tik inicialai */}
-        <button type="button" className="user-trigger" onClick={toggle} aria-expanded={open} aria-controls={PANEL_ID} aria-label={`Naudotojo meniu: ${person.name}`}>
-          {person.initials}
+        {/* The first name is enough for the eyes; a screen reader hears the full name */}
+        <button type="button" className="user-trigger" onClick={toggle} aria-expanded={open} aria-controls={PANEL_ID}>
+          <span aria-hidden="true">{name.split(' ')[0]}</span>
+          <Icon name="chevronDown" />
+          <span className="visually-hidden">{t('User menu: {{name}}', { name: name })}</span>
         </button>
         <div id={PANEL_ID} hidden={!open} className="user-panel">
-          <AccountContent role={role} onNavigate={close} />
+          <AccountContent roles={roles} onNavigate={close} />
         </div>
       </div>
       <div className="account-inline">
-        <AccountContent role={role} onNavigate={onNavigate} />
+        <AccountContent roles={roles} onNavigate={onNavigate} />
       </div>
     </>
   );

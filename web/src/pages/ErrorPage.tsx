@@ -1,46 +1,48 @@
 import { useEffect } from 'react';
 import { isRouteErrorResponse, useRouteError } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { ErrorReceipt } from '../components/ErrorReceipt.tsx';
 import { Logo } from '../components/Logo.tsx';
 
-// Klaidos tekstas programuotojui: maršruto klaida, programos klaida su „stack“ arba kita reikšmė.
+// The text of the error for a programmer: a route error, an app error with its stack, or another value.
 function describeError(error: unknown): string {
   if (isRouteErrorResponse(error)) return `${error.status} ${error.statusText}`;
   if (error instanceof Error) return error.stack ?? `${error.name}: ${error.message}`;
   return String(error);
 }
 
-// Netikėtos klaidos puslapis. Be Layout, nes klaida galėjo kilti būtent jame.
+// The page of an unexpected error. Without Layout, because the error may have come from it.
 export function ErrorPage() {
+  const { t } = useTranslation();
   const error = useRouteError();
 
-  // Rašome efekte, o ne piešiant: StrictMode piešia du kartus ir žurnalas dubliuotųsi.
+  // Logged in an effect and not while rendering: StrictMode renders twice and the log would repeat.
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
     <main className="app-main error-page">
-      <title>Klaida – ExpenseFlow</title>
+      <title>{t('Error – ExpenseFlow')}</title>
       <Logo />
-      <h1>Įvyko netikėta klaida</h1>
-      <p>
-        Veiksmo atlikti nepavyko. Pabandykite perkrauti puslapį. Jei klaida kartojasi, kreipkitės į sistemos administratorių
-        ir nurodykite, ką darėte.
-      </p>
-      <p className="row">
-        {/* Tikras perkrovimas, o ne maršrutizatorius: išvalo galimai sugadintą programos būseną */}
-        <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
-          Perkrauti puslapį
-        </button>
-        <a className="btn btn-ghost" href="/">
-          Grįžti į pradžią
-        </a>
-      </p>
+      <ErrorReceipt code={500} stamp={t('ERROR')} lines={[[t('Unexpected errors'), '1'], [t('Your fault'), '0']]}>
+        <h1>{t('An unexpected error occurred')}</h1>
+        <p>{t('Reload the page. If it happens again, tell your administrator what you were doing.')}</p>
+        <div className="error-actions">
+          {/* A real reload and not the router: it clears an app state that may be damaged */}
+          <button type="button" className="button button-main" onClick={() => window.location.reload()}>
+            {t('Reload the page')}
+          </button>
+          <a className="button button-second" href={import.meta.env.BASE_URL}>
+            {t('Go to the home page')}
+          </a>
+        </div>
+      </ErrorReceipt>
 
-      {/* Techninė informacija – tik kūrimo režime: naudotojui ji atskleistų vidinę sistemos sandarą */}
+      {/* Technical details only in development: they would show users how the system is built inside */}
       {import.meta.env.DEV && (
         <details className="error-details">
-          <summary>Techninė informacija (rodoma tik kūrimo režime)</summary>
+          <summary>{t('Technical details (shown only during development)')}</summary>
           <pre>{describeError(error)}</pre>
         </details>
       )}

@@ -1,38 +1,52 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { fold } from '../lib/text.ts';
 import { Icon } from './Icon.tsx';
 
-// Sąrašas su paieška (pvz., pardavėjai): rašai „zukauskas“ – randa „Žukauskas“. Valdomas ir klaviatūra.
-// Prieinamumas – W3C combobox šablonas: fokusas lieka lauke, paryškintą variantą nurodo aria-activedescendant.
+// A list with a search (e.g. vendors): typing "zukauskas" finds "Žukauskas". Works with the keyboard too.
+// Accessibility follows the W3C combobox pattern: focus stays in the field, aria-activedescendant points to the highlighted option.
 export interface ComboOption {
   value: string;
   label: string;
+  search?: string; // more words by which it can be found, e.g. a code
 }
 
 interface ComboboxProps {
-  label: string; // užrašas virš lauko
-  value: string; // pasirinkto varianto reikšmė; '' – „Visi“
+  label: string; // the label above the field
+  value: string; // the value of the chosen option; '' means "All"
   onChange: (value: string) => void;
   options: readonly ComboOption[];
-  allLabel?: string; // pirmo varianto tekstas (numatyta „Visi“)
+  allLabel?: string; // the text of the first option ("All" by default)
   id?: string;
   required?: boolean;
   invalid?: boolean;
   describedBy?: string;
+  /** What to offer when nothing is found, e.g. to add it. Gets what the person has typed. */
+  whenEmpty?: { label: string; onChoose: (query: string) => void };
 }
 
-export function Combobox({ label, value, onChange, options, allLabel = 'Visi', id, required = false, invalid = false, describedBy }: ComboboxProps) {
+const EMPTY = '\0empty'; // the value of that offer; no real option has it
+
+/** A closed list shows the chosen name, so only what was typed after it is searched for; a deleted letter opens the whole list. */
+function typedOver(chosen: string, text: string): string {
+  if (text.startsWith(chosen)) return text.slice(chosen.length);
+  return chosen.startsWith(text) ? '' : text;
+}
+
+export function Combobox({ label, value, onChange, options, allLabel, id, required = false, invalid = false, describedBy, whenEmpty }: ComboboxProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [active, setActive] = useState(0); // kuris variantas sąraše paryškintas
+  const [active, setActive] = useState(0); // which option of the list is highlighted
   const wrapRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const listId = useId();
 
-  const all: ComboOption[] = [{ value: '', label: allLabel }, ...options];
+  const all: ComboOption[] = [{ value: '', label: allLabel ?? t('All') }, ...options];
   const selected = all.find((o) => o.value === value) ?? all[0];
   const needle = fold(query.trim());
-  const shown = needle === '' ? all : all.filter((o) => o.value !== '' && fold(o.label).includes(needle));
+  const matching = needle === '' ? all : all.filter((o) => o.value !== '' && fold(`${o.label} ${o.search ?? ''}`).includes(needle));
+  const shown = matching.length === 0 && whenEmpty ? [{ value: EMPTY, label: whenEmpty.label }] : matching;
 
   useEffect(() => {
     if (open) listRef.current?.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest' });
@@ -47,7 +61,8 @@ export function Combobox({ label, value, onChange, options, allLabel = 'Visi', i
 
   function choose(option: ComboOption | undefined) {
     if (option === undefined) return;
-    if (option.value !== value) onChange(option.value);
+    if (option.value === EMPTY) whenEmpty?.onChoose(query.trim());
+    else if (option.value !== value) onChange(option.value);
     setOpen(false);
     setQuery('');
   }
@@ -62,7 +77,7 @@ export function Combobox({ label, value, onChange, options, allLabel = 'Visi', i
       if (open) setActive(Math.max(active - 1, 0));
       else openList();
     } else if (event.key === 'Enter' && open) {
-      event.preventDefault(); // Enter formoje kitaip „išsiųstų“ formą
+      event.preventDefault(); // Otherwise Enter would submit the form
       choose(shown[active]);
     } else if (event.key === 'Escape' && open) {
       event.preventDefault();
@@ -72,7 +87,7 @@ export function Combobox({ label, value, onChange, options, allLabel = 'Visi', i
   }
 
   return (
-    // Fokusui išėjus iš lauko sąrašas užsidaro
+    // The list closes when focus leaves the field
     <div
       className="combo"
       ref={wrapRef}
@@ -80,10 +95,10 @@ export function Combobox({ label, value, onChange, options, allLabel = 'Visi', i
         if (!(event.relatedTarget instanceof Node && wrapRef.current?.contains(event.relatedTarget))) setOpen(false);
       }}
     >
-      <label className={required || id ? 'field-label combo-label' : undefined}>
+      <label className={required || id ? 'field-label' : undefined}>
         <span>
           {label}
-          {/* Privalomumą skaitytuvui pasako aria-required */}
+          {/* aria-required tells a screen reader that the field is required */}
           {required && (
             <span className="req" aria-hidden="true">
               {' '}
@@ -99,7 +114,7 @@ export function Combobox({ label, value, onChange, options, allLabel = 'Visi', i
           aria-required={required || undefined}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
-          // Uždarytas rodo pasirinktą variantą, atidarytas – tai, ką žmogus rašo
+          // Closed, it shows the chosen option; open, it shows what the person is typing
           value={open ? query : selected?.label ?? ''}
           placeholder={selected?.label}
           autoComplete="off"
@@ -109,7 +124,7 @@ export function Combobox({ label, value, onChange, options, allLabel = 'Visi', i
           aria-activedescendant={open && shown[active] ? `${listId}-${active}` : undefined}
           onClick={openList}
           onChange={(event) => {
-            setQuery(event.target.value);
+            setQuery(open ? event.target.value : typedOver(selected?.label ?? '', event.target.value));
             setActive(0);
             setOpen(true);
           }}
@@ -119,11 +134,11 @@ export function Combobox({ label, value, onChange, options, allLabel = 'Visi', i
       <Icon name="chevronDown" className="combo-icon" />
 
       {open && (
-        // preventDefault – paspaudus variantą fokusas lieka lauke; klaviatūrą valdo laukas
+        // preventDefault: after a click on an option, focus stays in the field, which handles the keyboard
         // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
         <ul id={listId} ref={listRef} className="combo-list" role="listbox" aria-label={label} onMouseDown={(event) => event.preventDefault()}>
           {shown.length === 0 ? (
-            <li className="combo-empty">Nieko nerasta</li>
+            <li className="combo-empty">{t('Nothing found')}</li>
           ) : (
             shown.map((option, index) => (
               // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus

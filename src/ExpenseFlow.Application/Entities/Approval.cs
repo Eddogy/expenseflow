@@ -1,8 +1,8 @@
 namespace ExpenseFlow.Application.Entities;
 
 /// <summary>
-/// Vadovo sprendimas dėl išlaidos. Kuriamas tik Expense.Approve / Reject, todėl visada atitinka būsenos pakeitimą.
-/// Nekeičiamas – tai istorija.
+/// A manager's decision on an expense. Created only by Expense.Approve / Reject, so it always matches a change of status.
+/// It never changes, because it is history.
 /// </summary>
 public class Approval : Entity
 {

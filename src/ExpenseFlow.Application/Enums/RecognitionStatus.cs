@@ -1,9 +1,9 @@
 namespace ExpenseFlow.Application.Enums;
 
-/// <summary>Kaip sekėsi atpažinti čekį telefone (mobilioji programėlė): dar nebandyta, pavyko ar ne.</summary>
+/// <summary>How the phone managed to recognise the receipt: not tried yet, succeeded or failed.</summary>
 public enum RecognitionStatus
 {
-    Neapdorota = 0,
-    Atpazinta = 1,
-    Nepavyko = 2,
+    NotProcessed = 0,
+    Recognized = 1,
+    Failed = 2,
 }

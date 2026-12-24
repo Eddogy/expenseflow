@@ -5,17 +5,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ExpenseFlow.Api.Auth;
 
-/// <summary>Slaptažodžio patikra su užrakinimu ir deaktyvuoto darbuotojo patikra (A07, NF17, R16).</summary>
+/// <summary>Checks the password, counts failures for the lockout and refuses an inactive employee.</summary>
 public sealed class SignInGuard(
     UserManager<IdentityUser> users,
     SignInManager<IdentityUser> signIn,
     IAppDbContext db,
     ILogger<SignInGuard> logger)
 {
-    // Vienas pranešimas visiems atvejams: pagal jį nesužinosi, ar el. paštas užregistruotas
-    private const string InvalidCredentials = "Neteisingas el. paštas arba slaptažodis.";
+    // One message for all cases, so that it does not reveal whether an email is registered
+    private const string InvalidCredentials = "Wrong email or password.";
 
-    // Netikra maiša nežinomam el. paštui: atsakymo laikas toks pat, todėl pagal jį neatspėsi, ar paskyra yra
+    // A fake hash for an unknown email: the answer takes the same time, so timing does not reveal whether the account exists
     private static string? _dummyHash;
 
     public async Task<IdentityUser> CheckPasswordAsync(string email, string password)
@@ -26,36 +26,36 @@ public sealed class SignInGuard(
             var dummyUser = new IdentityUser();
             _dummyHash ??= users.PasswordHasher.HashPassword(dummyUser, Guid.NewGuid().ToString("N"));
             users.PasswordHasher.VerifyHashedPassword(dummyUser, _dummyHash, password);
-            logger.LogWarning("Nesėkmingas prisijungimas: paskyra nerasta.");
+            logger.LogWarning("Failed sign-in: no such account.");
             throw new AuthenticationFailedException(InvalidCredentials);
         }
 
-        // Kiekviena klaida skaičiuojama užrakinimui (NF17)
+        // Every failure counts towards the lockout
         var result = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
         if (result.IsLockedOut)
         {
-            logger.LogWarning("Paskyra užrakinta: {UserId}", user.Id);
-            // Tas pats pranešimas: „užrakinta“ išduotų, kad paskyra yra (A07)
+            logger.LogWarning("Account locked: {UserId}", user.Id);
+            // The same message: "locked" would reveal that the account exists
             throw new AuthenticationFailedException(InvalidCredentials);
         }
 
         if (!result.Succeeded)
         {
-            logger.LogWarning("Nesėkmingas prisijungimas: {UserId}", user.Id);
+            logger.LogWarning("Failed sign-in: {UserId}", user.Id);
             throw new AuthenticationFailedException(InvalidCredentials);
         }
 
-        // Slaptažodis teisingas, bet darbuotojas gali būti deaktyvuotas (R16)
+        // The password is right, but the employee may be inactive
         if (!await IsAllowedAsync(user))
         {
-            throw new ForbiddenException("Prisijungti negalima: darbuotojas deaktyvuotas. Kreipkitės į administratorių.");
+            throw new ForbiddenException("You cannot sign in: the employee is deactivated. Ask your administrator.");
         }
 
         return user;
     }
 
-    /// <summary>Paskyra neužrakinta, o darbuotojas aktyvus (R16). Tikrinama ir atnaujinant JWT, kitaip deaktyvuotas
-    /// darbuotojas dar 14 d. galėtų pratęsti sesiją.</summary>
+    /// <summary>The account is not locked and the employee is active. Checked when a JWT is refreshed too, otherwise an inactive
+    /// employee could extend the session for 14 more days.</summary>
     public async Task<bool> IsAllowedAsync(IdentityUser user)
     {
         if (await users.IsLockedOutAsync(user))

@@ -1,212 +1,214 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Link, useLocation, useSearchParams } from 'react-router';
+import { Link, useLocation } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { errorMessage } from '../../api/errors.ts';
 import { downloadFile } from '../../api/files.ts';
-import { monthlyReportQuery } from '../../api/queries.ts';
+import { monthlyReportQuery, reportYearQuery } from '../../api/queries.ts';
+import type { MonthlyReport } from '../../api/types.ts';
 import { ClickableRow } from '../../components/ClickableRow.tsx';
 import { StatusBadge } from '../../components/Badges.tsx';
 import { Empty, ErrorNotice, Loading } from '../../components/Feedback.tsx';
-import { PageHeader } from '../../components/PageHeader.tsx';
+import { LostVat } from '../../features/reports/LostVat.tsx';
+import { MonthSlip } from '../../features/reports/MonthSlip.tsx';
+import { useReportPeriod } from '../../features/reports/useReportPeriod.ts';
+import { YearMonths } from '../../features/reports/YearMonths.tsx';
 import { showToast } from '../../lib/toast.ts';
 import { cameFrom } from '../../lib/backTarget.ts';
-import { currentMonthLt, currentYearLt, formatDate, formatMoney } from '../../lib/format.ts';
-import { categoryLabels, documentTypeLabels, monthNames } from '../../lib/labels.ts';
-import { parseId } from '../../lib/params.ts';
+import { currentMonthLt, currentYearLt, formatDate, formatMoney, formatPercent } from '../../lib/format.ts';
+import { categoryLabel, documentTypeLabel, monthName } from '../../lib/labels.ts';
 
-// P15: mėnesio patvirtintos ir apmokėtos išlaidos pagal skyrius ir darbuotojus, atskaitomas PVM (R14, R15).
-// PDF, CSV ir XML failus sukuria serveris; laikotarpis laikomas adrese.
+// Approved and paid expenses of one month and the VAT that can be reclaimed.
+// At the top the whole year hangs as paper strips; the chosen month becomes one receipt with its files under it.
 
-// PDF – skaitymui ir archyvui; CSV ir XML – importui į buhalterinę programą
+// PDF is for reading and archiving; CSV and XML are for importing into accounting software
 const reportFiles = ['PDF', 'CSV', 'XML'] as const;
 type ReportFile = (typeof reportFiles)[number];
 const fileUrl = (format: ReportFile, year: number, month: number) =>
   format === 'PDF' ? `/api/v1/reports/monthly/pdf?year=${year}&month=${month}` : `/api/v1/exports/monthly/${format.toLowerCase()}?year=${year}&month=${month}`;
 
 export function MonthlyReportPage() {
-  const location = useLocation(); // išlaidos puslapis pagal tai žinos, kur grąžinti (lib/backTarget.ts)
-  const [params, setParams] = useSearchParams();
+  const { t } = useTranslation();
+  const period = useReportPeriod();
+  const totals = useQuery(reportYearQuery(period.year)).data ?? [];
 
-  // Neteisinga adreso reikšmė (?month=13) keičiama numatyta
-  const thisYear = currentYearLt();
-  const years = [thisYear, thisYear - 1, thisYear - 2];
-  // Tik skaitmenys be nulio priekyje: Number('1e1') būtų 10
-  const requestedYear = parseId(params.get('year') ?? '') ?? 0;
-  const requestedMonth = parseId(params.get('month') ?? '') ?? 0;
-  const year = years.includes(requestedYear) ? requestedYear : thisYear;
-  const month = requestedMonth >= 1 && requestedMonth <= 12 ? requestedMonth : currentMonthLt();
+  // Nothing chosen: this month, and in an older year its last month with expenses
+  const isThisYear = period.year === currentYearLt();
+  const lastUsed = totals.reduce((last, m, i) => (m.done > 0 ? i + 1 : last), 0);
+  const month = period.month ?? (isThisYear ? currentMonthLt() : lastUsed || 12);
 
-  const query = useQuery(monthlyReportQuery(year, month));
+  const query = useQuery(monthlyReportQuery(period.year, month));
   const report = query.data;
-
-  // Failas atsisiunčiamas su slapuku; kol serveris ruošia PDF, mygtukas rodo „Ruošiama…“
-  const download = useMutation({
-    mutationFn: (format: ReportFile) => downloadFile(fileUrl(format, year, month)),
-    onSuccess: (_data, format) => showToast(`${format} failas atsisiųstas.`),
-    onError: (error) => showToast(`Failo atsisiųsti nepavyko: ${errorMessage(error)}`, 'danger'),
-  });
-
-  function changePeriod(next: { year?: number; month?: number }) {
-    setParams({ year: String(next.year ?? year), month: String(next.month ?? month) });
-  }
 
   return (
     <>
-      <PageHeader
-        title="Mėnesio ataskaita"
-        actions={
-          <>
-            <form className="period" aria-label="Laikotarpis" onSubmit={(e) => e.preventDefault()}>
-              <select className="input" aria-label="Mėnuo" value={month} onChange={(e) => changePeriod({ month: Number(e.target.value) })}>
-                {monthNames.map((name, i) => (
-                  <option key={name} value={i + 1}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-              <select className="input" aria-label="Metai" value={year} onChange={(e) => changePeriod({ year: Number(e.target.value) })}>
-                {years.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-            </form>
-            {reportFiles.map((format) => {
-              const busy = download.isPending && download.variables === format; // būtent šis failas ruošiamas
-              return (
-                <button key={format} type="button" className={busy ? 'btn btn-ghost is-busy' : 'btn btn-ghost'} aria-busy={busy} disabled={download.isPending || report === undefined} onClick={() => download.mutate(format)}>
-                  {busy ? 'Ruošiama…' : format}
-                </button>
-              );
-            })}
-          </>
-        }
-      />
-
+      <YearMonths title={t('Monthly report')} period={{ ...period, month }} totals={totals.map((m) => m.done)} linkOf={(m) => `?year=${period.year}&month=${m}`} />
       {query.isPending && <Loading />}
       {query.isError && <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />}
-      {report === undefined ? null : report.rows.length === 0 ? (
-        <Empty>Šį mėnesį patvirtintų ar apmokėtų išlaidų nėra.</Empty>
-      ) : (
-        <>
-          <h2 className="section-title">Suvestinė pagal skyrius ir darbuotojus</h2>
-          <div className="table-wrap" role="region" aria-label="Suvestinė pagal skyrius ir darbuotojus">
-            <table className="data">
-              <thead>
-                <tr>
-                  <th scope="col">Skyrius / darbuotojas</th>
-                  <th scope="col" className="num">
-                    Išlaidų sk.
-                  </th>
-                  <th scope="col" className="num">
-                    Suma
-                  </th>
-                  <th scope="col" className="num">
-                    PVM
-                  </th>
-                  <th scope="col" className="num">
-                    Atskaitomas PVM
-                  </th>
-                </tr>
-              </thead>
-              {/* Kiekvienas skyrius – savo <tbody>: skyriaus suma, po ja jo darbuotojai */}
-              {report.departments.map((d) => (
-                <tbody key={d.department}>
-                  <tr className="subtotal">
-                    <th scope="row">{d.department}</th>
-                    <td className="num">{d.expenseCount}</td>
-                    <td className="num">{formatMoney(d.amount)}</td>
-                    <td className="num">{formatMoney(d.vatAmount)}</td>
-                    <td className="num">{formatMoney(d.deductibleVat)}</td>
-                  </tr>
-                  {d.employees.map((e) => (
-                    <tr key={e.employeeId}>
-                      <th scope="row" className="indent">
-                        {e.employeeName}
-                      </th>
-                      <td className="num">{e.expenseCount}</td>
-                      <td className="num">{formatMoney(e.amount)}</td>
-                      <td className="num">{formatMoney(e.vatAmount)}</td>
-                      <td className="num">{formatMoney(e.deductibleVat)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              ))}
-              <tfoot>
-                <tr>
-                  <th scope="row">Iš viso</th>
-                  <td className="num strong">{report.rows.length}</td>
-                  <td className="num strong">{formatMoney(report.totalAmount)}</td>
-                  <td className="num strong">{formatMoney(report.totalVat)}</td>
-                  <td className="num strong">{formatMoney(report.totalDeductibleVat)}</td>
-                </tr>
-              </tfoot>
-            </table>
+      {report !== undefined &&
+        (report.rows.length === 0 ? (
+          <Empty>{t('No approved or paid expenses in {{month}} {{year}}.', { month: monthName(month - 1), year: period.year })}</Empty>
+        ) : (
+          <div className="month-cols">
+            <aside className="month-side">
+              <MonthSlip report={report} notOver={isThisYear && month === currentMonthLt()} />
+              <Files year={period.year} month={month} />
+            </aside>
+            <div className="month-tables">
+              <div className="month-tables-short">
+                <ByPerson report={report} />
+                <LostVat report={report} />
+              </div>
+              <Rows report={report} />
+            </div>
           </div>
-
-          <h2 className="section-title">Išlaidos</h2>
-          <div className="table-wrap" role="region" aria-label="Mėnesio išlaidų lentelė">
-            <table className="data">
-              <thead>
-                <tr>
-                  <th scope="col">Nr.</th>
-                  <th scope="col">Data</th>
-                  <th scope="col">Darbuotojas</th>
-                  <th scope="col">Pardavėjas</th>
-                  <th scope="col">Projektas</th>
-                  <th scope="col">Kategorija</th>
-                  <th scope="col">Dokumentas</th>
-                  <th scope="col" className="num">
-                    Suma
-                  </th>
-                  <th scope="col" className="num">
-                    PVM
-                  </th>
-                  <th scope="col" className="num">
-                    Atskaitomas PVM
-                  </th>
-                  <th scope="col">Būsena</th>
-                  <th scope="col">Mokėjimo Nr.</th>
-                </tr>
-              </thead>
-              <tbody>
-                {report.rows.map((r) => (
-                  <ClickableRow key={r.expenseId} to={`/expenses/${r.expenseId}`} state={cameFrom(location)}>
-                    <td>
-                      <Link to={`/expenses/${r.expenseId}`} state={cameFrom(location)} className="id-link" aria-label={`Išlaida #${r.expenseId}`}>
-                        #{r.expenseId}
-                      </Link>
-                    </td>
-                    <td className="nowrap">{formatDate(r.expenseDate)}</td>
-                    <td>
-                      {r.employeeName}
-                      <span className="muted block">{r.department}</span>
-                    </td>
-                    <td>
-                      {r.vendorName}
-                      <span className="muted block">{r.vendorVatCode}</span>
-                    </td>
-                    <td className="nowrap">{r.projectCode}</td>
-                    <td>{categoryLabels[r.category]}</td>
-                    <td>{documentTypeLabels[r.documentType]}</td>
-                    <td className="num">{formatMoney(r.amount)}</td>
-                    <td className="num">
-                      {formatMoney(r.vatAmount)}
-                      <span className="muted block">{r.vatRate} %</span>
-                    </td>
-                    <td className="num">{formatMoney(r.deductibleVat)}</td>
-                    <td>
-                      <StatusBadge status={r.status} />
-                    </td>
-                    <td className="nowrap" data-copy>{r.paymentReference ?? '–'}</td>
-                  </ClickableRow>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="field-hint">Atskaitomas PVM – tik iš PVM sąskaitų faktūrų; reprezentacijai – 50 %.</p>
-        </>
-      )}
+        ))}
     </>
+  );
+}
+
+/** The files of the month. They are downloaded with the cookie; while the server prepares one, its button says so. */
+function Files({ year, month }: { year: number; month: number }) {
+  const { t } = useTranslation();
+  const download = useMutation({
+    mutationFn: (format: ReportFile) => downloadFile(fileUrl(format, year, month)),
+    onSuccess: (_data, format) => showToast(t('{{format}} file downloaded.', { format })),
+    onError: (error) => showToast(t('Could not download the file: {{error}}', { error: errorMessage(error) }), 'danger'),
+  });
+  return (
+    <div className="month-files" role="group" aria-label={t('Download the month')}>
+      {reportFiles.map((format) => {
+        const busy = download.isPending && download.variables === format; // this very file is being prepared
+        return (
+          <button key={format} type="button" className={busy ? 'button button-second is-busy' : 'button button-second'} aria-busy={busy} disabled={download.isPending} onClick={() => download.mutate(format)}>
+            {format}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function ByPerson({ report }: { report: MonthlyReport }) {
+  const { t } = useTranslation();
+  const shared = report.departments.filter((d) => d.employees.length > 1);
+  return (
+    <section>
+      <h2 id="month-people">{t('By person')}</h2>
+      <div className="table-wrap" role="region" aria-labelledby="month-people">
+        <table className="data table-fit">
+          <thead>
+            <tr>
+              <th scope="col">{t('Employee')}</th>
+              <th scope="col" className="col-from-m">{t('Department')}</th>
+              <th scope="col" className="num col-from-m">{t('Expenses')}</th>
+              <th scope="col" className="num">{t('Amount')}</th>
+              <th scope="col" className="num col-from-m">{t('VAT')}</th>
+              <th scope="col" className="num">{t('Reclaimable VAT')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {report.departments.flatMap((d) =>
+              d.employees.map((e) => (
+                <tr key={e.employeeId}>
+                  <th scope="row">{e.employeeName}</th>
+                  <td className="col-from-m">{d.department}</td>
+                  <td className="num col-from-m">{e.expenseCount}</td>
+                  <td className="num">{formatMoney(e.amount)}</td>
+                  <td className="num col-from-m">{formatMoney(e.vatAmount)}</td>
+                  <td className="num">{formatMoney(e.deductibleVat)}</td>
+                </tr>
+              )),
+            )}
+          </tbody>
+          {/* One person in a department: the total would repeat the row above */}
+          {shared.length > 0 && (
+            <tfoot>
+              {shared.map((d) => (
+                <tr key={d.department}>
+                  <th scope="row">{t('{{department}}, total', { department: d.department })}</th>
+                  <td className="col-from-m">&nbsp;</td>
+                  <td className="num col-from-m">{d.expenseCount}</td>
+                  <td className="num">{formatMoney(d.amount)}</td>
+                  <td className="num col-from-m">{formatMoney(d.vatAmount)}</td>
+                  <td className="num">{formatMoney(d.deductibleVat)}</td>
+                </tr>
+              ))}
+            </tfoot>
+          )}
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function Rows({ report }: { report: MonthlyReport }) {
+  const { t } = useTranslation();
+  const location = useLocation(); // the expense page will know where to return (lib/backTarget.ts)
+  return (
+    <section className="month-rows" aria-labelledby="month-rows">
+      <h2 id="month-rows">{t('Expenses')}</h2>
+      <div className="table-wrap" role="region" aria-label={t("Table of the month's expenses")}>
+        <table className="data table-cards">
+          <thead>
+            <tr>
+              <th scope="col">{t('No.')}</th>
+              <th scope="col">{t('Date')}</th>
+              <th scope="col">{t('Employee')}</th>
+              <th scope="col">{t('Vendor')}</th>
+              <th scope="col">{t('Category')}</th>
+              <th scope="col" className="num">{t('Amount')}</th>
+              <th scope="col" className="num">{t('VAT')}</th>
+              <th scope="col">{t('Status')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {report.rows.map((r) => (
+              <ClickableRow key={r.expenseId} to={`/expenses/${r.expenseId}`} state={cameFrom(location)}>
+                <td>
+                  <Link to={`/expenses/${r.expenseId}`} state={cameFrom(location)} className="id-link row-link" aria-label={t('Expense #{{expenseId}}', { expenseId: r.expenseId })}>
+                    #{r.expenseId}
+                  </Link>
+                </td>
+                <td className="nowrap">{formatDate(r.expenseDate)}</td>
+                <td className="card-main">
+                  {r.employeeName}
+                  <span className="muted block">{r.projectCode}</span>
+                  <span className="card-sub">
+                    <span className="nowrap">{formatDate(r.expenseDate)}</span>, {r.vendorName}
+                  </span>
+                </td>
+                <td>
+                  {r.vendorName}
+                  <span className="muted block">{r.vendorVatCode}</span>
+                </td>
+                <td>
+                  {categoryLabel(r.category)}
+                  <span className="muted block">{documentTypeLabel(r.documentType)}</span>
+                </td>
+                <td className="num card-value">{formatMoney(r.amount)}</td>
+                <td className="num">
+                  {formatMoney(r.vatAmount)}
+                  {/* What is under the VAT: the rate, or how much of it comes back */}
+                  <span className="muted block">
+                    {r.deductibleVat > 0 ? t('{{amount}} back', { amount: formatMoney(r.deductibleVat) }) : formatPercent(r.vatRate)}
+                  </span>
+                </td>
+                <td className="card-side">
+                  <StatusBadge status={r.status} />
+                  {/* The number of the bank transfer is often copied, so a click on it does not open the expense */}
+                  {r.companyCard && <span className="muted block">{t("Company's bank card")}</span>}
+                  {r.paymentReference !== null && (
+                    <span className="muted block nowrap" data-copy>
+                      {r.paymentReference}
+                    </span>
+                  )}
+                </td>
+              </ClickableRow>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="field-hint">{t('VAT comes back from a VAT invoice of a Lithuanian vendor or from a fuel receipt that names the company; for client entertainment, half of it.')}</p>
+    </section>
   );
 }

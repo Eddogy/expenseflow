@@ -1,0 +1,73 @@
+/* The logo: a tilted receipt on a green tile and the name. On the bar E turns into F from time to time and "Flow" lights up (Logo.tsx). */
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.logo-mark {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+}
+
+.logo-paper {
+  fill: #fff;
+}
+
+.logo-shadow {
+  fill: #064a31;
+  opacity: 0.42;
+}
+
+.logo-ink {
+  fill: #0b7f56;
+}
+
+.logo-line {
+  opacity: 0.45;
+}
+
+.logo-text {
+  color: var(--text-strong);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.logo-text b {
+  color: var(--primary);
+  font-weight: inherit;
+}
+
+/* On black "Flow" is a light */
+:is(.app-header, .topbar, .public-bar, .start-bar, .auth-hero) .logo-text {
+  color: #fff;
+}
+
+:is(.app-header, .topbar, .public-bar, .start-bar, .auth-hero) .logo-text b {
+  color: var(--mint);
+  text-shadow: 0 0 16px rgb(61 220 151 / 45%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* transform-box: the bar shrinks from its own edge, not from the edge of the whole drawing */
+  .logo-e-foot {
+    transform-box: fill-box;
+    transform-origin: left center;
+    transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .logo-text b {
+    transition: text-shadow 0.55s ease-in-out;
+  }
+
+  .logo.is-lit .logo-e-foot {
+    transform: scaleX(0);
+  }
+
+  .logo.is-lit .logo-text b {
+    text-shadow: 0 0 14px rgb(61 220 151 / 95%), 0 0 34px rgb(61 220 151 / 60%);
+  }
+}

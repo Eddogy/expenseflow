@@ -1,155 +1,67 @@
 import { useQuery } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
-import { Link, useLocation } from 'react-router';
-import { dashboardQuery } from '../api/queries.ts';
+import { useTranslation } from 'react-i18next';
+import { approvalQueueQuery, dashboardQuery, latestChangesQuery, myExpensesQuery, paymentsQuery, waitingTimesQuery } from '../api/queries.ts';
 import type { Dashboard } from '../api/types.ts';
-import { StatusBadge } from '../components/Badges.tsx';
-import { ClickableRow } from '../components/ClickableRow.tsx';
+import { useRoles } from '../auth/useAuth.ts';
 import { ErrorNotice, Loading } from '../components/Feedback.tsx';
-import { FlowBackground } from '../components/FlowBackground.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
-import { AttentionPanel } from '../features/home/AttentionPanel.tsx';
-import { MoneyFlow } from '../features/home/MoneyFlow.tsx';
-import { MonthlyChart } from '../features/home/MonthlyChart.tsx';
-import { cameFrom } from '../lib/backTarget.ts';
+import { AccountsDesk, ApprovalsDesk, OwnDesk, PaymentsDesk, PeopleDesk, SetupDesk } from '../features/home/desks.tsx';
+import { OwnMoney } from '../features/home/OwnMoney.tsx';
+import { RecentChanges } from '../features/home/RecentChanges.tsx';
+import { SpentMonths } from '../features/home/SpentMonths.tsx';
 import { useFirstVisit } from '../lib/firstVisit.ts';
-import { formatDate, formatMoney, formatNumber, plural } from '../lib/format.ts';
-import { vocative } from '../lib/text.ts';
 
-// P3: pradžia. Kiekvienam vaidmeniui jo dalį paruošia serveris (kitos – null), čia tik rodoma.
-
-const expenseForms = ['išlaida', 'išlaidos', 'išlaidų'] as const;
+// Home answers one question: what do I do now? The desk at the top has the work, under it are only two quiet parts.
+// The server prepares the part of each role (the others are null), here it is only shown.
 
 export function HomePage() {
+  const { t } = useTranslation();
+  const roles = useRoles();
   const query = useQuery(dashboardQuery());
-  if (query.isPending) return <><PageHeader title="Pradžia" /><Loading /></>;
-  if (query.isError) return <><PageHeader title="Pradžia" /><ErrorNotice error={query.error} onRetry={() => void query.refetch()} /></>;
+
+  // The list for the desk is asked for together with the numbers and not after them:
+  // the page is ready one trip to the server earlier, and the receipts do not push it down when they come.
+  const lists = [
+    useQuery({ ...approvalQueueQuery(), enabled: roles.includes('Manager') }),
+    useQuery({ ...paymentsQuery(), enabled: roles.includes('Accountant') }),
+    useQuery({ ...latestChangesQuery(), enabled: roles.includes('Administrator') }),
+    useQuery({ ...myExpensesQuery(), enabled: roles.every((role) => role === 'Employee') }),
+    useQuery(waitingTimesQuery()),
+  ];
+  if (query.isPending || lists.some((list) => list.isLoading)) return <><PageHeader title={t('Home')} /><Loading /></>;
+  if (query.isError) return <><PageHeader title={t('Home')} /><ErrorNotice error={query.error} onRetry={() => void query.refetch()} /></>;
   return <HomeView dashboard={query.data} />;
 }
 
-/** Svarbiausias sakinys antraštėje – pagal aukščiausią vaidmenį. */
-function headline(d: Dashboard): ReactNode {
-  if (d.manager) return <>Jūsų sprendimo laukia <b>{plural(d.manager.pendingApprovals, expenseForms)}</b>{d.manager.withWarnings > 0 && `, ${d.manager.withWarnings} – su įspėjimais`}.</>;
-  if (d.accountant) return <>Apmokėjimo laukia <b>{plural(d.accountant.awaitingCount, expenseForms)}</b> už <b>{formatMoney(d.accountant.awaitingAmount)}</b>.</>;
-  if (d.admin) return d.admin.pendingAccounts > 0 ? <>Aktyvavimo laukia <b>{plural(d.admin.pendingAccounts, ['paskyra', 'paskyros', 'paskyrų'])}</b>.</> : 'Naujų paskyrų aktyvuoti nereikia.';
-  // Darbuotojui – kiek dar grąžins; kiek laukia jo veiksmo, jau sako kortelė „Reikia jūsų dėmesio“
-  const owed = d.myExpenses.filter((s) => s.status === 'Pateikta' || s.status === 'Patvirtinta').reduce((sum, s) => sum + s.sum, 0);
-  return owed > 0 ? <>Įmonė jums dar grąžins <b>{formatMoney(owed)}</b>.</> : 'Visos jūsų išlaidos apmokėtos.';
-}
-
-/** Vienas veiksmas antraštėje – pagal tą patį vaidmenį kaip sakinys. */
-function headerAction(d: Dashboard): ReactNode {
-  if (d.manager && d.manager.pendingApprovals > 0) return <Link to="/approvals" className="btn btn-primary">Atidaryti eilę</Link>;
-  if (d.accountant && d.accountant.awaitingCount > 0) return <Link to="/payments" className="btn btn-primary">Apmokėti</Link>;
-  if (d.admin && d.admin.pendingAccounts > 0) return <Link to="/admin/users" className="btn btn-primary">Aktyvuoti paskyras</Link>;
-  return null;
-}
-
 function HomeView({ dashboard }: { dashboard: Dashboard }) {
-  const location = useLocation(); // išlaidos puslapis pagal tai žinos, kur grąžinti „← Atgal“
-  const animate = useFirstVisit('home'); // įėjimo animacijos – tik pirmą kartą per apsilankymą
-  const { manager, accountant, admin, attention, myExpenses, recentExpenses } = dashboard;
-  const myTotal = myExpenses.reduce((sum, s) => sum + s.count, 0);
-  // Administratorius išlaidų neteikia – jam „Mano išlaidų“ be įrašų nerodome
-  const showMine = admin === null || myTotal > 0;
+  const { t } = useTranslation();
+  const animate = useFirstVisit('home'); // the receipts fall on the desk only the first time in a visit
+  const { manager, accountant, admin, counts, myExpenses } = dashboard;
+  const hasOwn = myExpenses.some((s) => s.count > 0);
+
+  // A person can have several roles: the first work with something waiting gets the desk, the rest becomes links
+  const work = [
+    { Desk: ApprovalsDesk, count: counts.approvals, to: '/approvals', label: t('Approvals: {{count}}', { count: counts.approvals }) },
+    { Desk: PaymentsDesk, count: counts.payments, to: '/payments', label: t('Payments: {{count}}', { count: counts.payments }) },
+    { Desk: AccountsDesk, count: counts.pendingAccounts, to: '/employees', label: t('New accounts: {{count}}', { count: counts.pendingAccounts }) },
+  ].filter((w) => w.count > 0);
+  const Desk = work[0]?.Desk ?? (admin === null ? OwnDesk : admin.setup === null ? PeopleDesk : SetupDesk);
+  const also = work.slice(1);
+  if (Desk !== OwnDesk && counts.toFix > 0) also.push({ Desk: OwnDesk, count: counts.toFix, to: '/expenses?status=Rejected', label: t('To correct: {{count}}', { count: counts.toFix }) });
 
   return (
     <div className={animate ? 'home is-first' : 'home'}>
-      {/* Sakinys viename <span>: paantraštė išdėsto vaikus su tarpais, o sakinys turi likti vientisas */}
-      <PageHeader title={`Labas, ${vocative(dashboard.displayName)}`} docTitle="Pradžia" subtitle={<span>{headline(dashboard)}</span>} actions={headerAction(dashboard)} background={<FlowBackground />} />
-
-      {/* Kiek laukia, jau pasakyta antraštėje, todėl čia tik diagrama arba sistemos skaičiai */}
-      {manager !== null && (
-        <section className="home-part" aria-label="Skyriaus išlaidos">
-          {/* Tik tiesioginių pavaldinių išlaidos, kaip „Skyriaus suvestinėje“ */}
-          <MonthlyChart title="Skyriaus išlaidos per 6 mėnesius" data={manager.months} embedded />
-        </section>
-      )}
-
-      {accountant !== null && (
-        <section className="home-part" aria-label="Įmonės išlaidos">
-          <MonthlyChart title="Įmonės išlaidos per 6 mėnesius" data={accountant.months} embedded />
-        </section>
-      )}
-
-      {admin !== null && (
-        <section className="home-part" aria-label="Sistema">
-          <dl className="facts-list">
-            <div>
-              <dt>Aktyvūs darbuotojai</dt>
-              <dd>
-                <Link to="/employees">{formatNumber(admin.activeEmployees)}</Link> <span className="muted">iš {formatNumber(admin.totalEmployees)}</span>
-              </dd>
-            </div>
-            <div>
-              <dt>Aktyvūs projektai</dt>
-              <dd>
-                <Link to="/projects">{formatNumber(admin.activeProjects)}</Link> <span className="muted">iš {formatNumber(admin.totalProjects)}</span>
-              </dd>
-            </div>
-          </dl>
-        </section>
-      )}
-
-      {/* Be išlaidų – kvietimas pridėti, nes tuščia juosta nieko nepasakytų */}
-      {showMine &&
-        (myTotal > 0 ? (
-          <MoneyFlow totals={myExpenses} animate={animate} />
-        ) : (
-          <section className="home-part" aria-labelledby="home-mine">
-            <div className="home-card-head">
-              <h2 id="home-mine">Mano išlaidos</h2>
-            </div>
-            <p className="home-empty">
-              Savo išlaidų dar neturite. <Link to="/expenses/new">Pridėti pirmąją išlaidą</Link>
-            </p>
-          </section>
-        ))}
-
+      <Desk dashboard={dashboard} also={also} />
       <div className="home-cols">
-        <AttentionPanel items={attention} />
-
-        {showMine && myTotal > 0 && (
-          <section className="home-card" aria-labelledby="home-recent">
-            <div className="home-card-head">
-              <h2 id="home-recent">Naujausios</h2>
-            </div>
-            <div className="table-wrap" role="region" aria-label="Naujausios mano išlaidos">
-              <table className="data table-cards">
-                <thead>
-                  <tr>
-                    <th scope="col">Data</th>
-                    <th scope="col">Pardavėjas</th>
-                    <th scope="col" className="num">
-                      Suma
-                    </th>
-                    <th scope="col">Būsena</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentExpenses.map((d) => (
-                    <ClickableRow key={d.id} to={`/expenses/${d.id}`} state={cameFrom(location)}>
-                      <td className="nowrap muted" data-label="Data">{formatDate(d.expenseDate)}</td>
-                      <td data-label="Pardavėjas">
-                        {/* Nuoroda – klaviatūrai ir skaitytuvui; eilutės paspaudimas veikia tik pele */}
-                        <Link to={`/expenses/${d.id}`} state={cameFrom(location)} aria-label={`Išlaida #${d.id}, ${d.vendorName}`}>
-                          {d.vendorName}
-                        </Link>
-                      </td>
-                      <td className="num" data-label="Suma">{formatMoney(d.amount)}</td>
-                      <td data-label="Būsena">
-                        <StatusBadge status={d.status} />
-                      </td>
-                    </ClickableRow>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="home-card-foot">
-              <Link to="/expenses">Visos mano išlaidos</Link>
-            </p>
-          </section>
+        {accountant !== null ? (
+          <SpentMonths title={t('What the company spent')} months={accountant.months} report="/reports/monthly" wait="accountant" />
+        ) : manager !== null ? (
+          <SpentMonths title={t('What the team spent')} months={manager.months} report="/reports/department" wait="manager" />
+        ) : (
+          admin !== null && <RecentChanges />
         )}
+        {/* An employee has no list of the latest expenses here: they already lie on the desk */}
+        {hasOwn && <OwnMoney totals={myExpenses} />}
       </div>
     </div>
   );

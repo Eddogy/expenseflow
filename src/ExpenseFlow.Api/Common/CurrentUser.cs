@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ExpenseFlow.Api.Common;
 
-/// <summary>Prisijungęs naudotojas iš slapuko arba JWT; susietas darbuotojas užkraunamas kartą per užklausą.</summary>
+/// <summary>The signed-in user from the cookie or the JWT; the linked employee is loaded once per request.</summary>
 public sealed class CurrentUser(IHttpContextAccessor accessor, IAppDbContext db) : ICurrentUser
 {
     private CurrentEmployee? _employee;
@@ -13,12 +13,12 @@ public sealed class CurrentUser(IHttpContextAccessor accessor, IAppDbContext db)
 
     private ClaimsPrincipal? Principal => accessor.HttpContext?.User;
 
-    // Slapuke – ClaimTypes.*, JWT – „sub“ ir „email“ (teiginių vardai nekeičiami)
+    // The cookie has ClaimTypes.*, the JWT has "sub" and "email" (claim names are not renamed)
     public string? UserId => Principal?.FindFirstValue(ClaimTypes.NameIdentifier) ?? Principal?.FindFirstValue("sub");
 
     public string? Email => Principal?.FindFirstValue(ClaimTypes.Email) ?? Principal?.FindFirstValue("email");
 
-    // Tik žinomi vaidmenys – svetimi ignoruojami
+    // Only known roles, anything else is ignored
     public IReadOnlyList<string> Roles => AppRoles.All.Where(IsInRole).ToList();
 
     public bool IsInRole(string role) => Principal?.IsInRole(role) ?? false;

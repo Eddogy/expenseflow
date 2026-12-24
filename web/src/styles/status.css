@@ -1,0 +1,170 @@
+/* A status is a mark and a word: a grey clock waits, a tick is approved, a cross came back, € is paid (Badges.tsx). */
+
+.status-submitted {
+  --ink: var(--st-pending);
+}
+
+.status-approved {
+  --ink: var(--st-approved);
+}
+
+.status-rejected {
+  --ink: var(--st-rejected);
+}
+
+.status-paid {
+  --ink: var(--st-paid);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.status-mark {
+  display: grid;
+  color: var(--ink);
+}
+
+.status-mark .icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* ---- The tabs of a table: "Any 72 | Submitted 28 …" ----
+   Radio buttons or links; the <input> is hidden, .status-tab-face is what people see. The chosen tab is one piece with the table. */
+
+.status-tabs {
+  display: flex;
+  min-width: 0; /* a fieldset does not shrink by itself and would widen a phone page */
+  margin: 0;
+  padding: 0;
+  overflow: auto hidden;
+  scrollbar-width: none; /* the tabs that fade away at the edge tell that there are more */
+  border: 0;
+}
+
+/* The fade appears only while something is hidden on that side: without anything to scroll there is no timeline and no fade */
+@property --tabs-left {
+  inherits: false;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+@property --tabs-right {
+  inherits: false;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+@keyframes tabs-hidden {
+  from {
+    --tabs-right: 3.5rem;
+  }
+
+  8%,
+  92% {
+    --tabs-left: 3.5rem;
+    --tabs-right: 3.5rem;
+  }
+
+  to {
+    --tabs-left: 3.5rem;
+  }
+}
+
+@supports (animation-timeline: scroll(self inline)) {
+  .status-tabs {
+    animation: tabs-hidden linear;
+    animation-timeline: scroll(self inline);
+    mask: linear-gradient(90deg, #0000, #000 var(--tabs-left) calc(100% - var(--tabs-right)), #0000);
+  }
+}
+
+.status-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.status-tab {
+  position: relative;
+  flex-shrink: 0;
+  text-decoration: none; /* a tab can also be a link (vendors and projects) */
+  cursor: pointer;
+}
+
+.status-tab-face {
+  display: inline-flex;
+  gap: 0.45rem;
+  padding: 0.65rem 1.2rem 0.6rem;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status-tab:hover .status-tab-face {
+  color: var(--text-strong);
+}
+
+.status-tab input:checked + .status-tab-face,
+.status-tab.active .status-tab-face {
+  border-radius: 11px 11px 0 0;
+  background: var(--surface);
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+/* The first tab continues the left edge of the table */
+.status-tabs + .table-wrap table.data thead th:first-child {
+  border-top-left-radius: 0;
+}
+
+.status-tabs + .empty {
+  border-top-left-radius: 0;
+}
+
+@container sheet (max-width: 880px) {
+  .status-tabs + .table-wrap .table-cards tbody tr:first-child {
+    border-top-left-radius: 0;
+  }
+}
+
+.status-tab input:focus-visible + .status-tab-face,
+.status-tab:focus-visible .status-tab-face {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.status-tab-count {
+  font-weight: 500;
+}
+
+/* A small word next to a name: "You", "Locked", "Inactive", "Waiting for activation" */
+.tag {
+  display: inline-block;
+  margin-left: 0.6rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 3px;
+  background: var(--hover-strong);
+  color: var(--text-strong);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tag:first-child {
+  margin-left: 0;
+}
+
+:is(.tag-pending, .tag-inactive) {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.tag-locked {
+  background: var(--surface-2);
+  color: var(--danger);
+}

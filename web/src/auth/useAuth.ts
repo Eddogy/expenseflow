@@ -1,34 +1,35 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
+import { t } from '../i18n/index.ts';
 import { api, ensureOk } from '../api/client.ts';
 import { ApiError } from '../api/errors.ts';
 import type { components } from '../api/schema';
 import type { Role } from '../api/types.ts';
 
-// Kas prisijungęs: slapukas HttpOnly, JavaScript jo nemato, todėl klausiame serverio (GET /auth/me).
+// Who is signed in: the cookie is HttpOnly and JavaScript cannot see it, so we ask the server (GET /auth/me).
 
 type Me = components['schemas']['MeDto'];
 
 export const ME_KEY = ['me'] as const;
 
-/** Naudotojas su vienu pagrindiniu vaidmeniu – meniu ir pradžia skirti vienam vaidmeniui. */
+/** The user with one main role: the menu and the home page are made for one role. */
 export interface SessionUser extends Me {
   role: Role;
 }
 
-// Kai vaidmenų keli, imamas aukščiausias – tada matomas platesnis meniu
-const ROLE_PRIORITY: readonly Role[] = ['Administratorius', 'Buhalteris', 'Vadovas', 'Darbuotojas'];
+// With several roles the highest one counts, because it sees the widest menu
+const ROLE_PRIORITY: readonly Role[] = ['Administrator', 'Accountant', 'Manager', 'Employee'];
 
 export function primaryRole(roles: readonly string[]): Role | undefined {
   return ROLE_PRIORITY.find((r) => roles.includes(r));
 }
 
-/** GET /auth/me. 401 reiškia „neprisijungęs“ (null), o ne klaidą. */
+/** GET /auth/me. A 401 means "not signed in" (null), it is not an error. */
 export async function fetchMe(): Promise<SessionUser | null> {
   const { data, response } = await api.GET('/api/v1/auth/me');
   if (response.status === 401) return null;
-  if (!response.ok || data === undefined) throw new ApiError(response.status, `Nepavyko patikrinti prisijungimo (serveris atsakė kodu ${response.status}).`);
-  return { ...data, role: primaryRole(data.roles) ?? 'Darbuotojas' };
+  if (!response.ok || data === undefined) throw new ApiError(response.status, t('Could not check the sign-in (the server answered with code {{status}}).', { status: response.status }));
+  return { ...data, role: primaryRole(data.roles) ?? 'Employee' };
 }
 
 export function useAuth() {
@@ -36,14 +37,14 @@ export function useAuth() {
   const navigate = useNavigate();
   const query = useQuery({ queryKey: ME_KEY, queryFn: fetchMe, staleTime: 60_000 });
 
-  // Atsijungus išvalome talpyklą, kad kitas žmogus tame pačiame kompiuteryje nepamatytų ankstesnio naudotojo duomenų.
+  // After signing out the cache is cleared, so that the next person at the same computer does not see the previous user's data.
   const logout = useMutation({
     mutationFn: () => ensureOk(api.POST('/api/v1/auth/logout')),
     onSettled: () => {
-      // Ne client.clear(): jis atjungtų ir ['me'] užklausą, ir puslapis neatsinaujintų be Ctrl+R.
+      // Not client.clear(): it would also detach the ['me'] query, and the page would not update without Ctrl+R.
       client.setQueryData(ME_KEY, null);
       client.removeQueries({ predicate: (q) => q.queryKey[0] !== ME_KEY[0] });
-      // Guard įsimena ankstesnio naudotojo puslapį; einame į /login be jo, kad kitas žmogus negautų „Prieiga draudžiama“.
+      // Guard remembers the page of the previous user. We go to /login without it, so that the next person does not get "Access denied".
       setTimeout(() => void navigate('/login', { replace: true }), 0);
     },
   });
@@ -57,18 +58,25 @@ export function useAuth() {
   };
 }
 
-/** Prisijungusio naudotojo vaidmuo; naudoti tik Guard saugomuose puslapiuose. */
+/** The role of the signed-in user; use it only on pages protected by Guard. */
 export function useRole(): Role {
-  return useAuth().user?.role ?? 'Darbuotojas';
+  return useAuth().user?.role ?? 'Employee';
 }
 
-/** Prisijungusio darbuotojo numeris (pagal jį rodomos „mano“ išlaidos). */
+/** Every right the person has. A manager can also be an accountant, so menus and page guards look at all of them. */
+export function useRoles(): readonly Role[] {
+  const roles = useAuth().user?.roles ?? [];
+  const special = ROLE_PRIORITY.filter((r) => r !== 'Employee' && roles.includes(r));
+  return special.length > 0 ? special : ['Employee'];
+}
+
+/** The number of the signed-in employee ("my" expenses are found by it). */
 export function usePersonId(): number {
   return useAuth().user?.employeeId ?? 0;
 }
 
-/** Ar gali teikti išlaidas: tinka bet kuris vaidmuo, paskyra be vaidmens – ne. */
+/** Can the user submit expenses? Any role will do, an account without a role cannot. */
 export function useCanSubmit(): boolean {
   const roles = useAuth().user?.roles ?? [];
-  return ['Darbuotojas', 'Vadovas', 'Buhalteris', 'Administratorius'].some((r) => roles.includes(r));
+  return ['Employee', 'Manager', 'Accountant', 'Administrator'].some((r) => roles.includes(r));
 }

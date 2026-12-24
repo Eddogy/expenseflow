@@ -1,12 +1,17 @@
-// Bendras rėmas visiems puslapiams: meniu, turinys, poraštė.
-// Iki 1180 px meniu tampa ištraukiamu iš kairės – HTML tas pats, skiriasi tik CSS.
+// The frame shared by all pages: menu, content, footer.
+// Up to 1180 px the menu slides out from the left: the HTML is the same, only the CSS differs.
 import { useQuery } from '@tanstack/react-query';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import type { TextKey } from '../i18n/index.ts';
 import { menuCounts } from '../features/attention/attention.ts';
 import { dashboardQuery } from '../api/queries.ts';
-import { useCanSubmit, useRole } from '../auth/useAuth.ts';
+import { useCanSubmit, useRoles } from '../auth/useAuth.ts';
 import type { Role } from '../api/types.ts';
+import { DemoBar } from '../demo/index.ts';
+import { HelpCircle } from '../features/help/HelpCircle.tsx';
+import { useLiveChanges } from '../lib/useLiveChanges.ts';
 import { AttentionBell } from './AttentionBell.tsx';
 import { Icon, type IconName } from './Icon.tsx';
 import { BusyIndicator } from './BusyIndicator.tsx';
@@ -16,95 +21,101 @@ import { ToastHost } from './Toast.tsx';
 import { UserMenu } from './UserMenu.tsx';
 
 interface MenuItem {
-  to: string; // adresas
-  label: string; // užrašas
-  icon: IconName; // ikona (rodoma tik ištraukiamame meniu telefone)
-  roles: readonly Role[]; // kuriems vaidmenims šis punktas rodomas
+  to: string; // address
+  twin?: string; // the second page of the same item, changed by tabs
+  label: TextKey; // label
+  icon: IconName; // icon (shown only in the slide-out menu on a phone)
+  roles: readonly Role[]; // which roles see this item
 }
 
 interface MenuGroup {
-  title: string; // grupės pavadinimas (rodomas tik ištraukiamame meniu telefone; kompiuterio juostoje grupių užrašų nėra)
+  id: string; // for aria-labelledby
+  title: TextKey; // name of the group (shown only in the slide-out menu on a phone; the bar on a computer has no group names)
   items: readonly MenuItem[];
 }
 
-const ALL: readonly Role[] = ['Darbuotojas', 'Vadovas', 'Buhalteris', 'Administratorius'];
-// Finansų duomenis keičia tik buhalteris, administratorius tik peržiūri; „Mano išlaidos“ – visiems.
+const ALL: readonly Role[] = ['Employee', 'Manager', 'Accountant', 'Administrator'];
 
-// Meniu punktai su vaidmenimis: kiekvienas mato tik savo. Tai tik patogumas – prieigą tikrina API.
+// Menu items with their roles: people see only their own. This is only a convenience, the API checks the access.
 const menu: readonly MenuGroup[] = [
   {
-    title: 'Darbas',
+    id: 'work',
+    title: 'Work',
     items: [
-      { to: '/', label: 'Pradžia', icon: 'dashboard', roles: ALL },
-      { to: '/expenses', label: 'Mano išlaidos', icon: 'receipt', roles: ALL },
+      { to: '/', label: 'Home', icon: 'dashboard', roles: ALL },
+      { to: '/expenses', label: 'My expenses', icon: 'receipt', roles: ALL },
     ],
   },
   {
-    title: 'Vadovui',
+    id: 'managers',
+    title: 'For managers',
     items: [
-      { to: '/approvals', label: 'Tvirtinimas', icon: 'approve', roles: ['Vadovas'] },
-      { to: '/reports/department', label: 'Skyriaus suvestinė', icon: 'chart', roles: ['Vadovas'] },
+      { to: '/approvals', label: 'Approvals', icon: 'approve', roles: ['Manager'] },
+      { to: '/reports/department', label: 'Team report', icon: 'document', roles: ['Manager'] },
     ],
   },
   {
-    title: 'Finansai',
+    id: 'finance',
+    title: 'Finance',
     items: [
-      { to: '/all-expenses', label: 'Visos išlaidos', icon: 'table', roles: ['Buhalteris', 'Administratorius'] },
-      { to: '/payments', label: 'Apmokėjimai', icon: 'wallet', roles: ['Buhalteris', 'Vadovas'] },
-      { to: '/reports/monthly', label: 'Mėnesio ataskaita', icon: 'report', roles: ['Buhalteris'] },
-      { to: '/vendors', label: 'Pardavėjai', icon: 'store', roles: ['Buhalteris', 'Administratorius'] },
-      { to: '/projects', label: 'Projektai', icon: 'folder', roles: ['Buhalteris', 'Administratorius'] },
+      { to: '/all-expenses', label: 'All expenses', icon: 'table', roles: ['Accountant'] },
+      { to: '/payments', label: 'Payments', icon: 'wallet', roles: ['Accountant', 'Manager'] },
+      { to: '/reports/monthly', label: 'Monthly report', icon: 'calendar', roles: ['Accountant'] },
+      { to: '/vendors', twin: '/projects', label: 'Lists', icon: 'folder', roles: ['Accountant'] },
     ],
   },
   {
-    title: 'Administravimas',
+    id: 'administration',
+    title: 'Administration',
     items: [
-      { to: '/employees', label: 'Darbuotojai', icon: 'users', roles: ['Administratorius'] },
-      { to: '/admin/users', label: 'Paskyros', icon: 'shield', roles: ['Administratorius'] },
-      { to: '/admin/audit', label: 'Auditas', icon: 'history', roles: ['Buhalteris', 'Administratorius'] },
+      { to: '/employees', label: 'People', icon: 'users', roles: ['Administrator'] },
+      { to: '/company', label: 'Company', icon: 'company', roles: ['Administrator'] },
+      { to: '/admin/audit', label: 'Audit', icon: 'history', roles: ['Administrator'] },
     ],
   },
 ];
 
-// Metai poraštei – skaičiuojami vieną kartą
+// The year in the footer, calculated once
 const year = new Date().getFullYear();
 
-// Turi sutapti su @media (max-width: 1180px) site.css
+// Must match @media (max-width: 1180px) in layout.css
 const MOBILE_MENU_QUERY = '(max-width: 1180px)';
 
 export function Layout() {
-  const role = useRole();
-  // Administratorius išlaidų neteikia
+  const { t } = useTranslation();
+  const roles = useRoles();
+  // An account without a role is not activated yet, so it cannot submit anything
   const canSubmit = useCanSubmit();
   const counts = menuCounts(useQuery(dashboardQuery()).data?.counts);
-  // Vadovui „Apmokėjimai“ – tik kai yra ką apmokėti (direktorius apmoka buhalterės išlaidą, R11)
+  // A manager sees "Payments" only when there is something to pay (the director pays the accountant's expense)
   const visibleMenu = menu
-    .map((group) => ({ ...group, items: group.items.filter((item) => item.roles.includes(role) && !(item.to === '/payments' && role === 'Vadovas' && (counts['/payments'] ?? 0) === 0)) }))
-    .filter((group) => group.items.length > 0); // grupės be punktų nerodomos
+    .map((group) => ({ ...group, items: group.items.filter((item) => item.roles.some((r) => roles.includes(r)) && !(item.to === '/payments' && !roles.includes('Accountant') && (counts['/payments'] ?? 0) === 0)) }))
+    .filter((group) => group.items.length > 0); // groups without items are not shown
 
+  useLiveChanges();
   const [navOpen, setNavOpen] = useState(false);
-  // Animacija tik trumpam po paspaudimo – kitaip keičiant lango dydį meniu „iššoktų“
+  // Animated only shortly after a click; otherwise the menu would jump while the window is resized
   const [animate, setAnimate] = useState(false);
 
-  // Fokusui perkelti ant mygtuko
-  const openButton = useRef<HTMLButtonElement>(null); // ☰ mygtukas viršutinėje juostoje
-  const closeButton = useRef<HTMLButtonElement>(null); // ✕ mygtukas meniu viduje
-  // Fokusą į ☰ grąžiname po atnaujinimo – kol meniu atidarytas, ☰ yra inert
+  // For moving focus to a button
+  const openButton = useRef<HTMLButtonElement>(null); // the ☰ button in the top bar
+  const closeButton = useRef<HTMLButtonElement>(null); // the ✕ button inside the menu
+  // Focus returns to ☰ after the update: while the menu is open, ☰ is inert
   const restoreFocus = useRef(false);
 
-  // Pasikeitus puslapiui fokusas perkeliamas į turinį, kad ekrano skaitytuvas jį perskaitytų
+  // On a new page focus moves to the content, so that a screen reader reads it
   const { pathname } = useLocation();
   const mainRef = useRef<HTMLElement>(null);
-  // Lyginame su ankstesniu adresu – StrictMode efektus paleidžia du kartus
+  // Compared with the previous address, because StrictMode runs effects twice
   const lastPath = useRef(pathname);
   useEffect(() => {
     if (lastPath.current !== pathname) {
       lastPath.current = pathname;
-      mainRef.current?.focus(); // veikia, nes <main> turi tabIndex={-1} (žemiau)
+      mainRef.current?.focus(); // works because <main> has tabIndex={-1} (below)
     }
-  }, [pathname]); // tik pasikeitus adresui (grįžimas į nuorodą #turinys pathname nekeičia)
+  }, [pathname]); // only when the address changes (jumping to #content does not change pathname)
 
-  // Naudotojo atidarymai ir uždarymai – su animacija; uždarymas dėl lango pločio – be jos
+  // Opening and closing by the user is animated; closing because of the window width is not
   const changeNav = (open: boolean) => {
     setAnimate(true);
     setNavOpen(open);
@@ -116,11 +127,11 @@ export function Layout() {
     changeNav(false);
   };
 
-  // Esc uždaro meniu
+  // Esc closes the menu
   useEffect(() => {
-    if (!navOpen) return; // meniu uždarytas – nieko nedarome
+    if (!navOpen) return; // the menu is closed, nothing to do
 
-    closeButton.current?.focus(); // atidarius fokusas pereina į meniu
+    closeButton.current?.focus(); // after opening, focus moves to the menu
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -131,7 +142,7 @@ export function Layout() {
     };
     window.addEventListener('keydown', onKey);
 
-    // Platesniame lange ištraukiamo meniu nebėra – būseną išvalome, kad puslapis neliktų inert
+    // A wider window has no slide-out menu, so its state is cleared and the page does not stay inert
     const query = window.matchMedia(MOBILE_MENU_QUERY);
     const onResize = () => {
       if (!query.matches) setNavOpen(false);
@@ -142,16 +153,16 @@ export function Layout() {
       window.removeEventListener('keydown', onKey);
       query.removeEventListener('change', onResize);
     };
-  }, [navOpen]); // masyvas – nuo ko priklauso efektas: paleisti iš naujo tik pasikeitus navOpen
+  }, [navOpen]); // the array says what the effect depends on: run again only when navOpen changes
 
-  // Po 0,3 s animaciją išjungiame (ji trunka 0,22 s)
+  // The animation is switched off after 0.3 s (it takes 0.22 s)
   useEffect(() => {
     if (!animate) return;
     const timer = window.setTimeout(() => setAnimate(false), 300);
     return () => window.clearTimeout(timer);
   }, [animate]);
 
-  // Meniu užsidarė – grąžiname fokusą į ☰
+  // The menu has closed: focus returns to ☰
   useEffect(() => {
     if (!navOpen && restoreFocus.current) {
       restoreFocus.current = false;
@@ -160,20 +171,22 @@ export function Layout() {
   }, [navOpen]);
 
   return (
-    // nav-open – meniu ištrauktas; nav-animate – trumpam po paspaudimo
+    // nav-open – the menu is out; nav-animate – shortly after a click
     <div className={`shell${navOpen ? ' nav-open' : ''}${animate ? ' nav-animate' : ''}`}>
-      {/* Nuoroda praleisti meniu (matoma tik naudojant Tab) */}
-      {/* inert – kol meniu atidarytas, fokusas negali pabėgti už jo */}
-      <a className="skip-link" href="#turinys" inert={navOpen}>
-        Pereiti prie turinio
+      {/* A link to skip the menu (visible only when using Tab) */}
+      {/* inert: while the menu is open, focus cannot escape behind it */}
+      <a className="skip-link" href="#content" inert={navOpen}>
+        {t('Skip to content')}
       </a>
 
-      <div className="topbar" inert={navOpen}>
+      {DemoBar && <Suspense fallback={<div className="demo-bar" />}><DemoBar /></Suspense>}
+
+      <header className="topbar" inert={navOpen}>
         <button
           ref={openButton}
           type="button"
-          className="icon-btn"
-          aria-label="Atidaryti meniu"
+          className="icon-button"
+          aria-label={t('Open menu')}
           aria-expanded={navOpen}
           aria-controls="main-menu"
           onClick={() => changeNav(true)}
@@ -181,54 +194,55 @@ export function Layout() {
           <Icon name="menu" />
         </button>
         <Link to="/" className="brand">
-          <Logo />
+          <Logo live />
         </Link>
         <AttentionBell />
-        {/* „+“ – nauja išlaida vienu paspaudimu telefone */}
+        <HelpCircle roles={roles} />
+        {/* "+" – a new expense in one tap on a phone */}
         {canSubmit && (
-          <Link to="/expenses/new" className="icon-btn topbar-add" aria-label="Nauja išlaida" title="Nauja išlaida">
+          <Link to="/expenses/new" className="icon-button topbar-add" aria-label={t('New expense')}>
             <Icon name="plus" />
-            {/* Siaurame telefone lieka tik „+“ */}
-            <span className="topbar-add-text">Nauja išlaida</span>
+            {/* On a narrow phone only the "+" is left */}
+            <span className="topbar-add-text">{t('New expense')}</span>
           </Link>
         )}
-      </div>
+      </header>
 
-      {/* Kompiuteryje – viena eilutė viršuje (NF1), telefone – ištraukiamas iš kairės */}
+      {/* One line at the top on a computer, sliding out from the left on a phone */}
       <header className="app-header" id="main-menu">
         <div className="menu-head">
           <Link to="/" className="brand" onClick={close}>
-            <Logo />
+            <Logo live />
           </Link>
           <button
             ref={closeButton}
             type="button"
-            className="icon-btn menu-close"
-            aria-label="Uždaryti meniu"
+            className="icon-button menu-close"
+            aria-label={t('Close menu')}
             onClick={closeAndReturnFocus}
           >
             <Icon name="close" />
           </button>
         </div>
 
-        <nav className="main-nav" aria-label="Pagrindinis meniu">
+        <nav className="main-nav" aria-label={t('Main menu')}>
           {visibleMenu.map((group) => (
-            // Grupės pavadinimas skaitytuvui, nors juostoje jis nematomas
-            <div className="nav-group" key={group.title} role="group" aria-labelledby={`nav-title-${group.title}`}>
-              <p className="nav-title" id={`nav-title-${group.title}`}>
-                {group.title}
+            // The group name for screen readers, although the bar does not show it
+            <div className="nav-group" key={group.id} role="group" aria-labelledby={`nav-title-${group.id}`}>
+              <p className="nav-title" id={`nav-title-${group.id}`}>
+                {t(group.title)}
               </p>
               <div className="nav-items">
                 {group.items.map((item) => (
-                  // end: „/“ ir „/expenses“ aktyvūs tik tiksliai sutapus (kitaip svetima išlaida paryškintų „Mano išlaidos“)
-                  <NavLink key={item.to} to={item.to} end={item.to === '/' || item.to === '/expenses'} className="nav-link" onClick={close} viewTransition>
+                  // end: "/" and "/expenses" are active only on an exact match (otherwise somebody else's expense would highlight "My expenses")
+                  <NavLink key={item.to} to={item.twin && pathname.startsWith(item.twin) ? item.twin : item.to} end={item.to === '/' || item.to === '/expenses'} className="menu-link" onClick={close}>
                     <span className="nav-mark" aria-hidden="true" />
                     <Icon name={item.icon} />
-                    <span>{item.label}</span>
-                    {/* Skaitytuvui – žodžiais, akims – piliulė */}
+                    <span>{t(item.label)}</span>
+                    {/* Words for a screen reader, a pill for the eyes */}
                     {(counts[item.to] ?? 0) > 0 && (
                       <span className="nav-count">
-                        <span className="visually-hidden">, laukia </span>
+                        <span className="visually-hidden">{t(', waiting')} </span>
                         {counts[item.to]}
                       </span>
                     )}
@@ -240,17 +254,18 @@ export function Layout() {
         </nav>
 
         {canSubmit && (
-          <Link to="/expenses/new" className="btn btn-primary menu-cta" title="Nauja išlaida" onClick={close}>
-            <Icon name="plus" /> <span className="cta-text">Nauja išlaida</span>
+          <Link to="/expenses/new" className="button button-main menu-cta" onClick={close}>
+            <Icon name="plus" /> <span className="cta-text">{t('New expense')}</span>
           </Link>
         )}
 
         <AttentionBell className="bell-desktop" />
+        <HelpCircle roles={roles} />
 
-        <UserMenu role={role} onNavigate={close} />
+        <UserMenu roles={roles} onNavigate={close} />
       </header>
 
-      {/* Tamsus fonas: paspaudus meniu užsidaro; iš Tab eilės pašalintas (yra ✕ ir Esc) */}
+      {/* The dark background: a click closes the menu; it is not in the Tab order (there are ✕ and Esc) */}
       {navOpen && (
         <button type="button" className="backdrop" aria-hidden="true" tabIndex={-1} onClick={closeAndReturnFocus} />
       )}
@@ -258,9 +273,9 @@ export function Layout() {
       <ScrollRestoration />
 
       <div className="content" inert={navOpen}>
-        {/* Pereiti prie turinio veda čia */}
-        <main className="app-main" id="turinys" tabIndex={-1} ref={mainRef}>
-          {/* Retai naudojami puslapiai kraunami tik prireikus (React.lazy) */}
+        {/* "Skip to content" leads here */}
+        <main className="app-main" id="content" tabIndex={-1} ref={mainRef}>
+          {/* Pages that are used rarely are loaded only when needed (React.lazy) */}
           <Suspense fallback={<Loading />}>
             <Outlet />
           </Suspense>
@@ -269,11 +284,11 @@ export function Layout() {
         <ToastHost />
         <BusyIndicator />
         <footer className="app-footer">
-          {/* Versija – kad pranešant apie klaidą būtų aišku, kuri */}
+          {/* The version, so that a bug report says which one it was */}
           <span>
             © {year} ExpenseFlow · v{__APP_VERSION__}
           </span>
-          <Link to="/privacy">Privatumo pranešimas</Link>
+          <Link to="/privacy">{t('Privacy notice')}</Link>
         </footer>
       </div>
     </div>

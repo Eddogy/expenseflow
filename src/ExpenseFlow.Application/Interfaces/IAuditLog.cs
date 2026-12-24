@@ -1,9 +1,9 @@
 namespace ExpenseFlow.Application.Interfaces;
 
 /// <summary>
-/// Įrašas išsaugomas kartu su pačiu pakeitimu (vienu SaveChanges), todėl pakeitimo be pėdsako nebūna.
+/// The entry is saved together with the change itself (one SaveChanges), so there is no change without a trace.
 /// </summary>
 public interface IAuditLog
 {
-    void Add(string action, string entityType, string entityId, string? details = null);
+    void Add(string action, string entityType, string entityId, LocalizedText? details = null);
 }

@@ -1,331 +1,156 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router';
-import { api, ensureOk } from '../../api/client.ts';
-import { ApiError, errorMessage } from '../../api/errors.ts';
-import { paymentsQuery } from '../../api/queries.ts';
-import type { PaymentItem } from '../../api/types.ts';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { ApiError } from '../../api/errors.ts';
+import { paymentDeskQuery, paymentsQuery } from '../../api/queries.ts';
+import type { PaymentDesk, PaymentItem } from '../../api/types.ts';
 import { usePersonId } from '../../auth/useAuth.ts';
-import { ActiveFilters, type FilterChip } from '../../components/ActiveFilters.tsx';
 import { WarningList } from '../../components/Badges.tsx';
 import { ClickableRow } from '../../components/ClickableRow.tsx';
-import { Combobox } from '../../components/Combobox.tsx';
 import { Empty, ErrorNotice, Loading } from '../../components/Feedback.tsx';
-import { Icon } from '../../components/Icon.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { AccessDenied } from '../../components/RequireRole.tsx';
-import { FilterPanel } from '../../features/expenses/FilterPanel.tsx';
-import { BankPayBar } from '../../features/payments/BankPayment.tsx';
-import { SearchField } from '../../features/expenses/SearchField.tsx';
-import { countPaymentFilters, filterPayments, totalCents, type PaymentFilters, type PaymentSort } from '../../features/payments/filterPayments.ts';
+import { NewOrder } from '../../features/payments/NewOrder.tsx';
+import { OpenOrders } from '../../features/payments/OpenOrders.tsx';
+import { filterQueue, totalAmount } from '../../features/queue/filterQueue.ts';
+import { QueueToolbar } from '../../features/queue/QueueToolbar.tsx';
+import { useQueueFilters } from '../../features/queue/useQueueFilters.ts';
 import { cameFrom } from '../../lib/backTarget.ts';
-import { formatDate, formatDateTime, formatIban, formatMoney } from '../../lib/format.ts';
-import { parseId } from '../../lib/params.ts';
+import { formatDate, formatDay, formatIban, formatMoney } from '../../lib/format.ts';
+import { useMediaQuery } from '../../lib/useMediaQuery.ts';
 
-// P12: patvirtintos, bet dar neapmokėtos išlaidos. Apmokama per banką arba įrašant mokėjimo Nr. ranka.
-// Taisykles (R7, R11, R17) tikrina serveris; filtrai laikomi adrese, kad išliktų grįžus.
+// Approved expenses that wait for money: ticked on the left, they add up in the payment order on the right.
+// The server checks the rules (who may pay what); the page only follows its canPay.
 export function PaymentsPage() {
+  const { t } = useTranslation();
   const query = useQuery(paymentsQuery());
-  if (query.isPending) return <><PageHeader title="Apmokėjimai" /><Loading /></>;
-  // Paprastas vadovas (ne direktorius) gauna 403
+  const desk = useQuery(paymentDeskQuery());
+  const header = <PageHeader title={t('Payments')} />;
+  if (query.isPending || desk.isPending) return <>{header}<Loading /></>;
+  // An ordinary manager (not the director) gets a 403
   if (query.error instanceof ApiError && query.error.status === 403) return <AccessDenied />;
-  if (query.isError) return <><PageHeader title="Apmokėjimai" /><ErrorNotice error={query.error} onRetry={() => void query.refetch()} /></>;
-  return <PaymentsView items={query.data} />;
+  if (query.isError) return <>{header}<ErrorNotice error={query.error} onRetry={() => void query.refetch()} /></>;
+  if (desk.isError) return <>{header}<ErrorNotice error={desk.error} onRetry={() => void desk.refetch()} /></>;
+  return <PaymentsView items={query.data} desk={desk.data} />;
 }
 
-const sortLabels: Record<PaymentSort, string> = {
-  oldest: 'Seniausios pirmos',
-  newest: 'Naujausios pirmos',
-  amountDesc: 'Didžiausia suma',
-  amountAsc: 'Mažiausia suma',
-};
-const isSort = (v: string | null): v is PaymentSort => v !== null && v in sortLabels;
+function PaymentsView({ items, desk }: { items: readonly PaymentItem[]; desk: PaymentDesk }) {
+  const { t } = useTranslation();
+  const location = useLocation(); // the expense page will know where to return, together with the filters in the address
+  const wide = useMediaQuery('(min-width: 1081px)'); // the same width as in queues.css
+  const { filters, update } = useQueueFilters();
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<number>>(() => new Set());
 
-/** Filtrai iš adreso (?q=…&emp=…) ir jų keitimas. replace: true – paieškos raidės nekuria naujų „Atgal“ žingsnių. */
-function usePaymentFilters() {
-  const [params, setParams] = useSearchParams();
-  const sort = params.get('sort');
-  const filters: PaymentFilters = {
-    search: params.get('q') ?? '',
-    employeeId: parseId(params.get('emp') ?? ''),
-    payableOnly: params.get('mine') === '1',
-    warningsOnly: params.get('warn') === '1',
-    sort: isSort(sort) ? sort : 'oldest',
-  };
-
-  const update = (patch: Partial<PaymentFilters>) => {
-    const next = { ...filters, ...patch };
-    const p = new URLSearchParams();
-    if (next.search.trim() !== '') p.set('q', next.search);
-    if (next.employeeId !== null) p.set('emp', String(next.employeeId));
-    if (next.payableOnly) p.set('mine', '1');
-    if (next.warningsOnly) p.set('warn', '1');
-    if (next.sort !== 'oldest') p.set('sort', next.sort);
-    setParams(p, { replace: true });
-  };
-  const clear = () => setParams(new URLSearchParams(), { replace: true });
-  return { filters, update, clear };
-}
-
-function PaymentsView({ items }: { items: readonly PaymentItem[] }) {
-  const location = useLocation(); // išlaidos puslapis pagal tai žinos, kur grąžinti (lib/backTarget.ts) – kartu ir su filtrais adrese
-  const personId = usePersonId();
-  const { filters, update, clear } = usePaymentFilters();
-
-  // Darbuotojų sąrašas filtrui – tik tie, kurių išlaidos laukia apmokėjimo
-  const employeeOptions = useMemo(() => {
-    const map = new Map<number, string>();
-    for (const p of items) map.set(p.employeeId, p.employeeName);
-    return [...map].map(([id, name]) => ({ value: String(id), label: name })).sort((a, b) => a.label.localeCompare(b.label, 'lt'));
-  }, [items]);
-
-  const shown = filterPayments(items, filters);
-  // Antraštėje – tik tos, kurias šis žmogus gali apmokėti (kaip meniu skaičius)
-  const toPay = items.filter((p) => p.canPay);
-
-  // Žymimos tik rodomos ir galimos apmokėti – paslėpta filtru išlaida į banką neišeis
-  const [selectedIds, setSelectedIds] = useState<ReadonlySet<number>>(new Set());
+  // Only shown and payable expenses can be selected, so an expense hidden by a filter never goes to the bank
+  const shown = filterQueue(items, filters);
   const payable = shown.filter((p) => p.canPay);
   const selected = payable.filter((p) => selectedIds.has(p.id));
-  const allSelected = payable.length > 0 && selected.length === payable.length;
-  const toggle = (id: number, on: boolean) =>
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (on) next.add(id);
-      else next.delete(id);
-      return next;
-    });
-  const toggleAll = (on: boolean) => setSelectedIds(on ? new Set(payable.map((p) => p.id)) : new Set());
+  const payment = <NewOrder selected={selected} payable={payable} onSelect={setSelectedIds} ways={desk} wide={wide} />;
+  const order = wide ? <div className="pay-side">{payment}</div> : payment;
 
-  const employeeName = employeeOptions.find((o) => o.value === String(filters.employeeId))?.label ?? '';
+  // The sentence under the title: everybody this person can pay, also when a filter hides them
+  const waiting = items.filter((p) => p.canPay);
+  const days = waiting.map((p) => formatDay(p.approvedAt)).sort();
 
-  const chips: FilterChip[] = [];
-  if (filters.search.trim() !== '') chips.push({ key: 'q', label: 'Paieška', value: filters.search, onRemove: () => update({ search: '' }) });
-  if (filters.employeeId !== null) chips.push({ key: 'emp', label: 'Darbuotojas', value: employeeName, onRemove: () => update({ employeeId: null }) });
-  if (filters.payableOnly) chips.push({ key: 'mine', label: 'Rodoma', value: 'tik galimos apmokėti', onRemove: () => update({ payableOnly: false }) });
-  if (filters.warningsOnly) chips.push({ key: 'warn', label: 'Rodoma', value: 'tik su įspėjimais', onRemove: () => update({ warningsOnly: false }) });
+  const toggle = (id: number, on: boolean) => {
+    const next = new Set(selectedIds);
+    if (on) next.add(id);
+    else next.delete(id);
+    setSelectedIds(next);
+  };
 
-  return (
-    <>
-      <PageHeader
-        title="Apmokėjimai"
-        subtitle={toPay.length === 0 ? 'Patvirtintos išlaidos, laukiančios apmokėjimo' : `Laukia apmokėjimo: ${toPay.length}, iš viso ${formatMoney(totalCents(toPay) / 100)}`}
-        actions={
-          // Pažymi visas rodomas išlaidas; siunčiama tik patvirtinus juostoje apačioje
-          payable.length > 0 && (
-            <button type="button" className="btn btn-primary" onClick={() => setSelectedIds(new Set(payable.map((d) => d.id)))}>
-              <Icon name="wallet" />
-              Apmokėti per banką
-            </button>
-          )
-        }
-      />
-
-      {items.length === 0 ? (
-        <Empty>Visos patvirtintos išlaidos apmokėtos. Kai vadovai patvirtins naujų, jos atsiras čia.</Empty>
-      ) : (
-        <>
-          <FilterPanel activeCount={countPaymentFilters(filters)}>
-            <form className="filters" aria-label="Apmokėjimų filtrai" onSubmit={(e) => e.preventDefault()}>
-              <SearchField value={filters.search} onSearch={(text) => update({ search: text })} placeholder="Nr., darbuotojas, IBAN, pardavėjas" />
-              <Combobox label="Darbuotojas" value={filters.employeeId === null ? '' : String(filters.employeeId)} options={employeeOptions} onChange={(value) => update({ employeeId: parseId(value) })} />
-              <label>
-                Rikiuoti
-                <select className="input" value={filters.sort} onChange={(e) => update({ sort: isSort(e.target.value) ? e.target.value : 'oldest' })}>
-                  {Object.entries(sortLabels).map(([value, label]) => (
-                    <option key={value} value={value}>{label}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="checkbox filters-check">
-                <input type="checkbox" checked={filters.payableOnly} onChange={(e) => update({ payableOnly: e.target.checked })} />
-                Tik galimos apmokėti
-              </label>
-              <label className="checkbox filters-check">
-                <input type="checkbox" checked={filters.warningsOnly} onChange={(e) => update({ warningsOnly: e.target.checked })} />
-                Tik su įspėjimais
-              </label>
-            </form>
-          </FilterPanel>
-
-          <ActiveFilters chips={chips} onClear={clear} />
-
-          {/* Rasta ir suma; skaitytuvas praneša pakeitus filtrą */}
-          <p className="queue-count" aria-live="polite">
-            {shown.length === items.length ? '' : `Rasta ${shown.length} iš ${items.length}, suma ${formatMoney(totalCents(shown) / 100)}`}
-          </p>
-
-          {/* Pažymėjus eilutes apačioje atsiranda apmokėjimo per banką juosta */}
-          <BankPayBar selected={selected} onClear={() => setSelectedIds(new Set())} onDone={() => setSelectedIds(new Set())} />
-
-          {shown.length === 0 ? (
-            <Empty>Pagal pasirinktus filtrus išlaidų nerasta. Pakeiskite arba išvalykite filtrus.</Empty>
-          ) : (
-          <div className="table-wrap" role="region" aria-label="Apmokėjimų lentelė">
-            <table className="data table-cards">
-              <thead>
-                <tr>
-                  <th scope="col" className="check-col">
-                    <input
-                      type="checkbox"
-                      aria-label="Pažymėti visas rodomas išlaidas"
-                      checked={allSelected}
-                      disabled={payable.length === 0}
-                      onChange={(e) => toggleAll(e.target.checked)}
-                    />
-                  </th>
-                  <th scope="col">Nr.</th>
-                  <th scope="col">Data</th>
-                  <th scope="col">Darbuotojas</th>
-                  <th scope="col">IBAN</th>
-                  <th scope="col">Patvirtino</th>
-                  <th scope="col" className="num">
-                    Suma
-                  </th>
-                  <th scope="col">Įspėjimai</th>
-                  <th scope="col">Ranka</th>
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((d) => (
-                  <ClickableRow key={d.id} to={`/expenses/${d.id}`} state={cameFrom(location)}>
-                    {/* Varnelė tik tai išlaidai, kurią šis žmogus gali apmokėti (R11) */}
-                    <td className="check-col" data-label="Per banką">
-                      {d.canPay && (
-                        <input type="checkbox" aria-label={`Pažymėti išlaidą #${d.id} apmokėjimui per banką`} checked={selectedIds.has(d.id)} onChange={(e) => toggle(d.id, e.target.checked)} />
-                      )}
-                    </td>
-                    <td data-label="Nr.">
-                      <Link to={`/expenses/${d.id}`} state={cameFrom(location)} className="id-link" aria-label={`Išlaida #${d.id}`}>
-                        #{d.id}
-                      </Link>
-                    </td>
-                    <td className="nowrap" data-label="Data">{formatDate(d.expenseDate)}</td>
-                    <td data-label="Darbuotojas">{d.employeeName}</td>
-                    {/* IBAN grupėmis po 4 – lengviau palyginti su banko pavedimu */}
-                    <td className="iban" data-copy data-label="IBAN">{formatIban(d.iban)}</td>
-                    <td data-label="Patvirtino">
-                      <div>
-                        {d.approverName ?? '–'}
-                        <span className="muted block">{d.approvedAt ? formatDateTime(d.approvedAt) : ''}</span>
-                      </div>
-                    </td>
-                    <td className="num" data-label="Suma">{formatMoney(d.amount)}</td>
-                    <td data-label="Įspėjimai">
-                      <WarningList warnings={d.warnings} />
-                    </td>
-                    <td data-label="Ranka">
-                      {d.canPay ? (
-                        <PayForm item={d} />
-                      ) : (
-                        <span className="muted">
-                          {d.employeeId === personId ? 'Jūsų išlaida – ją pažymi apmokėta kitas apmokėtojas.' : 'Šios išlaidos apmokėti negalite: ją patvirtinote jūs.'}
-                        </span>
-                      )}
-                    </td>
-                  </ClickableRow>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          )}
-          <p className="field-hint">
-            Įprastai – „Apmokėti per banką“: numerį įrašo pati sistema. Ranka – tik jei sumokėta kitaip (pvz., grynaisiais):
-            numerį perrašykite iš banko pavedimo (3–50 didžiųjų raidžių, skaitmenų, „-“ arba „/“).
-          </p>
-        </>
-      )}
-    </>
-  );
-}
-
-/** Rankinis mokėjimo Nr. eilutėje (FR-9); suskleistas, nes įprastai moka bankas. */
-function PayForm({ item }: { item: PaymentItem }) {
-  const queryClient = useQueryClient();
-  const [reference, setReference] = useState('');
-  const [open, setOpen] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (open) input.current?.focus();
-  }, [open]);
-
-  const pay = useMutation({
-    mutationFn: () =>
-      ensureOk(
-        api.POST('/api/v1/payments/{expenseId}', {
-          params: { path: { expenseId: item.id } },
-          // Versija – ta, kurią matė buhalteris (R17)
-          body: { paymentReference: reference.trim().toUpperCase(), rowVersion: item.rowVersion },
-        }),
-      ),
-    onSuccess: async () => {
-      // Apmokėta išlaida dingsta iš sąrašo – atnaujiname susijusias užklausas
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['payments'] }),
-        queryClient.invalidateQueries({ queryKey: ['expense', item.id] }),
-        queryClient.invalidateQueries({ queryKey: ['expenses'] }),
-      ]);
-    },
-  });
-
-  const fieldError = pay.error instanceof ApiError ? pay.error.fieldErrors['paymentReference']?.join(' ') : undefined;
-  const generalError = pay.isError && !fieldError ? errorMessage(pay.error) : undefined;
-  const conflict = pay.error instanceof ApiError && pay.error.status === 409;
-
-  if (!open) {
+  if (items.length === 0) {
     return (
-      <button type="button" className="btn btn-sm btn-quiet pay-open" aria-label={`Įrašyti mokėjimo Nr. ranka išlaidai #${item.id}`} onClick={() => setOpen(true)}>
-        <Icon name="pen" />
-        Įrašyti Nr.
-      </button>
+      <>
+        <PageHeader title={t('Payments')} />
+        <OpenOrders orders={desk.openOrders} />
+        <Empty kind="done">{desk.openOrders.length > 0 ? t('Nothing else waits for payment.') : t('All approved expenses are paid. New ones will appear here once managers approve them.')}</Empty>
+      </>
     );
   }
 
   return (
-    <form
-      className="pay-form"
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        pay.mutate();
-      }}
-    >
-      <input
-        className="input upper"
-        type="text"
-        maxLength={50}
-        autoComplete="off"
-        autoCapitalize="characters" // iPhone: didžiosios raidės be Shift, be taisymo ir žodyno
-        autoCorrect="off"
-        spellCheck={false}
-        aria-label={`Mokėjimo Nr. išlaidai #${item.id}`}
-        aria-invalid={fieldError !== undefined}
-        placeholder="Mokėjimo Nr."
-        ref={input}
-        value={reference}
-        onChange={(e) => setReference(e.target.value)}
+    <>
+      <PageHeader
+        title={t('Payments')}
+        subtitle={waiting.length > 0 && t('{{count}} people wait for their money, the first since {{date}}.', { count: new Set(waiting.map((p) => p.employeeId)).size, date: days[0] ?? '' })}
+        actions={<QueueToolbar label={t('Payment filters')} placeholder={t('No., employee, IBAN, vendor')} items={items} filters={filters} update={update} />}
       />
-      <button type="submit" className="btn btn-sm btn-ghost" disabled={pay.isPending}>
-        Pažymėti apmokėta
-      </button>
-      {fieldError && (
-        <p className="field-error" role="alert">
-          {fieldError}
-        </p>
-      )}
-      {generalError && (
-        <p className="field-error" role="alert">
-          {generalError}
-          {conflict && (
-            <>
-              {' '}
-              <button type="button" className="btn btn-sm btn-ghost" onClick={() => { pay.reset(); void queryClient.invalidateQueries({ queryKey: ['payments'] }); }}>
-                Atnaujinti
-              </button>
-            </>
-          )}
-        </p>
-      )}
-    </form>
+      <div className="pay">
+        <div className="pay-main">
+          <OpenOrders orders={desk.openOrders} />
+          <div className="pay-list">
+            <div className="queue-head">
+              <input
+                type="checkbox"
+                aria-label={t('Select all shown expenses')}
+                checked={payable.length > 0 && selected.length === payable.length}
+                disabled={payable.length === 0}
+                onChange={(e) => setSelectedIds(e.target.checked ? new Set(payable.map((p) => p.id)) : new Set())}
+              />
+              {/* A screen reader announces how many are left after a filter */}
+              <span aria-live="polite">{t('{{count}} expenses', { count: shown.length })}</span>
+              <b>{formatMoney(totalAmount(shown))}</b>
+            </div>
+            {shown.length === 0 ? (
+              <Empty kind="search">{t('No expenses match these filters. Change or clear them.')}</Empty>
+            ) : (
+              <div className="table-wrap" role="region" aria-label={t('Payment table')}>
+                <table className="data table-cards pay-table">
+                  <thead className="visually-hidden">
+                    <tr>
+                      <th scope="col">{t('Select')}</th>
+                      <th scope="col">{t('Employee and IBAN')}</th>
+                      <th scope="col" className="pay-vendor">{t('Vendor')}</th>
+                      <th scope="col">{t('Date')}</th>
+                      <th scope="col">{t('No.')}</th>
+                      <th scope="col">{t('Amount')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {shown.map((p) => (
+                      <PaymentRow key={p.id} item={p} state={cameFrom(location)} selected={selected.includes(p)} onToggle={(on) => toggle(p.id, on)} />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+        {order}
+      </div>
+    </>
+  );
+}
+
+function PaymentRow({ item: p, state, selected, onToggle }: { item: PaymentItem; state: ReturnType<typeof cameFrom>; selected: boolean; onToggle: (on: boolean) => void }) {
+  const { t } = useTranslation();
+  const isOwn = p.employeeId === usePersonId();
+  const to = `/expenses/${p.id}`;
+  return (
+    <ClickableRow to={to} state={state} className={selected ? 'is-selected' : undefined}>
+      {/* A checkbox only for an expense this person may pay */}
+      <td className="check-col card-tick">{p.canPay && <input type="checkbox" aria-label={t('Select expense #{{id}}', { id: p.id })} checked={selected} onChange={(e) => onToggle(e.target.checked)} />}</td>
+      {/* The IBAN in groups of 4 is easier to compare with a bank transfer */}
+      <td className="card-main">
+        <strong>{p.employeeName}</strong>
+        <span className="iban block">{formatIban(p.iban)}</span>
+        {!p.canPay && <span className="muted block">{isOwn ? t('Your own expense – someone else has to mark it as paid.') : p.iban === '' ? t('No bank account yet. The administrator adds it on the page of this person.') : t('You approved this expense, so you cannot pay it.')}</span>}
+        {/* It came back from the bank: without the reason somebody would send it again and get the same answer */}
+        <WarningList warnings={p.lastRefusal === null ? p.warnings : [{ code: 'refused', message: t('Not paid: {{reason}}', { reason: p.lastRefusal }) }, ...p.warnings]} />
+      </td>
+      <td className="pay-vendor">
+        {p.vendorName}
+        <span className="muted block">{t('Approved by {{name}}', { name: p.approverName ?? '–' })}</span>
+      </td>
+      <td className="nowrap card-side">{formatDate(p.expenseDate)}</td>
+      <td>
+        <Link to={to} state={state} className="id-link row-link" aria-label={t('Expense #{{id}}', { id: p.id })}>
+          #{p.id}
+        </Link>
+      </td>
+      <td className="num card-value">{formatMoney(p.amount)}</td>
+    </ClickableRow>
   );
 }

@@ -6,8 +6,8 @@ public interface IDashboardService
 }
 
 /// <summary>
-/// Pradžios puslapis. Darbų sąrašas ir meniu skaičiai skaičiuojami vienoje vietoje, todėl visur sutampa.
-/// Kiekvienas vaidmuo gauna tik savo dalį (kitos – null).
+/// The home page. The tasks and the menu numbers are counted in one place, so they match everywhere.
+/// Each role gets only its own part (the others are null).
 /// </summary>
 public sealed class DashboardService(
     IAppDbContext db,
@@ -15,15 +15,16 @@ public sealed class DashboardService(
     IUserDirectory users,
     IApprovalService approvals,
     IPaymentService payments,
+    ICompanyService companies,
     TimeProvider time) : IDashboardService
 {
-    /// <summary>Daugiausia įrašų „Reikia jūsų dėmesio“ sąraše (meniu skaičiai skaičiuojami iš visų).</summary>
+    /// <summary>The longest list of "Needs your attention" (the menu numbers count everything).</summary>
     private const int AttentionLimit = 50;
 
     public async Task<DashboardDto> GetAsync(CancellationToken ct)
     {
         var employee = await currentUser.GetEmployeeAsync(ct);
-        // Vaidmenys galioja tik susietam aktyviam darbuotojui
+        // Roles work only for a linked active employee
         var viewer = await currentUser.GetViewerAsync(ct);
         var today = LtTime.Today(time);
 
@@ -32,13 +33,13 @@ public sealed class DashboardService(
         var attention = new List<AttentionItemDto>();
         var toFixCount = 0;
 
-        // Savo išlaidos – visiems, kas turi darbuotojo kortelę
+        // One's own expenses: for everyone who has an employee card
         if (viewer.EmployeeId is int me)
         {
             var totals = await db.Expenses.AsNoTracking()
                 .Where(e => e.EmployeeId == me)
                 .GroupBy(e => e.Status)
-                .Select(g => new { Status = g.Key, Count = g.Count(), Sum = g.Sum(e => e.Amount) })
+                .Select(g => new { Status = g.Key, Count = g.Count(), Sum = g.Sum(e => e.CompanyCard ? 0m : e.Amount) }) // own money only
                 .ToListAsync(ct);
             myExpenses = Enum.GetValues<ExpenseStatus>()
                 .Select(s => totals.FirstOrDefault(t => t.Status == s) is { } t ? new StatusTotal(s, t.Count, t.Sum) : new StatusTotal(s, 0, 0m))
@@ -49,8 +50,9 @@ public sealed class DashboardService(
                 .OrderByDescending(e => e.CreatedAt).ThenByDescending(e => e.Id)
                 .Take(5)
                 .Select(e => new ExpenseListItem(
-                    e.Id, e.ExpenseDate, e.VendorId, e.Vendor.Name, e.ProjectId, e.Project.Code, e.Project.Name, e.Category,
-                    e.Amount, e.VatAmount, e.Status, e.Receipts.Count(), e.Description, e.ReceiptNumber))
+                    e.Id, e.ExpenseDate, e.VendorId, ExpenseTitle.Of(e.Vendor!.Name, e.Trip!.CountryCode), e.ProjectId, e.Project.Code, e.Project.Name, e.Category,
+                    e.Amount, e.VatAmount, e.Status, e.Receipts.Count(), e.Description, e.ReceiptNumber,
+                    e.QuestionAskedAt != null))
                 .ToListAsync(ct);
 
             var toFix = await MyToFixAsync(me, ct);
@@ -58,45 +60,43 @@ public sealed class DashboardService(
             attention.AddRange(toFix);
         }
 
-        // Vadovas: eilė, kuri laukia jo sprendimo
+        // Manager: the queue that waits for a decision
         ManagerDashboard? manager = null;
         var approvalCount = 0;
         if (viewer is { IsManager: true, EmployeeId: int managerId })
         {
             var queue = await approvals.GetQueueAsync(ct);
-            approvalCount = queue.Count;
-            var ids = queue.Select(q => q.Id).ToList();
-            var created = await db.Expenses.AsNoTracking()
-                .Where(e => ids.Contains(e.Id))
-                .Select(e => new { e.Id, e.CreatedAt })
-                .ToDictionaryAsync(e => e.Id, e => e.CreatedAt, ct);
-            attention.AddRange(queue.Take(AttentionLimit).Select(q => new AttentionItemDto(
+            var mineToDecide = queue.Where(q => !q.WaitsForAnswer).ToList();
+            approvalCount = mineToDecide.Count;
+            attention.AddRange(mineToDecide.OrderByDescending(q => q.Reminded || q.Answer is not null).Take(AttentionLimit).Select(q => new AttentionItemDto(
                 $"a{q.Id}", $"/approvals/{q.Id}", $"#{q.Id}", $"{q.EmployeeName} · {q.VendorName}", q.Amount,
-                $"Laukia sprendimo nuo {Day(created.GetValueOrDefault(q.Id))}")));
+                q.Answer is not null ? Texts.Get("Answered: \"{0}\"", q.Answer)
+                    : q.Reminded ? Texts.Get("Reminds you: waiting since {0}", Day(q.WaitingSince))
+                    : Texts.Get("Waiting for a decision since {0}", Day(q.WaitingSince)))));
 
             var subordinates = db.Expenses.Where(e => e.Employee.ManagerId == managerId);
-            manager = new ManagerDashboard(queue.Count, queue.Count(q => q.Warnings.Count > 0), await MonthsAsync(subordinates, today, ct));
+            manager = new ManagerDashboard(approvalCount, mineToDecide.Count(q => q.Warnings.Count > 0), await MonthsAsync(subordinates, today, ct));
         }
 
-        // Buhalteris: kas laukia apmokėjimo ir kiek jau apmokėta
+        // Accountant: what waits for payment and how much has been paid
         AccountantDashboard? accountant = null;
         var paymentCount = 0;
         if (viewer is { IsAccountant: true, EmployeeId: int accountantId })
         {
-            var paid = await db.Expenses.AsNoTracking().Where(e => e.Status == ExpenseStatus.Apmoketa)
-                .GroupBy(_ => 1).Select(g => new { Count = g.Count(), Sum = g.Sum(e => e.Amount) }).FirstOrDefaultAsync(ct);
+            var paid = await db.Expenses.AsNoTracking().Where(e => e.Status == ExpenseStatus.Paid && !e.CompanyCard)
+                .GroupBy(_ => 1).Select(g => new { Count = g.Count(), Sum = g.Sum(e => e.Amount) }).SingleOrDefaultAsync(ct);
 
-            // Savo ir paties patvirtintų išlaidų buhalteris neapmoka (R11)
+            // Accountants do not pay their own expenses or the ones they approved
             var payable = await db.Expenses.AsNoTracking()
-                .Where(e => e.Status == ExpenseStatus.Patvirtinta && e.EmployeeId != accountantId)
+                .Where(e => e.Status == ExpenseStatus.Approved && e.TransferSentAt == null && e.EmployeeId != accountantId)
                 .Select(e => new
                 {
                     e.Id,
                     EmployeeName = e.Employee.FirstName + " " + e.Employee.LastName,
-                    VendorName = e.Vendor.Name,
+                    VendorName = ExpenseTitle.Of(e.Vendor!.Name, e.Trip!.CountryCode),
                     e.Amount,
                     Last = e.Approvals
-                        .Where(a => a.Decision == ApprovalDecision.Patvirtinta)
+                        .Where(a => a.Decision == ApprovalDecision.Approved)
                         .OrderByDescending(a => a.DecidedAt)
                         .Select(a => new { a.ApproverId, a.DecidedAt })
                         .FirstOrDefault(),
@@ -109,15 +109,15 @@ public sealed class DashboardService(
             paymentCount = mine.Count;
             attention.AddRange(mine.Take(AttentionLimit).Select(p => new AttentionItemDto(
                 $"p{p.Id}", $"/expenses/{p.Id}", $"#{p.Id}", $"{p.EmployeeName} · {p.VendorName}", p.Amount,
-                $"Patvirtinta {Day(p.Last?.DecidedAt)}, laukia apmokėjimo")));
+                Texts.Get("Approved on {0}, waiting for payment", Day(p.Last?.DecidedAt)))));
 
-            // Tik tos, kurias buhalteris gali apmokėti, kad skaičius sutaptų su meniu
+            // Only those the accountant can pay, so that the number matches the menu
             accountant = new AccountantDashboard(
                 mine.Count, mine.Sum(p => p.Amount), paid?.Count ?? 0, paid?.Sum ?? 0m,
                 await MonthsAsync(db.Expenses, today, ct));
         }
 
-        // Direktorius (vadovas be vadovo) apmoka buhalterių išlaidas (R11)
+        // The director (a manager without a manager) pays the accountants' expenses
         if (!viewer.IsAccountant && viewer is { IsManager: true, EmployeeId: int directorId } &&
             await db.Employees.AnyAsync(e => e.Id == directorId && e.ManagerId == null, ct))
         {
@@ -125,10 +125,10 @@ public sealed class DashboardService(
             paymentCount = toPay.Count;
             attention.AddRange(toPay.Take(AttentionLimit).Select(p => new AttentionItemDto(
                 $"p{p.Id}", "/payments", $"#{p.Id}", $"{p.EmployeeName} · {p.VendorName}", p.Amount,
-                "Buhalterio išlaida laukia jūsų apmokėjimo")));
+                Texts.Get("An accountant's expense is waiting for you to pay it"))));
         }
 
-        // Administratorius: sistema ir paskyros, laukiančios aktyvavimo
+        // Administrator: the system and the accounts waiting for activation
         AdminDashboard? admin = null;
         var pendingCount = 0;
         if (viewer.IsAdmin)
@@ -136,17 +136,19 @@ public sealed class DashboardService(
             var pending = await users.ListPendingAccountsAsync(ct);
             pendingCount = pending.Count;
             var emails = pending.Select(p => p.Email.ToLower()).ToList();
-            var known = await db.Employees.AsNoTracking().Where(e => emails.Contains(e.Email.ToLower())).Select(e => e.Email.ToLower()).ToListAsync(ct);
-            attention.AddRange(pending.Take(AttentionLimit).Select(p => new AttentionItemDto(
-                p.Id, "/admin/users", p.Email, "Nauja paskyra", null,
-                known.Contains(p.Email.ToLower())
-                    ? "Darbuotojo kortelė rasta – parinkite vaidmenis ir aktyvuokite"
-                    : "Sukurkite darbuotojo kortelę su šiuo el. paštu, tada aktyvuokite")));
+            var known = await db.Employees.AsNoTracking()
+                .Where(e => emails.Contains(e.Email.ToLower()))
+                .Select(e => new { Email = e.Email.ToLower(), e.Id })
+                .ToDictionaryAsync(e => e.Email, e => e.Id, ct);
+            // The key starts with "u": an account Id is a GUID and could start with the letter of another kind of task
+            attention.AddRange(pending.Take(AttentionLimit).Select(p => known.TryGetValue(p.Email.ToLower(), out var personId)
+                ? new AttentionItemDto($"u{p.Id}", $"/employees/{personId}", p.Email, Texts.Get("New account"), null,
+                    Texts.Get("The employee record is found: choose the roles and activate"))
+                : new AttentionItemDto($"u{p.Id}", "/employees", p.Email, Texts.Get("New account"), null,
+                    Texts.Get("Create an employee record with this email, then activate"))));
 
-            admin = new AdminDashboard(
-                await db.Employees.CountAsync(e => e.IsActive, ct), await db.Employees.CountAsync(ct),
-                await db.Projects.CountAsync(p => p.IsActive, ct), await db.Projects.CountAsync(ct),
-                pendingCount);
+            var people = await db.Employees.CountAsync(e => e.IsActive, ct);
+            admin = new AdminDashboard(people, await users.CountNotJoinedAsync(ct), pendingCount, await SetupStepsAsync(people, ct));
         }
 
         return new DashboardDto(
@@ -160,27 +162,43 @@ public sealed class DashboardService(
             admin);
     }
 
+    /// <summary>Null when the company is ready: the list disappears by itself.</summary>
+    private async Task<SetupSteps?> SetupStepsAsync(int people, CancellationToken ct)
+    {
+        var accountants = await users.ListUserIdsInRoleAsync(AppRoles.Accountant, ct);
+        var steps = new SetupSteps(
+            (await companies.CurrentAsync(ct)).HasAccount,
+            people > 1,
+            await db.Employees.AnyAsync(e => e.IsActive && e.IdentityUserId != null && accountants.Contains(e.IdentityUserId), ct));
+        return steps is { HasCompanyAccount: true, HasPeople: true, HasAccountant: true } ? null : steps;
+    }
+
     /// <summary>
-    /// Savo išlaidos, kurias reikia sutvarkyti: atmestos arba pateiktos be dokumento ar su kasos kvitu virš ribos.
+    /// One's own expenses that need work: rejected, or submitted without a document or with a till receipt over the limit.
     /// </summary>
     private async Task<List<AttentionItemDto>> MyToFixAsync(int me, CancellationToken ct)
     {
         var rows = await db.Expenses.AsNoTracking()
-            .Where(e => e.EmployeeId == me && (e.Status == ExpenseStatus.Atmesta || e.Status == ExpenseStatus.Pateikta))
+            .Where(e => e.EmployeeId == me && (e.Status == ExpenseStatus.Rejected || e.Status == ExpenseStatus.Submitted))
             .OrderBy(e => e.ExpenseDate).ThenBy(e => e.Id)
             .Select(e => new
             {
                 e.Id,
-                VendorName = e.Vendor.Name,
+                VendorName = ExpenseTitle.Of(e.Vendor!.Name, e.Trip!.CountryCode),
                 e.Amount,
                 e.Status,
                 e.DocumentType,
                 e.Category,
                 ReceiptCount = e.Receipts.Count(),
                 LastRejection = e.Approvals
-                    .Where(a => a.Decision == ApprovalDecision.Atmesta)
+                    .Where(a => a.Decision == ApprovalDecision.Rejected)
                     .OrderByDescending(a => a.DecidedAt)
                     .Select(a => a.Comment)
+                    .FirstOrDefault(),
+                Question = e.QuestionAskedAt == null ? null : e.Messages
+                    .Where(m => m.Kind == MessageKind.Question)
+                    .OrderByDescending(m => m.SentAt)
+                    .Select(m => m.Text)
                     .FirstOrDefault(),
             })
             .ToListAsync(ct);
@@ -189,17 +207,21 @@ public sealed class DashboardService(
         foreach (var r in rows)
         {
             string? reason = null;
-            if (r.Status == ExpenseStatus.Atmesta)
+            if (r.Status == ExpenseStatus.Rejected)
             {
-                reason = string.IsNullOrWhiteSpace(r.LastRejection) ? "Atmesta – pataisykite ir pateikite iš naujo" : $"Atmesta: „{r.LastRejection}“";
+                reason = string.IsNullOrWhiteSpace(r.LastRejection) ? Texts.Get("Rejected: correct it and submit again") : Texts.Get("Rejected: \"{0}\"", r.LastRejection);
             }
-            else if (r.ReceiptCount == 0)
+            else if (r.Question is not null)
             {
-                reason = "Pridėkite dokumentą – be jo vadovas negalės patvirtinti";
+                reason = Texts.Get("Your manager asks: \"{0}\"", r.Question);
+            }
+            else if (r.ReceiptCount == 0 && r.Category != ExpenseCategory.PerDiem)
+            {
+                reason = Texts.Get("Add a document: without it your manager cannot approve");
             }
             else if (CashReceiptRules.IsOverLimit(r.DocumentType, r.Category, r.Amount))
             {
-                reason = $"Kasos kvitas virš {CashReceiptRules.LimitFor(r.Category):0} € – reikia sąskaitos faktūros";
+                reason = Texts.Get("Till receipt over {0}: an invoice is needed", Formats.RoundMoney(CashReceiptRules.LimitFor(r.Category)));
             }
 
             if (reason is not null)
@@ -211,12 +233,12 @@ public sealed class DashboardService(
         return items;
     }
 
-    /// <summary>Paskutinių 6 mėnesių sumos diagramai, be atmestų.</summary>
+    /// <summary>The amounts of the last 6 months, without rejected ones.</summary>
     private static async Task<IReadOnlyList<MonthTotalDto>> MonthsAsync(IQueryable<Expense> source, DateOnly today, CancellationToken ct)
     {
         var first = new DateOnly(today.Year, today.Month, 1).AddMonths(-5);
         var rows = await source.AsNoTracking()
-            .Where(e => e.ExpenseDate >= first && e.Status != ExpenseStatus.Atmesta)
+            .Where(e => e.ExpenseDate >= first && e.Status != ExpenseStatus.Rejected)
             .GroupBy(e => new { e.ExpenseDate.Year, e.ExpenseDate.Month, e.Status })
             .Select(g => new { g.Key.Year, g.Key.Month, g.Key.Status, Sum = g.Sum(e => e.Amount) })
             .ToListAsync(ct);
@@ -225,8 +247,8 @@ public sealed class DashboardService(
             .Select(i => first.AddMonths(i))
             .Select(m => new MonthTotalDto(
                 $"{m.Year}-{m.Month:00}",
-                rows.Where(r => r.Year == m.Year && r.Month == m.Month && r.Status != ExpenseStatus.Pateikta).Sum(r => r.Sum),
-                rows.Where(r => r.Year == m.Year && r.Month == m.Month && r.Status == ExpenseStatus.Pateikta).Sum(r => r.Sum)))
+                rows.Where(r => r.Year == m.Year && r.Month == m.Month && r.Status != ExpenseStatus.Submitted).Sum(r => r.Sum),
+                rows.Where(r => r.Year == m.Year && r.Month == m.Month && r.Status == ExpenseStatus.Submitted).Sum(r => r.Sum)))
             .ToList();
     }
 

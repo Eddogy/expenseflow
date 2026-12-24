@@ -1,29 +1,29 @@
 namespace ExpenseFlow.Application.Entities;
 
 /// <summary>
-/// Išlaidą pagrindžiančio dokumento (čekio, sąskaitos) failo aprašas; pats failas saugomas ne DB.
-/// Nekeičiamas: klaidingą failą pašaliname ir įkeliame iš naujo.
+/// The description of a file that proves an expense (a receipt, an invoice); the file itself is not in the database.
+/// It never changes: a wrong file is removed and uploaded again.
 /// </summary>
 public class Receipt : Entity
 {
     public int ExpenseId { get; init; }
     public Expense Expense { get; init; } = null!;
 
-    /// <summary>Originalus vardas – tik rodymui; diske failas pagal jį nesaugomas.</summary>
+    /// <summary>The original name, only for showing; the file on the disk has another name.</summary>
     public string FileName { get; init; } = string.Empty;
 
-    /// <summary>Atsitiktinis serverio vardas (GUID), kad nebūtų galima perrašyti ar atspėti svetimo failo.</summary>
+    /// <summary>A random name given by the server (GUID), so that nobody can overwrite or guess somebody else's file.</summary>
     public string StoredName { get; init; } = string.Empty;
 
     public string ContentType { get; init; } = string.Empty;
     public long FileSize { get; init; }
 
-    /// <summary>Turinio SHA-256 – pagal jį randamas tas pats failas, pateiktas antrą kartą.</summary>
+    /// <summary>SHA-256 of the content: it finds the same file submitted a second time.</summary>
     public string? Sha256 { get; init; }
 
     public DateTime UploadedAt { get; init; }
 
-    // Čekio atpažinimas telefone: tik pasiūlymai, naudotojas juos patvirtina formoje
+    // What the phone recognised: only suggestions, the user confirms them in the form
     public decimal? RecognizedAmount { get; init; }
     public DateOnly? RecognizedDate { get; init; }
     public string? RecognizedVendor { get; init; }

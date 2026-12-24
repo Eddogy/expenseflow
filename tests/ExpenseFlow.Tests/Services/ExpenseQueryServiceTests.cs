@@ -6,7 +6,7 @@ using ExpenseFlow.Tests.Support;
 
 namespace ExpenseFlow.Tests.Services;
 
-// „Visos išlaidos“: duomenys iš keturių lentelių, filtrai, rikiavimas ir puslapiavimas.
+// "All expenses": data from four tables, filters, sorting and paging.
 public class ExpenseQueryServiceTests
 {
     private static AllExpensesFilter Filter(ExpenseStatus? status = null, int? employeeId = null, int? vendorId = null,
@@ -18,12 +18,12 @@ public class ExpenseQueryServiceTests
     {
         using var world = new TestWorld();
         world.AddExpense();
-        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        world.LoginAs(world.Accountant, AppRoles.Accountant);
         var service = new ExpenseQueryService(world.Db, world.User);
 
         var page = await service.ListAllAsync(Filter(), CancellationToken.None);
 
-        // Vienoje eilutėje – duomenys iš keturių lentelių
+        // One row has data from four tables
         var row = Assert.Single(page.Items);
         Assert.Equal(world.Worker.FullName, row.EmployeeName);
         Assert.Equal(world.Vendor.Name, row.VendorName);
@@ -36,11 +36,11 @@ public class ExpenseQueryServiceTests
     {
         using var world = new TestWorld();
         world.AddExpense();
-        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        world.LoginAs(world.Accountant, AppRoles.Accountant);
         var service = new ExpenseQueryService(world.Db, world.User);
 
-        var pending = await service.ListAllAsync(Filter(status: ExpenseStatus.Pateikta), CancellationToken.None);
-        var paid = await service.ListAllAsync(Filter(status: ExpenseStatus.Apmoketa), CancellationToken.None);
+        var pending = await service.ListAllAsync(Filter(status: ExpenseStatus.Submitted), CancellationToken.None);
+        var paid = await service.ListAllAsync(Filter(status: ExpenseStatus.Paid), CancellationToken.None);
         var otherVendor = await service.ListAllAsync(Filter(vendorId: world.Vendor.Id + 1000), CancellationToken.None);
 
         Assert.Single(pending.Items);
@@ -54,7 +54,7 @@ public class ExpenseQueryServiceTests
         using var world = new TestWorld();
         world.AddExpense(details: world.Details(amount: 10m, receipt: "CK-0001"));
         world.AddExpense(details: world.Details(amount: 90m, receipt: "CK-0002"));
-        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        world.LoginAs(world.Accountant, AppRoles.Accountant);
         var service = new ExpenseQueryService(world.Db, world.User);
 
         var descending = await service.ListAllAsync(Filter(sort: "amount_desc"), CancellationToken.None);
@@ -73,13 +73,13 @@ public class ExpenseQueryServiceTests
             world.AddExpense(details: world.Details(receipt: $"CK-000{i}"));
         }
 
-        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        world.LoginAs(world.Accountant, AppRoles.Accountant);
         var service = new ExpenseQueryService(world.Db, world.User);
 
         var second = await service.ListAllAsync(Filter(page: 2, pageSize: 2), CancellationToken.None);
 
-        Assert.Equal(5, second.TotalCount); // iš viso – visų puslapių
-        Assert.Equal(2, second.Items.Count); // šiame puslapyje – tik 2
+        Assert.Equal(5, second.TotalCount); // the total of all pages
+        Assert.Equal(2, second.Items.Count); // only 2 on this page
         Assert.Equal(2, second.Page);
     }
 
@@ -88,10 +88,10 @@ public class ExpenseQueryServiceTests
     {
         using var world = new TestWorld();
         world.AddExpense();
-        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        world.LoginAs(world.Accountant, AppRoles.Accountant);
         var service = new ExpenseQueryService(world.Db, world.User);
 
-        // int.MaxValue * 1000 perpildytų int; numeris apribojamas, todėl gaunamas tvarkingas (tuščias) puslapis
+        // int.MaxValue * 1000 would overflow int; the number is limited, so the answer is a proper (empty) page
         var page = await service.ListAllAsync(Filter(page: int.MaxValue, pageSize: 1000), CancellationToken.None);
 
         Assert.Empty(page.Items);
@@ -102,7 +102,7 @@ public class ExpenseQueryServiceTests
     public async Task ListAll_UnknownSort_Throws()
     {
         using var world = new TestWorld();
-        world.LoginAs(world.Accountant, AppRoles.Buhalteris);
+        world.LoginAs(world.Accountant, AppRoles.Accountant);
         var service = new ExpenseQueryService(world.Db, world.User);
 
         var ex = await Assert.ThrowsAsync<BusinessRuleException>(() => service.ListAllAsync(Filter(sort: "nonsense"), CancellationToken.None));

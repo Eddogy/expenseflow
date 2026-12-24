@@ -8,16 +8,14 @@ using QuestPDF.Infrastructure;
 
 namespace ExpenseFlow.Infrastructure.Reports;
 
-/// <summary>Mėnesio ataskaita PDF formatu su QuestPDF: suvestinė pagal skyrius ir darbuotojus, po jos – išlaidų lentelė.
-/// QuestPDF turi įtrauktą „Lato“ šriftą su lietuviškomis raidėmis, todėl PDF vienodas ir Windows, ir Docker'yje.</summary>
+/// <summary>The monthly report as a PDF made with QuestPDF: a summary by department and employee, then the table of expenses.
+/// QuestPDF has the "Lato" font with Lithuanian letters inside, so the PDF is the same on Windows and in Docker.</summary>
 public sealed class PdfReportGenerator : IPdfReportGenerator
 {
-    private static readonly CultureInfo Lt = CultureInfo.GetCultureInfo("lt-LT");
-
     static PdfReportGenerator()
     {
-        // Community licencija – nemokama asmenims, nekomercinėms organizacijoms ir įmonėms, kurių metinė apyvarta
-        // iki 1 mln. USD (mūsų klientas – maža įmonė). Didesnei įmonei reikia mokamos QuestPDF licencijos.
+        // The Community licence is free for individuals, non-profit organisations and companies with a yearly revenue
+        // under 1 million USD (our client is a small company). A larger one needs a paid QuestPDF licence.
         QuestPDF.Settings.License = LicenseType.Community;
     }
 
@@ -33,7 +31,7 @@ public sealed class PdfReportGenerator : IPdfReportGenerator
 
                 page.Header().Column(column =>
                 {
-                    column.Item().Text("ExpenseFlow – mėnesio išlaidų ataskaita").SemiBold().FontSize(14);
+                    column.Item().Text("ExpenseFlow – " + Texts.Get("Monthly expense report")).SemiBold().FontSize(14);
                     column.Item().Text(Subtitle(report));
                 });
 
@@ -41,24 +39,24 @@ public sealed class PdfReportGenerator : IPdfReportGenerator
                 {
                     column.Spacing(6);
 
-                    // 1. Suvestinė pagal skyrius ir darbuotojus: skyriaus eilutė paryškinta, po ja – jo darbuotojai.
-                    column.Item().Text("Suvestinė pagal skyrius ir darbuotojus").SemiBold().FontSize(11);
+                    // 1. A summary by department and employee: the row of a department is bold, its employees are below it.
+                    column.Item().Text(Texts.Get("Summary by department and employee")).SemiBold().FontSize(11);
                     column.Item().Table(table =>
                     {
                         table.ColumnsDefinition(columns =>
                         {
-                            columns.RelativeColumn(3);  // Skyrius / darbuotojas
-                            columns.ConstantColumn(60); // Išlaidų
-                            columns.ConstantColumn(80); // Suma
-                            columns.ConstantColumn(70); // PVM
-                            columns.ConstantColumn(90); // Atskaitomas PVM
+                            columns.RelativeColumn(3);  // Department / employee
+                            columns.ConstantColumn(60); // Expenses
+                            columns.ConstantColumn(80); // Amount
+                            columns.ConstantColumn(70); // VAT
+                            columns.ConstantColumn(90); // Reclaimable VAT
                         });
 
                         table.Header(header =>
                         {
-                            foreach (var title in new[] { "Skyrius / darbuotojas", "Išlaidų", "Suma", "PVM", "Atskaitomas PVM" })
+                            foreach (var title in new[] { "Department / employee", "Expenses", "Amount", "VAT", "Reclaimable VAT" })
                             {
-                                header.Cell().Element(HeaderCell).Text(title).SemiBold();
+                                header.Cell().Element(HeaderCell).Text(Texts.Get(title)).SemiBold();
                             }
                         });
 
@@ -66,50 +64,50 @@ public sealed class PdfReportGenerator : IPdfReportGenerator
                         {
                             table.Cell().Element(Cell).Text(department.Department).SemiBold();
                             table.Cell().Element(Cell).AlignRight().Text(Count(department.ExpenseCount)).SemiBold();
-                            table.Cell().Element(Cell).AlignRight().Text(Money(department.Amount)).SemiBold();
-                            table.Cell().Element(Cell).AlignRight().Text(Money(department.VatAmount)).SemiBold();
-                            table.Cell().Element(Cell).AlignRight().Text(Money(department.DeductibleVat)).SemiBold();
+                            table.Cell().Element(Cell).AlignRight().Text(Formats.Money(department.Amount)).SemiBold();
+                            table.Cell().Element(Cell).AlignRight().Text(Formats.Money(department.VatAmount)).SemiBold();
+                            table.Cell().Element(Cell).AlignRight().Text(Formats.Money(department.DeductibleVat)).SemiBold();
 
                             foreach (var employee in department.Employees)
                             {
                                 table.Cell().Element(Cell).PaddingLeft(12).Text(employee.EmployeeName);
                                 table.Cell().Element(Cell).AlignRight().Text(Count(employee.ExpenseCount));
-                                table.Cell().Element(Cell).AlignRight().Text(Money(employee.Amount));
-                                table.Cell().Element(Cell).AlignRight().Text(Money(employee.VatAmount));
-                                table.Cell().Element(Cell).AlignRight().Text(Money(employee.DeductibleVat));
+                                table.Cell().Element(Cell).AlignRight().Text(Formats.Money(employee.Amount));
+                                table.Cell().Element(Cell).AlignRight().Text(Formats.Money(employee.VatAmount));
+                                table.Cell().Element(Cell).AlignRight().Text(Formats.Money(employee.DeductibleVat));
                             }
                         }
 
-                        table.Cell().Element(Cell).Text("Iš viso").SemiBold();
+                        table.Cell().Element(Cell).Text(Texts.Get("Total")).SemiBold();
                         table.Cell().Element(Cell).AlignRight().Text(Count(report.Rows.Count)).SemiBold();
-                        table.Cell().Element(Cell).AlignRight().Text(Money(report.TotalAmount)).SemiBold();
-                        table.Cell().Element(Cell).AlignRight().Text(Money(report.TotalVat)).SemiBold();
-                        table.Cell().Element(Cell).AlignRight().Text(Money(report.TotalDeductibleVat)).SemiBold();
+                        table.Cell().Element(Cell).AlignRight().Text(Formats.Money(report.TotalAmount)).SemiBold();
+                        table.Cell().Element(Cell).AlignRight().Text(Formats.Money(report.TotalVat)).SemiBold();
+                        table.Cell().Element(Cell).AlignRight().Text(Formats.Money(report.TotalDeductibleVat)).SemiBold();
                     });
 
-                    // 2. Visos mėnesio išlaidos.
-                    column.Item().PaddingTop(10).Text("Išlaidos").SemiBold().FontSize(11);
+                    // 2. All expenses of the month.
+                    column.Item().PaddingTop(10).Text(Texts.Get("Expenses")).SemiBold().FontSize(11);
                     column.Item().Table(table =>
                     {
                         table.ColumnsDefinition(columns =>
                         {
-                            columns.ConstantColumn(32);   // Nr.
-                            columns.ConstantColumn(58);   // Data
-                            columns.RelativeColumn(2);    // Darbuotojas
-                            columns.RelativeColumn(2);    // Pardavėjas
-                            columns.ConstantColumn(70);   // Projektas
-                            columns.RelativeColumn(1.5f); // Dokumentas
-                            columns.ConstantColumn(60);   // Suma
-                            columns.ConstantColumn(40);   // Tarifas
-                            columns.ConstantColumn(55);   // PVM
-                            columns.ConstantColumn(65);   // Atskaitomas PVM
+                            columns.ConstantColumn(32);   // No.
+                            columns.ConstantColumn(58);   // Date
+                            columns.RelativeColumn(2);    // Employee
+                            columns.RelativeColumn(2);    // Vendor
+                            columns.ConstantColumn(70);   // Project
+                            columns.RelativeColumn(1.5f); // Document
+                            columns.ConstantColumn(60);   // Amount
+                            columns.ConstantColumn(40);   // VAT rate
+                            columns.ConstantColumn(55);   // VAT
+                            columns.ConstantColumn(65);   // Reclaimable VAT
                         });
 
                         table.Header(header =>
                         {
-                            foreach (var title in new[] { "Nr.", "Data", "Darbuotojas", "Pardavėjas", "Projektas", "Dokumentas", "Suma", "PVM %", "PVM", "Atskaitomas PVM" })
+                            foreach (var title in new[] { "No.", "Date", "Employee", "Vendor", "Project", "Document", "Amount", "VAT rate", "VAT", "Reclaimable VAT" })
                             {
-                                header.Cell().Element(HeaderCell).Text(title).SemiBold();
+                                header.Cell().Element(HeaderCell).Text(Texts.Get(title)).SemiBold();
                             }
                         });
 
@@ -121,26 +119,32 @@ public sealed class PdfReportGenerator : IPdfReportGenerator
                             table.Cell().Element(Cell).Text(r.VendorName);
                             table.Cell().Element(Cell).Text(r.ProjectCode);
                             table.Cell().Element(Cell).Text(Labels.Of(r.DocumentType));
-                            table.Cell().Element(Cell).AlignRight().Text(Money(r.Amount));
-                            table.Cell().Element(Cell).AlignRight().Text($"{r.VatRate} %");
-                            table.Cell().Element(Cell).AlignRight().Text(Money(r.VatAmount));
-                            table.Cell().Element(Cell).AlignRight().Text(Money(r.DeductibleVat));
+                            table.Cell().Element(Cell).AlignRight().Text(Formats.Money(r.Amount));
+                            table.Cell().Element(Cell).AlignRight().Text(Formats.Percent(r.VatRate));
+                            table.Cell().Element(Cell).AlignRight().Text(Formats.Money(r.VatAmount));
+                            table.Cell().Element(Cell).AlignRight().Text(Formats.Money(r.DeductibleVat));
                         }
 
-                        // Sumos eilutė
-                        table.Cell().ColumnSpan(6).Element(Cell).Text("Iš viso").SemiBold();
-                        table.Cell().Element(Cell).AlignRight().Text(Money(report.TotalAmount)).SemiBold();
+                        // The row with the totals
+                        table.Cell().ColumnSpan(6).Element(Cell).Text(Texts.Get("Total")).SemiBold();
+                        table.Cell().Element(Cell).AlignRight().Text(Formats.Money(report.TotalAmount)).SemiBold();
                         table.Cell().Element(Cell).Text(string.Empty);
-                        table.Cell().Element(Cell).AlignRight().Text(Money(report.TotalVat)).SemiBold();
-                        table.Cell().Element(Cell).AlignRight().Text(Money(report.TotalDeductibleVat)).SemiBold();
+                        table.Cell().Element(Cell).AlignRight().Text(Formats.Money(report.TotalVat)).SemiBold();
+                        table.Cell().Element(Cell).AlignRight().Text(Formats.Money(report.TotalDeductibleVat)).SemiBold();
                     });
+
+                    if (report.TotalCompanyCard > 0)
+                    {
+                        column.Item().Text(Texts.Get("Paid with the company's bank card: {0}. The employees' own money: {1}.",
+                            Formats.Money(report.TotalCompanyCard), Formats.Money(report.TotalAmount - report.TotalCompanyCard)));
+                    }
                 });
 
                 page.Footer().AlignCenter().Text(text =>
                 {
-                    text.Span("Puslapis ");
+                    text.Span(Texts.Get("Page "));
                     text.CurrentPageNumber();
-                    text.Span(" iš ");
+                    text.Span(Texts.Get(" of "));
                     text.TotalPages();
                 });
             });
@@ -149,12 +153,10 @@ public sealed class PdfReportGenerator : IPdfReportGenerator
         return document.GeneratePdf();
     }
 
-    /// <summary>Laikotarpis ir sugeneravimo laikas. Žmogui – Lietuvos laiku; DTO, CSV ir XML lieka UTC.</summary>
+    /// <summary>The period and the time the report was made. Lithuanian time for people; the DTO, CSV and XML stay in UTC.</summary>
     public static string Subtitle(MonthlyReportDto report) =>
-        $"Laikotarpis: {report.Year}-{report.Month:00}. Sugeneruota: " +
-        $"{LtTime.ToLocal(report.GeneratedAt).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)} (Lietuvos laiku).";
-
-    private static string Money(decimal value) => value.ToString("N2", Lt) + " €";
+        Texts.Get("Period: {0}. Created: {1} (Lithuanian time).", $"{report.Year}-{report.Month:00}",
+            LtTime.ToLocal(report.GeneratedAt).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
 
     private static string Count(int value) => value.ToString(CultureInfo.InvariantCulture);
 

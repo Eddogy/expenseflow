@@ -3,12 +3,12 @@ using ExpenseFlow.Application.Validation;
 
 namespace ExpenseFlow.Application.Contracts;
 
-/// <summary>„Mano išlaidų“ sąrašo eilutė. Aprašymas, dokumento Nr. ir Id – kad svetainė galėtų ieškoti ir filtruoti.</summary>
+/// <summary>A row of "My expenses". The description, document no. and Ids are there for searching and filtering on the website.</summary>
 public sealed record ExpenseListItem(
     int Id,
     DateOnly ExpenseDate,
-    int VendorId,
-    string VendorName,
+    int? VendorId, // none for a per diem
+    string VendorName, // for a per diem – the country
     int ProjectId,
     string ProjectCode,
     string ProjectName,
@@ -18,13 +18,14 @@ public sealed record ExpenseListItem(
     ExpenseStatus Status,
     int ReceiptCount,
     string Description,
-    string ReceiptNumber);
+    string ReceiptNumber,
+    bool WaitsForAnswer);
 
-/// <summary>Sąrašo puslapis: eilutės + kiek iš viso (kad svetainė nupieštų puslapių numerius).</summary>
+/// <summary>A page of the list: rows and the total number (so that the website can draw the page numbers).</summary>
 public sealed record ExpensePage(IReadOnlyList<ExpenseListItem> Items, int TotalCount, int Page, int PageSize);
 
-/// <summary>Sąrašo filtrai. Tuščias (null) filtras reiškia „be apribojimo“.</summary>
-public sealed record ExpenseFilter(ExpenseStatus? Status, int? ProjectId, DateOnly? From, DateOnly? To, int Page = 1, int PageSize = 50);
+/// <summary>Filters of the list. An empty (null) filter means "no limit".</summary>
+public sealed record ExpenseFilter(ExpenseStatus? Status, int? ProjectId, DateOnly? From, DateOnly? To, int Page = 1, int PageSize = 50, string? Search = null);
 
 public sealed record ReceiptDto(
     int Id,
@@ -39,18 +40,21 @@ public sealed record ReceiptDto(
 
 public sealed record ApprovalDto(int Id, string ApproverName, ApprovalDecision Decision, string? Comment, DateTime DecidedAt);
 
-/// <summary>
-/// Ką prisijungęs naudotojas gali daryti su šia išlaida. Svetainė pagal tai rodo tik leidžiamus mygtukus, bet tai
-/// tik patogumas: tikrąją patikrą kiekvienam veiksmui vis tiek daro serveris.
-/// </summary>
-public sealed record ExpensePermissions(bool CanEdit, bool CanDelete, bool CanApprove, bool CanPay, bool CanViewReceipts);
+/// <summary>A question, an answer or a reminder in the history of an expense.</summary>
+public sealed record MessageDto(int Id, string AuthorName, MessageKind Kind, string Text, DateTime SentAt);
 
-/// <summary>Vienos išlaidos peržiūra.</summary>
+/// <summary>
+/// What the signed-in user may do with this expense. The website shows only the allowed buttons, but that is
+/// only a convenience: the server still checks every action.
+/// </summary>
+public sealed record ExpensePermissions(bool CanEdit, bool CanDelete, bool CanApprove, bool CanAnswer, bool CanRemind, bool CanPay, bool CanSendBack, bool CanViewReceipts);
+
+/// <summary>One expense with all its details.</summary>
 public sealed record ExpenseDetailsDto(
     int Id,
     int EmployeeId,
     string EmployeeName,
-    int VendorId,
+    int? VendorId,
     string VendorName,
     string VendorVatCode,
     int ProjectId,
@@ -65,6 +69,9 @@ public sealed record ExpenseDetailsDto(
     string Description,
     string? Participants,
     string ReceiptNumber,
+    bool BuyerNamed,
+    bool CompanyCard, // paid with the bank card of the company: nothing is paid back to the employee
+    PerDiemDto? Trip, // the calculation, when the expense is a per diem
     ExpenseStatus Status,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
@@ -73,41 +80,48 @@ public sealed record ExpenseDetailsDto(
     string? PaidByName,
     IReadOnlyList<ReceiptDto> Receipts,
     IReadOnlyList<ApprovalDto> Approvals,
+    IReadOnlyList<MessageDto> Messages,
+    bool WaitsForAnswer,
+    DateTime SubmittedAt, // the last time it was handed to the manager
+    DateTime? RemindedAt,
+    int? OpenPaymentOrderId, // for the accountant: the order it is being paid with right now
     byte[] RowVersion,
     ExpensePermissions Permissions);
 
 /// <summary>
-/// Nauja išlaida (ir vėliau taisoma): ką žmogus užpildo formoje. Anotacijos [Range], [Required] ir pan. – tik GREITA
-/// patikra, kad klaida būtų rodoma iškart; galutinę patikrą visada daro servisas ir Expense klasė, nes naršyklės
-/// patikrą galima apeiti. VatAmount = null reiškia „apskaičiuok PVM pagal tarifą“.
+/// A new or corrected expense: what a person fills in. [Range], [Required] and the like are only a QUICK check,
+/// so that a mistake is shown at once. The final check is always in the service and the Expense class, because the checks of
+/// a browser can be bypassed. VatAmount = null means "calculate VAT from the rate".
 /// </summary>
 public sealed record ExpenseRequest(
-    [Range(1, int.MaxValue, ErrorMessage = "Pasirinkite pardavėją.")] int VendorId,
-    [Range(1, int.MaxValue, ErrorMessage = "Pasirinkite projektą.")] int ProjectId,
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a vendor.")] int VendorId,
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a project.")] int ProjectId,
     [NotInFuture] DateOnly ExpenseDate,
-    [Range(0.01, 100000, ErrorMessage = "Suma turi būti nuo 0,01 iki 100 000 €.")] decimal Amount,
-    [Range(0, 21, ErrorMessage = "Neleistinas PVM tarifas.")] int VatRate,
-    [Range(0.0, 100000.0, ErrorMessage = "PVM suma negali būti neigiama.")] decimal? VatAmount,
+    [Range(0.01, 100000, ErrorMessage = "The amount must be between €0.01 and €100,000.")] decimal Amount,
+    [Range(0, 21, ErrorMessage = "This VAT rate is not allowed.")] int VatRate,
+    [Range(0.0, 100000.0, ErrorMessage = "The VAT amount cannot be negative.")] decimal? VatAmount,
     ExpenseCategory Category,
     DocumentType DocumentType,
-    [Required(ErrorMessage = "Aprašymas privalomas.")]
-    [StringLength(300, MinimumLength = 5, ErrorMessage = "Aprašymas – nuo 5 iki 300 simbolių.")] string Description,
-    [StringLength(300, ErrorMessage = "Dalyviai ir tikslas – iki 300 simbolių.")] string? Participants,
-    [Required(ErrorMessage = "Čekio Nr. privalomas.")]
-    [RegularExpression(RegexPatterns.ReceiptNumber, ErrorMessage = "Čekio Nr.: 3–30 didžiųjų raidžių, skaitmenų, „-“ arba „/“.")] string ReceiptNumber)
+    [Required(ErrorMessage = "Enter a description.")]
+    [StringLength(300, MinimumLength = 5, ErrorMessage = "The description must be 5 to 300 characters long.")] string Description,
+    [StringLength(300, ErrorMessage = "Participants and purpose can be up to 300 characters long.")] string? Participants,
+    [Required(ErrorMessage = "Enter the document number.")]
+    [RegularExpression(RegexPatterns.ReceiptNumber, ErrorMessage = "Document no.: 3–30 capital letters, digits, \"-\" or \"/\".")] string ReceiptNumber,
+    bool BuyerNamed = false, // only for fuel receipts: is our company printed on it
+    bool CompanyCard = false) // paid with the bank card of the company
 {
-    /// <summary>Paverčia į esybės naudojamą paketą (tie patys laukai be anotacijų).</summary>
+    /// <summary>Turns it into the package the entity uses (the same fields without annotations).</summary>
     public ExpenseDetails ToDetails() => new(
         VendorId, ProjectId, ExpenseDate, Amount, VatRate, VatAmount,
-        Category, DocumentType, Description, Participants, ReceiptNumber);
+        Category, DocumentType, Description, Participants, ReceiptNumber, BuyerNamed, CompanyCard);
 }
 
-/// <summary>Įspėjimas vadovui ar buhalteriui: netrukdo veiksmui, sprendžia žmogus. Kodas – kad svetainė galėtų pasirinkti žymę.</summary>
+/// <summary>A warning for the manager or the accountant: it does not block the action, a person decides. The code lets the website choose a badge.</summary>
 public sealed record WarningDto(WarningCode Code, string Message);
 
 /// <summary>
-/// „Visų išlaidų“ filtrai. Tuščias (null) filtras reiškia „be apribojimo“. Sort: date_desc, date_asc, amount_desc,
-/// amount_asc, employee, employee_desc. PageSize ne daugiau kaip 1000.
+/// Filters of "All expenses". An empty (null) filter means "no limit". Sort: date_desc, date_asc, amount_desc,
+/// amount_asc, employee, employee_desc. PageSize is at most 1000.
 /// </summary>
 public sealed record AllExpensesFilter(
     ExpenseStatus? Status,
@@ -120,7 +134,7 @@ public sealed record AllExpensesFilter(
     int Page = 1,
     int PageSize = 50);
 
-/// <summary>Viena „Visų išlaidų“ eilutė: duomenys iš keturių lentelių (išlaidos, darbuotojai, pardavėjai, projektai) vienoje eilutėje.</summary>
+/// <summary>One row of "All expenses": data from four tables (expenses, employees, vendors, projects).</summary>
 public sealed record AllExpenseRow(
     int Id,
     DateOnly ExpenseDate,
@@ -133,7 +147,7 @@ public sealed record AllExpenseRow(
     int EmployeeId,
     string EmployeeName,
     string Department,
-    int VendorId,
+    int? VendorId,
     string VendorName,
     int ProjectId,
     string ProjectCode,
@@ -141,10 +155,10 @@ public sealed record AllExpenseRow(
     string ReceiptNumber,
     int ReceiptCount);
 
-/// <summary>Sąrašo puslapis: eilutės + kiek iš viso (kad svetainė nupieštų puslapių numerius).</summary>
+/// <summary>A page of the list: rows and the total number (so that the website can draw the page numbers).</summary>
 public sealed record AllExpensesPage(IReadOnlyList<AllExpenseRow> Items, int TotalCount, int Page, int PageSize);
 
-/// <summary>Įkeliamas čekis (be ASP.NET tipų – juos pasiverčia valdiklis).</summary>
+/// <summary>An uploaded document (without ASP.NET types, the controller converts them).</summary>
 public sealed record ReceiptUpload(
     string FileName,
     long Length,
@@ -154,13 +168,13 @@ public sealed record ReceiptUpload(
     string? RecognizedVendor,
     RecognitionStatus RecognitionStatus);
 
-/// <summary>Atsisiunčiamas failas.</summary>
+/// <summary>A file to download.</summary>
 public sealed record FileDownload(Stream Content, string ContentType, string FileName);
 
 /// <summary>
-/// Išlaidos taisymas: nauji duomenys + įrašo versija, kurią žmogus matė atidaręs formą. Jei tuo tarpu kas nors išlaidą
-/// pakeitė, versijos nebesutaps ir serveris atsakys 409 (nieko tyliai neperrašoma).
+/// Correcting an expense: the new data and the version the person saw when opening the form. If somebody has changed
+/// the expense in the meantime, the versions differ and the server answers 409 (nothing is overwritten silently).
 /// </summary>
 public sealed record UpdateExpenseRequest(
-    [Required(ErrorMessage = "Trūksta išlaidos duomenų.")] ExpenseRequest Expense,
-    [Required(ErrorMessage = "Trūksta įrašo versijos – atnaujinkite puslapį.")] byte[] RowVersion);
+    [Required(ErrorMessage = "The expense data is missing.")] ExpenseRequest Expense,
+    [Required(ErrorMessage = "The record version is missing. Refresh the page.")] byte[] RowVersion);

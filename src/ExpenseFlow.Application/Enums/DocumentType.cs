@@ -1,13 +1,14 @@
 namespace ExpenseFlow.Application.Enums;
 
 /// <summary>
-/// Dokumentas, kuris pagrindžia išlaidą. Nuo tipo priklauso PVM: atskaityti galima tik pagal PVM sąskaitą faktūrą,
-/// o kasos kvitas didesnei sumai sukelia įspėjimą.
+/// The document that proves an expense. VAT depends on it: it can be reclaimed only from a VAT invoice,
+/// and a till receipt for a larger amount brings a warning.
 /// </summary>
 public enum DocumentType
 {
-    KasosKvitas = 0,
-    PvmSaskaitaFaktura = 1,
-    SaskaitaFaktura = 2,
-    Kitas = 3,
+    CashReceipt = 0,
+    VatInvoice = 1,
+    Invoice = 2,
+    Other = 3,
+    PerDiemCalculation = 4, // there is no paper: the calculation itself is the proof
 }

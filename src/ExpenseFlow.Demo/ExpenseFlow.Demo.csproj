@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!-- The demonstration: the real API and the real test bank, only started inside a browser, with a database in memory.
+       It needs no server, so it can be shown from any place that keeps plain files. -->
+  <PropertyGroup>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks> <!-- the code generated for [JSExport] needs it -->
+    <!-- MVC and EF Core look at classes while the program runs, so only libraries that allow it are cut down -->
+    <TrimMode>partial</TrimMode>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <BlazorIcuDataFileName>icudt_no_CJK.dat</BlazorIcuDataFileName> <!-- names of months and forms of numbers: the smallest set with Lithuanian -->
+    <SatelliteResourceLanguages>lt</SatelliteResourceLanguages> <!-- otherwise the SQL Server library brings its messages in 13 languages -->
+    <!-- Microsoft gives no ASP.NET Core for browsers. Its libraries are ordinary .NET code, so the ones made for Linux are taken. -->
+    <DisableTransitiveFrameworkReferences>true</DisableTransitiveFrameworkReferences>
+    <AspNetCoreVersion>10.0.16</AspNetCoreVersion>
+    <AspNetCoreFiles>$(NuGetPackageRoot)microsoft.aspnetcore.app.runtime.linux-x64\$(AspNetCoreVersion)\runtimes\linux-x64\lib\net10.0\</AspNetCoreFiles>
+    <!-- The API and the bank are programs, not libraries; here they are used as libraries -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles> <!-- both have appsettings.json; only wwwroot is used -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageDownload Include="Microsoft.AspNetCore.App.Runtime.linux-x64" Version="[$(AspNetCoreVersion)]" />
+    <Reference Include="$(AspNetCoreFiles)*.dll" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+    <ProjectReference Include="..\ExpenseFlow.Api\ExpenseFlow.Api.csproj" />
+    <ProjectReference Include="..\ExpenseFlow.TestBank\ExpenseFlow.TestBank.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="tools\**" /> <!-- a program of its own, for this computer -->
+  </ItemGroup>
+
+  <!-- These are kept whole: they fill in their objects by names, which the tool that cuts libraries down cannot see -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="Microsoft.AspNetCore.Mvc.Abstractions;Microsoft.AspNetCore.Mvc.Core;Microsoft.AspNetCore.Mvc.DataAnnotations;Microsoft.AspNetCore.Mvc.Razor;Microsoft.AspNetCore.Mvc.RazorPages;Microsoft.AspNetCore.Mvc.TagHelpers;Microsoft.AspNetCore.Mvc.ViewFeatures" />
+  </ItemGroup>
+
+  <!-- Never used in the demonstration, so nobody should have to download them: signing in to SQL Server through Azure,
+       the pages that show the API, live connections and the network. The code that calls them does not run here. -->
+  <ItemGroup>
+    <NotDownloaded Include="Azure.Core.dll;Azure.Identity.dll;Microsoft.Bcl.AsyncInterfaces.dll;Microsoft.Bcl.Cryptography.dll;Microsoft.EntityFrameworkCore.SqlServer.dll;Microsoft.Identity.Client.dll;Microsoft.Identity.Client.Broker.dll;Microsoft.Identity.Client.Extensions.Msal.dll;Microsoft.Identity.Client.NativeInterop.dll;Microsoft.SqlServer.Server.dll;System.ClientModel.dll;System.Configuration.ConfigurationManager.dll;System.Memory.Data.dll;System.Security.Cryptography.ProtectedData.dll;System.Security.Cryptography.Pkcs.dll" />
+    <NotDownloaded Include="Scalar.AspNetCore.dll" />
+    <NotDownloaded Include="Microsoft.AspNetCore.Components.Server.dll;Microsoft.AspNetCore.Http.Connections.dll;Microsoft.AspNetCore.Http.Connections.Common.dll;Microsoft.AspNetCore.SignalR.dll;Microsoft.AspNetCore.SignalR.Common.dll;Microsoft.AspNetCore.SignalR.Core.dll;Microsoft.AspNetCore.SignalR.Protocols.Json.dll" />
+    <NotDownloaded Include="Microsoft.AspNetCore.Server.HttpSys.dll;Microsoft.AspNetCore.Server.IIS.dll;Microsoft.AspNetCore.Server.IISIntegration.dll;Microsoft.AspNetCore.Server.Kestrel.dll;Microsoft.AspNetCore.Server.Kestrel.Core.dll;Microsoft.AspNetCore.Server.Kestrel.Transport.NamedPipes.dll;Microsoft.AspNetCore.Server.Kestrel.Transport.Quic.dll;Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.dll" />
+  </ItemGroup>
+  <Target Name="LeaveOutWhatIsNotUsed" AfterTargets="ResolveAssemblyReferences" Condition="'$(Configuration)' == 'Release'">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(NotDownloaded)" MatchOnMetadata="Filename" />
+    </ItemGroup>
+  </Target>
+
+</Project>

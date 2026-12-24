@@ -1,37 +1,53 @@
 namespace ExpenseFlow.Application.Common;
 
-/// <summary>Vienintelė vieta, kur skaičiuojamas PVM, kad sumos visur sutaptų.</summary>
+/// <summary>The only place where VAT is calculated, so that the amounts match everywhere.</summary>
 public static class VatCalculator
 {
-    /// <summary>Leidžiami PVM tarifai Lietuvoje (procentais): standartinis, lengvatiniai ir 0 %.</summary>
+    /// <summary>VAT rates allowed in Lithuania (in percent): the standard one, the reduced ones and 0%.</summary>
     public static readonly int[] AllowedRates = [21, 12, 5, 0];
 
-    /// <summary>Didžiausias PVM tarifas Lietuvoje – juo ribojama ranka pataisyta PVM suma.</summary>
+    /// <summary>The highest VAT rate in Lithuania; it limits a VAT amount corrected by hand.</summary>
     public const int MaxRate = 21;
 
     /// <summary>
-    /// PVM iš sumos su PVM: suma × tarifas / (100 + tarifas), pvz., 12,10 € ir 21 % → 2,10 €.
-    /// AwayFromZero – įprastas apvalinimas (0,045 → 0,05), kurio tikisi buhalterija.
+    /// VAT from an amount with VAT: amount × rate / (100 + rate), e.g. €12.10 and 21% → €2.10.
+    /// AwayFromZero is the usual rounding (0.045 → 0.05) that accounting expects.
     /// </summary>
     public static decimal FromGross(decimal gross, int ratePercent) =>
         Math.Round(gross * ratePercent / (100m + ratePercent), 2, MidpointRounding.AwayFromZero);
 
-    /// <summary>Didžiausia leistina PVM suma, kai ją pataiso žmogus: kaip jei visa suma būtų su 21 % PVM.</summary>
+    /// <summary>The largest VAT amount a person may type in: as if the whole amount had 21% VAT.</summary>
     public static decimal MaxVat(decimal gross) => FromGross(gross, MaxRate);
 
-    /// <summary>Numatytasis tarifas formoje: apgyvendinimui 12 %, kitoms kategorijoms 21 %. Žmogus gali pataisyti.</summary>
+    /// <summary>The default rate in the form: 12% for accommodation, 21% for other categories. A person can correct it.</summary>
     public static int DefaultRate(ExpenseCategory category) =>
-        category == ExpenseCategory.Apgyvendinimas ? 12 : MaxRate;
-    /// <summary>Atskaitomas PVM ataskaitai: tik PVM sąskaitai faktūrai (R14), reprezentacijai – 50 % (R15).</summary>
-    public static decimal Deductible(decimal vatAmount, DocumentType documentType, ExpenseCategory category)
+        category == ExpenseCategory.Accommodation ? 12 : MaxRate;
+
+    /// <summary>
+    /// How much VAT the company gets back. It needs a VAT invoice (VAT law, article 64). One exception: a fuel receipt up to
+    /// €150 with the buyer printed on it counts as an invoice (article 80, part 7). Client entertainment gives back half.
+    /// </summary>
+    public static VatReturn ReturnOf(
+        decimal vatAmount, decimal amount, DocumentType documentType, ExpenseCategory category, bool buyerNamed, string vendorVatCode)
     {
-        if (documentType != DocumentType.PvmSaskaitaFaktura)
+        if (vatAmount <= 0m)
         {
-            return 0m;
+            return new VatReturn(0m, 0m, VatLoss.None);
         }
 
-        return category == ExpenseCategory.Reprezentacija
-            ? Math.Round(vatAmount / 2m, 2, MidpointRounding.AwayFromZero)
-            : vatAmount;
+        if (!vendorVatCode.StartsWith("LT", StringComparison.Ordinal))
+        {
+            return new VatReturn(0m, 0m, VatLoss.AnotherCountry);
+        }
+
+        var half = category == ExpenseCategory.ClientEntertainment;
+        var most = half ? Math.Round(vatAmount / 2m, 2, MidpointRounding.AwayFromZero) : vatAmount;
+        var fuelReceipt = CashReceiptRules.CanReplaceInvoice(documentType, category, amount);
+        if (documentType == DocumentType.VatInvoice || (fuelReceipt && buyerNamed))
+        {
+            return new VatReturn(most, 0m, half ? VatLoss.ClientEntertainment : VatLoss.None);
+        }
+
+        return new VatReturn(0m, most, fuelReceipt ? VatLoss.BuyerNotNamed : VatLoss.NoInvoice);
     }
 }

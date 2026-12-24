@@ -1,0 +1,168 @@
+/* ============================================================================
+   COLOURS AND SIZES (light theme)
+   White receipts on black: the bar and the top of every page are nearly black with a green glow, the work lies
+   under them on quiet paper. Mint is light, not paint: it marks the main button, the current item and "Flow".
+   Contrast (WCAG AA): text ≥ 7:1, secondary text ≥ 4.5:1.
+   .slip – a receipt is white paper everywhere, so what is on it always keeps the light colours.
+   ============================================================================ */
+
+:root,
+.slip {
+  color-scheme: light;
+
+  /* --- Paper --- */
+  --bg: #f4f6f5;
+  --surface: #ffffff;
+  --surface-2: #f8faf9;
+  --hover: #f1f5f3; /* a row under the mouse */
+  --picked: #e6faf1; /* the open or the ticked row */
+  --hover-strong: #e3ebe7;
+
+  /* --- Text and lines --- */
+  --text: #1b2923;
+  --text-strong: #07140e;
+  --muted: #51635a;
+  --border: #dde4e0;
+  --border-strong: #b7c4bd;
+
+  /* --- Green as ink: links, focus, ticks --- */
+  --primary: #0b7f56;
+  --primary-hover: #075c3d;
+  --on-primary: #ffffff;
+  --link: #0a6b48;
+  --focus: #0b7f56;
+  --ring: rgb(11 127 86 / 22%);
+
+  /* --- Fields --- */
+  --input-bg: #ffffff;
+  --input-border: #74897e; /* the lower line of a field, ≥ 3:1 against white (WCAG 1.4.11) */
+  --second-bg: #ffffff; /* the secondary button */
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2351635a'%3E%3Cpath d='M3.9 8.3 6.7 6.2 12 12.7l5.3-6.5 2.8 2.1L12 18.3Z'/%3E%3C/svg%3E"); /* the arrow of a list, as in Icon.tsx */
+
+  /* --- Statuses: grey waits (nothing is wrong yet), light green is approved, red came back, dark green is paid --- */
+  --st-pending: var(--muted);
+  --st-approved: #128a5c;
+  --st-rejected: #b5342a;
+  --st-paid: #075a3c;
+  --danger: #b5342a;
+  --warning: #866532; /* a soft ochre for the words of a warning; no coloured field behind them */
+}
+
+:root {
+  /* --- Night: the bar, the top of a page, the sign-in. The same in both themes --- */
+  --bar: #040a07; /* the menu bar */
+  --night-top: #0f241b; /* the tab of the current page and the top edge of the black part under it */
+  --night: #0a1712;
+  --night-line: #1b2d25;
+  --night-text: #c9dad1;
+  --night-muted: #8fa99c;
+
+  --mint: #3ddc97;
+  --mint-hover: #6ae8b0;
+  --mint-glow: rgb(61 220 151 / 50%);
+  --on-mint: #03140c;
+  --badge: #c2493e; /* the number on the bell; white digits on it 4.9:1 */
+
+  --slip: #fffefb; /* the paper of a receipt */
+  --slip-ink: #1f2b25;
+
+  --content-w: 1520px; /* the largest width of the content */
+  --gutter: 2.5rem; /* the gap at the sides of a page */
+  --bar-h: 4.4rem; /* the height of the bar */
+  --screen: 100vh; /* the height of the window, see the end of the file */
+  --page-top: 2.1rem; /* the gap between the bar and a page without a black part */
+  --radius: 8px; /* buttons, fields */
+  --sheet-drop: drop-shadow(0 1px 1px rgb(6 26 18 / 16%)) drop-shadow(0 10px 18px rgb(6 26 18 / 7%)); /* tables: the shadow follows the notches */
+  --sheet-shadow: 0 1px 1px rgb(6 26 18 / 16%), 0 10px 18px rgb(6 26 18 / 7%); /* the same for plain sheets */
+  --tray: #eaeeec; /* what a photo of a document lies on */
+  --page-head-gap: 1.9rem; /* between the black part and the page */
+  --radius-l: 12px; /* sheets and tables; a receipt has the sharp corners of paper */
+  --lift: 0 24px 60px -18px rgb(4 20 13 / 38%), 0 0 0 1px rgb(4 20 13 / 9%); /* only for what lies above the page */
+
+  --font: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', Consolas, 'Liberation Mono', monospace;
+}
+
+/* ============================================================================
+   DARK COLOURS: the whole page in the dark theme (data-theme="dark" on <html>, set by lib/theme.ts), and
+   everything on the black parts in both themes. So a field in the header needs no rules of its own.
+   ============================================================================ */
+
+:root[data-theme='dark'],
+.night {
+  color-scheme: dark;
+
+  --bg: #070f0b;
+  --surface: #111d17;
+  --surface-2: #16241d;
+  --hover: #17261f;
+  --picked: #173628;
+  --tray: #121e18;
+  --hover-strong: #20342a;
+
+  --text: #d5e3dc;
+  --text-strong: #f3faf6;
+  --muted: #92aa9e;
+  --border: #1f3028;
+  --border-strong: #35493f;
+
+  --primary: #3ddc97;
+  --primary-hover: #7cecba;
+  --on-primary: #03140c;
+  --link: #6fe3ad;
+  --focus: #7cf0bd;
+  --ring: rgb(61 220 151 / 24%);
+
+  --input-bg: #14241d;
+  --input-border: #55766a;
+  --second-bg: #17281f;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2392aa9e'%3E%3Cpath d='M3.9 8.3 6.7 6.2 12 12.7l5.3-6.5 2.8 2.1L12 18.3Z'/%3E%3C/svg%3E");
+
+  --st-approved: #a6efcf;
+  --st-rejected: #ff9c90;
+  --st-paid: #3ddc97;
+  --danger: #ff9c90;
+  --warning: #d6bd8c;
+}
+
+:root[data-theme='dark'] {
+  --night: #0c1a15; /* a little lighter than the page, so its edge is seen */
+  --slip: #e9ece6;
+  --lift: 0 24px 60px -18px rgb(0 0 0 / 85%), 0 0 0 1px var(--border-strong);
+}
+
+/* ============================================================================
+   A BLACK BAND as wide as the window: it begins with the colour of the menu tab and goes into black.
+   Green light comes from behind its lower right corner.
+   ============================================================================ */
+
+.band {
+  --side: calc((100% - 100vw) / 2); /* from the edge of the content to the edge of the window */
+
+  position: relative;
+  isolation: isolate; /* the light stays above the black and under the words */
+  color: var(--night-text);
+}
+
+.band::before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--side);
+  z-index: -1;
+  background:
+    radial-gradient(38rem 20rem at 76% 78%, rgb(61 220 151 / 11%), #0000 72%),
+    linear-gradient(var(--night-top), var(--night) 62%, #07110d);
+  pointer-events: none;
+}
+
+.band > .flow-bg {
+  inset: 0 var(--side);
+  z-index: -1;
+}
+
+/* On a phone 100vh also counts the part under the address bar, and dvh does not. Browsers older than 2022 know only vh. */
+@supports (height: 100dvh) {
+  :root {
+    --screen: 100dvh;
+  }
+}

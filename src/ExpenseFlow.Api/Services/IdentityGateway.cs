@@ -1,3 +1,4 @@
+using ExpenseFlow.Application.Common;
 using ExpenseFlow.Application.Interfaces;
 using ExpenseFlow.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -5,11 +6,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ExpenseFlow.Api.Services;
 
-/// <summary>Application sąsajos, kurioms reikia Identity; čia, nes Application apie Identity nežino.</summary>
+/// <summary>Interfaces of Application that need Identity; they are here, because Application knows nothing about Identity.</summary>
 public sealed class IdentityGateway(UserManager<IdentityUser> users, AppDbContext db, TimeProvider time)
-    : IAccountSessions, IUserDirectory
+    : IAccountSessions, IUserDirectory, IInvitedAccounts
 {
-    /// <summary>Nutraukia sesijas: naujas SecurityStamp (slapukai nebegalioja per ~1 min.), atnaujinimo žetonai atšaukiami.</summary>
+    /// <summary>Ends the sessions: a new SecurityStamp (cookies stop working within about 1 minute), refresh tokens are revoked.</summary>
     public async Task InvalidateAsync(string userId, CancellationToken ct = default)
     {
         var user = await users.FindByIdAsync(userId);
@@ -28,7 +29,7 @@ public sealed class IdentityGateway(UserManager<IdentityUser> users, AppDbContex
         await db.SaveChangesAsync(ct);
     }
 
-    /// <summary>Darbuotojas ištrintas: paskyra netenka visų vaidmenų ir sesijų (R20).</summary>
+    /// <summary>The employee was deleted: the account loses all roles and sessions.</summary>
     public async Task RevokeAccessAsync(string userId, CancellationToken ct = default)
     {
         var user = await users.FindByIdAsync(userId);
@@ -44,9 +45,35 @@ public sealed class IdentityGateway(UserManager<IdentityUser> users, AppDbContex
         await InvalidateAsync(userId, ct);
     }
 
+    public async Task<IReadOnlySet<string>> WhichExistAsync(IReadOnlyCollection<string> emails, CancellationToken ct = default)
+    {
+        var names = emails.Select(e => e.ToUpperInvariant()).ToList();
+        return (await users.Users.Where(u => names.Contains(u.NormalizedEmail!)).Select(u => u.Email!).ToListAsync(ct))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
+
+    public async Task<string> CreateAsync(string email, IReadOnlyCollection<string> roles, CancellationToken ct = default)
+    {
+        var user = new IdentityUser { UserName = email, Email = email };
+        var result = await users.CreateAsync(user); // without a password: nobody can sign in yet
+        if (result.Succeeded)
+        {
+            result = await users.AddToRolesAsync(user, roles);
+        }
+
+        return result.Succeeded
+            ? user.Id
+            : throw new BusinessRuleException(new("{0}: {1}", email, string.Join(" ", result.Errors.Select(e => e.Description).Distinct())));
+    }
+
+    /// <summary>Active people who cannot sign in yet: without an account, or invited and still without a password and a company account.</summary>
+    public Task<int> CountNotJoinedAsync(CancellationToken ct = default) =>
+        db.Employees.CountAsync(e => e.IsActive &&
+            (e.IdentityUserId == null || db.Users.Any(u => u.Id == e.IdentityUserId && u.PasswordHash == null && !db.UserLogins.Any(l => l.UserId == u.Id))), ct);
+
     public Task<int> CountAccountsAsync(CancellationToken ct = default) => users.Users.CountAsync(ct);
 
-    /// <summary>Laukia administratoriaus (R20, P17): nesusieta su darbuotoju arba neturi nė vieno vaidmens.</summary>
+    /// <summary>Waiting for the administrator: not linked with an employee, or without any role.</summary>
     public Task<int> CountPendingAccountsAsync(CancellationToken ct = default) =>
         users.Users.CountAsync(u =>
             !db.Employees.Any(e => e.IdentityUserId == u.Id) ||
@@ -75,4 +102,7 @@ public sealed class IdentityGateway(UserManager<IdentityUser> users, AppDbContex
         var user = await users.FindByIdAsync(userId);
         return user is not null && await users.IsInRoleAsync(user, role);
     }
+
+    public async Task<IReadOnlyList<string>> ListUserIdsInRoleAsync(string role, CancellationToken ct = default) =>
+        [.. (await users.GetUsersInRoleAsync(role)).Select(u => u.Id)];
 }

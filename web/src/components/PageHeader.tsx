@@ -1,28 +1,14 @@
 import type { ReactNode } from 'react';
 import { FlowBackground } from './FlowBackground.tsx';
 
-// Puslapio antraštė tamsioje juostoje: pavadinimas, paantraštė, mygtukai.
-// docTitle – kortelės pavadinimas, jei skiriasi; background – fono dekoracija; overlap – kortelė užlipa ant juostos.
-export function PageHeader({
-  title,
-  subtitle,
-  actions,
-  docTitle,
-  background,
-  overlap = false,
-}: {
-  title: string;
-  subtitle?: ReactNode;
-  actions?: ReactNode;
-  docTitle?: string;
-  background?: ReactNode;
-  overlap?: boolean;
-}) {
+// The top of a page: black, one piece with the tab of the menu above it. A title, a sentence under it and the tools.
+// docTitle – the title of the browser tab, if different. bright – the money behind the title shines, because real money moves now.
+export function PageHeader({ title, subtitle, actions, docTitle, bright = false }: { title: string; subtitle?: ReactNode; actions?: ReactNode; docTitle?: string; bright?: boolean }) {
   return (
-    <header className={overlap ? 'page-head page-head-overlap' : 'page-head'}>
-      {/* Kiekvieno puslapio <title> (WCAG 2.4.2); React 19 jį perkelia į <head> */}
+    <header className="page-head band night">
+      {/* The <title> of each page (WCAG 2.4.2); React 19 moves it to <head> */}
       <title>{`${docTitle ?? title} – ExpenseFlow`}</title>
-      {background ?? <FlowBackground quiet />}
+      <FlowBackground quiet={!bright} />
       <div className="page-head-text">
         <h1>{title}</h1>
         {subtitle && <p className="page-sub">{subtitle}</p>}

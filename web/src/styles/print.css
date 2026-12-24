@@ -1,0 +1,58 @@
+/* Printing: only the content, without the menu, buttons and filters, black on white.
+   Browsers do not print backgrounds, so a status relies on its word. */
+
+@media print {
+  .skip-link,
+  .topbar,
+  .app-header,
+  .backdrop,
+  .app-footer,
+  .filters,
+  .status-tabs,
+  .pagination,
+  .page-actions,
+  .back-link,
+  .form-actions,
+  .pay-order-actions,
+  .decision-actions,
+  .decision-changed,
+  .toast {
+    display: none;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .app-main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .table-wrap {
+    overflow: visible; /* paper does not scroll, so the whole table is shown */
+  }
+
+  .record-sheet,
+  .expense-edit > .expense-doc,
+  .slip.pay-order {
+    position: static;
+  }
+
+  tr,
+  .doc-preview,
+  .slip {
+    break-inside: avoid;
+  }
+}
+
+/* High contrast mode: the system removes backgrounds, so what was only a background gets a border */
+@media (forced-colors: active) {
+  .button,
+  .tag,
+  .sheet,
+  .slip {
+    border: 1px solid;
+  }
+}
