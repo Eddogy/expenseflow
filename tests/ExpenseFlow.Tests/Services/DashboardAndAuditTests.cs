@@ -78,7 +78,7 @@ public class DashboardAndAuditTests
     }
 
     [Fact]
-    public async Task Dashboard_Accountant_DoesNotListOwnOrSelfApprovedPayments() // R11
+    public async Task Dashboard_Accountant_DoesNotListOwnOrSelfApprovedPayments()
     {
         using var w = new TestWorld();
         Approved(w, w.Worker, w.Details(receipt: "CK-1")); // can be paid

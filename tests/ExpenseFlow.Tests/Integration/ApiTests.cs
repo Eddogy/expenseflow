@@ -96,7 +96,7 @@ public sealed class AuthApiTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Login_After5WrongPasswords_AccountIsLocked_EvenWithCorrectPassword() // NF17, A07
+    public async Task Login_After5WrongPasswords_AccountIsLocked_EvenWithCorrectPassword()
     {
         var client = factory.CreateBrowserClient();
         var wrong = new LoginRequest("darius.stonkus@logitera.lt", "Neteisingas1!");
