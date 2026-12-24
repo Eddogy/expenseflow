@@ -6,6 +6,7 @@ import { NetworkError, ServerUnavailableError, toApiError } from './errors';
 import type { paths } from './schema';
 import { forServer, serverAddress } from './serverAddress';
 import { getAccessToken } from './session';
+import { REQUEST_MS, timeLimit, UPLOAD_MS } from './timeLimit';
 
 // The API client with the Bearer token: after a 401 the token is refreshed and the request is repeated once.
 
@@ -61,19 +62,6 @@ async function send(request: Request): Promise<Response> {
   } finally {
     limit.clear();
   }
-}
-
-// With a weak signal a request can hang for minutes; the person should rather hear that there is no connection
-const REQUEST_MS = 20_000;
-const UPLOAD_MS = 60_000;
-
-/** A signal that ends the request after a while, or when the screen no longer needs the answer. */
-function timeLimit(ms: number, outer?: AbortSignal | null) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ms);
-  if (outer?.aborted) controller.abort();
-  outer?.addEventListener('abort', () => controller.abort());
-  return { signal: controller.signal, clear: () => clearTimeout(timer) };
 }
 
 const client = forServer((baseUrl) => createClient<paths>({ baseUrl, fetch: fetchWithBearer }));

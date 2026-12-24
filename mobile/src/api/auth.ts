@@ -5,14 +5,21 @@ import { ApiError, NetworkError, toApiError } from './errors';
 import type { paths } from './schema';
 import { forServer } from './serverAddress';
 import { clearTokens, getRefreshToken, saveTokens, sessionGeneration } from './session';
+import { REQUEST_MS, timeLimit } from './timeLimit';
 
-// A separate client without the Bearer token, so that a refresh does not call itself.
+// A separate client without the Bearer token, so that a refresh does not call itself. It has a time limit too:
+// every other request waits for the refresh, so one that hangs would stop the whole app.
 const authApi = forServer((baseUrl) =>
   createClient<paths>({
     baseUrl,
-    fetch: (request) => {
+    fetch: async (request) => {
       request.headers.set('Accept-Language', currentLanguage()); // the server explains errors in this language
-      return fetch(request);
+      const limit = timeLimit(REQUEST_MS, request.signal);
+      try {
+        return await fetch(request, { signal: limit.signal });
+      } finally {
+        limit.clear();
+      }
     },
   }),
 );

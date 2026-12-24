@@ -2,7 +2,6 @@
 
 import { currentLanguage, t } from '@/i18n';
 
-
 // Building a formatter is slow and a list needs many values, so each language has one, ready to use
 const money = {
   en: new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }), // as written in the euro area: €1,234.50
