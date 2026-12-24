@@ -13,7 +13,7 @@ const WIDTH = 720;
 const HEIGHT = 250; // the usual height
 const EDGE = 30; // the signs start and finish outside the drawing
 const WAVES = 4;
-const FROM = 0.68; // the money begins to show only to the right of the words
+const FROM = 0.75; // the money begins to show only to the right of the words
 
 /** The height of a wave at x, from 0 on the left to 1 on the right. */
 function waveY(wave: number, x: number, height: number): number {

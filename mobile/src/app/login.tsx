@@ -16,7 +16,7 @@ import { EntryScreen } from '@/components/EntryScreen';
 import { TextField } from '@/components/FormFields';
 import { Notice } from '@/components/Notice';
 import { Slip, SlipDash, SlipLine, Stamp } from '@/components/Paper';
-import { formatAmount } from '@/lib/format';
+import { formatAmount, formatMoney } from '@/lib/format';
 import { fixed, fontFiles, makeStyles, useTheme } from '@/theme';
 
 interface LoginValues {
@@ -61,7 +61,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <EntryScreen headline={t('Receipt in your phone, money in your pocket')} picture={<SampleReceipt />}>
+    <EntryScreen headline={t('Receipt in your phone, money in your pocket')} picture={(room) => <SampleReceipt room={room} />}>
       <Text style={type.title} accessibilityRole="header">
         {t('Sign in to ExpenseFlow')}
       </Text>
@@ -137,31 +137,37 @@ function ServerLine({ address }: { address: string }) {
   );
 }
 
-/** A receipt that has already been paid back looks out from under the form. */
-function SampleReceipt() {
+/** A receipt that has already been paid back. It is always seen whole: with its goods, with the amount only, or not at all. */
+function SampleReceipt({ room }: { room: number }) {
   const { t } = useTranslation();
   const styles = useStyles();
+  if (room < 122) return null;
   return (
-    <View style={styles.receipt}>
-      <Slip>
+    <View style={styles.place}>
+      <Slip style={styles.receipt}>
         <Text style={styles.shop} allowFontScaling={false}>
           {t('Coffee Stop').toUpperCase()}
         </Text>
         <SlipDash />
-        <SlipLine left={t('Latte 2 × 3.20')} right={formatAmount(6.4)} grow={1} />
-        <SlipLine left={t('Sandwich')} right={formatAmount(4.9)} grow={1} />
-        <SlipDash />
-        <SlipLine left="EUR" right={formatAmount(11.3)} total grow={1} />
-        <Stamp text={t('Paid')} color={fixed.slipGreen} style={styles.stamp} />
+        {room >= 188 && (
+          <>
+            <SlipLine left={t('Latte 2 × 3.20')} right={formatAmount(6.4)} grow={1} />
+            <SlipLine left={t('Sandwich')} right={formatAmount(4.9)} grow={1} />
+            <SlipDash />
+          </>
+        )}
+        <SlipLine left="" right={formatMoney(11.3)} total grow={1} />
+        <Stamp text={t('Paid')} color={fixed.slipGreen} small style={styles.stamp} />
       </Slip>
     </View>
   );
 }
 
 const useStyles = makeStyles((t) => ({
-  receipt: { position: 'absolute', right: 26, bottom: -76, width: 196, transform: [{ rotate: '-5deg' }] },
+  place: { flexGrow: 1, justifyContent: 'center', alignItems: 'flex-end', paddingRight: 6 },
+  receipt: { width: 196, transform: [{ rotate: '-5deg' }] },
   shop: { fontFamily: fontFiles.monoBold, fontSize: 15, textAlign: 'center', color: fixed.slipInk },
-  stamp: { position: 'absolute', left: 16, top: 62 },
+  stamp: { position: 'absolute', left: 12, bottom: 16 }, // beside the amount, so that every word can be read
   or: { fontSize: 15, lineHeight: 22, textAlign: 'center', color: t.colors.muted },
   foot: { flexGrow: 1, justifyContent: 'space-between', gap: 22, paddingTop: 4 },
   footText: { fontSize: 15, lineHeight: 22, color: t.colors.muted },

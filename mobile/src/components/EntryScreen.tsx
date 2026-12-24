@@ -1,6 +1,6 @@
-import { type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { chooseLanguage, currentLanguage, languages } from '@/i18n';
@@ -13,8 +13,8 @@ import { ClockCover, Night } from './Night';
 
 interface EntryScreenProps {
   headline: string;
-  /** Looks out from under the paper. Where there is no room for it, there is no picture. */
-  picture: ReactNode;
+  /** Drawn between the words and the paper; it is told the height left there, and draws nothing if it would not fit whole. */
+  picture: (room: number) => ReactNode;
   children: ReactNode;
 }
 
@@ -24,14 +24,13 @@ export function EntryScreen({ headline, picture, children }: EntryScreenProps) {
   const { common } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const { height, fontScale } = useWindowDimensions();
+  const [room, setRoom] = useState(0);
   const typing = useKeyboardOpen(); // while typing, the button has to stay in sight
-  const roomy = height / fontScale > 720 && !typing;
   return (
     // "padding" on Android too: since Android 15 the window no longer shrinks for the keyboard, and it would cover the fields
     <KeyboardAvoidingView style={common.screen} behavior="padding">
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" bounces={false}>
-        <Night flow="full" flowDown={roomy ? 58 : 0} style={[styles.top, roomy && styles.topRoomy, typing && styles.topTyping]}>
+        <Night flow="full" flowDown={Math.max(0, WAVES - room)} style={styles.top}>
           <View style={styles.bar}>
             <Logo size={38} />
             <ShortChoice
@@ -41,14 +40,18 @@ export function EntryScreen({ headline, picture, children }: EntryScreenProps) {
               onChange={chooseLanguage}
             />
           </View>
-          <Text style={styles.headline} maxFontSizeMultiplier={1.3}>
+          <Text style={styles.headline} maxFontSizeMultiplier={1.3} textBreakStrategy="balanced">
             {headline}
           </Text>
-          {roomy && (
-            <View style={styles.picture} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none">
-              {picture}
-            </View>
-          )}
+          <View
+            style={[styles.picture, typing && styles.pictureTyping]}
+            onLayout={(e) => setRoom(e.nativeEvent.layout.height)}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            pointerEvents="none"
+          >
+            {!typing && picture(room)}
+          </View>
         </Night>
         <View style={[styles.sheet, { paddingBottom: insets.bottom + 18 }]}>{children}</View>
       </ScrollView>
@@ -57,13 +60,15 @@ export function EntryScreen({ headline, picture, children }: EntryScreenProps) {
   );
 }
 
+const WAVES = 218; // with less room than this under the words, the money flows lower and never crosses them
+const OVERLAP = 22; // the paper lies on the black part, so its round corners have black behind them
+
 const useStyles = makeStyles((t) => ({
   scroll: { flexGrow: 1 },
-  top: { paddingBottom: 52 },
-  topRoomy: { paddingBottom: 158 },
-  topTyping: { paddingBottom: 38 },
+  top: { flexGrow: 1, paddingBottom: OVERLAP },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, marginRight: -8 },
   headline: { fontSize: 33, fontWeight: '700', letterSpacing: -0.9, lineHeight: 39, color: fixed.white, marginTop: 26, maxWidth: 330 },
-  picture: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 136 },
-  sheet: { flexGrow: 1, marginTop: -22, paddingHorizontal: 20, paddingTop: 26, gap: 16, borderTopLeftRadius: 18, borderTopRightRadius: 18, backgroundColor: t.colors.surface },
+  picture: { flexGrow: 1, minHeight: 30 },
+  pictureTyping: { minHeight: 16 },
+  sheet: { marginTop: -OVERLAP, paddingHorizontal: 20, paddingTop: 26, gap: 16, borderTopLeftRadius: 18, borderTopRightRadius: 18, backgroundColor: t.colors.surface },
 }));
