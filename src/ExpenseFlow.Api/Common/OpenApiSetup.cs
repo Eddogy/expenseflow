@@ -22,7 +22,7 @@ public sealed class ApiInfoTransformer : IOpenApiDocumentTransformer
     }
 }
 
-/// <summary>The Bearer scheme, so that Swagger UI and Scalar accept a JWT from POST /api/v1/auth/token.</summary>
+/// <summary>The Bearer scheme, so that the page of the description (ApiDocsPage) accepts a JWT from POST /api/v1/auth/token.</summary>
 public sealed class BearerSecuritySchemeTransformer : IOpenApiDocumentTransformer
 {
     public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)

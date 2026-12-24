@@ -49,7 +49,7 @@ Atidarykite **http://localhost:8080** ir prisijunkite. Kalba keičiama viršuje 
 4. Atidarykite „Mėnesio ataskaita“ ir atsisiųskite PDF, CSV arba XML.
 5. Vėl kaip darbuotojas: pinigai grąžinti, o eiga rodo, kas ir kada ką padarė. „Atsisiųsti PDF“ viską kartu su čekiu sudeda į vieną failą.
 
-Serverio aprašas: http://localhost:8080/swagger ir http://localhost:8080/scalar.
+Serverio API aprašas: http://localhost:8080/scalar.
 „Mac“ su „Apple Silicon“: „Docker Desktop“ nustatymuose (*Settings → General*) įjunkite „Rosetta“ ir skirkite bent 4 GB atminties.
 
 **Savo įmonei, tuščia:** `start.ps1 -Company` (arba `start.sh --company`) → http://localhost:8090. Trumpas vedlys paklausia įmonės ir jos sąskaitos,

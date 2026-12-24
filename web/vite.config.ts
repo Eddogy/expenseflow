@@ -54,7 +54,6 @@ export default defineConfig(({ mode }) => ({
     proxy: {
       '/api': api,
       '/openapi': api,
-      '/swagger': api,
       '/scalar': api,
     },
   },

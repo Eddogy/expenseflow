@@ -32,8 +32,7 @@ public static class ApiHomePage
 
         // A public server does not give away the addresses of its documentation
         var docs = docsEnabled
-            ? Link("/scalar", "Scalar", Texts.Get("Every request with examples. You can try them in the browser."))
-              + Link("/swagger", "Swagger UI", Texts.Get("The same requests in the classic view."))
+            ? Link("/scalar", Texts.Get("Description of the API"), Texts.Get("Every request with examples. You can try them in the browser."))
               + Link("/openapi/v1.json", "openapi/v1.json", Texts.Get("The description for programs. The types of the website and the app are made from it."))
             : string.Empty;
 

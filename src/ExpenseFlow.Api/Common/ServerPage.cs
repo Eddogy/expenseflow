@@ -10,6 +10,21 @@ namespace ExpenseFlow.Api.Common;
 /// </summary>
 public static class ServerPage
 {
+    /// <summary>The logo: a receipt on a green tile. It is drawn in the page, so the server needs no files for it.</summary>
+    public const string LogoMark = """
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+          <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="64"><stop offset="0" stop-color="#3ddc97"/><stop offset=".5" stop-color="#1aae72"/><stop offset="1" stop-color="#0b7f56"/></linearGradient></defs>
+          <rect width="64" height="64" rx="15" fill="url(#g)"/>
+          <g transform="rotate(-8 32 32)">
+            <path fill="#064a31" opacity=".42" transform="translate(3.5 3)" d="M16 11a3 3 0 0 1 3-3h26a3 3 0 0 1 3 3v40.5l-4 5-4-5-4 5-4-5-4 5-4-5-4 5-4-5Z"/>
+            <path fill="#fff" d="M16 11a3 3 0 0 1 3-3h26a3 3 0 0 1 3 3v40.5l-4 5-4-5-4 5-4-5-4 5-4-5-4 5-4-5Z"/>
+            <path fill="#0b7f56" d="M22.5 14.5h19v5h-14v3.5h11v5h-11v3.5h14.5v5h-19.5Z"/>
+            <rect fill="#0b7f56" opacity=".5" x="22.5" y="41" width="10" height="4" rx="1.4"/>
+            <rect fill="#0b7f56" x="35.5" y="41" width="6" height="4" rx="1.4"/>
+          </g>
+        </svg>
+        """;
+
     /// <param name="title">The title of the browser tab, plain text.</param>
     /// <param name="heading">The heading, plain text.</param>
     /// <param name="body">HTML that is already safe.</param>
@@ -63,17 +78,7 @@ public static class ServerPage
             <body>
               <header>
                 <div class="wrap brand">
-                  <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
-                    <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="64"><stop offset="0" stop-color="#3ddc97"/><stop offset=".5" stop-color="#1aae72"/><stop offset="1" stop-color="#0b7f56"/></linearGradient></defs>
-                    <rect width="64" height="64" rx="15" fill="url(#g)"/>
-                    <g transform="rotate(-8 32 32)">
-                      <path fill="#064a31" opacity=".42" transform="translate(3.5 3)" d="M16 11a3 3 0 0 1 3-3h26a3 3 0 0 1 3 3v40.5l-4 5-4-5-4 5-4-5-4 5-4-5-4 5-4-5Z"/>
-                      <path fill="#fff" d="M16 11a3 3 0 0 1 3-3h26a3 3 0 0 1 3 3v40.5l-4 5-4-5-4 5-4-5-4 5-4-5-4 5-4-5Z"/>
-                      <path fill="#0b7f56" d="M22.5 14.5h19v5h-14v3.5h11v5h-11v3.5h14.5v5h-19.5Z"/>
-                      <rect fill="#0b7f56" opacity=".5" x="22.5" y="41" width="10" height="4" rx="1.4"/>
-                      <rect fill="#0b7f56" x="35.5" y="41" width="6" height="4" rx="1.4"/>
-                    </g>
-                  </svg>
+                  {{LogoMark}}
                   <span>Expense<b>Flow</b></span>
                 </div>
               </header>
