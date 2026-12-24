@@ -235,6 +235,7 @@ flowchart LR
 | Išbandyti | `start.ps1`, `start.sh` | Pavyzdiniai duomenys, testinis bankas ir testinės paskyros; pasiekiama tik iš šio kompiuterio |
 | Įmonei | `start.ps1 -Company` | Tuščia: vedlys paklausia įmonės ir jos žmonių. Sava duomenų bazė, be testinio banko ir paskyrų |
 | Internete | [`deploy/`](../../deploy/README.lt.md) | Priekyje „Caddy“ su sertifikatu, atsarginės kopijos ir nieko, kas skirta testams |
+| Demonstracija | Nuoroda arba programėlės mygtukas „Išbandyti su išgalvota įmone“ | Jokio kompiuterio: tas pats serveris veikia lankytojo naršyklėje arba telefone, duomenų bazė – atmintyje. Kiekvienas turi savo įmonę, ir atnaujinus puslapį ji dingsta |
 
 Duomenų bazė ir čekiai laikomi „Docker“ tomuose, ne konteineriuose, todėl nauja versija jų neliečia. Duomenų bazę pakeičia „EF Core“ migracijos, kai pasileidžia
 serveris. Naršyklė kalbasi tik su vienu adresu: „nginx“ atiduoda svetainę ir perduoda `/api`, todėl nėra svetimų adresų taisyklių (CORS), kurias būtų galima supainioti.
@@ -248,6 +249,7 @@ serveris. Naršyklė kalbasi tik su vienu adresu: „nginx“ atiduoda svetainę
 | Paskutinį žodį dėl PVM ir dienpinigių taria serveris | Įstatymai keičiasi, o svetainė ir programėlė turi sakyti tą patį | PVM užuomina rodoma dar rašant, todėl tas mažas skaičiavimas yra ir svetainėje, ir programėlėje, su savo testais |
 | Čekį perskaito telefonas | Nuotraukos neišeina iš įmonės, ir tai nieko nekainuoja | Bandyta su 240 naujų nuotraukų: nesujudintose suma teisinga 199 kartus iš 200. Neryškioje suma paliekama tuščia, o žmogus viską patikrina |
 | Demonstracija – tikras serveris, surinktas į „WebAssembly“ | Su sugalvotais atsakymais būtų dvi taisyklių kopijos, ir jos išsiskirtų | Apie 12 MB atsisiuntimo, PDF ten nėra |
+| Programėlė be įmonės nematomai atidaro demonstracijos puslapį ir klausia jame veikiančio serverio | Telefonui nereikia rašyti antro serverio, ir niekam nereikia laikyti įjungto kompiuterio | Pradžioje reikia interneto ir telefono su ne visai sena naršykle |
 | Po „?“ – paruošti klausimai ir atsakymai, o ne pokalbis su DI | Nekainuoja, nieko niekur nesiunčia ir negali sugalvoti taisyklės | Atsakymus kažkas turi parašyti |
 | Nėra eilių, „GraphQL“ ir podėlio serverio | Matavimai jų neprašo | Atsirastų kartu su keliais serveriais |
 

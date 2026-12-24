@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Linking, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { findServer, type FoundServer } from '@/api/findServer';
 import { serverAddress } from '@/api/serverAddress';
@@ -12,6 +12,7 @@ import { Button } from '@/components/Button';
 import { EntryScreen } from '@/components/EntryScreen';
 import { TextField } from '@/components/FormFields';
 import { Icon } from '@/components/Icon';
+import { DEMONSTRATION } from '@/demo/server';
 import type { TextKey } from '@/i18n';
 import { fixed, makeStyles, useTheme } from '@/theme';
 
@@ -21,9 +22,6 @@ const problems: Record<Exclude<FoundServer['kind'], 'found'>, TextKey> = {
   other: 'There is another website at this address, not ExpenseFlow.',
   notReady: 'ExpenseFlow is here, but it is not set up yet. Open this address on a computer and finish the first start.',
 };
-
-/** The same system with a made-up company, running inside a browser: for somebody who has the app but no server. */
-const DEMONSTRATION = 'https://eddogy.github.io/expenseflow/';
 
 export default function ServerScreen() {
   const { t } = useTranslation();
@@ -67,12 +65,10 @@ export default function ServerScreen() {
       {before !== '' ? (
         <Button title={t('Cancel')} variant="quiet" onPress={() => router.back()} />
       ) : (
-        <Text style={styles.noAddress}>
-          {t('No address yet?')}{' '}
-          <Text style={type.link} onPress={() => void Linking.openURL(DEMONSTRATION)} accessibilityRole="link">
-            {t('Try it with a made-up company')}
-          </Text>
-        </Text>
+        <View style={styles.trial}>
+          <Text style={styles.noAddress}>{t('No address yet?')}</Text>
+          <Button title={t('Try it with a made-up company')} variant="second" onPress={() => chooseServer(DEMONSTRATION)} />
+        </View>
       )}
     </EntryScreen>
   );
@@ -97,6 +93,7 @@ function AddressBar() {
 }
 
 const useStyles = makeStyles(({ type }) => ({
+  trial: { gap: 10, marginTop: 6 },
   noAddress: { ...type.body, textAlign: 'center' },
   browser: { marginVertical: 'auto', padding: 14, paddingBottom: 20, gap: 12, borderRadius: 14, borderWidth: 1, borderColor: fixed.nightLine, backgroundColor: fixed.nightTop },
   address: { flexDirection: 'row', alignItems: 'center', gap: 9, height: 40, paddingHorizontal: 13, borderRadius: 20, backgroundColor: fixed.bar },

@@ -6,7 +6,7 @@ import type { Answer, News, Question } from '../messages.ts';
 declare const self: DedicatedWorkerGlobalScope;
 
 interface Bridge {
-  StartAsync(website: string): Promise<string>;
+  StartAsync(website: string, isPhone: boolean): Promise<string>;
   AnswerAsync(method: string, url: string, headers: string, body: Uint8Array, answer: object): Promise<void>;
 }
 
@@ -41,7 +41,7 @@ async function start(): Promise<Bridge> {
     .create();
   tell({ kind: 'filling' });
   const { Bridge: bridge } = (await runtime.getAssemblyExports(runtime.getConfig().mainAssemblyName)).ExpenseFlow.Demo.Browser;
-  const { password, today } = JSON.parse(await bridge.StartAsync(website)) as { password: string; today: string };
+  const { password, today } = JSON.parse(await bridge.StartAsync(website, self.name === 'phone')) as { password: string; today: string };
   tell({ kind: 'ready', password, today });
   return bridge;
 }

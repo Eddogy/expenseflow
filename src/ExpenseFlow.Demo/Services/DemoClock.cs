@@ -6,7 +6,10 @@ namespace ExpenseFlow.Demo.Services;
 /// </summary>
 public sealed class DemoClock(DateOnly madeOn) : TimeProvider
 {
-    private readonly TimeSpan _back = System.GetUtcNow().UtcDateTime.Date - madeOn.ToDateTime(TimeOnly.MinValue);
+    private TimeSpan _back = System.GetUtcNow().UtcDateTime.Date - madeOn.ToDateTime(TimeOnly.MinValue);
 
     public override DateTimeOffset GetUtcNow() => System.GetUtcNow() - _back;
+
+    /// <summary>For the phone app: people photograph their own receipts there, and one from today must not be "from the future".</summary>
+    public void GoOnToToday() => _back = TimeSpan.Zero;
 }

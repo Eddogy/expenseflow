@@ -32,6 +32,10 @@ Every company has its own server, so at the first start the app asks for its add
 remembers it. One APK is therefore enough for everybody. On the internet the app uses only `https://`. A server in the same office
 or home may do without it (`http://192.168.1.20:8080`), and then the sign-in screen says that the connection is not encrypted.
 
+Whoever has no company presses *Try it with a made-up company*. The app then opens `phone.html` of the demonstration in a page nobody sees
+(`src/demo/DemoServer.tsx`), the C# server starts there, and every request goes to it instead of the network (`src/api/reach.ts`).
+Nothing is kept: when the app is closed, everything begins again.
+
 To skip the question, build the address into the app: `EXPO_PUBLIC_API_URL` in `.env` (see `.env.example`) or in the environment.
 It is not a secret, but `.env` stays out of git.
 

@@ -19,6 +19,9 @@ class File {
   writeSync(text: string) {
     files.set(this.uri, text);
   }
+  async write(data: ArrayBuffer) {
+    files.set(this.uri, new TextDecoder().decode(data));
+  }
   copySync(to: File) {
     files.set(to.uri, this.textSync());
   }

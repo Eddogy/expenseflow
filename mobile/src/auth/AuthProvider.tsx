@@ -3,7 +3,8 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 
 import * as auth from '@/api/auth';
 import { rememberServer, serverAddress } from '@/api/serverAddress';
-import { getRefreshToken, onSessionChange } from '@/api/session';
+import { clearTokens, getRefreshToken, onSessionChange } from '@/api/session';
+import { isDemonstration } from '@/demo/server';
 import { forgetReceiptFiles } from '@/lib/receiptFiles';
 import { clearOutbox } from '@/offline/outbox';
 import { forgetSaved, keepSaved, restoreSaved } from '@/offline/savedData';
@@ -58,7 +59,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setStatus(signedIn ? 'signedIn' : 'signedOut');
     });
     const stopSaving = keepSaved(queryClient);
-    void startStatus(restoreSaved(queryClient)).then(setStatus);
+    // The made-up company did not outlive the closing of the app, so there is nothing to come back to: it is made again
+    if (isDemonstration(serverAddress())) void clearTokens().catch(() => undefined);
+    else void startStatus(restoreSaved(queryClient)).then(setStatus);
     return () => {
       unsubscribe();
       stopSaving();
@@ -82,10 +85,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearOutbox();
     rememberEmail(null);
     await auth.signOut();
+    if (isDemonstration(serverAddress())) rememberServer(null); // otherwise the same sample person would be signed in again
   }, []);
 
   const chooseServer = useCallback(
-    (address: string) => {
+    (address: string | null) => {
       if (address === serverAddress()) return;
       clearOutbox();
       rememberEmail(null);

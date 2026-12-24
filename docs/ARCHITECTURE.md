@@ -266,6 +266,7 @@ flowchart LR
 | To try it | `start.ps1`, `start.sh` | Sample data, the test bank and the test accounts; only this computer can reach it |
 | For a company | `start.ps1 -Company` | Empty: a guide asks for the company and its people. A database of its own, without the bank and the accounts for testing |
 | On the internet | [`deploy/`](../deploy/README.md) | Caddy in front with a certificate, backups, and nothing that belongs to testing |
+| The demonstration | A link, or *Try it with a made-up company* in the app | No computer at all: the same server runs inside the visitor's browser or phone, with the database in memory. Everybody has a company of their own, and it is gone after a refresh |
 
 The database and the receipts are in Docker volumes, outside the containers, so a new version does not touch them. The database is changed by EF Core migrations when the
 API starts. The browser talks to one address only: nginx gives the website and passes `/api` on, so there are no rules for foreign origins (CORS) to get wrong.
@@ -279,6 +280,7 @@ API starts. The browser talks to one address only: nginx gives the website and p
 | The server has the last word on VAT and per diems | The law changes, and the website and the app must say the same | The hint about VAT appears while a person types, so that small calculation is written in the website and the app too, each with its own tests |
 | Receipts are read on the phone | Photos of receipts do not leave the company, and it costs nothing | Tried with 240 new photos: the amount was right in 199 of the 200 that were not shaken. In a blurred one it is left empty, and a person always checks |
 | The demonstration is the real server compiled to WebAssembly | With invented answers there would be two sets of rules, and they would drift apart | About 12 MB to download, and no PDF there |
+| The app without a company opens the page of the demonstration, out of sight, and asks the server in it | No second server to write for the phone, and nobody has to keep a computer on | It needs the internet at the start and a phone with a browser that is not very old |
 | Ready questions and answers under the "?", no chat with AI | It costs nothing, sends nothing out and cannot invent a rule | Somebody has to write the answers |
 | No message queue, GraphQL or cache server | Nothing in the measurements asks for them | They would come with several servers |
 

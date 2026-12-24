@@ -3,6 +3,7 @@ import createClient from 'openapi-fetch';
 import { currentLanguage } from '@/i18n';
 import { refreshSession } from './auth';
 import { NetworkError, ServerUnavailableError, toApiError } from './errors';
+import { reach } from './reach';
 import type { paths } from './schema';
 import { forServer, serverAddress } from './serverAddress';
 import { getAccessToken } from './session';
@@ -56,7 +57,7 @@ async function send(request: Request): Promise<Response> {
   request.headers.set('Accept-Language', currentLanguage()); // the server explains errors in this language
   const limit = timeLimit(REQUEST_MS, request.signal);
   try {
-    return await fetch(request, { signal: limit.signal });
+    return await reach(request, { signal: limit.signal });
   } catch {
     throw new NetworkError();
   } finally {
@@ -93,7 +94,7 @@ export async function authorizedFetch(path: string, init: RequestInit): Promise<
     if (authorization) headers.set('Authorization', authorization);
     const limit = timeLimit(UPLOAD_MS);
     try {
-      return await fetch(`${serverAddress()}${path}`, { ...init, headers, signal: limit.signal });
+      return await reach(`${serverAddress()}${path}`, { ...init, headers, signal: limit.signal });
     } catch {
       throw new NetworkError();
     } finally {
