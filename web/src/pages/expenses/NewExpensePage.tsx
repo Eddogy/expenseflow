@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client.ts';
@@ -13,6 +13,7 @@ import { ExpenseKind } from '../../features/expenses/ExpenseKind.tsx';
 import { ExpenseForm } from '../../features/expenses/ExpenseForm.tsx';
 import { FilePicker } from '../../features/expenses/FilePicker.tsx';
 import { emptyExpenseForm, type ExpenseRequest } from '../../features/expenses/expenseFormValues.ts';
+import { SampleReceipts } from '../../demo/index.ts';
 import { todayLt } from '../../lib/dates.ts';
 
 // A new expense. The lists have only active vendors and projects; the server checks all the rules
@@ -32,6 +33,7 @@ function NewExpenseForm({ lookups }: { lookups: ExpenseFormLookups }) {
   const today = todayLt();
   // The documents wait until the expense is created (its Id is needed)
   const [files, setFiles] = useState<File[]>([]);
+  const [start, setStart] = useState(() => ({ version: 0, values: emptyExpenseForm(today) })); // the demonstration can fill it in
 
   const create = useMutation({
     mutationFn: async (body: ExpenseRequest) => {
@@ -66,10 +68,22 @@ function NewExpenseForm({ lookups }: { lookups: ExpenseFormLookups }) {
       {/* The document on the left, the form on the right: the amount and the number are copied while looking at it */}
       <div className="expense expense-edit">
         <div className="expense-doc">
+          {SampleReceipts && files.length === 0 && (
+            <Suspense>
+              <SampleReceipts
+                projectId={lookups.projects[0]?.id}
+                onPick={(file, values) => {
+                  setFiles([file]);
+                  setStart(({ version }) => ({ version: version + 1, values }));
+                }}
+              />
+            </Suspense>
+          )}
           <FilePicker files={files} onChange={setFiles} />
         </div>
         <ExpenseForm
-          defaultValues={emptyExpenseForm(today)}
+          key={start.version}
+          defaultValues={start.values}
           vendors={lookups.vendors}
           projects={lookups.projects}
           company={lookups.company}

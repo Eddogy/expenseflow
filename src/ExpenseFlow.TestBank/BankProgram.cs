@@ -20,7 +20,16 @@ public sealed class BankProgram
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+        AddBank(builder);
 
+        var app = builder.Build();
+        UseBank(app);
+        app.Run();
+    }
+
+    /// <summary>What the bank is made of. Apart from Main, because the demonstration starts the bank inside a browser.</summary>
+    public static void AddBank(WebApplicationBuilder builder)
+    {
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton<PaymentBook>();
 
@@ -41,8 +50,10 @@ public sealed class BankProgram
         builder.Services.AddAntiforgery(o => o.Cookie.Name = "TestBank.Antiforgery");
         // Lithuanian letters stay readable in the source of the page instead of turning into codes
         builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
+    }
 
-        var app = builder.Build();
+    public static void UseBank(WebApplication app)
+    {
         app.UseMiddleware<SecurityHeaders>();
         app.UseStatusCodePagesWithReExecute("/not-found");
         app.UseStaticFiles();
@@ -51,6 +62,5 @@ public sealed class BankProgram
         app.MapRazorPages();
         app.MapPaymentApi();
         app.MapGet("/health", () => "ok");
-        app.Run();
     }
 }

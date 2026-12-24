@@ -4,6 +4,7 @@ import { API, VITE_CACHE, WEB, WEB_PORT } from './e2e/ports.ts';
 // Browser tests with the real API and a temporary database (Docker is needed).
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: 'demo/**', // the demonstration without a server has its own settings
   // The tests change the same database, so they run one after another.
   fullyParallel: false,
   workers: 1,

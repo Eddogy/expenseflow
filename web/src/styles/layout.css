@@ -101,7 +101,8 @@
   font-weight: 600;
 }
 
-/* The tab itself flows into the page with two hollow corners. It slides to the next item (view-transition-name). */
+/* The tab itself flows into the page with two hollow corners. It rises from the page when its item is chosen.
+   Not View Transitions, where it could slide: the engine of Safari 27 crashed on them. */
 .nav-mark {
   position: absolute;
   inset: 0 0 -1px;
@@ -132,6 +133,16 @@
 
 .menu-link.active .nav-mark {
   display: block;
+  animation: tab-up 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tab-up {
+  from {
+    clip-path: inset(100% -12px 0);
+  }
+  to {
+    clip-path: inset(0 -12px);
+  }
 }
 
 /* How much waits */
@@ -706,53 +717,6 @@
 @media (max-width: 350px) {
   .public-bar .logo-text {
     display: none;
-  }
-}
-
-/* ============================================================================
-   MOVING BETWEEN PAGES (View Transitions): the tab slides to the new place, the page changes quickly
-   ============================================================================ */
-
-@media (min-width: 1181px) {
-  .menu-link.active .nav-mark {
-    view-transition-name: nav-mark;
-  }
-
-  .app-header {
-    view-transition-name: app-header; /* the bar does not flicker with the content */
-  }
-}
-
-::view-transition-old(root) {
-  animation: vt-out 0.1s ease-in both;
-}
-
-::view-transition-new(root) {
-  animation: vt-in 0.16s ease-out both;
-}
-
-::view-transition-group(nav-mark) {
-  animation-duration: 0.24s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes vt-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes vt-in {
-  from {
-    opacity: 0.5;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
   }
 }
 

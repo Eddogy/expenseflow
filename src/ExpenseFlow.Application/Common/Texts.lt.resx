@@ -123,6 +123,7 @@
   <data name="No role" xml:space="preserve"><value>Be vaidmens</value></data>
   <data name="No." xml:space="preserve"><value>Nr.</value></data>
   <data name="Not allowed" xml:space="preserve"><value>Draudžiama</value></data>
+  <data name="Not available now" xml:space="preserve"><value>Dabar neveikia</value></data>
   <data name="Not found" xml:space="preserve"><value>Nerasta</value></data>
   <data name="Not signed in" xml:space="preserve"><value>Neprisijungta</value></data>
   <data name="One person cannot be both an accountant and an administrator." xml:space="preserve"><value>Tas pats žmogus negali būti ir buhalteris, ir administratorius.</value></data>
@@ -187,7 +188,6 @@
   <data name="The answer must be 2 to 300 characters long." xml:space="preserve"><value>Atsakymas turi būti nuo 2 iki 300 ženklų.</value></data>
   <data name="The bank account was changed" xml:space="preserve"><value>Pakeista banko sąskaita</value></data>
   <data name="The bank does not know this account. Check the IBAN of the employee." xml:space="preserve"><value>Bankas tokios sąskaitos nežino. Patikrinkite darbuotojo IBAN.</value></data>
-  <data name="The bank is not answering" xml:space="preserve"><value>Bankas neatsiliepia</value></data>
   <data name="The bank is not answering, so nothing has changed. Try again in a few minutes." xml:space="preserve"><value>Bankas neatsiliepia, todėl niekas nepasikeitė. Bandykite po kelių minučių.</value></data>
   <data name="The bank itself will say whether this order is paid." xml:space="preserve"><value>Ar šis pavedimas apmokėtas, pasakys pats bankas.</value></data>
   <data name="The bank refused the payment." xml:space="preserve"><value>Bankas mokėjimą atmetė.</value></data>
@@ -289,6 +289,7 @@
   <data name="This account is already linked to another employee." xml:space="preserve"><value>Ši paskyra jau susieta su kitu darbuotoju.</value></data>
   <data name="This address is closed" xml:space="preserve"><value>Šis adresas uždarytas</value></data>
   <data name="This address is for programs. People use the website or the mobile app, and both get their data from here after signing in." xml:space="preserve"><value>Šis adresas skirtas programoms. Žmonės naudojasi svetaine arba programėle, o jos, žmogui prisijungus, duomenis ima iš čia.</value></data>
+  <data name="This demonstration runs inside your browser, which cannot draw a PDF. CSV and XML files work here too." xml:space="preserve"><value>Ši demonstracija veikia jūsų naršyklėje, o ji PDF nupiešti nemoka. CSV ir XML failai veikia ir čia.</value></data>
   <data name="This email address is not valid." xml:space="preserve"><value>Neteisingas el. pašto adresas.</value></data>
   <data name="This email is in the list more than once." xml:space="preserve"><value>Šis el. paštas sąraše yra kelis kartus.</value></data>
   <data name="This employee is already linked to another account." xml:space="preserve"><value>Šis darbuotojas jau susietas su kita paskyra.</value></data>

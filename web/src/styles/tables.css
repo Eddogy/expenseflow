@@ -222,34 +222,6 @@ table.data th abbr {
   }
 }
 
-/* ---- An approved row leaves the table; it is removed when the animation ends (onAnimationEnd) ---- */
-
-table.data tr.is-leaving,
-.queue-item.is-leaving {
-  pointer-events: none;
-  animation: row-leave 0.55s ease-in forwards;
-}
-
-@keyframes row-leave {
-  0%,
-  45% {
-    background-color: color-mix(in srgb, var(--st-approved) 22%, var(--surface));
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateX(28px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  table.data tr.is-leaving,
-  .queue-item.is-leaving {
-    animation: toast-fade-out 0.01s forwards;
-  }
-}
-
 /* ============================================================================
    PAGING: how many are shown, the choice of size, the numbers of pages
    ============================================================================ */

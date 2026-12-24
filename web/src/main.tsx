@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { setSessionExpiredHandler } from './api/client.ts';
 import { ME_KEY } from './auth/useAuth.ts';
+import { startDemo } from './demo/index.ts';
 import { onLanguageChange } from './i18n/index.ts';
 import { applyTheme, followSystemTheme, initialTheme } from './lib/theme.ts';
 // All styles of the website come from this one file.
@@ -27,10 +28,19 @@ setSessionExpiredHandler(() => queryClient.setQueryData(ME_KEY, null));
 // Warnings and other texts written by the server arrive again in the new language
 onLanguageChange(() => void queryClient.invalidateQueries());
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  </StrictMode>,
-);
+const show = () =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
+    </StrictMode>,
+  );
+
+if (startDemo === null) {
+  show();
+} else {
+  // The server starts inside the page, so nobody is signed in yet and there is no need to ask
+  queryClient.setQueryData(ME_KEY, null);
+  void startDemo().finally(show);
+}

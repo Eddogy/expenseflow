@@ -1,6 +1,7 @@
 // Dates as "yyyy-MM-dd" text; calculated in UTC, so that a time zone or summer time cannot move the day.
 
 import { t } from '../i18n/index.ts';
+import { now } from './clock.ts';
 import { perLocale } from './format.ts';
 
 const ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -62,7 +63,7 @@ export function addMonths(iso: string, months: number): string {
 /** Today's date by LITHUANIAN time (not the browser's): year-month-day put together from parts. */
 export function todayLt(): string {
   // Parts and not a ready string: browsers differ in the "en-CA" format
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Vilnius', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Vilnius', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now());
   const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
   return `${get('year')}-${get('month')}-${get('day')}`;
 }

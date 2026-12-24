@@ -1,4 +1,5 @@
 import { currentLanguage, currentLocale } from '../i18n/index.ts';
+import { now } from './clock.ts';
 import { AMOUNT } from './patterns.ts';
 
 // Amounts and dates for people. Data is stored and sent without formatting.
@@ -110,10 +111,10 @@ export function formatFileSize(bytes: number): string {
 
 // The year by Lithuanian time, not the browser's
 export function currentYearLt(): number {
-  return Number(new Intl.DateTimeFormat('en-CA', { year: 'numeric', timeZone: 'Europe/Vilnius' }).format(new Date()));
+  return Number(new Intl.DateTimeFormat('en-CA', { year: 'numeric', timeZone: 'Europe/Vilnius' }).format(now()));
 }
 
 // The number of this month (1–12) by LITHUANIAN time; the default month of the monthly report.
 export function currentMonthLt(): number {
-  return Number(new Intl.DateTimeFormat('en-CA', { month: 'numeric', timeZone: 'Europe/Vilnius' }).format(new Date()));
+  return Number(new Intl.DateTimeFormat('en-CA', { month: 'numeric', timeZone: 'Europe/Vilnius' }).format(now()));
 }

@@ -6,13 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>@ViewData["Title"] – @Model.Say("Test bank", "Bandomasis bankas")</title>
-    <link rel="icon" href="/rosette.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/bank.css" asp-append-version="true">
+    <link rel="icon" href="~/rosette.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="~/bank.css" asp-append-version="true">
 </head>
 <body>
     <header>
         <div class="bar">
-            <img src="/rosette.svg" alt="" width="40" height="40">
+            <img src="~/rosette.svg" alt="" width="40" height="40">
             <span class="name">@Model.Say("Test bank", "Bandomasis bankas")</span>
             <nav aria-label="@Model.Say("Language", "Kalba")">
                 <a href="?lang=lt" lang="lt" aria-current="@(Model.Language == BankText.Lt ? "true" : null)">Lietuvių</a>

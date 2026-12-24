@@ -36,7 +36,11 @@ const headersMiddleware: Middleware = {
   },
 };
 
-export const api = createClient<paths>({ baseUrl: '', credentials: 'same-origin' });
+/** The website may live in a folder of a server ("/expenseflow/"), and then the API is in the same folder. */
+export const apiUrl = (path: string): string => import.meta.env.BASE_URL.replace(/\/$/, '') + path;
+
+export const api = createClient<paths>({ baseUrl: apiUrl(''), credentials: 'same-origin' });
+
 // A 401 means that the session has ended, except for signing in (there it is a wrong password).
 let onSessionExpired: (() => void) | undefined;
 export function setSessionExpiredHandler(handler: () => void): void {

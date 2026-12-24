@@ -30,7 +30,7 @@ public static class PaymentApi
         }
 
         var payment = book.Register(request);
-        var confirmUrl = new Uri(new Uri(options.Value.PublicUrl), $"/pay/{payment.Id}?lang={payment.Request.Language}");
+        var confirmUrl = new Uri($"{options.Value.PublicUrl.TrimEnd('/')}/pay/{payment.Id}?lang={payment.Request.Language}");
         return Results.Created($"{Path}/{payment.Id}/status", new BulkPaymentCreated(PaymentStatus.Received, payment.Id,
             new PaymentLinks(new Link(confirmUrl.ToString()), new Link($"{Path}/{payment.Id}/status"))));
     }

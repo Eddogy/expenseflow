@@ -289,22 +289,6 @@
 }
 
 /* The animation is needed even without motion: the message is removed when it ends */
-@media (prefers-reduced-motion: reduce) {
-  .toast {
-    animation: none;
-  }
-
-  .toast.is-leaving {
-    animation: toast-fade-out 0.01s forwards;
-  }
-}
-
-@keyframes toast-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
 /* ============================================================================
    THE QUESTION BEFORE A SERIOUS STEP (ConfirmButton, <dialog>)
    ============================================================================ */

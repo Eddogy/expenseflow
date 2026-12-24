@@ -9,6 +9,7 @@ import { paymentOrderQuery } from '../../api/queries.ts';
 import type { PaymentOrder } from '../../api/types.ts';
 import { ConfirmButton } from '../../components/ConfirmButton.tsx';
 import { formatMoney } from '../../lib/format.ts';
+import { onLinkOut } from '../../lib/leave.ts';
 import { showToast } from '../../lib/toast.ts';
 import { orderState } from './orderState.ts';
 
@@ -51,7 +52,7 @@ export function OrderProgress({ order }: { order: PaymentOrder }) {
     case 'confirm':
       return (
         <Panel title={t('Confirm it in the bank')} text={t('The bank has the order, but it will pay only after you confirm it there.')} waiting>
-          <a href={order.confirmUrl ?? undefined} className="button button-main">
+          <a href={order.confirmUrl ?? undefined} className="button button-main" onClick={onLinkOut}>
             {t('Go to the bank')}
           </a>
           {cancel}
@@ -69,7 +70,7 @@ export function OrderProgress({ order }: { order: PaymentOrder }) {
       return (
         <Panel title={t('The bank is not answering')} text={t('Nothing is lost. The order stays here, and the bank is asked again and again until it answers.')} waiting>
           {order.confirmUrl !== null && order.status === 'Waiting' && (
-            <a href={order.confirmUrl} className="button button-second">
+            <a href={order.confirmUrl} className="button button-second" onClick={onLinkOut}>
               {t('Go to the bank')}
             </a>
           )}

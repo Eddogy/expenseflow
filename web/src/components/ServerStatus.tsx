@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { apiUrl } from '../api/client.ts';
 import { Notice } from './Feedback.tsx';
 
 // Shows whether the website can reach the server (API).
@@ -16,7 +17,7 @@ export function ServerStatus() {
     const controller = new AbortController();
     // The address has no https://localhost:7080: we ask the same address the website came from,
     // and Vite (vite.config.ts) passes the request to the server. So the browser needs no CORS check.
-    fetch('/api/v1/health', { signal: controller.signal })
+    fetch(apiUrl('/api/v1/health'), { signal: controller.signal })
       // response.ok is true for status codes 200–299
       .then((response) => setState(response.ok ? 'ok' : 'down'))
       .catch((error: unknown) => {

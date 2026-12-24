@@ -9,6 +9,7 @@ import { menuCounts } from '../features/attention/attention.ts';
 import { dashboardQuery } from '../api/queries.ts';
 import { useCanSubmit, useRoles } from '../auth/useAuth.ts';
 import type { Role } from '../api/types.ts';
+import { DemoBar } from '../demo/index.ts';
 import { AttentionBell } from './AttentionBell.tsx';
 import { Icon, type IconName } from './Icon.tsx';
 import { BusyIndicator } from './BusyIndicator.tsx';
@@ -175,6 +176,8 @@ export function Layout() {
         {t('Skip to content')}
       </a>
 
+      {DemoBar && <Suspense fallback={<div className="demo-bar" />}><DemoBar /></Suspense>}
+
       <header className="topbar" inert={navOpen}>
         <button
           ref={openButton}
@@ -228,7 +231,7 @@ export function Layout() {
               <div className="nav-items">
                 {group.items.map((item) => (
                   // end: "/" and "/expenses" are active only on an exact match (otherwise somebody else's expense would highlight "My expenses")
-                  <NavLink key={item.to} to={item.twin && pathname.startsWith(item.twin) ? item.twin : item.to} end={item.to === '/' || item.to === '/expenses'} className="menu-link" onClick={close} viewTransition>
+                  <NavLink key={item.to} to={item.twin && pathname.startsWith(item.twin) ? item.twin : item.to} end={item.to === '/' || item.to === '/expenses'} className="menu-link" onClick={close}>
                     <span className="nav-mark" aria-hidden="true" />
                     <Icon name={item.icon} />
                     <span>{t(item.label)}</span>

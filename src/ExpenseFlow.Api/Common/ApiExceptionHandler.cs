@@ -26,7 +26,7 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : I
             ForbiddenException => (StatusCodes.Status403Forbidden, "Not allowed"),
             NotFoundException => (StatusCodes.Status404NotFound, "Not found"),
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
-            UnavailableException => (StatusCodes.Status503ServiceUnavailable, "The bank is not answering"),
+            UnavailableException => (StatusCodes.Status503ServiceUnavailable, "Not available now"),
             _ => (StatusCodes.Status500InternalServerError, "Server error"),
         };
 
