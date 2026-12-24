@@ -37,7 +37,7 @@ export async function readReceipt(uri: string, current: () => ExpenseFormValues,
       break;
   }
 
-  const read = parseReceipt(result.texts, lookups.vendors);
+  const read = parseReceipt(result.texts, lookups.vendors, lookups.company);
   // An empty amount asks to be typed in; a wrong one is easily overlooked
   const blurred = read.amount !== null && isBlurred(read);
   const guess = blurred ? { ...read, amount: null } : read;
