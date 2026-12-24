@@ -9,16 +9,14 @@ namespace ExpenseFlow.Infrastructure;
 
 /// <summary>
 /// Registers the infrastructure (dependency injection): here the "sockets" of Application (interfaces) get their real
-/// classes. The Api project calls one line and knows nothing about SQL Server or EF Core.
+/// classes. Which database it is, SQL Server or one in memory, is said by whoever starts the server.
 /// </summary>
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, Action<DbContextOptionsBuilder> database)
     {
-        // AddDbContext: every HTTP request gets one AppDbContext, thrown away after it.
-        // EnableRetryOnFailure: if SQL Server has not started yet (e.g. in Docker), the connection is tried several times.
-        services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
+        // AddDbContext: every HTTP request gets one AppDbContext, thrown away after it
+        services.AddDbContext<AppDbContext>(database);
 
         // The services ask for IAppDbContext (the interface) and get the same AppDbContext of the request
         services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());
