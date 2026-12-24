@@ -28,8 +28,6 @@ const oktana = { id: 1, name: 'Oktana, UAB', vatCode: 'LT100000001', category: '
 const farmer = { id: 2, name: 'Farmer', vatCode: '', category: 'Meals' } as const;
 
 function renderForm(values: Partial<ExpenseFormValues>, onSubmit: (request: unknown) => void = () => undefined) {
-  // jsdom has no matchMedia, and DateField uses it to choose the look of the calendar
-  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => undefined, removeEventListener: () => undefined }));
   renderPage(
     <ExpenseForm
       defaultValues={{ ...empty, ...values }}
