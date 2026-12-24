@@ -23,7 +23,7 @@ public sealed class CompanyService(
     IAppDbContext db, ICurrentUser currentUser, IVatRegistry registry, IAuditLog audit, IOptions<CompanyOptions> fromSettings) : ICompanyService
 {
     public async Task<Company> CurrentAsync(CancellationToken ct) =>
-        await db.Companies.AsNoTracking().FirstOrDefaultAsync(ct) ?? Company.From(fromSettings.Value);
+        await db.Companies.AsNoTracking().SingleOrDefaultAsync(ct) ?? Company.From(fromSettings.Value);
 
     public async Task<CompanyDto> GetAsync(CancellationToken ct)
     {
@@ -34,7 +34,7 @@ public sealed class CompanyService(
     public async Task<CompanyDto> UpdateAsync(UpdateCompanyRequest request, CancellationToken ct)
     {
         await currentUser.EnsureRoleAsync(ct, AppRoles.Administrator);
-        var company = await db.Companies.FirstOrDefaultAsync(ct);
+        var company = await db.Companies.SingleOrDefaultAsync(ct);
         var isNew = company is null;
         company ??= Company.From(fromSettings.Value);
         var accountBefore = company.Iban;

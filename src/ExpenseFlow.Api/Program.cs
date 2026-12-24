@@ -12,7 +12,9 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? throw new InvalidOperationException("The setting ConnectionStrings:DefaultConnection is missing.");
 
 // EnableRetryOnFailure: if SQL Server has not started yet (e.g. in Docker), the connection is tried several times
-builder.AddExpenseFlow(options => options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
+// SingleQuery: an expense has a few documents and messages, so one question to the database is quicker than one for each list
+builder.AddExpenseFlow(options => options.UseSqlServer(connectionString,
+    sql => sql.EnableRetryOnFailure().UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery)));
 
 if (builder.Configuration.GetValue<bool>("Seed:Enabled") && builder.Configuration.GetValue("Seed:Documents", true))
 {
