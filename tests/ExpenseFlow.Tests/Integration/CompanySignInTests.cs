@@ -221,9 +221,12 @@ public sealed class CompanySignInTests(ApiFactory factory)
         }
         finally
         {
-            // The other tests expect that the company does not know her
+            // The other tests expect that the company does not know her. The server has changed the account since,
+            // so it is read again: deleting the old copy would quietly fail.
             await db.Employees.Where(e => e.Email == Email).ExecuteDeleteAsync();
-            await users.DeleteAsync((await users.FindByEmailAsync(Email))!);
+            using var fresh = factory.Services.CreateScope();
+            var accounts = fresh.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+            Assert.True((await accounts.DeleteAsync((await accounts.FindByEmailAsync(Email))!)).Succeeded);
         }
     }
 }

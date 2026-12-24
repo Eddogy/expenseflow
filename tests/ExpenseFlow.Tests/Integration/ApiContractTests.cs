@@ -32,7 +32,8 @@ public sealed class ApiContractTests(ApiFactory factory)
             "The API no longer matches src/ExpenseFlow.Api/openapi.json. If the change is intended, run this test with UPDATE_CONTRACT=1.");
     }
 
-    private static string Normalize(string json) => json.ReplaceLineEndings("\n").TrimEnd() + "\n";
+    // The descriptions come from the comments in the code, and git gives those Windows line ends on Windows only
+    private static string Normalize(string json) => json.ReplaceLineEndings("\n").Replace("\\r\\n", "\\n").TrimEnd() + "\n";
 
     private static string ContractPath() => InRepository("src", "ExpenseFlow.Api", "openapi.json");
 

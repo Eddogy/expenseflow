@@ -36,6 +36,8 @@ export default async function globalSetup(): Promise<() => void> {
   const bankKey = randomBytes(24).toString('hex');
   const accountsKey = randomBytes(24).toString('hex');
   const receipts = mkdtempSync(join(tmpdir(), 'expenseflow-e2e-'));
+  // Every API of the tests gets it, also the one a test starts by itself: a computer that has only cloned the project has no key yet
+  process.env.Jwt__Key = randomBytes(48).toString('base64');
 
   const cleanup = (): void => {
     for (const child of children) killTree(child);
@@ -83,6 +85,7 @@ export default async function globalSetup(): Promise<() => void> {
 
   log('Starting the API (it applies the migrations and the demo data itself)…');
   const server = `Server=127.0.0.1,${DB_PORT};User Id=sa;Password=${sqlPassword};TrustServerCertificate=True`;
+  let printed = '';
   children.push(startProject('ExpenseFlow.Api', {
     ASPNETCORE_ENVIRONMENT: 'Development', // turns on the API description and the demo data
     ASPNETCORE_URLS: `${API};http://localhost:${API_HTTP_PORT}`,
@@ -99,8 +102,13 @@ export default async function globalSetup(): Promise<() => void> {
     CompanySignIn__ClientSecret: accountsKey,
     CompanySignIn__Name: 'Microsoft', // what the button says
     CompanySignIn__SiteUrl: WEB,
-  }));
-  await waitUntil('the API is ready', () => apiIsHealthy(API), 180);
+  }, { onText: (text) => (printed = (printed + text).slice(-4000)) }));
+  try {
+    await waitUntil('the API is ready', () => apiIsHealthy(API), 180);
+  } catch (error) {
+    log(`The last lines of the API:\n${printed}`);
+    throw error;
+  }
 
   // The test processes inherit these variables.
   process.env.E2E_PASSWORD = demoPassword;

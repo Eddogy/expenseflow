@@ -20,7 +20,7 @@ export async function waitUntil(what: string, check: () => boolean | Promise<boo
 }
 
 interface StartOptions {
-  /** Receives what the server prints. */
+  /** Receives what the server prints, also its errors. */
   onText?: (text: string) => void;
   /**
    * The same server is already running, so it is built. A second build could not replace the files it holds open,
@@ -39,10 +39,10 @@ export function start(command: string, args: readonly string[], settings: Record
   const child = spawn(command, args, {
     cwd: process.cwd(),
     detached: process.platform !== 'win32',
-    stdio: ['ignore', onText ? 'pipe' : 'ignore', 'ignore'],
+    stdio: ['ignore', onText ? 'pipe' : 'ignore', onText ? 'pipe' : 'ignore'], // why a server did not start is written to the second one
     env: { ...process.env, ...settings },
   });
-  child.stdout?.on('data', (text) => onText?.(String(text)));
+  for (const stream of [child.stdout, child.stderr]) stream?.on('data', (text) => onText?.(String(text)));
   return child;
 }
 
