@@ -27,6 +27,17 @@ describe('parseReceipt', () => {
     expect(parseReceipt(fuelReceipt, vendors).vendorId).toBe(1);
   });
 
+  it('our company is the buyer: by its VAT number, also with a misread digit, or by its name', () => {
+    const us = { name: 'Logitera, UAB', vatCode: 'LT100058225816' };
+    const read = (...lines: string[]) => parseReceipt([...fuelReceipt, ...lines], vendors, us).namesCompany;
+    expect(read('Pirkejo PVM kodas: LT100058225816')).toBe(true);
+    expect(read('Pirkejo PVM kodas: LT1000S8225816')).toBe(true);
+    expect(read('Pirkėjas: Logitera, UAB')).toBe(true);
+    expect(read()).toBe(false);
+    expect(read('Logitera')).toBe(false); // somebody has written it by hand
+    expect(read('Pirkėjas: Kita įmonė, UAB', 'Pirkejo PVM kodas: LT100071234517')).toBe(false);
+  });
+
   it('the date yyyy-MM-dd and the document number after "Nr."', () => {
     const guess = parseReceipt(fuelReceipt, vendors);
     expect(guess.date).toBe('2026-12-03');
@@ -112,6 +123,6 @@ describe('parseReceipt', () => {
 
   it('nothing recognized: null everywhere, and a date that does not exist is refused', () => {
     const guess = parseReceipt(['Ačiū, kad apsipirkote', '2026-02-31'], []);
-    expect(guess).toEqual({ amount: null, date: null, vendorId: null, vendorText: 'Ačiū, kad apsipirkote', receiptNumber: null });
+    expect(guess).toEqual({ amount: null, date: null, vendorId: null, vendorText: 'Ačiū, kad apsipirkote', receiptNumber: null, namesCompany: false });
   });
 });

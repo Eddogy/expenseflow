@@ -203,7 +203,7 @@ Code worth opening first:
 | Server: rules and services | 552 | `dotnet test --project tests/ExpenseFlow.Tests --filter-not-trait "Category=Integration"` |
 | Server: against a real SQL Server in a container | 100 | the same with `--filter-trait "Category=Integration"`, needs Docker |
 | Web | 245 | `cd web && npm ci && npm test` |
-| Android | 170 | `cd mobile && npm ci && npm test` |
+| Android | 172 | `cd mobile && npm ci && npm test` |
 | The whole system in a browser, with accessibility checks | 49 | `cd web && npm run e2e`, needs Docker |
 | The demonstration without a server | 10 | `cd web && npm run build:demo && npm run e2e:demo` |
 

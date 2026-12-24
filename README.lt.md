@@ -202,7 +202,7 @@ Kodas, kurį verta atsidaryti pirmiausia:
 | Serveris: taisyklės ir servisai | 552 | `dotnet test --project tests/ExpenseFlow.Tests --filter-not-trait "Category=Integration"` |
 | Serveris su tikru „SQL Server“ konteineryje | 100 | tas pats su `--filter-trait "Category=Integration"`, reikia „Docker“ |
 | Svetainė | 245 | `cd web && npm ci && npm test` |
-| „Android“ | 170 | `cd mobile && npm ci && npm test` |
+| „Android“ | 172 | `cd mobile && npm ci && npm test` |
 | Visa sistema naršyklėje, kartu su prieinamumo patikra | 49 | `cd web && npm run e2e`, reikia „Docker“ |
 | Demonstracija be serverio | 10 | `cd web && npm run build:demo && npm run e2e:demo` |
 
