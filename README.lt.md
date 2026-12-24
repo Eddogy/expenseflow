@@ -1,9 +1,11 @@
 # ExpenseFlow
 
-[English](README.md)
+[English](README.md) | [Išbandyti](#kaip-išbandyti) | [Kaip tai veikia](docs/lt/ARCHITEKTURA.md) | [Kas sugedo ir kaip pataisyta](#kas-sugedo-ir-kaip-pataisyta)
 
-**Čekį – į telefoną, pinigus – į kišenę.** Mažos įmonės darbuotojas nufotografuoja čekį, vadovas patvirtina, buhalterija grąžina pinigus.
-Svetainė ir „Android“ programėlė su vienu serveriu. Veikia pačios įmonės kompiuteryje, nieko nekainuoja, čekiai niekam kitam nesiunčiami.
+![ExpenseFlow: svetainė ir programėlė](docs/screenshots/v3/lt/cover.jpg)
+
+Mažos įmonės darbuotojas nufotografuoja čekį, vadovas patvirtina, buhalterija grąžina pinigus. Svetainė ir „Android“ programėlė su vienu serveriu.
+Veikia pačios įmonės kompiuteryje, nieko nekainuoja, čekiai niekam kitam nesiunčiami.
 
 ![Vadovė sprendžia dėl išlaidos: čekis šalia duomenų](docs/screenshots/v3/lt/approvals.png)
 
@@ -11,7 +13,7 @@ Svetainė ir „Android“ programėlė su vienu serveriu. Veikia pačios įmon�
 |---|---|
 | ![Pažymėtos trys išlaidos, pavedime matyti, kas kiek gaus](docs/screenshots/v3/lt/payments.png) | ![Mėnesio ataskaita su negrįžusiu PVM](docs/screenshots/v3/month.png) |
 
-![Programėlė: kiek įmonė skolinga, iš čekio nuotraukos užpildyta išlaida, įspėjimas dėl PVM ir kelionės dienpinigiai](docs/screenshots/v3/phones.png)
+![Programėlė: kiek įmonė skolinga, iš čekio nuotraukos užpildyta išlaida, įspėjimas dėl PVM ir kelionės dienpinigiai](docs/screenshots/v3/lt/phones.png)
 
 **Kieno tai darbas.** 2.0 versija buvo mano trečio semestro kursinis (Programų sistemos, Kauno kolegija, 2026 m. ruduo). Po įvertinimo tęsiau savo noru,
 ir 3.0 – jau mano paties projektas. **Didžiąją dalį kodo parašė DI.** Aš planavau sistemą, sprendžiau, kaip ji turi elgtis, ir išbandžiau
@@ -33,7 +35,7 @@ Atidarykite **http://localhost:8080** ir prisijunkite. Kalba keičiama viršuje 
 
 | Rolė | El. paštas | Ką pažiūrėti |
 |---|---|---|
-| Darbuotojas | `paulius.jankauskas@logitera.lt` | Nauja išlaida, dienpinigiai, „?“ kampe |
+| Darbuotojas | `paulius.jankauskas@logitera.lt` | Nauja išlaida, dienpinigiai, „?“ viršuje |
 | Vadovė | `egle.petrauskiene@logitera.lt` | Tvirtinimas: čekis šalia duomenų, įspėjimai, „Klausti“ užuot atmetus |
 | Buhalterė | `gabija.zukauskiene@logitera.lt` | Apmokėjimai per testinį banką, mėnesio ataskaita, prarastas PVM |
 | Administratorius | `lukas.butkus@logitera.lt` | Žmonės, kvietimai, įmonės duomenys, veiksmų žurnalas |
@@ -60,21 +62,19 @@ telefone tame pačiame „Wi-Fi“ – `http://<šio kompiuterio adresas>:8080`,
 
 ## Ką ji moka
 
-- **Perskaito čekį telefone.** Nuotrauka nesiunčiama jokiai atpažinimo tarnybai.
-- **Įspėja apie netinkamą dokumentą dar prieš pateikiant.** Ar įmonė atgaus PVM ir ko paprašyti pardavėjo. Ataskaita „PVM, kuris negrįžo“ parodo, kiek tai kainavo.
-- **Randa pardavėją pagal PVM kodą** viešame ES registre (VIES).
-- **Skaičiuoja dienpinigius** pagal oficialius dydžius.
-- **Leidžia vadovui paklausti** neatmetant, o darbuotojui – priminti pamiršusiam vadovui.
-- **Apmoka daug žmonių vienu pavedimu**, per banką arba SEPA failu. Kas patvirtino išlaidą, tas jos apmokėti negali.
-- **Pažįsta įmonės banko kortelę:** tokia išlaida tvirtinama, bet niekam nieko grąžinti nereikia.
-- **Telefone veikia be ryšio:** išlaida palaukia, kol jis atsiras.
-- **Prisijungiama įmonės paskyra** („OpenID Connect“, išbandyta su testine tarnyba, kuri yra kartu).
-- **Lietuviškai ir angliškai**, šviesiam ir tamsiam ekranui, nuo mažo telefono iki plataus monitoriaus.
+| Kam | |
+|---|---|
+| Darbuotojui | Telefonas perskaito čekį ir užpildo formą, net ir be ryšio. Dar prieš pateikiant aišku, ar įmonė atgaus PVM ir ko paprašyti pardavėjo, jei ne. Dienpinigiai suskaičiuojami pagal oficialius dydžius. |
+| Vadovui | Čekis yra šalia duomenų, su įspėjimais dėl dublikatų ir biudžeto. Galima paklausti išlaidos neatmetus, o darbuotojas gali priminti pamiršusiam vadovui. |
+| Buhalterei | Daug žmonių apmokama vienu pavedimu, per banką arba SEPA failu. Mėnuo į apskaitos programą išeina PDF, CSV arba XML failu, o ataskaita parodo, kiek PVM negrįžo ir kodėl. |
+| Įmonei | Prisijungiama paskyra, kurią žmogus jau turi („OpenID Connect“). Pardavėjas randamas pagal PVM kodą ES registre (VIES). Įmonės kortele mokėta išlaida tvirtinama, bet niekam nieko grąžinti nereikia. |
+
+Viskas lietuviškai ir angliškai, šviesiam ir tamsiam ekranui, nuo mažo telefono iki plataus monitoriaus.
 
 ## Kaip sudaryta
 
-[Kaip veikia ExpenseFlow](docs/lt/ARCHITEKTURA.md): išlaidos gyvenimas, kaip išeina pinigai, duomenų bazė, kas ką mato ir kodėl padaryta būtent taip,
-su schemomis. Tas pats spausdinti ar siųsti: [ExpenseFlow.pdf](docs/lt/ExpenseFlow.pdf), 8 lapai.
+[Kaip veikia ExpenseFlow](docs/lt/ARCHITEKTURA.md) paaiškina schemomis: išlaidos gyvenimas, kaip išeina pinigai, duomenų bazė, kas ką mato, kur sistema veikia
+ir kodėl padaryta būtent taip. Tas pats spausdinti ar siųsti: [ExpenseFlow.pdf](docs/lt/ExpenseFlow.pdf).
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
@@ -119,15 +119,16 @@ Kodas, kurį verta atsidaryti pirmiausia:
 
 | Testai | Kiek | Kaip paleisti |
 |---|---|---|
-| Serveris: taisyklės ir servisai | 551 | `dotnet test --project tests/ExpenseFlow.Tests --filter-not-trait "Category=Integration"` |
-| Serveris su tikru „SQL Server“ konteineryje | 101 | tas pats su `--filter-trait "Category=Integration"`, reikia „Docker“ |
-| Svetainė | 240 | `cd web && npm ci && npm test` |
-| „Android“ | 156 | `cd mobile && npm ci && npm test` |
-| Visa sistema naršyklėje, kartu su prieinamumo patikra | 48 | `cd web && npm run e2e`, reikia „Docker“ |
+| Serveris: taisyklės ir servisai | 552 | `dotnet test --project tests/ExpenseFlow.Tests --filter-not-trait "Category=Integration"` |
+| Serveris su tikru „SQL Server“ konteineryje | 100 | tas pats su `--filter-trait "Category=Integration"`, reikia „Docker“ |
+| Svetainė | 245 | `cd web && npm ci && npm test` |
+| „Android“ | 164 | `cd mobile && npm ci && npm test` |
+| Visa sistema naršyklėje, kartu su prieinamumo patikra | 49 | `cd web && npm run e2e`, reikia „Docker“ |
 | Demonstracija be serverio | 9 | `cd web && npm run build:demo && npm run e2e:demo` |
 
-Kai bazėje 10 000 išlaidų, sąrašai atsidaro per pusę sekundės ar greičiau; ilgiausiai, apie 2,5 s, trunka mėnesio su 6 000 išlaidų PDF
-(matuota viename nešiojamajame kompiuteryje, vienas naudotojas).
+Serveris atsako per 4–9 ms. Kai bazėje 10 000 išlaidų, sąrašai atsidaro per pusę sekundės ar greičiau; ilgiausiai, apie 2,5 s, trunka mėnesio
+su 6 000 išlaidų PDF. Lėtame telefone su lėtu 4G jau po 1,2 s yra į ką žiūrėti ([visi matavimai](docs/lt/ARCHITEKTURA.md#13-ar-greita), vienas nešiojamasis
+kompiuteris, vienas naudotojas).
 
 ## Kas sugedo ir kaip pataisyta
 
