@@ -1,2 +1,0 @@
-# Signing key of the throwaway API that the integration tests start; it opens nothing real
-796154cd17fb5f712e9a4fc68ecb13147b59c7b2:tests/ExpenseFlow.Tests/Integration/ApiFactory.cs:generic-api-key:52
