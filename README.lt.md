@@ -9,7 +9,7 @@
   </picture>
 </a>
 
-**[Pažiūrėti filmą](https://eddogy.github.io/expenseflow/film.mp4)** (55 sek., angliškai, su garsu) arba **[išbandyti pačiam](https://eddogy.github.io/expenseflow/)**.
+**[Pažiūrėti filmą](https://eddogy.github.io/expenseflow/film.mp4)** (55 sek., angliškai) arba **[išbandyti pačiam](https://eddogy.github.io/expenseflow/)**.
 
 Mažos įmonės darbuotojas nufotografuoja čekį, vadovas patvirtina, buhalterija grąžina pinigus. Svetainė ir „Android“ programėlė su vienu serveriu.
 Veikia pačios įmonės kompiuteryje, nieko nekainuoja, čekiai niekam kitam nesiunčiami.
