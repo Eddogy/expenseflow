@@ -157,8 +157,8 @@
 
 :is(.queue-note, .queue-talk) .icon {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   margin-top: 0.12em;
 }
 
@@ -226,6 +226,22 @@
     padding-inline: clamp(1.1rem, 2.2vw, 1.8rem);
     border-top: 1px dashed var(--border-strong);
     background: var(--surface);
+  }
+
+  /* On a low screen the data fades into the buttons: there is more to scroll, and no line is cut in half */
+  .decision-foot::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 calc(100% + 1px);
+    height: 1.8rem;
+    background: var(--surface);
+    -webkit-mask: linear-gradient(#0000, #000);
+    mask: linear-gradient(#0000, #000);
+    pointer-events: none;
+  }
+
+  .decision-sheet > :nth-last-child(2):not(.decision-foot) {
+    margin-bottom: 1.8rem;
   }
 
   .decision-foot .field {

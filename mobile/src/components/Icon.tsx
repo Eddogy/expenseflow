@@ -93,13 +93,11 @@ const drawings = {
       <G transform="translate(-.6 4.8) scale(.6) rotate(180 12 12)">{arrow}</G>
     </>
   ),
-  alert: (
-    <>
-      <Path {...pale} d="M12 2.8 22.5 21h-21Z" />
-      <Path d="M12 3.5 21.7 20.5H2.3Z" />
-      <Path {...ink} d="M10.5 9h3l-.7 6h-1.6ZM10.8 16.3h2.4v2.3h-2.4Z" />
-    </>
-  ),
+  // A sticky note on a document, "look here": the mark is cut out of it, the corner is folded
+  alert: turned(-7, <>
+    <Path {...ink} fillRule="evenodd" d="M1.7 1.7h20.6V16H16v6.3H1.7ZM8 4.8l1.3 8.7h3.2l1.3-8.7ZM9.2 15.4v3.4h3.4v-3.4Z" />
+    <Path {...ink} d="M17.7 17.7h4.6l-4.6 4.6Z" />
+  </>),
   bell: (
     <>
       <Path {...pale} d="M4 17.5 6.2 14.5V9.7C6.2 6.2 8.5 4 12 4s5.8 2.2 5.8 5.7v4.8l2.2 3Z" />
