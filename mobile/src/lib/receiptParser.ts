@@ -24,7 +24,8 @@ export interface ReceiptGuess {
 const plain = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 
 // An amount on a receipt: 1–6 digits, a comma or a point and exactly 2 digits ("12,40", or "1 234.50" with a space for thousands).
-const MONEY = /(?<![0-9.,])([0-9]{1,3}(?:[  ][0-9]{3})*|[0-9]{1,6})[.,]([0-9]{2})(?![0-9])/g;
+// Not the VAT rate ("A=21,00%"): on a small receipt it would be the largest number.
+const MONEY = /(?<![0-9.,])([0-9]{1,3}(?:[  ][0-9]{3})*|[0-9]{1,6})[.,]([0-9]{2})(?![0-9]|\s?%)/g;
 
 // Lines with the amount to pay (the most common Lithuanian and English wording on receipts), in groups from the surest one:
 // "Suma" alone may also be a subtotal before the discounts, so "Mokėtina suma" is searched for first.
@@ -38,7 +39,39 @@ function amountsIn(line: string): number[] {
 
 const hasWord = (line: string, words: readonly string[]) => words.some((w) => plain(line).includes(w));
 
-/** The amount: first a line with "Mokėti / Iš viso / Suma" (or the line after it); without one, the largest amount on the receipt. */
+// The VAT rates of Lithuania in percent, used only to check an amount
+const VAT_RATES = [21, 12, 5];
+
+const cents = (amount: number) => Math.round(amount * 100);
+
+/** Does the receipt itself prove the amount: are "without VAT" and "VAT" printed too, and do they add up to it? */
+function isProvedByVat(amount: number, printed: ReadonlySet<number>): boolean {
+  const total = cents(amount);
+  return VAT_RATES.some((rate) => {
+    const vat = Math.round((total * rate) / (100 + rate));
+    return [vat - 1, vat, vat + 1].some((v) => v > 0 && printed.has(v) && printed.has(total - v));
+  });
+}
+
+/**
+ * The amount when no label has a number next to it: a phone often reads the labels and the numbers as two columns.
+ * The total is usually printed several times. If it also adds up with its VAT, it is sure; a larger repeated amount still
+ * wins, because goods with different VAT rates (or a bottle deposit) add up separately.
+ */
+function findAmountWithoutLabel(lines: readonly string[]): number | null {
+  const printed = lines.flatMap(amountsIn);
+  const all = new Set(printed.map(cents));
+  const proved = Math.max(0, ...printed.filter((amount) => isProvedByVat(amount, all)));
+
+  const candidates = lines.filter((l) => !hasWord(l, NOT_TOTAL_WORDS)).flatMap(amountsIn);
+  const times = (amount: number) => candidates.filter((c) => c === amount).length;
+  const most = Math.max(0, ...candidates.map(times));
+  const usual = Math.max(0, ...candidates.filter((amount) => times(amount) === most));
+  const amount = proved > 0 && (most < 2 || usual < proved) ? proved : usual;
+  return amount > 0 ? amount : null;
+}
+
+/** The amount: a line with "Mokėti / Iš viso / Suma" (or the line after it), otherwise worked out from all the numbers. */
 function findAmount(lines: readonly string[]): number | null {
   for (const words of TOTAL_WORDS) {
     for (let i = 0; i < lines.length; i++) {
@@ -50,8 +83,7 @@ function findAmount(lines: readonly string[]): number | null {
       if (found.length > 0) return Math.max(...found);
     }
   }
-  const all = lines.filter((l) => !hasWord(l, NOT_TOTAL_WORDS)).flatMap(amountsIn);
-  return all.length > 0 ? Math.max(...all) : null;
+  return findAmountWithoutLabel(lines);
 }
 
 /** Is yyyy-MM-dd a real day (not "2026-02-31")? */
@@ -62,13 +94,30 @@ function isCalendarDate(iso: string): boolean {
 
 const pad = (n: string | undefined) => (n ?? '').padStart(2, '0');
 
-/** The date: "2026-12-04", "2026.12.04", "2026/12/04" or "04.12.2026", "04-12-2026", "04/12/2026". The first real day wins. */
+/**
+ * The date: "2026-12-04", "2026.12.04", "2026/12/04" or "04.12.2026", "04-12-2026", "04/12/2026", also with a stray space
+ * ("2026-11 -27"). A receipt prints it two or three times, so one misread digit loses; otherwise the first real day wins.
+ */
 function findDate(lines: readonly string[]): string | null {
   const text = lines.join('\n');
-  const candidates: string[] = [];
-  for (const m of text.matchAll(/(20[0-9]{2})[-./]([0-9]{1,2})[-./]([0-9]{1,2})(?![0-9])/g)) candidates.push(`${m[1]}-${pad(m[2])}-${pad(m[3])}`);
-  for (const m of text.matchAll(/(?<![0-9])([0-9]{1,2})[-./]([0-9]{1,2})[-./](20[0-9]{2})/g)) candidates.push(`${m[3]}-${pad(m[2])}-${pad(m[1])}`);
-  return candidates.find(isCalendarDate) ?? null;
+  const found: string[] = [];
+  for (const m of text.matchAll(/(20[0-9]{2}) ?[-./] ?([0-9]{1,2}) ?[-./] ?([0-9]{1,2})(?![0-9])/g)) found.push(`${m[1]}-${pad(m[2])}-${pad(m[3])}`);
+  for (const m of text.matchAll(/(?<![0-9])([0-9]{1,2}) ?[-./] ?([0-9]{1,2}) ?[-./] ?(20[0-9]{2})/g)) found.push(`${m[3]}-${pad(m[2])}-${pad(m[1])}`);
+  const days = found.filter(isCalendarDate);
+  const times = (day: string) => days.filter((d) => d === day).length;
+  const most = Math.max(0, ...days.map(times));
+  return days.find((day) => times(day) === most) ?? null;
+}
+
+/** How many characters differ at the place where the code fits best. */
+function distance(text: string, code: string): number {
+  let best = code.length;
+  for (let start = 0; start + code.length <= text.length; start++) {
+    let wrong = 0;
+    for (let i = 0; i < code.length && wrong < best; i++) if (text[start + i] !== code[i]) wrong++;
+    best = Math.min(best, wrong);
+  }
+  return best;
 }
 
 /**
@@ -79,6 +128,10 @@ function findVendor(lines: readonly string[], vendors: readonly KnownVendor[]): 
   const compact = plain(lines.join(' ')).replace(/\s+/g, '');
   const byCode = vendors.find((v) => v.vatCode.length >= 9 && compact.includes(plain(v.vatCode).replace(/\s+/g, '')));
   if (byCode) return byCode.id;
+
+  // One or two misread digits, if only one vendor is that close
+  const close = vendors.filter((v) => v.vatCode.length >= 11 && distance(compact, plain(v.vatCode).replace(/\s+/g, '')) <= 2);
+  if (close.length === 1) return close[0]?.id ?? null;
 
   // The name is searched only at the top (the first 8 lines), because product names come below.
   const top = plain(lines.slice(0, 8).join(' '));
@@ -136,6 +189,12 @@ function findReceiptNumber(lines: readonly string[]): string | null {
   }
   return null;
 }
+
+/**
+ * Every till prints the date and the number of the receipt. If neither was read, the photo is blurred, and then its amount
+ * cannot be trusted either: 50,68 easily turns into 58,68.
+ */
+export const isBlurred = (guess: ReceiptGuess) => guess.date === null && guess.receiptNumber === null;
 
 /** ML Kit text (blocks or lines) → suggestions for the form. */
 export function parseReceipt(texts: readonly string[], vendors: readonly KnownVendor[]): ReceiptGuess {

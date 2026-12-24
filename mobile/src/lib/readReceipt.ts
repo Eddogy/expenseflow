@@ -4,7 +4,7 @@ import { t } from '@/i18n';
 
 import { valuesFromReceipt, type ExpenseFormValues } from './expenseForm';
 import { RECEIPT_NUMBER, validateExpenseDate } from './format';
-import { parseReceipt } from './receiptParser';
+import { isBlurred, parseReceipt } from './receiptParser';
 import { canRecognizeText, recognizeText } from './textRecognition';
 
 interface Reading {
@@ -37,7 +37,10 @@ export async function readReceipt(uri: string, current: () => ExpenseFormValues,
       break;
   }
 
-  const guess = parseReceipt(result.texts, lookups.vendors);
+  const read = parseReceipt(result.texts, lookups.vendors);
+  // An empty amount asks to be typed in; a wrong one is easily overlooked
+  const blurred = read.amount !== null && isBlurred(read);
+  const guess = blurred ? { ...read, amount: null } : read;
   const { updates, filled } = valuesFromReceipt(
     current(), // read now: the person may have typed something in the meantime
     guess,
@@ -50,8 +53,9 @@ export async function readReceipt(uri: string, current: () => ExpenseFormValues,
   return {
     photo: { uri, recognition: { amount: guess.amount, date: guess.date, vendor: guess.vendorText, status: found ? 'Recognized' : 'Failed' } },
     updates,
-    message:
-      filled.length > 0
+    message: blurred
+      ? t('The photo is blurred, so the amount is left empty. Take the photo again or type the amount yourself.')
+      : filled.length > 0
         ? t('Filled in from the receipt: {{value}}. Check it.', { value: filled.join(', ') })
         : found
           ? t('The receipt was read, but the form was already filled in, so nothing changed.')
