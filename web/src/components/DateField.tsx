@@ -16,8 +16,6 @@ interface DateFieldProps {
   required?: boolean; // a required field: a red asterisk, as in Field
 }
 
-const WEEKDAYS = weekdayNames();
-
 export function DateField({ value, onChange, label, min, max, invalid, required }: DateFieldProps) {
   const { t } = useTranslation();
   // draft is what is in the field (it may be unfinished); value is only a real date
@@ -168,7 +166,7 @@ export function DateField({ value, onChange, label, min, max, invalid, required 
           {label}
           {required && (
             <span className="req" aria-hidden="true">
-              {" "}
+              {' '}
               *
             </span>
           )}
@@ -228,7 +226,7 @@ export function DateField({ value, onChange, label, min, max, invalid, required 
           </div>
 
           <div className="date-weekdays" aria-hidden="true">
-            {WEEKDAYS.map((name) => (
+            {weekdayNames().map((name) => (
               <span key={name}>{name}</span>
             ))}
           </div>

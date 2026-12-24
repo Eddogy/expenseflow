@@ -27,6 +27,12 @@ interface ComboboxProps {
 
 const EMPTY = '\0empty'; // the value of that offer; no real option has it
 
+/** A closed list shows the chosen name, so only what was typed after it is searched for; a deleted letter opens the whole list. */
+function typedOver(chosen: string, text: string): string {
+  if (text.startsWith(chosen)) return text.slice(chosen.length);
+  return chosen.startsWith(text) ? '' : text;
+}
+
 export function Combobox({ label, value, onChange, options, allLabel, id, required = false, invalid = false, describedBy, whenEmpty }: ComboboxProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -118,7 +124,7 @@ export function Combobox({ label, value, onChange, options, allLabel, id, requir
           aria-activedescendant={open && shown[active] ? `${listId}-${active}` : undefined}
           onClick={openList}
           onChange={(event) => {
-            setQuery(event.target.value);
+            setQuery(open ? event.target.value : typedOver(selected?.label ?? '', event.target.value));
             setActive(0);
             setOpen(true);
           }}
