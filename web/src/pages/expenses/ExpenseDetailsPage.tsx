@@ -51,7 +51,10 @@ function ExpenseDetailsView({ expense }: { expense: ExpenseDetailsDto }) {
 
   // The buttons follow expense.permissions from the server, and it still checks the right for every action
   const { canEdit, canDelete, canApprove, canAnswer, canPay, canSendBack, canViewReceipts } = expense.permissions;
-  const lastRejection = [...expense.approvals].sort((a, b) => a.decidedAt.localeCompare(b.decidedAt)).findLast((a) => a.decision === 'Rejected');
+  const lastRejection = expense.approvals
+    .filter((a) => a.decision === 'Rejected')
+    .sort((a, b) => a.decidedAt.localeCompare(b.decidedAt))
+    .pop();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 

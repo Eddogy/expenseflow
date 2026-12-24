@@ -34,6 +34,18 @@
   --ticket: var(--surface); /* the paper of one row; it changes under the mouse and when it is ticked */
 }
 
+/* Safari 15 (an iPhone 7 stops there) draws nothing where two masks are combined, so there the tickets are without notches */
+@supports not (text-align-last: left) {
+  .queue-head,
+  .queue-item,
+  .ledger li,
+  .table-cards tbody tr,
+  table.data :is(th, td) {
+    -webkit-mask: none !important;
+    mask: none !important;
+  }
+}
+
 /* ---- A till receipt: the only place with a monospaced font. It is white paper in the dark theme too. ---- */
 
 .slip {

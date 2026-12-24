@@ -63,7 +63,7 @@ export function Desk({ title, text, action, also = [], slips = [], aside }: Desk
         <ul className="desk-pile">
           {slips.slice(0, MOST).map((slip) => (
             <li key={slip.key}>
-              <Link to={slip.to} state={cameFrom(location)} className="slip torn">
+              <Link to={slip.to} state={cameFrom(location)} className={slip.stamp ? 'slip torn is-stamped' : 'slip torn'}>
                 <p className="slip-shop">{shortShop(slip.shop)}</p>
                 {slip.date && <p className="slip-center">{slip.date}</p>}
                 <hr />

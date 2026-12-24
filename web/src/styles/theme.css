@@ -15,7 +15,7 @@
   --surface: #ffffff;
   --surface-2: #f8faf9;
   --hover: #f1f5f3; /* a row under the mouse */
-  --picked: color-mix(in srgb, var(--mint) 13%, var(--surface)); /* the open or the ticked row */
+  --picked: #e6faf1; /* the open or the ticked row */
   --hover-strong: #e3ebe7;
 
   /* --- Text and lines --- */
@@ -69,11 +69,12 @@
   --content-w: 1520px; /* the largest width of the content */
   --gutter: 2.5rem; /* the gap at the sides of a page */
   --bar-h: 4.4rem; /* the height of the bar */
+  --screen: 100vh; /* the height of the window, see the end of the file */
   --page-top: 2.1rem; /* the gap between the bar and a page without a black part */
   --radius: 8px; /* buttons, fields */
   --sheet-drop: drop-shadow(0 1px 1px rgb(6 26 18 / 16%)) drop-shadow(0 10px 18px rgb(6 26 18 / 7%)); /* tables: the shadow follows the notches */
   --sheet-shadow: 0 1px 1px rgb(6 26 18 / 16%), 0 10px 18px rgb(6 26 18 / 7%); /* the same for plain sheets */
-  --tray: color-mix(in srgb, var(--border) 45%, var(--bg)); /* what a photo of a document lies on */
+  --tray: #eaeeec; /* what a photo of a document lies on */
   --page-head-gap: 1.9rem; /* between the black part and the page */
   --radius-l: 12px; /* sheets and tables; a receipt has the sharp corners of paper */
   --lift: 0 24px 60px -18px rgb(4 20 13 / 38%); /* only for what lies above the page */
@@ -95,6 +96,8 @@
   --surface: #111d17;
   --surface-2: #16241d;
   --hover: #17261f;
+  --picked: #173628;
+  --tray: #121e18;
   --hover-strong: #20342a;
 
   --text: #d5e3dc;
@@ -155,4 +158,11 @@
 .band > .flow-bg {
   inset: 0 var(--side);
   z-index: -1;
+}
+
+/* On a phone 100vh also counts the part under the address bar, and dvh does not. Browsers older than 2022 know only vh. */
+@supports (height: 100dvh) {
+  :root {
+    --screen: 100dvh;
+  }
 }

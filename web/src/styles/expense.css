@@ -31,7 +31,7 @@
 .doc-preview :is(img, canvas) {
   display: block;
   max-width: 100%;
-  max-height: calc(100dvh - 15rem); /* the whole document is on the screen; a click opens the full size */
+  max-height: calc(var(--screen) - 15rem); /* the whole document is on the screen; a click opens the full size */
   min-height: 0;
   transition: opacity 0.2s;
 }
@@ -125,6 +125,14 @@
   right: 1.6rem;
   font-size: 1.15rem;
   font-weight: 600;
+}
+
+/* On the smallest phones a long amount needs the whole line */
+@media (max-width: 350px) {
+  .sheet-status {
+    position: static;
+    margin-bottom: 0.7rem;
+  }
 }
 
 /* Name on the left, value on the right, a dashed line between the rows: the same as on a receipt */
@@ -282,7 +290,7 @@
 
 @media (max-width: 899px) {
   .doc-preview :is(img, canvas) {
-    max-height: 56dvh;
+    max-height: calc(var(--screen) * 0.56);
   }
 }
 
@@ -301,7 +309,7 @@
   }
 
   .expense-edit .doc-preview :is(img, canvas) {
-    max-height: calc(100dvh - 21rem);
+    max-height: calc(var(--screen) - 21rem);
   }
 }
 
@@ -331,7 +339,7 @@
 
 /* The lines that will be printed on it */
 .slip-drop .file-drop {
-  min-height: clamp(11rem, 34dvh, 20rem);
+  min-height: clamp(11rem, var(--screen) * 0.34, 20rem);
   margin: 0.8rem 0;
   border-radius: 0;
   background: repeating-linear-gradient(#0000 0 1.15rem, #cfd8d2 1.15rem calc(1.15rem + 1px));

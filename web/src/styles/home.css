@@ -295,6 +295,34 @@
   .desk-pile li:nth-child(n + 3) {
     display: none;
   }
+
+  .ledger a {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 0.6rem;
+    padding-inline: 1.1rem;
+  }
+
+  .ledger-months a {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  /* What, and under it who and when: two columns would break every e-mail address */
+  .ledger-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+    padding-inline: 1.1rem;
+  }
+
+  .ledger-row .muted {
+    text-align: left;
+  }
+}
+
+@media (max-width: 350px) {
+  .ledger a {
+    gap: 0.45rem;
+    padding-inline: 0.8rem;
+  }
 }
 
 /* How many: a small number that does not run into the amount */
@@ -401,7 +429,7 @@
   }
 
   /* The stamp stands under the amount, not on it */
-  .desk-pile .slip:has(.stamp) {
+  .desk-pile .is-stamped {
     padding-bottom: 4em;
   }
 }

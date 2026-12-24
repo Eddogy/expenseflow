@@ -1,5 +1,6 @@
 using ExpenseFlow.Application.Common;
 using ExpenseFlow.Application.Contracts;
+using ExpenseFlow.Application.Entities;
 using ExpenseFlow.Application.Enums;
 using ExpenseFlow.Tests.Support;
 
@@ -41,6 +42,45 @@ public class ExpenseReadTests
 
         Assert.Single(page.Items);
         Assert.Equal(rejected.Id, page.Items[0].Id);
+    }
+
+    [Theory]
+    [InlineData("sviezia")] // the vendor, without Lithuanian letters
+    [InlineData("LENTYNA ck-7")] // two words from different fields, in any order
+    [InlineData("client")] // the name of the category
+    [InlineData("47,30")] // the amount, with a comma or a point
+    [InlineData("47.3")]
+    public async Task ListMine_Search_FindsTheExpense(string search)
+    {
+        using var world = new TestWorld();
+        world.AddExpense(world.Worker, world.Details(amount: 47m, receipt: "CK-1"));
+        var vendor = new Vendor { Name = "Šviežia lentyna, UAB", VatCode = "LT100009998811", Category = ExpenseCategory.Meals };
+        world.Db.Vendors.Add(vendor);
+        world.Db.SaveChanges();
+        var lunch = world.AddExpense(world.Worker, world.Details(amount: 47.30m, receipt: "CK-7", category: ExpenseCategory.ClientEntertainment) with { VendorId = vendor.Id, Participants = "Two people of Baltic Freight" });
+        world.LoginAs(world.Worker, AppRoles.Employee);
+
+        var page = await world.ExpenseService().ListMineAsync(NoFilter with { Search = search }, CancellationToken.None);
+
+        Assert.Equal([lunch.Id], page.Items.Select(i => i.Id));
+        Assert.Equal(1, page.TotalCount);
+    }
+
+    [Fact]
+    public async Task ListMine_Search_NumberIsExact_AndNeverFindsSomebodyElses()
+    {
+        using var world = new TestWorld();
+        var mine = Enumerable.Range(1, 11).Select(i => world.AddExpense(world.Worker, world.Details(receipt: $"CK-{i}"))).ToList();
+        var foreign = world.AddExpense(world.Colleague);
+        world.LoginAs(world.Worker, AppRoles.Employee);
+
+        var one = await world.ExpenseService().ListMineAsync(NoFilter with { Search = $"#{mine[0].Id}" }, CancellationToken.None);
+        var other = await world.ExpenseService().ListMineAsync(NoFilter with { Search = $"#{foreign.Id}" }, CancellationToken.None);
+        var second = await world.ExpenseService().ListMineAsync(NoFilter with { Search = "fuel", Page = 2, PageSize = 10 }, CancellationToken.None);
+
+        Assert.Equal([mine[0].Id], one.Items.Select(i => i.Id)); // not #10 and #11
+        Assert.Empty(other.Items);
+        Assert.Equal((11, 1), (second.TotalCount, second.Items.Count)); // pages work for what is found too
     }
 
     [Fact]

@@ -1,0 +1,19 @@
+/* A very low window: a small laptop zoomed in to 200%, or a phone on its side. What usually stays in place while the page
+   scrolls would cover half of it, so here everything scrolls together (WCAG 1.4.10). */
+
+@media (max-height: 460px) {
+  .topbar,
+  .form-page .form-actions,
+  .form-sheet .form-actions,
+  .decision-actions,
+  .decision-foot {
+    position: static;
+  }
+}
+
+/* On narrower windows the same header is the menu that slides out, and it must stay fixed */
+@media (max-height: 460px) and (min-width: 1181px) {
+  .app-header {
+    position: relative;
+  }
+}

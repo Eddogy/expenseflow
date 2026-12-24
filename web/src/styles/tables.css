@@ -622,6 +622,25 @@ html.has-selection .app-main {
     min-width: 0;
   }
 
+  /* The audit log: the date on the right would leave too little for the e-mail address, so it goes under it */
+  table.data.audit-table .card-main {
+    grid-area: 1 / 1 / 2 / 4;
+  }
+
+  table.data.audit-table .card-value {
+    grid-area: 2 / 3;
+  }
+
+  table.data.audit-table .card-side {
+    grid-area: 2 / 1 / 3 / 3;
+    padding-left: 0;
+    text-align: left;
+  }
+
+  table.data.audit-table .card-note {
+    grid-column: 1 / -1;
+  }
+
   table.data.table-fit :is(th, td),
   table.data.table-fit :is(th, td):is(:first-child, :last-child) {
     padding-inline: 0.3rem;

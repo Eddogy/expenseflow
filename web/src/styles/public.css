@@ -7,7 +7,7 @@
 .auth-page {
   display: grid;
   grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  min-height: 100dvh; /* on a phone nothing jumps when the address bar disappears */
+  min-height: var(--screen); /* on a phone nothing jumps when the address bar disappears */
 }
 
 .auth-hero {
@@ -147,6 +147,29 @@
   padding: 1rem 0;
   color: var(--muted);
   font-size: 0.94rem;
+}
+
+/* A very wide window (zoomed out, or a large monitor): the words, the receipt and the form come together around the middle */
+@media (min-width: 2100px) {
+  .auth-hero {
+    padding-left: calc((100vw - 118rem) / 2);
+  }
+
+  .auth-side {
+    justify-items: start;
+    padding-left: 11rem;
+  }
+}
+
+@media (min-width: 2100px) and (min-height: 1100px) {
+  .auth-words {
+    align-self: center;
+    margin-bottom: 18rem; /* the logo above, the receipt below */
+  }
+
+  .auth-receipt {
+    font-size: 1.35rem;
+  }
 }
 
 /* The words beside the receipt need a wide column; squeezed between it and the edge they would be a list of single words */
@@ -392,13 +415,22 @@
 
 @media (max-width: 640px) {
   .public-bar {
-    padding-inline: 1rem;
+    gap: 0.4rem;
+    padding-inline: 1rem 0.5rem;
+  }
+
+  .public-bar-actions {
+    flex: none;
+    gap: 0.1rem;
   }
 
   /* The name of the app is enough on a narrow bar, the arrow says the rest */
   .public-back {
+    flex: none;
+    gap: 0;
     padding-inline: 0.5rem;
     font-size: 0;
+    white-space: nowrap;
   }
 
   .public-back .icon {

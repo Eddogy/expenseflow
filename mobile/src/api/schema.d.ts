@@ -2662,7 +2662,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** My expenses with filters, 50 per page. */
+        /** My expenses with filters, 50 per page. The search looks at the vendor, description, project, document no., category, number (#63) and amount (12.40). */
         get: {
             parameters: {
                 query?: {
@@ -2670,6 +2670,7 @@ export interface paths {
                     projectId?: number;
                     from?: string;
                     to?: string;
+                    search?: string;
                     page?: number;
                     pageSize?: number;
                 };

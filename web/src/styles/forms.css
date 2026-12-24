@@ -11,6 +11,11 @@
   font: 400 1rem/1.35 var(--font);
 }
 
+.input[type='search'] {
+  -webkit-appearance: textfield;
+  appearance: textfield; /* older Safari draws its own white search field */
+}
+
 .input:hover:not(:disabled) {
   border-color: var(--primary);
 }

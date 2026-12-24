@@ -15,6 +15,8 @@ export default defineConfig({
   // So that iOS 15 works too (the default target of Vite is Safari 16).
   build: {
     target: ['es2020', 'safari15'],
+    // The styles need their own list: "es2020" means browsers without :is(), and what the build writes instead of it changes which rule wins.
+    cssTarget: ['chrome100', 'edge100', 'firefox100', 'safari15'],
     rolldownOptions: {
       output: {
         // Libraries change rarely, so they are in their own file: after an update of the site the browser takes them from its cache.
