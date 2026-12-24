@@ -5,7 +5,7 @@ import { formatDateTime } from '../../lib/format.ts';
 /** The last question and what was answered. The manager comes back to the expense because of it, so it is not left in the history. */
 export function Talk({ expense }: { expense: ExpenseDetailsDto }) {
   const { t } = useTranslation();
-  const asked = expense.messages.findLastIndex((m) => m.kind === 'Question');
+  const asked = expense.messages.map((m) => m.kind).lastIndexOf('Question');
   const question = expense.messages[asked];
   if (question === undefined) return null;
   const answer = expense.messages.slice(asked).find((m) => m.kind === 'Answer');

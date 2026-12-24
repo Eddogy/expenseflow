@@ -53,18 +53,26 @@ public sealed class ExpenseService(
         var page = Math.Clamp(filter.Page, 1, Paging.MaxPage);
         var size = Math.Clamp(filter.PageSize, 1, MaxListPageSize);
 
-        var total = await query.CountAsync(ct);
-        var items = await query
-            .OrderByDescending(e => e.ExpenseDate).ThenByDescending(e => e.Id) // the newest first
-            .Skip((page - 1) * size).Take(size)                                  // only the rows of this page
-            .Select(e => new ExpenseListItem(                                    // only the fields that are needed
-                e.Id, e.ExpenseDate, e.VendorId, ExpenseTitle.Of(e.Vendor!.Name, e.Trip!.CountryCode), e.ProjectId, e.Project.Code, e.Project.Name, e.Category,
-                e.Amount, e.VatAmount, e.Status, e.Receipts.Count(), e.Description, e.ReceiptNumber,
-                e.QuestionAskedAt != null))
-            .ToListAsync(ct);
+        var newestFirst = query.OrderByDescending(e => e.ExpenseDate).ThenByDescending(e => e.Id);
 
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            // Searched here and not in SQL: the database tells "Š" from "S", and the names of countries and categories
+            // depend on the language. One person has hundreds of rows, not millions
+            var found = ExpenseSearch.Find(await ListItems(newestFirst).ToListAsync(ct), filter.Search);
+            return new ExpensePage([.. found.Skip((page - 1) * size).Take(size)], found.Count, page, size);
+        }
+
+        var total = await query.CountAsync(ct);
+        var items = await ListItems(newestFirst.Skip((page - 1) * size).Take(size)).ToListAsync(ct); // only the rows of this page
         return new ExpensePage(items, total, page, size);
     }
+
+    /// <summary>Only the fields that the list needs.</summary>
+    private static IQueryable<ExpenseListItem> ListItems(IQueryable<Expense> expenses) => expenses.Select(e => new ExpenseListItem(
+        e.Id, e.ExpenseDate, e.VendorId, ExpenseTitle.Of(e.Vendor!.Name, e.Trip!.CountryCode), e.ProjectId, e.Project.Code, e.Project.Name, e.Category,
+        e.Amount, e.VatAmount, e.Status, e.Receipts.Count(), e.Description, e.ReceiptNumber,
+        e.QuestionAskedAt != null));
 
     public async Task<ExpenseDetailsDto> GetAsync(int id, CancellationToken ct)
     {

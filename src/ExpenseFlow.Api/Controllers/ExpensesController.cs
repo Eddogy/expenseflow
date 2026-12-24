@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using ExpenseFlow.Api.Common;
 using ExpenseFlow.Application.Common;
 using ExpenseFlow.Application.Contracts;
@@ -15,7 +16,7 @@ namespace ExpenseFlow.Api.Controllers;
 [Route("api/v1/expenses")]
 public sealed class ExpensesController(IExpenseService expenses, IExpenseQueryService allExpenses) : ApiControllerBase
 {
-    /// <summary>My expenses with filters, 50 per page.</summary>
+    /// <summary>My expenses with filters, 50 per page. The search looks at the vendor, description, project, document no., category, number (#63) and amount (12.40).</summary>
     [HttpGet]
     [Authorize(Roles = AppRoles.Staff)]
     public async Task<ExpensePage> GetMine(
@@ -23,10 +24,11 @@ public sealed class ExpensesController(IExpenseService expenses, IExpenseQuerySe
         [FromQuery] int? projectId,
         [FromQuery] DateOnly? from,
         [FromQuery] DateOnly? to,
+        [FromQuery, StringLength(100)] string? search,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 50,
         CancellationToken ct = default) =>
-        await expenses.ListMineAsync(new ExpenseFilter(status, projectId, from, to, page, pageSize), ct);
+        await expenses.ListMineAsync(new ExpenseFilter(status, projectId, from, to, page, pageSize, search), ct);
 
     /// <summary>All expenses, with data from four tables. Accountant only.</summary>
     [HttpGet("all")]

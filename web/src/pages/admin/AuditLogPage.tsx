@@ -92,7 +92,7 @@ export function AuditLogPage() {
         ) : (
           <>
             <div className="table-wrap" role="region" aria-label={t('Audit log table')}>
-              <table className="data table-cards">
+              <table className="data table-cards audit-table">
                 <thead>
                   <tr>
                     <th scope="col">{t('Time')}</th>
@@ -114,7 +114,7 @@ export function AuditLogPage() {
                       <td className="nowrap card-value">
                         {entityTypeLabel(e.entityType)} #{e.entityId}
                       </td>
-                      <td className="card-note audit-details">{e.details ?? '–'}</td>
+                      <td className={e.details ? 'card-note audit-details' : 'audit-details'}>{e.details ?? '–'}</td>
                     </tr>
                   ))}
                 </tbody>

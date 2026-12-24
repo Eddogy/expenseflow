@@ -26,9 +26,8 @@ body {
 }
 
 /* The black parts are as wide as the window, a little wider than the page next to a scroll bar */
-html,
-body {
-  overflow-x: clip;
+html {
+  overflow-x: hidden; /* not "clip": Safari 15 then stops drawing half of the page */
 }
 
 @media (max-width: 640px) {

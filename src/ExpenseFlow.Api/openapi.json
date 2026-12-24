@@ -4730,7 +4730,7 @@
         "tags": [
           "Expenses"
         ],
-        "summary": "My expenses with filters, 50 per page.",
+        "summary": "My expenses with filters, 50 per page. The search looks at the vendor, description, project, document no., category, number (#63) and amount (12.40).",
         "parameters": [
           {
             "name": "status",
@@ -4761,6 +4761,15 @@
             "schema": {
               "type": "string",
               "format": "date"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "minLength": 0,
+              "type": "string"
             }
           },
           {

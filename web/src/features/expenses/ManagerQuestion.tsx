@@ -11,7 +11,7 @@ import { showToast } from '../../lib/toast.ts';
 export function ManagerQuestion({ expense }: { expense: ExpenseDetailsDto }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const question = expense.messages.findLast((m) => m.kind === 'Question');
+  const question = expense.messages.filter((m) => m.kind === 'Question').pop();
   const answer = useMutation({
     mutationFn: (text: string) => ensureOk(api.POST('/api/v1/expenses/{id}/answer', { params: { path: { id: expense.id } }, body: { text } })),
     onSuccess: async () => {

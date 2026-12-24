@@ -114,9 +114,7 @@ public static class PeopleList
     }
 
     /// <summary>For comparing names and headings: without accents, capitals, spaces and dots.</summary>
-    public static string Fold(string text) => string.Concat(text.Normalize(NormalizationForm.FormD)
-        .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark && char.IsLetterOrDigit(c))
-        .Select(char.ToLowerInvariant));
+    public static string Fold(string text) => string.Concat(PlainText.Of(text).Where(char.IsLetterOrDigit));
 
     /// <summary>"8 612 34567", "0 612 34567" and "+370 (612) 34567" are the same number.</summary>
     public static string Phone(string text)

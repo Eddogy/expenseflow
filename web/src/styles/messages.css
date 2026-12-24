@@ -210,8 +210,7 @@
 .state-page {
   display: grid;
   place-items: center;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: var(--screen);
   padding: 1rem;
 }
 

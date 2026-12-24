@@ -105,9 +105,11 @@ function haystack(e: FilterableExpense): string {
   return fold([`#${e.id}`, e.vendorName, e.description, e.employeeName ?? '', e.projectCode, e.projectName, e.receiptNumber, categoryLabel(e.category)].join(' '));
 }
 
-// "#63" is an exact number (otherwise "#6" would find #63 too)
+// "#63" is an exact number (otherwise "#6" would find #63 too), and "12,40" is an exact amount: that is what the bank shows.
+// The server searches by the same rules for the mobile app (ExpenseSearch.cs)
 function matches(e: FilterableExpense, text: string, token: string): boolean {
   if (/^#\d+$/.test(token)) return e.id === Number(token.slice(1));
+  if (/^\d+[.,]\d{1,2}$/.test(token)) return e.amount === Number(token.replace(',', '.'));
   return text.includes(token);
 }
 

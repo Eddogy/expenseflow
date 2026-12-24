@@ -195,14 +195,14 @@
   }
 
   .decision-doc .doc-preview :is(img, canvas) {
-    max-height: calc(100dvh - 16.5rem);
+    max-height: calc(var(--screen) - 16.5rem);
     box-shadow: 0 12px 28px -8px rgb(0 20 12 / 45%);
   }
 
   .decision-sheet {
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - 20rem); /* down to the bottom of the screen, so the buttons are seen at once; a long sheet scrolls inside */
+    height: calc(var(--screen) - 20rem); /* down to the bottom of the screen, so the buttons are seen at once; a long sheet scrolls inside */
     min-height: 26rem;
     overflow-y: auto;
     padding-bottom: 0;
@@ -282,7 +282,7 @@
 
 @keyframes sheet-grows {
   to {
-    height: calc(100dvh - 7rem);
+    height: calc(var(--screen) - 7rem);
   }
 }
 
@@ -437,7 +437,7 @@
   .slip.pay-order {
     display: flex;
     flex-direction: column;
-    max-height: calc(100dvh - var(--bar-h) - 2.4rem);
+    max-height: calc(var(--screen) - var(--bar-h) - 2.4rem);
   }
 }
 

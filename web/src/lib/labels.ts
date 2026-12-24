@@ -49,15 +49,17 @@ export const vatLossLabel = (value: VatLoss): string => t(vatLosses[value]);
 export const recognitionLabel = (value: RecognitionStatus): string => t(recognition[value]);
 
 /** The server may know a role this version does not; then its own name is shown. */
-export const roleLabel = (value: string): string => (Object.hasOwn(roles, value) ? t(roles[value as Role]) : value);
+export const roleLabel = (value: string): string => (has(roles, value) ? t(roles[value as Role]) : value);
 
-/** Object.hasOwn, because "in" would also accept inherited names such as 'toString'. */
+/** Not "value in object": that would also accept inherited names such as 'toString'. */
+const has = (object: object, value: string) => Object.prototype.hasOwnProperty.call(object, value);
+
 export function isStatus(value: string): value is ExpenseStatus {
-  return Object.hasOwn(statuses, value);
+  return has(statuses, value);
 }
 
 export function isCategory(value: string): value is ExpenseCategory {
-  return Object.hasOwn(categories, value);
+  return has(categories, value);
 }
 
 // What can be chosen for a purchase: a per diem has its own form

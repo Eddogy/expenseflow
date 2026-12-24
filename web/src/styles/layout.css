@@ -3,8 +3,7 @@
 .shell {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh; /* iOS: 100vh ignores the address bar */
+  min-height: var(--screen);
 }
 
 /* "Skip to content": above the screen until it gets the focus */
@@ -373,7 +372,7 @@
 .bell-panel:not([hidden]) {
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - var(--bar-h) - 1rem); /* the panel never goes below the screen */
+  max-height: calc(var(--screen) - var(--bar-h) - 1rem); /* the panel never goes below the screen */
 }
 
 .bell-title {
@@ -534,8 +533,7 @@
     align-items: stretch;
     gap: 1.1rem;
     width: min(320px, 88vw);
-    height: 100vh;
-    height: 100dvh; /* iOS: the bar of the browser does not cover "Sign out" */
+    height: var(--screen); /* the bar of the browser does not cover "Sign out" */
     padding: 0.85rem 0 0;
     overflow: hidden auto;
     overscroll-behavior: contain;
@@ -702,7 +700,10 @@
   .topbar .logo-text {
     font-size: 1.05rem;
   }
+}
 
+/* A folded phone is 344 px wide */
+@media (max-width: 350px) {
   .public-bar .logo-text {
     display: none;
   }

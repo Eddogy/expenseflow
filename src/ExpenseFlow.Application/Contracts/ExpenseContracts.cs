@@ -25,7 +25,7 @@ public sealed record ExpenseListItem(
 public sealed record ExpensePage(IReadOnlyList<ExpenseListItem> Items, int TotalCount, int Page, int PageSize);
 
 /// <summary>Filters of the list. An empty (null) filter means "no limit".</summary>
-public sealed record ExpenseFilter(ExpenseStatus? Status, int? ProjectId, DateOnly? From, DateOnly? To, int Page = 1, int PageSize = 50);
+public sealed record ExpenseFilter(ExpenseStatus? Status, int? ProjectId, DateOnly? From, DateOnly? To, int Page = 1, int PageSize = 50, string? Search = null);
 
 public sealed record ReceiptDto(
     int Id,
