@@ -25,7 +25,7 @@
 }
 
 /* ============================================================================
-   THE BAR: logo | menu | "New expense" | bell | name
+   THE BAR: logo | menu | "New expense" | bell | "?" | name
    The tab of the current page has the colour of the black part under it, so they are one shape.
    ============================================================================ */
 
@@ -34,8 +34,8 @@
   top: 0;
   z-index: 20;
   display: grid;
-  grid-template-areas: 'brand nav cta bell user';
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas: 'brand nav cta bell help user';
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
   align-items: center;
   column-gap: 0.75rem;
   height: var(--bar-h);

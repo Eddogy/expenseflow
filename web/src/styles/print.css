@@ -15,6 +15,7 @@
   .form-actions,
   .pay-order-actions,
   .decision-actions,
+  .help-corner,
   .toast {
     display: none;
   }

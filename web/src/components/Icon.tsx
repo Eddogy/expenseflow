@@ -53,6 +53,13 @@ const drawings = {
       <path {...ink} transform="translate(5.2 .6) scale(.8)" d={TICK} />
     </>
   ),
+  // Questions and answers
+  question: (
+    <>
+      <path {...ink} d="M6.9 8.6C7 5 9.1 2.8 12.3 2.8c3 0 5.1 1.9 5.1 4.7 0 2.2-1.1 3.5-2.7 4.7-1.2.9-1.6 1.5-1.6 2.9h-2.5c-.1-2.3.7-3.5 2.3-4.8 1.2-.9 1.6-1.5 1.6-2.6 0-1.3-.9-2.2-2.3-2.2-1.7 0-2.6 1.1-2.8 3.4Z" />
+      <path {...ink} d="m11.900 16.900 2.200 1.900-1.900 2.300-2.200-1.900Z" />
+    </>
+  ),
   // A question or an answer: a slip of paper with a tail
   talk: (
     <>

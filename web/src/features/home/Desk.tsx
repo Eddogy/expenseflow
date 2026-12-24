@@ -33,6 +33,9 @@ const MOST = 5; // more receipts would cover each other
 /** "Kelio degalai, UAB" → "Kelio degalai": a receipt has no room for the legal form. */
 const shortShop = (name: string) => name.replace(/,\s*\S{2,4}$/, '');
 
+/** "Ramanauskaitė" does not fit into a narrow receipt at the usual size and would lose its last letter to another line. */
+const hasLongWord = (name: string) => name.split(/[\s-]/).some((word) => word.length > 11);
+
 export function Desk({ title, text, action, also = [], slips = [], aside }: DeskProps) {
   const { t } = useTranslation();
   const location = useLocation(); // the opened page will know where "back" leads
@@ -64,7 +67,7 @@ export function Desk({ title, text, action, also = [], slips = [], aside }: Desk
           {slips.slice(0, MOST).map((slip) => (
             <li key={slip.key}>
               <Link to={slip.to} state={cameFrom(location)} className={slip.stamp ? 'slip torn is-stamped' : 'slip torn'}>
-                <p className="slip-shop">{shortShop(slip.shop)}</p>
+                <p className={hasLongWord(slip.shop) ? 'slip-shop is-long' : 'slip-shop'}>{shortShop(slip.shop)}</p>
                 {slip.date && <p className="slip-center">{slip.date}</p>}
                 <hr />
                 <p>{slip.line}</p>
