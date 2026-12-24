@@ -148,14 +148,14 @@
   }
 }
 
-/* On a phone the panel comes from the bottom of the screen and takes its whole width */
+/* On a phone the panel takes everything under the bar and continues it. Square corners: through round ones the page would show */
 @media (max-width: 560px) {
   .topbar .help-panel {
-    inset: auto 0 0;
+    inset: calc(var(--bar-h) + var(--strip-h, 0px)) 0 0;
     width: auto;
-    max-height: calc(var(--screen) - var(--bar-h) - var(--strip-h, 0px)); /* under the bar and the strip of the demonstration */
-    border-radius: var(--radius-l) var(--radius-l) 0 0;
-    transform-origin: 50% 100%;
+    max-height: none;
+    border-radius: 0;
+    transform-origin: 50% 0;
   }
 }
 
