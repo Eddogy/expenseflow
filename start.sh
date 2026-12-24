@@ -27,6 +27,14 @@ if ! docker info >/dev/null 2>&1; then
 fi
 
 if [ ! -f "$ENV_FILE" ]; then
+  # Data of an earlier copy opens only with the password from its own .env: a new one would only make a person wait for nothing
+  if $COMPANY; then PROJECT=expenseflow-company; else PROJECT=$(docker compose config --no-interpolate | sed -n 's/^name: //p'); fi
+  if [ -n "$(docker volume ls -q --filter "name=^${PROJECT}_sqldata$")" ]; then
+    echo "Docker still has the data of an earlier copy (${PROJECT}_sqldata), but $ENV_FILE with its password is gone. Nothing was changed."
+    echo "Put that $ENV_FILE back into this folder."
+    $COMPANY || echo "Or give this folder another name: the data is named after it, so a new system will start beside the old one."
+    exit 1
+  fi
   # SQL Server: capital, small letter, digit, symbol; JWT ≥ 32 bytes; demo: short but random.
   umask 177 # only the owner can read the file
   cat > "$ENV_FILE" <<EOF
