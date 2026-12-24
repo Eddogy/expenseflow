@@ -301,7 +301,7 @@
   width: min(34rem, calc(100% - 2rem));
   max-width: none;
   max-height: calc(100% - 2rem);
-  padding: 2rem;
+  padding: min(2rem, 6vw);
   overflow-y: auto;
   border: 0;
   border-radius: var(--radius-l);
@@ -330,6 +330,10 @@
   justify-content: flex-end;
   gap: 0.7rem;
   margin-top: 1.6rem;
+}
+
+.confirm-actions .button {
+  padding-inline: min(1.15rem, 4.6vw); /* two buttons in one line on a small phone too */
 }
 
 @media (prefers-reduced-motion: no-preference) {

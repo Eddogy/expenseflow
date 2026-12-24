@@ -73,7 +73,7 @@ export function AuthLayout() {
         {/* A message, e.g. "Registration received…" after returning to sign-in */}
         <ToastHost />
         <footer className="auth-footer">
-          <span className="auth-version">ExpenseFlow v{__APP_VERSION__}</span>
+          <span className="auth-version">© Edgaras Mitkus, v{__APP_VERSION__}</span>
           <Link to="/privacy">{t('Privacy notice')}</Link>
           <LanguageSwitch />
           <ThemeToggle compact />

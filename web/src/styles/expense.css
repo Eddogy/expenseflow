@@ -119,20 +119,12 @@
   color: var(--muted);
 }
 
+/* On the right of the amount; an amount that does not fit next to it goes under it */
 .sheet-status {
-  position: absolute;
-  top: 1.7rem;
-  right: 1.6rem;
+  float: right;
+  margin: 0.1rem 0 0.6rem 1rem;
   font-size: 1.15rem;
   font-weight: 600;
-}
-
-/* On the smallest phones a long amount needs the whole line */
-@media (max-width: 350px) {
-  .sheet-status {
-    position: static;
-    margin-bottom: 0.7rem;
-  }
 }
 
 /* The last line of the sheet */
@@ -153,23 +145,25 @@
 
 .lines > div {
   display: flex;
+  flex-wrap: wrap; /* a value with a word that does not fit next to its name goes under it, and no word is cut in half */
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 0.1rem 1.5rem;
   padding: 0.55rem 0;
   border-bottom: 1px dashed var(--border-strong);
 }
 
 .lines dt {
-  flex-shrink: 0;
-  max-width: 45%;
+  flex: 1 1 auto;
   color: var(--muted);
 }
 
 .lines dd {
+  flex: 99 1 0;
+  max-width: 100%;
   margin: 0;
   color: var(--text-strong);
   text-align: right;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* ---- The manager's question: the words on the left, the answer on the right ---- */
@@ -443,9 +437,21 @@
 }
 
 .day-and-time {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(6.5rem, 9.5rem);
-  column-gap: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.9rem;
+}
+
+.day-and-time > .field {
+  flex: 1 1 6.8rem;
+}
+
+.day-and-time :is(label, .date-field-label) {
+  white-space: nowrap; /* a label in two lines would push its field lower than the one next to it */
+}
+
+.day-and-time > .field:first-child {
+  flex: 2 1 9.4rem; /* a whole date and the calendar */
 }
 
 .day-and-time-hint {

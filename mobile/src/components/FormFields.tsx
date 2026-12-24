@@ -176,9 +176,7 @@ export function SelectField<T extends FieldValues, N extends FieldPath<T>>({ lab
         onPress={() => setOpen(true)}
         style={({ pressed }) => [styles.box, error ? styles.boxError : undefined, pressed && styles.boxPressed]}
       >
-        <Text style={[styles.chosen, !chosen && styles.empty]} numberOfLines={2}>
-          {chosen?.label ?? t('Choose')}
-        </Text>
+        <Text style={[styles.chosen, !chosen && styles.empty]}>{chosen?.label ?? t('Choose')}</Text>
         <Icon name="chevronDown" size={18} color={colors.muted} />
       </Pressable>
       <OptionList
@@ -223,9 +221,7 @@ export function DateField<T extends FieldValues, N extends FieldPath<T>>({ label
         onPress={() => setOpen(true)}
         style={({ pressed }) => [styles.box, error ? styles.boxError : undefined, pressed && styles.boxPressed]}
       >
-        <Text style={[styles.chosen, !value && styles.empty]} numberOfLines={1}>
-          {value || t('Choose')}
-        </Text>
+        <Text style={[styles.chosen, !value && styles.empty]}>{value || t('Choose')}</Text>
         <Icon name="calendar" size={21} color={colors.muted} />
       </Pressable>
       <Sheet open={open} onClose={() => setOpen(false)} title={label}>
@@ -282,9 +278,10 @@ const useStyles = makeStyles((t) => ({
   boxFocused: { borderColor: t.colors.accent, borderBottomColor: t.colors.accent },
   boxError: { borderColor: t.colors.danger, borderBottomColor: t.colors.danger },
   boxPressed: { backgroundColor: t.colors.pressed },
-  input: { flex: 1, fontSize: 16, color: t.colors.textStrong, paddingVertical: 12, paddingHorizontal: 0 },
+  // The same line height as in a chosen value: a date and a time stand side by side
+  input: { flex: 1, fontSize: 16, lineHeight: 22, includeFontPadding: false, color: t.colors.textStrong, paddingVertical: 12, paddingHorizontal: 0 },
   multiline: { minHeight: 84, lineHeight: 23, textAlignVertical: 'top' },
-  chosen: { flex: 1, fontSize: 16, lineHeight: 22, color: t.colors.textStrong, paddingVertical: 12 },
+  chosen: { flex: 1, fontSize: 16, lineHeight: 22, includeFontPadding: false, color: t.colors.textStrong, paddingVertical: 12 },
   empty: { color: t.colors.placeholder },
   check: { flexDirection: 'row', gap: 12, paddingVertical: 4 },
   checkBox: { width: 26, height: 26, borderRadius: 6, borderWidth: 1.5, borderColor: t.colors.inputBorder, backgroundColor: t.colors.inputBg, alignItems: 'center', justifyContent: 'center' },

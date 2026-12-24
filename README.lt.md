@@ -151,6 +151,9 @@ Telefone visada esate darbuotojas Paulius. Norėdami pamatyti, kaip viena išlai
 ir 3.0 – jau mano paties projektas. **Didžiąją dalį kodo parašė DI.** Aš planavau sistemą, sprendžiau, kaip ji turi elgtis, ir išbandžiau
 ją kiekvieno naudotojo akimis. Galiu paaiškinti, kodėl ji veikia taip, o ne kitaip.
 
+© 2026 Edgaras Mitkus. Kodą galite skaityti ir paleisti, kad išbandytumėte. Naudoti kitame produkte, leisti įmonės darbui ar rodyti kaip savo
+galima tik gavus mano raštišką leidimą: žr. [`LICENSE`](LICENSE) (anglų kalba).
+
 ## Kaip sudaryta
 
 [Kaip veikia ExpenseFlow](docs/lt/ARCHITEKTURA.md) paaiškina schemomis: išlaidos gyvenimas, kaip išeina pinigai, duomenų bazė, kas ką mato, kur sistema veikia
@@ -202,7 +205,7 @@ Kodas, kurį verta atsidaryti pirmiausia:
 | Serveris: taisyklės ir servisai | 552 | `dotnet test --project tests/ExpenseFlow.Tests --filter-not-trait "Category=Integration"` |
 | Serveris su tikru „SQL Server“ konteineryje | 100 | tas pats su `--filter-trait "Category=Integration"`, reikia „Docker“ |
 | Svetainė | 245 | `cd web && npm ci && npm test` |
-| „Android“ | 172 | `cd mobile && npm ci && npm test` |
+| „Android“ | 176 | `cd mobile && npm ci && npm test` |
 | Visa sistema naršyklėje, kartu su prieinamumo patikra | 49 | `cd web && npm run e2e`, reikia „Docker“ |
 | Demonstracija be serverio | 10 | `cd web && npm run build:demo && npm run e2e:demo` |
 

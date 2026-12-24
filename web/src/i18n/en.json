@@ -1,10 +1,12 @@
 {
+  "Accountant_she": "Accountant",
   "Add {{count}} people_one": "Add {{count}} person",
   "Add {{count}} people_other": "Add {{count}} people",
   "Approve {{count}} expenses, {{total}} in total? All have a document and no warnings. Accounting pays them next._one": "Approve {{count}} expense for {{total}}? It has a document and no warnings. Accounting pays it next.",
   "Approve {{count}} expenses, {{total}} in total? All have a document and no warnings. Accounting pays them next._other": "Approve {{count}} expenses, {{total}} in total? All have a document and no warnings. Accounting pays them next.",
   "Approved: {{count}} expenses._one": "Approved: {{count}} expense.",
   "Approved: {{count}} expenses._other": "Approved: {{count}} expenses.",
+  "Manager_she": "Manager",
   "Reminds you: waiting {{count}} days_one": "Reminds you: waiting {{count}} day",
   "Reminds you: waiting {{count}} days_other": "Reminds you: waiting {{count}} days",
   "Waiting for the manager's decision, {{count}} days already_one": "Waiting for the manager's decision, {{count}} day already",

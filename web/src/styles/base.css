@@ -188,7 +188,12 @@ a:hover {
 
 @media (pointer: coarse) {
   .input {
-    font-size: 16px !important; /* wins over the smaller fields of filters and paging */
+    font-size: max(16px, 1rem) !important; /* wins over the smaller fields of filters and paging; grows with the letters of the phone */
+  }
+
+  /* An account number is long, and all of it has to be seen */
+  .input.mono {
+    font-size: max(16px, 0.86rem) !important;
   }
 
   /* A double tap does not zoom and a press does not wait 0.3 s */

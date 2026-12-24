@@ -119,7 +119,9 @@
   display: block;
   width: fit-content;
   margin: 1.5rem auto 0.7rem;
+  max-width: 100%;
   font-size: min(1.6rem, 7.4vw); /* "The month is not over" fits on the narrowest paper */
+  white-space: normal;
   transform: rotate(-4deg);
 }
 
@@ -190,7 +192,7 @@
   }
 
   .year-months {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(max(4.4rem, 21%), 1fr)); /* four in a row, three with large letters */
     row-gap: 0.5rem;
   }
 }

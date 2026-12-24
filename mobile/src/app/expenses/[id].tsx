@@ -171,6 +171,7 @@ const useStyles = makeStyles((t) => ({
   // With large text the value goes to its own line
   fact: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 16, rowGap: 1, paddingVertical: 11 },
   factName: { fontSize: 15, lineHeight: 22, color: t.colors.muted },
-  factValue: { flexShrink: 1, flexGrow: 1, flexBasis: 170, textAlign: 'right', fontSize: 16, lineHeight: 22, color: t.colors.textStrong },
+  // No flexShrink, or React Native takes flexBasis as 0 and the line never wraps
+  factValue: { flexGrow: 1, flexBasis: 170, maxWidth: '100%', textAlign: 'right', fontSize: 16, lineHeight: 22, color: t.colors.textStrong },
   progress: { marginTop: 4 },
 }));

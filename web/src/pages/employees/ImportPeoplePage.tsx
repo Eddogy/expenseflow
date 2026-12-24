@@ -6,6 +6,7 @@ import { api, unwrap } from '../../api/client.ts';
 import { errorMessage } from '../../api/errors.ts';
 import type { PeopleImport } from '../../api/types.ts';
 import { BackLink } from '../../components/BackLink.tsx';
+import { Email } from '../../components/Email.tsx';
 import { Notice } from '../../components/Feedback.tsx';
 import { Field } from '../../components/Field.tsx';
 import { FileDrop } from '../../components/FileDrop.tsx';
@@ -155,10 +156,10 @@ function FoundPeople({ result }: { result: PeopleImport }) {
           <li key={p.line}>
             <span className="people-line-no" aria-label={t('Line {{line}}', { line: p.line })}>{p.line}</span>
             <div>
-              <b>{p.name || '–'}</b> <span className="muted">{p.email}</span>
+              <b>{p.name || '–'}</b> <span className="muted"><Email address={p.email} /></span>
               <small>
                 {[p.position, p.department, p.manager && `${t('Manager').toLowerCase()} ${p.manager}`].filter(Boolean).join(', ')}
-                {p.isManager && <span className="tag">{t('Approves expenses of the team')}</span>}
+                {p.isManager && <> <span className="tag">{t('Approves expenses of the team')}</span></>}
               </small>
               {p.problems.map((problem) => (
                 <p key={problem} className="field-error">{problem}</p>

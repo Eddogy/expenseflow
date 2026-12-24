@@ -366,7 +366,7 @@
 
 .language-switch button {
   min-width: 36px;
-  min-height: 32px;
+  min-height: 36px;
   padding: 0;
   border: 0;
   border-radius: 4px;
@@ -528,6 +528,27 @@
     padding-inline: 0.6rem 0.9rem;
     background: var(--night);
     color: var(--night-text);
+  }
+
+  /* When the name does not fit, it falls to a second line, which nobody sees, and the sign stays.
+     So the buttons have room on any phone and with letters of any size. */
+  .topbar .brand {
+    align-items: flex-start;
+    min-width: 34px;
+    height: var(--bar-h);
+    overflow: hidden;
+  }
+
+  .topbar .logo {
+    flex-wrap: wrap;
+  }
+
+  .topbar .logo-mark {
+    margin-block: calc((var(--bar-h) - 34px) / 2);
+  }
+
+  .topbar > :not(.brand) {
+    flex-shrink: 0;
   }
 
   .topbar .bell {
@@ -735,20 +756,6 @@
 
   .topbar .help {
     margin-left: 0.1rem;
-  }
-}
-
-/* On the narrowest phones the sign without the name leaves room for the buttons */
-@media (max-width: 359px) {
-  .topbar .logo-text {
-    display: none;
-  }
-}
-
-/* A folded phone is 344 px wide */
-@media (max-width: 350px) {
-  .public-bar .logo-text {
-    display: none;
   }
 }
 

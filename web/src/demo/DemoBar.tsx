@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/useAuth.ts';
 import { Icon } from '../components/Icon.tsx';
-import { roleLabel } from '../lib/labels.ts';
 import { useDropdown } from '../lib/useDropdown.ts';
 import type { TextKey } from '../i18n/index.ts';
 import { BankFrame } from './BankFrame.tsx';
@@ -30,7 +29,7 @@ export default function DemoBar() {
     <div className="demo-bar">
       <div className="demo-about" ref={about}>
         <button type="button" className="demo-button" onClick={toggleAbout} aria-expanded={aboutOpen} aria-controls="demo-about">
-          {t('Demonstration')}
+          <span className="demo-word">{t('Demonstration')}</span>
           {trouble !== 'none' && <span className="demo-trouble">{t(troubles.find((x) => x.value === trouble)?.label ?? 'Everything works')}</span>}
           <Icon name="chevronDown" />
         </button>
@@ -41,11 +40,14 @@ export default function DemoBar() {
 
       <div className="demo-choice" ref={choice}>
         <button type="button" className="demo-button demo-current" onClick={toggleChoice} aria-expanded={choiceOpen} aria-controls="demo-people">
-          {current === undefined ? t('Choose a person') : `${current.name.split(' ')[0]}, ${roleLabel(current.role).toLowerCase()}`}
+          <span className="demo-me">
+            <span>{current?.name.split(' ')[0] ?? t('Choose a person')}</span>
+            {current && <span>, {t(current.job).toLowerCase()}</span>}
+          </span>
           <Icon name="chevronDown" />
         </button>
         <ul id="demo-people" className={choiceOpen ? 'demo-who is-open' : 'demo-who'} aria-label={t('You are')}>
-          {people.map(({ email, name, role }) => (
+          {people.map(({ email, name, job }) => (
             <li key={email}>
               <button
                 type="button"
@@ -56,7 +58,7 @@ export default function DemoBar() {
                   if (email !== current?.email) become.mutate(email);
                 }}
               >
-                {name.split(' ')[0]} <small>{roleLabel(role)}</small>
+                {name.split(' ')[0]} <small>{t(job)}</small>
               </button>
             </li>
           ))}

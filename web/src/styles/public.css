@@ -163,7 +163,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.4rem 0.85rem;
-  margin-inline: -1rem; /* one line in Lithuanian too */
+  margin-inline: max(-1rem, -16px); /* one line in Lithuanian too */
   padding: 1rem 0;
   color: var(--muted);
   font-size: 0.94rem;
@@ -302,7 +302,7 @@
   width: 21rem;
   max-width: 100%;
   margin: -1rem 0 2rem;
-  padding-bottom: 7.1rem; /* the place of the stamp */
+  padding-bottom: 2.4rem;
   font-size: 0.95rem;
   transform: rotate(2.5deg);
 }
@@ -310,10 +310,13 @@
 .error-slip .stamp {
   --ink: var(--st-rejected);
 
-  position: absolute;
-  right: 1.6rem;
-  bottom: 1.9rem;
-  font-size: 2.6rem;
+  display: block;
+  width: fit-content;
+  max-width: 100%; /* with large letters the words go under each other */
+  margin: 1.5rem 0 0 auto;
+  font-size: min(2.6rem, 11vw);
+  line-height: 1.05;
+  white-space: normal;
 }
 
 /* An error of the whole app: the page has no menu */
@@ -358,8 +361,22 @@
   color: var(--night-text);
 }
 
+/* The name goes away when there is no room for it, as in the bar of the program (layout.css) */
+.public-bar > .logo {
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 34px;
+  height: 3rem;
+  overflow: hidden;
+}
+
+.public-bar .logo-mark {
+  margin-block: calc((3rem - 34px) / 2);
+}
+
 .public-bar-actions {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 0.4rem;
 }

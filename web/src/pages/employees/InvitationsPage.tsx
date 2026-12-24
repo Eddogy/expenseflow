@@ -7,6 +7,7 @@ import { errorMessage } from '../../api/errors.ts';
 import { adminUsersQuery, employeesQuery } from '../../api/queries.ts';
 import type { Invitation } from '../../api/types.ts';
 import { BackLink } from '../../components/BackLink.tsx';
+import { Email } from '../../components/Email.tsx';
 import { Empty, ErrorNotice, Loading, Notice } from '../../components/Feedback.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { buildWelcomeUrl } from '../../features/account/resetLink.ts';
@@ -64,7 +65,7 @@ export function InvitationsPage() {
             <li key={p.id}>
               <span>
                 <Link to={`/employees/${p.id}`}>{p.firstName} {p.lastName}</Link>
-                <small>{p.position}, {p.email}</small>
+                <small>{p.position}, <Email address={p.email} /></small>
               </span>
             </li>
           ))}
@@ -109,7 +110,7 @@ function Links({ links }: { links: readonly Invitation[] }) {
           <li key={row.employeeId}>
             <span>
               {row.name}
-              <small>{row.email}</small>
+              <small><Email address={row.email} /></small>
             </span>
             <span className="invitation-actions">
               <a href={letter(row)} className="button button-second button-small" aria-label={t('Write a letter to {{name}}', { name: row.name })}>

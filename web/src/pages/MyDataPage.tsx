@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { myDataQuery } from '../api/queries.ts';
 import type { MyData } from '../api/types.ts';
+import { Email } from '../components/Email.tsx';
 import { ErrorNotice, Loading } from '../components/Feedback.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
 import { PhoneApp } from '../features/account/PhoneApp.tsx';
@@ -40,7 +41,7 @@ function MyDataView({ data }: { data: MyData }) {
           <dl className="lines">
             <div>
               <dt>{t('Email')}</dt>
-              <dd>{data.email || '–'}</dd>
+              <dd>{data.email ? <Email address={data.email} /> : '–'}</dd>
             </div>
             <div>
               <dt>{t('Roles')}</dt>
