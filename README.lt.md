@@ -148,7 +148,7 @@ Telefone visada esate darbuotojas Paulius. Norėdami pamatyti, kaip viena išlai
 ## Kieno tai darbas
 
 2.0 versija buvo mano trečio semestro kursinis projektas (Programų sistemos, Kauno kolegija, 2026 m. ruduo). Po įvertinimo tęsiau savo noru,
-ir 3.0 – jau mano paties projektas. **Didžiąją dalį kodo parašė DI** („Claude Code“). Aš planavau sistemą, sprendžiau, kaip ji turi elgtis, ir išbandžiau
+ir 3.0 – jau mano paties projektas. **Didžiąją dalį kodo parašė DI.** Aš planavau sistemą, sprendžiau, kaip ji turi elgtis, ir išbandžiau
 ją kiekvieno naudotojo akimis. Galiu paaiškinti, kodėl ji veikia taip, o ne kitaip.
 
 © 2026 Edgaras Mitkus. Kodą galite skaityti ir paleisti, kad išbandytumėte. Naudoti kitame produkte, leisti įmonės darbui ar rodyti kaip savo

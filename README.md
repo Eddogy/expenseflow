@@ -149,7 +149,7 @@ In the phone you are always Paulius, the employee. To see one expense travel fro
 ## Whose work this is
 
 Version 2.0 was my third-semester coursework project (Software Systems, Kauno kolegija, autumn 2026). After it was graded I went on
-by myself, and version 3.0 is my own project. **Most of the code was written by AI** (Claude Code). I planned the system, decided how it should
+by myself, and version 3.0 is my own project. **Most of the code was written by AI.** I planned the system, decided how it should
 behave, and tested it as each kind of user. I can explain why it works the way it does.
 
 © 2026 Edgaras Mitkus. You are welcome to read the code and to run it to try it. Using it in another product, running it for a company or showing it as your own work
