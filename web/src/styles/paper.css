@@ -1,17 +1,18 @@
 /* Paper things that several pages share: a till receipt, a stamp, the tickets of a table.
    Torn teeth belong only to a real receipt, and a page has one receipt (or one pile of them on the home desk). */
 
-/* ---- A sheet torn at the bottom. A mask cuts the teeth, so the colour of the page behind shows through. ---- */
+/* ---- A sheet torn at the bottom. A mask cuts the teeth, so the colour of the page behind shows through.
+   The teeth are only as high as they need to be: between higher ones Firefox shows thin lines when a sheet is turned. ---- */
 
 .torn {
   --tooth: 7px;
 
   -webkit-mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--tooth)) 51% repeat-x,
-    linear-gradient(#000 0 0) top / 100% 51% no-repeat;
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--tooth)) calc(var(--tooth) + 1px) repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat;
   mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--tooth)) 51% repeat-x,
-    linear-gradient(#000 0 0) top / 100% 51% no-repeat;
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--tooth)) calc(var(--tooth) + 1px) repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat;
 }
 
 /* A torn sheet cannot have a shadow of its own (the mask would cut it), so its parent gives it */

@@ -1,3 +1,54 @@
+/* A laptop with enlarged letters: Firefox enlarges the whole page together with the letters of Windows, and a window 1050 px high
+   has room for 670. The black part of a page takes less, so the work under it is on the screen at once. */
+@media (max-height: 760px) and (min-width: 1181px) {
+  .page-head {
+    gap: 0.9rem 2.4rem;
+    margin-bottom: 1.4rem;
+    padding: 1.5rem 0 1.4rem;
+  }
+
+  .back-link + .page-head {
+    padding-top: 3.1rem;
+  }
+
+  /* A short title and up to four filters share one row */
+  .page-head:not(:has(.page-sub, .filters > :nth-child(5))):has(.filters) {
+    flex-wrap: nowrap;
+  }
+
+  .page-head:not(:has(.page-sub, .filters > :nth-child(5))) .page-actions:has(.filters) {
+    flex: 1;
+    width: auto;
+  }
+
+  .page-head:has(.filters) h1 {
+    white-space: nowrap;
+  }
+
+  /* The last words of the row lie on the black without a box, and no sign of money swims into them */
+  .page-head:not(:has(.page-sub, .filters > :nth-child(5))):has(.filters-check) .flow-bg {
+    -webkit-mask: linear-gradient(90deg, #000 78%, #0000 85%);
+    mask: linear-gradient(90deg, #000 78%, #0000 85%);
+  }
+
+  .desk {
+    min-height: 21rem;
+    padding-block: 1.6rem 2rem;
+  }
+
+  /* The buttons of a decision stay in sight here too */
+  .decision-sheet {
+    height: calc(var(--screen) - var(--strip-h, 0px) - 14rem);
+    min-height: 21rem;
+    animation-range: 0 9rem;
+  }
+
+  /* A long order: more people scroll inside it, so the button that pays is seen at once */
+  .slip.pay-order {
+    max-height: calc(var(--screen) - var(--top-h) - 4.8rem);
+  }
+}
+
 /* A very low window: a small laptop zoomed in to 200%, or a phone on its side. What usually stays in place while the page
    scrolls would cover half of it, so here everything scrolls together (WCAG 1.4.10). */
 

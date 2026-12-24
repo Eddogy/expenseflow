@@ -8,7 +8,7 @@
 /* ---- The strip pushes everything that sticks to the top of the window ---- */
 
 html {
-  scroll-padding-top: calc(var(--bar-h) + var(--strip-h) + 1rem);
+  scroll-padding-top: calc(var(--top-h) + 1rem);
 }
 
 .demo-bar {
@@ -36,12 +36,12 @@ html {
 }
 
 .demo-bar ~ :is(.app-header, .topbar) .user-panel {
-  top: calc(var(--bar-h) + var(--strip-h));
+  top: var(--top-h);
 }
 
 @media (min-width: 561px) {
   .demo-bar ~ :is(.app-header, .topbar) .help-panel {
-    top: calc(var(--bar-h) + var(--strip-h));
+    top: var(--top-h);
   }
 }
 
@@ -313,6 +313,17 @@ html {
   font: 400 1rem/1.35 var(--font);
   text-align: left;
   cursor: pointer;
+}
+
+/* A low window: all the people and the language switch under them fit without scrolling (see .auth-card in public.css) */
+@media (max-height: 760px) and (min-width: 901px) {
+  .demo-people {
+    margin-bottom: 1rem;
+  }
+
+  .demo-people button {
+    padding-block: clamp(0.4rem, 5.4vh - 1.6rem, 0.75rem);
+  }
 }
 
 .demo-people button:hover:not(:disabled) {

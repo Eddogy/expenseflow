@@ -19,7 +19,7 @@
 
   .record-sheet {
     position: sticky;
-    top: calc(var(--bar-h) + 1.2rem);
+    top: calc(var(--top-h) + 1.2rem);
   }
 }
 
@@ -74,7 +74,7 @@ dd.mono {
 
   .form-aside {
     position: sticky;
-    top: calc(var(--bar-h) + 1.2rem);
+    top: calc(var(--top-h) + 1.2rem);
   }
 }
 

@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { people, shot, signedInPage } from './helpers.ts';
+import { people, shot, signedInPage, todayLt } from './helpers.ts';
 
 // A per diem: the person says where and when, the server works out the amount, the manager approves it without any document.
 
-const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+const daysAgo = (days: number) => new Date(Date.parse(todayLt()) - days * 86_400_000).toISOString().slice(0, 10);
 
 test('a trip is worked out while the form is filled in, corrected and approved', async ({ browser }) => {
   const worker = await signedInPage(browser, people.employee);

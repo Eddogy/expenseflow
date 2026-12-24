@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { PhoneQuestion, ToPhone } from '../../src/demo/messages.ts';
+import { todayLt } from '../helpers.ts';
 
 // The page the Android app opens out of sight when it has no server of its own. The test takes the place of the app:
 // it asks the same way, and hears the answers where the app would.
@@ -23,7 +24,7 @@ test('the phone app gets its server from here: signing in, a new expense and its
   await expect.poll(() => page.evaluate(() => window.heard.at(-1)?.kind), { timeout: 60_000 }).toBe('ready');
   const ready = await page.evaluate(() => window.heard.at(-1));
   if (ready?.kind !== 'ready') throw new Error('The server is not ready.');
-  expect(ready.today).toBe(new Date().toISOString().slice(0, 10)); // people photograph receipts of today
+  expect(ready.today).toBe(todayLt()); // people photograph receipts of today
 
   let id = 0;
   const ask = async (method: string, path: string, more: Partial<PhoneQuestion> = {}): Promise<Heard> => {
