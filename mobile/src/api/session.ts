@@ -13,12 +13,15 @@ let accessToken: string | null = null;
  */
 let generation = 0;
 const listeners = new Set<(signedIn: boolean) => void>();
+/** The old token is being deleted right now. Whoever asks for the token waits, or it could sign the person in again. */
+let clearing: Promise<unknown> = Promise.resolve();
 
 export function getAccessToken(): string | null {
   return accessToken;
 }
 
-export function getRefreshToken(): Promise<string | null> {
+export async function getRefreshToken(): Promise<string | null> {
+  await clearing;
   return SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
 }
 
@@ -50,7 +53,13 @@ export async function saveTokens(tokens: TokenResponse, startedAt: number = gene
 export async function clearTokens(): Promise<string | null> {
   generation += 1;
   accessToken = null;
+  const taken = takeToken();
+  clearing = taken.catch(() => undefined);
   listeners.forEach((listener) => listener(false));
+  return taken;
+}
+
+async function takeToken(): Promise<string | null> {
   const previous = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY).catch(() => null);
   await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
   return previous;
