@@ -226,7 +226,7 @@ More of what AI got wrong in version 3, and how it was found: [`docs/AI_MISTAKES
 
 - No real bank is connected: that needs a licence or a paid partner. The SEPA file follows the public guides of two banks, but no bank has taken it yet.
 - Signing in with a company account was tried only with the test service, not with a real Microsoft or Google company.
-- There is no iPhone build, and the Android app was tried on emulators (Android 7 and 17), not on many real phones. The server inside the phone was tried only on Android 17.
+- There is no iPhone build, and the Android app was tried on emulators (Android 7 and 17), not on many real phones. The server inside the phone runs on Android 17. On Android 7 with a browser engine from 2016 it does not start; the app says so and offers the browser.
 - Accounting programs take the CSV or XML file; there is no direct connection to any of them.
 
 **If it was offered to companies**, the next steps would be a bank connection, receipts sent by email and a direct link to the accounting program.

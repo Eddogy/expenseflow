@@ -224,7 +224,7 @@ Daugiau DI klaidų kuriant 3 versiją ir kaip jos rastos: [`docs/DI_KLAIDOS.md`]
 
 - Neprijungtas tikras bankas: tam reikia licencijos arba mokamo tarpininko. SEPA failas sudarytas pagal dviejų bankų viešus aprašus, bet jokiam bankui dar neduotas.
 - Prisijungimas įmonės paskyra išbandytas tik su testine tarnyba, ne su tikra „Microsoft“ ar „Google“ įmone.
-- „iPhone“ versijos nėra, o „Android“ programėlė bandyta emuliatoriuose („Android“ 7 ir 17), ne daugelyje tikrų telefonų. Serveris pačiame telefone bandytas tik su „Android 17“.
+- „iPhone“ versijos nėra, o „Android“ programėlė bandyta emuliatoriuose („Android“ 7 ir 17), ne daugelyje tikrų telefonų. Serveris pačiame telefone veikia su „Android 17“. Su „Android 7“ ir 2016 m. naršyklės varikliu jis nepasileidžia: programėlė tai pasako ir pasiūlo naršyklę.
 - Apskaitos programos priima CSV arba XML failą; tiesioginio ryšio nėra su jokia.
 
 **Jei ji būtų siūloma įmonėms**, kiti žingsniai būtų ryšys su banku, čekiai el. paštu ir tiesioginis ryšys su apskaitos programa.
