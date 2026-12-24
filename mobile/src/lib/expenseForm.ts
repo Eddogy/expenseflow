@@ -109,6 +109,7 @@ interface Guess {
   date: string | null;
   vendorId: number | null;
   receiptNumber: string | null;
+  namesCompany: boolean;
 }
 
 /**
@@ -146,6 +147,13 @@ export function valuesFromReceipt(
   if (guess.receiptNumber && current.receiptNumber.trim() === '' && isValidNumber(guess.receiptNumber)) {
     updates.receiptNumber = guess.receiptNumber;
     filled.push(t('document number'));
+  }
+  // Said only where the form asks about it: on a fuel receipt
+  const category = categoryValues.find((c) => c === (updates.category ?? current.category));
+  const type = documentTypeValues.find((d) => d === current.documentType);
+  if (guess.namesCompany && !current.buyerNamed && category && type && canNameBuyer(type, category, guess.amount)) {
+    updates.buyerNamed = true;
+    filled.push(t('buyer'));
   }
   return { updates, filled };
 }

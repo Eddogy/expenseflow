@@ -18,6 +18,14 @@ export interface ReceiptGuess {
   vendorText: string | null;
   /** The number of the document, if it matches the rule of the form. */
   receiptNumber: string | null;
+  /** The till has printed our company as the buyer: without that the VAT of a fuel receipt does not come back. */
+  namesCompany: boolean;
+}
+
+/** Our own company, as it is printed when its card is shown at the till. */
+export interface Buyer {
+  name: string;
+  vatCode: string;
 }
 
 /** Without diacritics and in capitals: "Mokėti" → "MOKETI", because OCR sometimes loses Lithuanian letters. */
@@ -145,12 +153,22 @@ function findVendor(lines: readonly string[], vendors: readonly KnownVendor[]): 
     // Meaningful words: ≥ 3 letters and not a company form or a city (almost every receipt has those).
     const words = plain(v.name)
       .split(/[^A-Z0-9]+/)
-      .filter((w) => w.length >= 3 && !['UAB', 'AB', 'MB', 'VSI', 'KAUNAS', 'VILNIUS', 'KLAIPEDA'].includes(w));
+      .filter((w) => w.length >= 3 && ![...FORMS, 'KAUNAS', 'VILNIUS', 'KLAIPEDA'].includes(w));
     if (words.length === 0 || !top.includes(words[0] ?? '')) continue;
     const score = words.filter((w) => top.includes(w)).length;
     if (!best || score > best.score) best = { id: v.id, score };
   }
   return best?.id ?? null;
+}
+
+const FORMS = ['UAB', 'AB', 'MB', 'VSI'];
+
+/** Our VAT code anywhere on the receipt (one or two digits may be misread), or our name on the line of the buyer. */
+function isBuyer(lines: readonly string[], company: Buyer): boolean {
+  const code = plain(company.vatCode).replace(/\s+/g, '');
+  if (code.length >= 11 && distance(plain(lines.join(' ')).replace(/\s+/g, ''), code) <= 2) return true;
+  const name = plain(company.name).split(/[^A-Z0-9]+/).find((word) => word.length >= 3 && !FORMS.includes(word));
+  return name !== undefined && lines.some((line) => plain(line).includes('PIRKEJ') && plain(line).includes(name));
 }
 
 /** The first line with letters is usually the vendor's name (sent to the server as the recognised vendor). */
@@ -202,7 +220,7 @@ function findReceiptNumber(lines: readonly string[]): string | null {
 export const isBlurred = (guess: ReceiptGuess) => guess.date === null && guess.receiptNumber === null;
 
 /** ML Kit text (blocks or lines) → suggestions for the form. */
-export function parseReceipt(texts: readonly string[], vendors: readonly KnownVendor[]): ReceiptGuess {
+export function parseReceipt(texts: readonly string[], vendors: readonly KnownVendor[], company?: Buyer): ReceiptGuess {
   // ML Kit returns blocks, and a block may have several lines; we work with lines.
   const lines = texts.flatMap((t) => t.split(/\r?\n/)).map((l) => l.trim()).filter((l) => l.length > 0);
   const text = lines.join('\n');
@@ -214,5 +232,6 @@ export function parseReceipt(texts: readonly string[], vendors: readonly KnownVe
     vendorId,
     vendorText: vendors.find((v) => v.id === vendorId)?.name ?? firstTextLine(lines),
     receiptNumber,
+    namesCompany: company !== undefined && isBuyer(lines, company),
   };
 }

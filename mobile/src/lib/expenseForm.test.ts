@@ -87,13 +87,23 @@ describe('emptyExpenseForm', () => {
 
 describe('valuesFromReceipt', () => {
   const vendors = [{ id: 7, name: 'Oktana, UAB', category: 'Fuel' }];
-  const guess = { amount: 49.97, date: '2026-12-03', vendorId: 7, receiptNumber: '0412' };
+  const guess = { amount: 49.97, date: '2026-12-03', vendorId: 7, receiptNumber: '0412', namesCompany: false };
   const ok = () => true;
 
   it('an empty form: fills in the amount, the date, the vendor, its category and the number', () => {
     const { updates, filled } = valuesFromReceipt(emptyExpenseForm('2026-12-04'), guess, vendors, '2026-12-04', ok, ok);
     expect(updates).toEqual({ amount: '49.97', expenseDate: '2026-12-03', vendorId: '7', category: 'Fuel', receiptNumber: '0412' });
     expect(filled).toEqual(['amount', 'date', 'vendor', 'category', 'document number']);
+  });
+
+  it('the company on the receipt is noticed only where it matters, on a fuel receipt', () => {
+    const named = { ...guess, namesCompany: true };
+    const empty = emptyExpenseForm('2026-12-04');
+    const fuel = valuesFromReceipt(empty, named, vendors, '2026-12-04', ok, ok);
+    expect(fuel.updates.buyerNamed).toBe(true);
+    expect(fuel.filled).toContain('buyer');
+    const lunch = valuesFromReceipt({ ...empty, category: 'Meals' }, named, vendors, '2026-12-04', ok, ok);
+    expect(lunch.updates.buyerNamed).toBeUndefined();
   });
 
   it('does not replace what a person has typed and does not use a date that is not allowed', () => {
