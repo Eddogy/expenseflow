@@ -1,8 +1,10 @@
 # ExpenseFlow
 
+<p align="center">
 <a href="https://eddogy.github.io/expenseflow/">
   <img src="docs/screenshots/v3/cover.jpg" alt="ExpenseFlow: receipt in your phone, money in your pocket" width="100%">
 </a>
+</p>
 
 <p align="center">
   <a href="https://eddogy.github.io/expenseflow/"><img src="docs/screenshots/v3/buttons/demonstration.png" alt="Open the demonstration" height="46"></a>&nbsp;
@@ -132,15 +134,15 @@ There is no server behind the link, so it works day and night and costs nothing.
 3. Become Gabija, the accountant. In *Payments* tick the expense and pay. The test bank opens, and you decide what happens: paid, wrong account, no money, no answer.
 4. In the same strip open *Demonstration*: slow the connection down or switch the server off, and see every request the page makes.
 
-| | In a company | In the demonstration |
-|---|---|---|
-| Rules, rights and sums | The same code | The same code |
-| The server | On the company's own computer | Inside your browser or your phone |
-| What you enter | Stays in SQL Server | Goes nowhere, and disappears when you refresh the page or close the app |
-| Who sees it | The people of the company | Only you. The browser and the phone each have a company of their own |
-| Money | The test bank, or a SEPA file for a real one | The test bank, nothing is real |
-| PDF of a report | Yes | No, a browser cannot draw it; CSV and XML work |
-| Seller found by VAT number, company account | Yes | No, they need the internet and a real server |
+| | How it differs from a real company |
+|---|---|
+| Rules, rights and sums | They do not: it is the same code |
+| The server | Runs inside your browser or phone, not on the company's computer |
+| What you enter | Goes nowhere, and disappears when you refresh the page or close the app. A company keeps it in SQL Server |
+| Who sees it | Only you. The browser and the phone each have a company of their own |
+| Money | Only the test bank, nothing is real |
+| PDF of a report | None, a browser cannot draw it; CSV and XML work |
+| Seller by VAT number, company account | None, they need the internet and a real server |
 
 In the phone you are always Paulius, the employee. To see one expense travel from the phone to the manager's screen, start the whole system on your own computer.
 

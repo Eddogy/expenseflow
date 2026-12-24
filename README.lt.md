@@ -1,8 +1,10 @@
 # ExpenseFlow
 
+<p align="center">
 <a href="https://eddogy.github.io/expenseflow/">
   <img src="docs/screenshots/v3/lt/cover.jpg" alt="ExpenseFlow: čekį – į telefoną, pinigus – į kišenę" width="100%">
 </a>
+</p>
 
 <p align="center">
   <a href="https://eddogy.github.io/expenseflow/"><img src="docs/screenshots/v3/lt/buttons/demonstration.png" alt="Atidaryti demonstraciją" height="46"></a>&nbsp;
@@ -131,15 +133,15 @@ Už nuorodos nėra jokio serverio, todėl ji veikia dieną ir naktį ir nieko ne
 3. Tapkite buhaltere Gabija. Puslapyje „Apmokėjimai“ pažymėkite išlaidą ir mokėkite. Atsidaro testinis bankas, ir jūs nusprendžiate, kas įvyks: apmokėta, neteisinga sąskaita, trūksta pinigų, bankas neatsako.
 4. Toje pačioje juostoje atidarykite „Demonstracija“: sulėtinkite ryšį arba išjunkite serverį ir matykite kiekvieną puslapio užklausą.
 
-| | Įmonėje | Demonstracijoje |
-|---|---|---|
-| Taisyklės, teisės ir sumos | Tas pats kodas | Tas pats kodas |
-| Serveris | Pačios įmonės kompiuteryje | Jūsų naršyklėje arba telefone |
-| Ką įvedate | Lieka „SQL Server“ duomenų bazėje | Niekur neiškeliauja ir dingsta atnaujinus puslapį ar uždarius programėlę |
-| Kas tai mato | Įmonės žmonės | Tik jūs. Naršyklė ir telefonas turi kiekvienas savo įmonę |
-| Pinigai | Testinis bankas arba SEPA failas tikram | Testinis bankas, nieko tikro |
-| Ataskaitos PDF | Yra | Nėra, naršyklė jo nupiešti negali; CSV ir XML veikia |
-| Pardavėjas pagal PVM kodą, įmonės paskyra | Yra | Nėra, jiems reikia interneto ir tikro serverio |
+| | Kuo skiriasi nuo tikros įmonės |
+|---|---|
+| Taisyklės, teisės ir sumos | Niekuo: tai tas pats kodas |
+| Serveris | Veikia jūsų naršyklėje arba telefone, o ne įmonės kompiuteryje |
+| Ką įvedate | Niekur neiškeliauja ir dingsta atnaujinus puslapį ar uždarius programėlę. Įmonėje tai lieka „SQL Server“ duomenų bazėje |
+| Kas tai mato | Tik jūs. Naršyklė ir telefonas turi kiekvienas savo įmonę |
+| Pinigai | Tik testinis bankas, nieko tikro |
+| Ataskaitos PDF | Nėra, naršyklė jo nupiešti negali; CSV ir XML veikia |
+| Pardavėjas pagal PVM kodą, įmonės paskyra | Nėra, jiems reikia interneto ir tikro serverio |
 
 Telefone visada esate darbuotojas Paulius. Norėdami pamatyti, kaip viena išlaida iš telefono nukeliauja į vadovės ekraną, paleiskite visą sistemą savo kompiuteryje.
 
