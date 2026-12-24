@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 
 import { findServer, type FoundServer } from '@/api/findServer';
 import { serverAddress } from '@/api/serverAddress';
@@ -22,9 +22,13 @@ const problems: Record<Exclude<FoundServer['kind'], 'found'>, TextKey> = {
   notReady: 'ExpenseFlow is here, but it is not set up yet. Open this address on a computer and finish the first start.',
 };
 
+/** The same system with a made-up company, running inside a browser: for somebody who has the app but no server. */
+const DEMONSTRATION = 'https://eddogy.github.io/expenseflow/';
+
 export default function ServerScreen() {
   const { t } = useTranslation();
   const { type } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const { chooseServer } = useAuth();
   const [before] = useState(serverAddress);
@@ -60,7 +64,16 @@ export default function ServerScreen() {
         }}
       />
       <Button title={formState.isSubmitting ? t('Looking for it…') : t('Continue')} onPress={() => void submit()} busy={formState.isSubmitting} />
-      {before !== '' && <Button title={t('Cancel')} variant="quiet" onPress={() => router.back()} />}
+      {before !== '' ? (
+        <Button title={t('Cancel')} variant="quiet" onPress={() => router.back()} />
+      ) : (
+        <Text style={styles.noAddress}>
+          {t('No address yet?')}{' '}
+          <Text style={type.link} onPress={() => void Linking.openURL(DEMONSTRATION)} accessibilityRole="link">
+            {t('Try it with a made-up company')}
+          </Text>
+        </Text>
+      )}
     </EntryScreen>
   );
 }
@@ -83,7 +96,8 @@ function AddressBar() {
   );
 }
 
-const useStyles = makeStyles(() => ({
+const useStyles = makeStyles(({ type }) => ({
+  noAddress: { ...type.body, textAlign: 'center' },
   browser: { marginVertical: 'auto', padding: 14, paddingBottom: 20, gap: 12, borderRadius: 14, borderWidth: 1, borderColor: fixed.nightLine, backgroundColor: fixed.nightTop },
   address: { flexDirection: 'row', alignItems: 'center', gap: 9, height: 40, paddingHorizontal: 13, borderRadius: 20, backgroundColor: fixed.bar },
   addressText: { fontSize: 15, fontWeight: '600', color: fixed.white },
