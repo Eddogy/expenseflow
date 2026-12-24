@@ -7,6 +7,8 @@ export interface AuthState {
   status: AuthStatus;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Another company: nothing of the previous one may go there. */
+  chooseServer: (address: string) => void;
   /** Restore the session again ("Try again" in the state `offline`). */
   retry: () => Promise<void>;
 }

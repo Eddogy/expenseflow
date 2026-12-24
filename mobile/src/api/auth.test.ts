@@ -47,7 +47,7 @@ beforeEach(async () => {
   mockStore.clear();
 });
 
-describe('prisijungimas', () => {
+describe('signing in', () => {
   it('the access token stays in memory, the refresh token in the storage; the email is trimmed', async () => {
     route(TOKEN, (_request, body) => {
       expect(body).toEqual({ email: 'jonas@imone.lt', password: 'bandymo-slaptazodis' });

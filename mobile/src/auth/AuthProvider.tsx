@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import * as auth from '@/api/auth';
+import { rememberServer, serverAddress } from '@/api/serverAddress';
 import { getRefreshToken, onSessionChange } from '@/api/session';
 import { forgetReceiptFiles } from '@/lib/receiptFiles';
 import { clearOutbox } from '@/offline/outbox';
@@ -74,6 +75,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await auth.signOut();
   }, []);
 
-  const value = useMemo<AuthState>(() => ({ status, signIn, signOut, retry }), [status, signIn, signOut, retry]);
+  const chooseServer = useCallback(
+    (address: string) => {
+      if (address === serverAddress()) return;
+      clearOutbox();
+      rememberEmail(null);
+      queryClient.clear();
+      rememberServer(address);
+    },
+    [queryClient],
+  );
+
+  const value = useMemo<AuthState>(() => ({ status, signIn, signOut, chooseServer, retry }), [status, signIn, signOut, chooseServer, retry]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

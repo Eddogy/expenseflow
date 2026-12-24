@@ -3,16 +3,19 @@ import createClient from 'openapi-fetch';
 import { currentLanguage, t } from '@/i18n';
 import { ApiError, NetworkError, toApiError } from './errors';
 import type { paths } from './schema';
-import { apiBaseUrl, clearTokens, getRefreshToken, saveTokens, sessionGeneration } from './session';
+import { forServer } from './serverAddress';
+import { clearTokens, getRefreshToken, saveTokens, sessionGeneration } from './session';
 
 // A separate client without the Bearer token, so that a refresh does not call itself.
-const authApi = createClient<paths>({
-  baseUrl: apiBaseUrl,
-  fetch: (request) => {
-    request.headers.set('Accept-Language', currentLanguage()); // the server explains errors in this language
-    return fetch(request);
-  },
-});
+const authApi = forServer((baseUrl) =>
+  createClient<paths>({
+    baseUrl,
+    fetch: (request) => {
+      request.headers.set('Accept-Language', currentLanguage()); // the server explains errors in this language
+      return fetch(request);
+    },
+  }),
+);
 
 /** The app does not wait longer than this for the revocation: signing out must not hang without internet. */
 const REVOKE_TIMEOUT_MS = 5_000;
@@ -30,7 +33,7 @@ let refreshing: Promise<RefreshResult> | null = null;
 /** `onAccepted` runs when the server has accepted the password, before the app shows the first screen. */
 export async function signIn(email: string, password: string, onAccepted?: () => void): Promise<void> {
   // If the server cannot be reached, the user sees a connection error, not an "unexpected" one.
-  const result = await authApi
+  const result = await authApi()
     .POST('/api/v1/auth/token', { body: { email: email.trim(), password } })
     .catch(() => null);
   if (!result) throw new NetworkError();
@@ -63,7 +66,7 @@ async function refreshOnce(startedAt: number): Promise<RefreshResult> {
   const refreshToken = await getRefreshToken().catch(() => null);
   if (!refreshToken) return 'signedOut';
 
-  const result = await authApi.POST('/api/v1/auth/refresh', { body: { refreshToken } }).catch(() => null);
+  const result = await authApi().POST('/api/v1/auth/refresh', { body: { refreshToken } }).catch(() => null);
   // No connection (fetch failed): the token is kept, and we try again when the internet is back.
   if (!result) return 'unavailable';
   const { data, response } = result;
@@ -96,7 +99,7 @@ export async function signOut(): Promise<void> {
 function revokeInBackground(refreshToken: string): void {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REVOKE_TIMEOUT_MS);
-  void authApi
+  void authApi()
     .POST('/api/v1/auth/revoke', { body: { refreshToken }, signal: controller.signal })
     // It failed, but the phone no longer has the token, and on the server it expires by itself (14 days).
     .catch(() => undefined)

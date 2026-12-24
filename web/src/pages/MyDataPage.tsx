@@ -4,6 +4,7 @@ import { myDataQuery } from '../api/queries.ts';
 import type { MyData } from '../api/types.ts';
 import { ErrorNotice, Loading } from '../components/Feedback.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
+import { PhoneApp } from '../features/account/PhoneApp.tsx';
 import { ExpenseTable } from '../features/expenses/ExpenseTable.tsx';
 import { downloadJson } from '../lib/files.ts';
 import { formatDate, formatDateTime, formatIban } from '../lib/format.ts';
@@ -71,6 +72,7 @@ function MyDataView({ data }: { data: MyData }) {
           </dl>
           {!employee && <p className="muted">{t('The account is not linked to an employee yet.')}</p>}
           <p className="field-hint">{t('If something is wrong, tell your administrator and it will be corrected.')}</p>
+          {employee && <PhoneApp />}
         </section>
         <section>
           {/* The number is shown only when there are expenses; "(0)" and "No expenses" would say the same */}

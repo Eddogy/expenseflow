@@ -1,6 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
 
-import { resolveApiBaseUrl } from './apiUrl';
 import type { TokenResponse } from './types';
 
 // The access token is only in memory, the refresh token only in encrypted storage (Android Keystore).
@@ -14,12 +13,6 @@ let accessToken: string | null = null;
  */
 let generation = 0;
 const listeners = new Set<(signedIn: boolean) => void>();
-
-/**
- * The server address from .env (EXPO_PUBLIC_API_URL). It is not a secret, because it becomes part of the app's code.
- * `process.env.EXPO_PUBLIC_...` is written in full: Expo fills in the value at build time only in this form.
- */
-export const apiBaseUrl = resolveApiBaseUrl(process.env.EXPO_PUBLIC_API_URL, __DEV__);
 
 export function getAccessToken(): string | null {
   return accessToken;

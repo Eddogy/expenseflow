@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
+import { canChooseServer, useServerAddress } from '@/api/serverAddress';
 import { AuthProvider } from '@/auth/AuthProvider';
 import { useAuth } from '@/auth/useAuth';
 import { FeedbackProvider } from '@/components/Feedback';
@@ -51,9 +52,14 @@ function RootStack() {
   const { colors } = useTheme();
   const styles = useStyles();
   const { status, retry, signOut } = useAuth();
+  const server = useServerAddress();
 
   useEffect(() => {
-    if (status !== 'loading') SplashScreen.hide();
+    if (status === 'loading') return;
+    // Night hides it as soon as the first screen is drawn (hidden here, a bright empty screen would flash in between).
+    // This is only for the case when something goes wrong and there is no Night
+    const timer = setTimeout(() => SplashScreen.hide(), 1500);
+    return () => clearTimeout(timer);
   }, [status]);
 
   if (status === 'loading') {
@@ -81,8 +87,12 @@ function RootStack() {
           <Stack.Screen name="expenses/[id]" />
           <Stack.Screen name="edit-expense/[id]" />
         </Stack.Protected>
-        <Stack.Protected guard={!signedIn}>
+        <Stack.Protected guard={!signedIn && server !== ''}>
           <Stack.Screen name="login" />
+        </Stack.Protected>
+        {/* Without an address there is nobody to sign in to, so this is then the only screen */}
+        <Stack.Protected guard={!signedIn && canChooseServer}>
+          <Stack.Screen name="server" />
         </Stack.Protected>
       </Stack>
     </>
