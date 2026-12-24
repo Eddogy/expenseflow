@@ -14,7 +14,7 @@ test('Scalar shows the API description', async ({ page }) => {
 test('the start page of the server leads to the description', async ({ page }) => {
   await page.goto(API);
   await page.getByRole('link', { name: 'Description of the API' }).click();
-  await expect(page).toHaveURL(`${API}/scalar`);
+  await expect(page).toHaveURL(/\/scalar\/?$/); // the page adds the slash itself
   await expect(page.getByRole('link', { name: 'ExpenseFlow API' })).toBeVisible();
 });
 
