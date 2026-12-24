@@ -1,15 +1,19 @@
-# Į atvaizdą nekeliama: sukompiliuoti failai, paslaptys, čekiai, priklausomybės ir programėlė
+# Not copied into the image: compiled files, secrets, receipts, dependencies and the mobile app
 **/bin/
 **/obj/
 .git/
 .vs/
 .env
+.env.*
 **/App_Data/
 **/node_modules/
 **/dist/
+**/dist-demo/
 **/TestResults/
 **/test-results/
 **/http-client.env.json.user
 mobile/
 tests/
+# The image does not need documents and settings (it needs db/ for seed_data.json)
+docs/
 .github/

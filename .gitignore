@@ -11,6 +11,7 @@
 *.suo
 *.user
 *.userosscache
+*.sln.docstates
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
@@ -488,12 +489,13 @@ $RECYCLE.BIN/
 **/node_modules/
 **/dist/
 *.zip
-# Programėlės diegimo failai ir pasirašymo raktai (H3, I7) – niekada ne į git
+# Installation files of the app and signing keys: never in git
 deploy/downloads/
 *.apk
 *.aab
 *.keystore
 *.jks
 
-# Asmeninė .http failų aplinka (slaptažodis)
+web/e2e-demo/
+# The personal environment of .http files (password)
 *.env.json.user
