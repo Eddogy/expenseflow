@@ -10,8 +10,10 @@
   <a href="https://github.com/Eddogy/expenseflow/releases/latest"><img src="docs/screenshots/v3/lt/buttons/android.png" alt="„Android“ programėlė" height="46"></a>
 </p>
 <p align="center">
-  Nereikia nei registruotis, nei mokėti. <a href="README.md">English</a>
+  Nereikia nei registruotis, nei mokėti. <a href="#kaip-veikia-demonstracija">Kaip veikia demonstracija</a>. <a href="README.md">English</a>
 </p>
+
+**Trečio semestro kursinis projektas** (Programų sistemos, Kauno kolegija, 2026 m.). Po įvertinimo toliau jį tobulinau savo noru: tai 3 versija.
 
 Darbuotojas už degalus sumoka savo pinigais. Čekis mėnesį guli piniginėje, vadovas jo ieško pašte, o buhalterija viską perrašo iš naujo.
 **ExpenseFlow** nuima tai nuo mažos įmonės: darbuotojas nufotografuoja čekį, vadovas patvirtina, buhalterija grąžina pinigus.
@@ -61,12 +63,10 @@ Sistemą įmonė laiko savo kompiuteryje, ir čekiai niekam kitam nesiunčiami.
 
 ## Išbandykite dabar
 
-**Naršyklėje.** [Atidarykite demonstraciją](https://eddogy.github.io/expenseflow/) ir pasirinkite, kas esate: darbuotojas, vadovė ar buhalterė. Pačiame puslapyje veikia tas pats C# serveris
-(„WebAssembly“, apie 12 MB), todėl niekas neiškeliauja iš jūsų kompiuterio, o atnaujinus puslapį viskas prasideda iš naujo.
+**Naršyklėje.** [Atidarykite demonstraciją](https://eddogy.github.io/expenseflow/) ir pasirinkite, kas esate: darbuotojas, vadovė ar buhalterė.
 
-**„Android“ telefone.** [Atsisiųskite APK](https://github.com/Eddogy/expenseflow/releases/latest) („Android 7“ ar naujesnis), atidarykite ir spauskite „Išbandyti su išgalvota įmone“. Serveris pasileidžia
-pačiame telefone, todėl nereikia nei kompiuterio, nei paskyros. Jei neturite čekio po ranka, spauskite „+“ ir imkite mūsų: telefonas jį perskaitys jūsų akyse. APK yra ne iš „Google Play“, todėl telefonas
-paklaus, ar juo pasitikite.
+**„Android“ telefone.** [Atsisiųskite APK](https://github.com/Eddogy/expenseflow/releases/latest) („Android 7“ ar naujesnis), atidarykite ir spauskite „Išbandyti su išgalvota įmone“.
+Jei neturite čekio po ranka, spauskite „+“ ir imkite mūsų: telefonas jį perskaitys jūsų akyse. APK yra ne iš „Google Play“, todėl telefonas paklaus, ar juo pasitikite.
 
 <details>
 <summary><b>Visa sistema savo kompiuteryje</b> („Docker“, 5–10 min.)</summary>
@@ -119,9 +119,33 @@ Kaip laikyti serveryje internete, aprašyta [`deploy/README.lt.md`](deploy/READM
 
 </details>
 
+## Kaip veikia demonstracija
+
+Už nuorodos nėra jokio serverio, todėl ji veikia dieną ir naktį ir nieko nekainuoja. „GitHub“ tik išdalija failus. Jūsų naršyklė atsisiunčia tą patį C# serverį, kurį leistų įmonė
+(surinktą į „WebAssembly“, apie 12 MB), ir paleidžia jį pačiame puslapyje kartu su išgalvota įmone, jos duomenų baze atmintyje ir testiniu banku. „Android“ programėlė tą patį daro telefone.
+
+**Ką išbandyti per dvi minutes**
+
+1. Pasirinkite darbuotoją Paulių. Slaptažodžio niekas neprašo. Spauskite „Nauja išlaida“ ir imkite vieną iš trijų pavyzdinių čekių: forma užsipildo pati.
+2. Juostoje viršuje tapkite vadove Egle ir patvirtinkite išlaidą.
+3. Tapkite buhaltere Gabija. Puslapyje „Apmokėjimai“ pažymėkite išlaidą ir mokėkite. Atsidaro testinis bankas, ir jūs nusprendžiate, kas įvyks: apmokėta, neteisinga sąskaita, trūksta pinigų, bankas neatsako.
+4. Toje pačioje juostoje atidarykite „Demonstracija“: sulėtinkite ryšį arba išjunkite serverį ir matykite kiekvieną puslapio užklausą.
+
+| | Įmonėje | Demonstracijoje |
+|---|---|---|
+| Taisyklės, teisės ir sumos | Tas pats kodas | Tas pats kodas |
+| Serveris | Pačios įmonės kompiuteryje | Jūsų naršyklėje arba telefone |
+| Ką įvedate | Lieka „SQL Server“ duomenų bazėje | Niekur neiškeliauja ir dingsta atnaujinus puslapį ar uždarius programėlę |
+| Kas tai mato | Įmonės žmonės | Tik jūs. Naršyklė ir telefonas turi kiekvienas savo įmonę |
+| Pinigai | Testinis bankas arba SEPA failas tikram | Testinis bankas, nieko tikro |
+| Ataskaitos PDF | Yra | Nėra, naršyklė jo nupiešti negali; CSV ir XML veikia |
+| Pardavėjas pagal PVM kodą, įmonės paskyra | Yra | Nėra, jiems reikia interneto ir tikro serverio |
+
+Telefone visada esate darbuotojas Paulius. Norėdami pamatyti, kaip viena išlaida iš telefono nukeliauja į vadovės ekraną, paleiskite visą sistemą savo kompiuteryje.
+
 ## Kieno tai darbas
 
-2.0 versija buvo mano trečio semestro kursinis (Programų sistemos, Kauno kolegija, 2026 m. ruduo). Po įvertinimo tęsiau savo noru,
+2.0 versija buvo mano trečio semestro kursinis projektas (Programų sistemos, Kauno kolegija, 2026 m. ruduo). Po įvertinimo tęsiau savo noru,
 ir 3.0 – jau mano paties projektas. **Didžiąją dalį kodo parašė DI.** Aš planavau sistemą, sprendžiau, kaip ji turi elgtis, ir išbandžiau
 ją kiekvieno naudotojo akimis. Galiu paaiškinti, kodėl ji veikia taip, o ne kitaip.
 
@@ -199,7 +223,6 @@ Daugiau DI klaidų kuriant 3 versiją ir kaip jos rastos: [`docs/DI_KLAIDOS.md`]
 - Neprijungtas tikras bankas: tam reikia licencijos arba mokamo tarpininko. SEPA failas sudarytas pagal dviejų bankų viešus aprašus, bet jokiam bankui dar neduotas.
 - Prisijungimas įmonės paskyra išbandytas tik su testine tarnyba, ne su tikra „Microsoft“ ar „Google“ įmone.
 - „iPhone“ versijos nėra, o „Android“ programėlė bandyta emuliatoriuose („Android“ 7 ir 17), ne daugelyje tikrų telefonų. Serveris pačiame telefone bandytas tik su „Android 17“.
-- Demonstracijos viena kitos nemato: naršyklė ir telefonas turi kiekvienas savo įmonę. Paleidus sistemą savo kompiuteryje, įmonė būna viena.
 - Apskaitos programos priima CSV arba XML failą; tiesioginio ryšio nėra su jokia.
 
 **Jei ji būtų siūloma įmonėms**, kiti žingsniai būtų ryšys su banku, čekiai el. paštu ir tiesioginis ryšys su apskaitos programa.
