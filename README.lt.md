@@ -5,11 +5,11 @@
 **Čekį – į telefoną, pinigus – į kišenę.** Mažos įmonės darbuotojas nufotografuoja čekį, vadovas patvirtina, buhalterija grąžina pinigus.
 Svetainė ir „Android“ programėlė su vienu serveriu. Veikia pačios įmonės kompiuteryje, nieko nekainuoja, čekiai niekam kitam nesiunčiami.
 
-![Vadovė sprendžia dėl išlaidos: čekis šalia duomenų](docs/screenshots/v3/approvals.png)
+![Vadovė sprendžia dėl išlaidos: čekis šalia duomenų](docs/screenshots/v3/lt/approvals.png)
 
 | Pinigų grąžinimas | Mėnuo buhalterijai |
 |---|---|
-| ![Pažymėtos trys išlaidos, pavedime matyti, kas kiek gaus](docs/screenshots/v3/payments.png) | ![Mėnesio ataskaita su negrįžusiu PVM](docs/screenshots/v3/month.png) |
+| ![Pažymėtos trys išlaidos, pavedime matyti, kas kiek gaus](docs/screenshots/v3/lt/payments.png) | ![Mėnesio ataskaita su negrįžusiu PVM](docs/screenshots/v3/month.png) |
 
 ![Programėlė: kiek įmonė skolinga, iš čekio nuotraukos užpildyta išlaida, įspėjimas dėl PVM ir kelionės dienpinigiai](docs/screenshots/v3/phones.png)
 
@@ -73,7 +73,11 @@ telefone tame pačiame „Wi-Fi“ – `http://<šio kompiuterio adresas>:8080`,
 
 ## Kaip sudaryta
 
+[Kaip veikia ExpenseFlow](docs/lt/ARCHITEKTURA.md): išlaidos gyvenimas, kaip išeina pinigai, duomenų bazė, kas ką mato ir kodėl padaryta būtent taip,
+su schemomis. Tas pats spausdinti ar siųsti: [ExpenseFlow.pdf](docs/lt/ExpenseFlow.pdf), 8 lapai.
+
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
 flowchart LR
   W["Svetainė<br/>React, TypeScript"] -->|slapukas ir CSRF žetonas| A
   M["„Android“ programėlė<br/>React Native, Expo"] -->|JWT| A

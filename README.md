@@ -73,7 +73,11 @@ account, takes the list of people copied from Excel and makes invitations for th
 
 ## How it is built
 
+[How ExpenseFlow works](docs/ARCHITECTURE.md): the life of an expense, how the money goes out, the database, who sees what and why it was built this way,
+with diagrams. The same as a file to print or send: [ExpenseFlow.pdf](docs/ExpenseFlow.pdf), 8 pages.
+
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
 flowchart LR
   W["Web app<br/>React, TypeScript"] -->|cookie + CSRF token| A
   M["Android app<br/>React Native, Expo"] -->|JWT| A
