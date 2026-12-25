@@ -1,0 +1,29 @@
+{
+  "name": "ExpenseFlow",
+  "short_name": "ExpenseFlow",
+  "description": "Employee expenses, from the receipt to the payment",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#040a07",
+  "theme_color": "#040a07",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

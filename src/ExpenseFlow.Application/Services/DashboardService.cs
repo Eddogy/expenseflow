@@ -21,6 +21,9 @@ public sealed class DashboardService(
     /// <summary>The longest list of "Needs your attention" (the menu numbers count everything).</summary>
     private const int AttentionLimit = 50;
 
+    /// <summary>How many of the latest events the home page tells.</summary>
+    private const int NewsLimit = 5;
+
     public async Task<DashboardDto> GetAsync(CancellationToken ct)
     {
         var employee = await currentUser.GetEmployeeAsync(ct);
@@ -29,7 +32,7 @@ public sealed class DashboardService(
         var today = LtTime.Today(time);
 
         IReadOnlyList<StatusTotal> myExpenses = [];
-        IReadOnlyList<ExpenseListItem> recent = [];
+        IReadOnlyList<ExpenseNewsDto> news = [];
         var attention = new List<AttentionItemDto>();
         var toFixCount = 0;
 
@@ -45,15 +48,7 @@ public sealed class DashboardService(
                 .Select(s => totals.FirstOrDefault(t => t.Status == s) is { } t ? new StatusTotal(s, t.Count, t.Sum) : new StatusTotal(s, 0, 0m))
                 .ToList();
 
-            recent = await db.Expenses.AsNoTracking()
-                .Where(e => e.EmployeeId == me)
-                .OrderByDescending(e => e.CreatedAt).ThenByDescending(e => e.Id)
-                .Take(5)
-                .Select(e => new ExpenseListItem(
-                    e.Id, e.ExpenseDate, e.VendorId, ExpenseTitle.Of(e.Vendor!.Name, e.Trip!.CountryCode), e.ProjectId, e.Project.Code, e.Project.Name, e.Category,
-                    e.Amount, e.VatAmount, e.Status, e.Receipts.Count(), e.Description, e.ReceiptNumber,
-                    e.QuestionAskedAt != null))
-                .ToListAsync(ct);
+            news = await NewsAsync(me, ct);
 
             var toFix = await MyToFixAsync(me, ct);
             toFixCount = toFix.Count;
@@ -154,12 +149,50 @@ public sealed class DashboardService(
         return new DashboardDto(
             employee?.FullName ?? currentUser.Email ?? string.Empty,
             myExpenses,
-            recent,
+            news,
             attention,
             new MenuCounts(toFixCount, approvalCount, paymentCount, pendingCount),
             manager,
             accountant,
             admin);
+    }
+
+    /// <summary>
+    /// The latest things others did with one's own expenses. Three short questions to the database and not one long:
+    /// a decision, a question and a payment are kept in different tables.
+    /// </summary>
+    private async Task<IReadOnlyList<ExpenseNewsDto>> NewsAsync(int me, CancellationToken ct)
+    {
+        var decisions = await db.Approvals.AsNoTracking()
+            .Where(a => a.Expense.EmployeeId == me)
+            .OrderByDescending(a => a.DecidedAt)
+            .Take(NewsLimit)
+            .Select(a => new ExpenseNewsDto(
+                a.ExpenseId, ExpenseTitle.Of(a.Expense.Vendor!.Name, a.Expense.Trip!.CountryCode), a.Expense.Amount,
+                a.Decision == ApprovalDecision.Approved ? ExpenseNewsKind.Approved : ExpenseNewsKind.Rejected,
+                a.Approver.FirstName + " " + a.Approver.LastName, a.Comment, a.DecidedAt))
+            .ToListAsync(ct);
+
+        var questions = await db.ExpenseMessages.AsNoTracking()
+            .Where(m => m.Expense.EmployeeId == me && m.Kind == MessageKind.Question)
+            .OrderByDescending(m => m.SentAt)
+            .Take(NewsLimit)
+            .Select(m => new ExpenseNewsDto(
+                m.ExpenseId, ExpenseTitle.Of(m.Expense.Vendor!.Name, m.Expense.Trip!.CountryCode), m.Expense.Amount,
+                ExpenseNewsKind.Question, m.Author.FirstName + " " + m.Author.LastName, m.Text, m.SentAt))
+            .ToListAsync(ct);
+
+        // What the company's card paid for is finished by the approval: nobody sends money
+        var payments = await db.Expenses.AsNoTracking()
+            .Where(e => e.EmployeeId == me && e.PaidAt != null && e.PaidById != null && !e.CompanyCard)
+            .OrderByDescending(e => e.PaidAt)
+            .Take(NewsLimit)
+            .Select(e => new ExpenseNewsDto(
+                e.Id, ExpenseTitle.Of(e.Vendor!.Name, e.Trip!.CountryCode), e.Amount,
+                ExpenseNewsKind.Paid, e.PaidBy!.FirstName + " " + e.PaidBy.LastName, null, e.PaidAt!.Value))
+            .ToListAsync(ct);
+
+        return [.. decisions.Concat(questions).Concat(payments).OrderByDescending(n => n.At).Take(NewsLimit)];
     }
 
     /// <summary>Null when the company is ready: the list disappears by itself.</summary>

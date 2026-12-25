@@ -60,6 +60,30 @@ public class DbSeederTests
         Assert.Contains(trips, t => t.Trip!.Lines.Any(l => l.IsShort)); // one of them left late in the evening
     }
 
+    // An administrator of the sample company must not open an empty log
+    [Fact]
+    public async Task History_TellsWhatHasHappenedToEveryExpense_WithTheirPeople()
+    {
+        await using var db = NewDb();
+        await NewSeeder(db).SeedAsync();
+        foreach (var person in await db.Employees.ToListAsync())
+        {
+            person.IdentityUserId = $"account-{person.Id}";
+        }
+
+        await SampleHistory.AddAsync(db, CancellationToken.None);
+        await db.SaveChangesAsync();
+        await SampleHistory.AddAsync(db, CancellationToken.None); // a second time adds nothing
+
+        var log = await db.AuditLogs.ToListAsync();
+        var expenses = await db.Expenses.Include(e => e.Approvals).ToListAsync();
+        Assert.Equal(expenses.Count, log.Count(a => a.Action == AuditActions.ExpenseCreated));
+        Assert.Equal(expenses.Sum(e => e.Approvals.Count), log.Count(a => a.Action is AuditActions.ExpenseApproved or AuditActions.ExpenseRejected));
+        Assert.Equal(expenses.Count(e => e.PaidById != null), log.Count(a => a.Action == AuditActions.ExpensePaid));
+        Assert.All(log, a => Assert.StartsWith("account-", a.UserId));
+        Assert.All(log, a => Assert.True(a.OccurredAt <= Time.GetUtcNow().UtcDateTime));
+    }
+
     [Fact]
     public async Task Seed_KeepsIdsFromJson()
     {

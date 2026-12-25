@@ -41,11 +41,16 @@ public sealed record SetupSteps(bool HasCompanyAccount, bool HasPeople, bool Has
 /// </summary>
 public sealed record WaitingTimesDto(int? MoneyBackDays, int? DecisionDays, int? PaymentDays, int? MyDecisionDays);
 
+/// <summary>
+/// What others did with one's own expense: a manager asked or decided, accounting paid. Words is what the person wrote.
+/// </summary>
+public sealed record ExpenseNewsDto(int ExpenseId, string Title, decimal Amount, ExpenseNewsKind Kind, string ByName, string? Words, DateTime At);
+
 /// <summary>The home page: each part is filled in only for those who have the role (null for the others).</summary>
 public sealed record DashboardDto(
     string DisplayName,
     IReadOnlyList<StatusTotal> MyExpenses,
-    IReadOnlyList<ExpenseListItem> RecentExpenses,
+    IReadOnlyList<ExpenseNewsDto> News,
     IReadOnlyList<AttentionItemDto> Attention,
     MenuCounts Counts,
     ManagerDashboard? Manager,

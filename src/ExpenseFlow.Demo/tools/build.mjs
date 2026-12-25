@@ -30,7 +30,10 @@ run('dotnet', ['run', '--file', 'src/ExpenseFlow.Demo/tools/make-samples.cs', '-
 // 4. The styles of the bank; its pages are made by the server
 cpSync(join(root, 'src/ExpenseFlow.TestBank/wwwroot'), join(out, 'bank'), { recursive: true });
 
-// 5. An address like /expenses/5 is not a file, and GitHub Pages then shows 404.html. It also skips folders with "_" without .nojekyll
+// 5. The picture in the preview of a link
+copyFileSync(join(root, 'docs/screenshots/v3/share.jpg'), join(out, 'share.jpg'));
+
+// 6. An address like /expenses/5 is not a file, and GitHub Pages then shows 404.html. It also skips folders with "_" without .nojekyll
 copyFileSync(join(out, 'index.html'), join(out, '404.html'));
 writeFileSync(join(out, '.nojekyll'), '');
 

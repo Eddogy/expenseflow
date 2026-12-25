@@ -6,6 +6,7 @@ import { useRoles } from '../auth/useAuth.ts';
 import { ErrorNotice, Loading } from '../components/Feedback.tsx';
 import { PageHeader } from '../components/PageHeader.tsx';
 import { AccountsDesk, ApprovalsDesk, OwnDesk, PaymentsDesk, PeopleDesk, SetupDesk } from '../features/home/desks.tsx';
+import { News } from '../features/home/News.tsx';
 import { OwnMoney } from '../features/home/OwnMoney.tsx';
 import { RecentChanges } from '../features/home/RecentChanges.tsx';
 import { SpentMonths } from '../features/home/SpentMonths.tsx';
@@ -36,7 +37,7 @@ export function HomePage() {
 function HomeView({ dashboard }: { dashboard: Dashboard }) {
   const { t } = useTranslation();
   const animate = useFirstVisit('home'); // the receipts fall on the desk only the first time in a visit
-  const { manager, accountant, admin, counts, myExpenses } = dashboard;
+  const { manager, accountant, admin, counts, myExpenses, news } = dashboard;
   const hasOwn = myExpenses.some((s) => s.count > 0);
 
   // A person can have several roles: the first work with something waiting gets the desk, the rest becomes links
@@ -57,10 +58,11 @@ function HomeView({ dashboard }: { dashboard: Dashboard }) {
           <SpentMonths title={t('What the company spent')} months={accountant.months} report="/reports/monthly" wait="accountant" />
         ) : manager !== null ? (
           <SpentMonths title={t('What the team spent')} months={manager.months} report="/reports/department" wait="manager" />
+        ) : admin !== null ? (
+          <RecentChanges />
         ) : (
-          admin !== null && <RecentChanges />
+          news.length > 0 && <News items={news} />
         )}
-        {/* An employee has no list of the latest expenses here: they already lie on the desk */}
         {hasOwn && <OwnMoney totals={myExpenses} />}
       </div>
     </div>
