@@ -47,7 +47,7 @@
   --tone-text: var(--text-strong);
 }
 
-/* ---- Warnings of an expense: a sign and words in a soft ochre; a person decides, so they are not red ---- */
+/* ---- Warnings of an expense: a sign and words in a soft yellow; a person decides, so they are not red ---- */
 
 .warning-list {
   display: grid;
