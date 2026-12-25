@@ -44,8 +44,8 @@ jobs:
       - run: npm run build:demo
       # The films are kept with the release, so that a new version of them does not make the repository larger. From here a browser plays them at once
       - run: |
-          gh release download v3.0.0 --repo "$GITHUB_REPOSITORY" --pattern expenseflow.mp4 --output dist-demo/film.mp4
-          gh release download v3.0.0 --repo "$GITHUB_REPOSITORY" --pattern expenseflow-lt.mp4 --output dist-demo/film-lt.mp4
+          gh release download v3.2.0 --repo "$GITHUB_REPOSITORY" --pattern expenseflow.mp4 --output dist-demo/film.mp4
+          gh release download v3.2.0 --repo "$GITHUB_REPOSITORY" --pattern expenseflow-lt.mp4 --output dist-demo/film-lt.mp4
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v5
