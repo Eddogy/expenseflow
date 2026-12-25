@@ -49,6 +49,7 @@ public sealed class AccountSeeder(AppDbContext db, UserManager<IdentityUser> use
             employee.IdentityUserId = user.Id; // the employee and the account are linked
         }
 
+        await SampleHistory.AddAsync(db, ct);
         await db.SaveChangesAsync(ct);
         logger.LogInformation("Demo accounts created: {Count}.", pending.Count);
     }

@@ -41,30 +41,38 @@ public sealed record SetupSteps(bool HasCompanyAccount, bool HasPeople, bool Has
 /// </summary>
 public sealed record WaitingTimesDto(int? MoneyBackDays, int? DecisionDays, int? PaymentDays, int? MyDecisionDays);
 
+/// <summary>
+/// What others did with one's own expense: a manager asked or decided, accounting paid. Words is what the person wrote.
+/// </summary>
+public sealed record ExpenseNewsDto(int ExpenseId, string Title, decimal Amount, ExpenseNewsKind Kind, string ByName, string? Words, DateTime At);
+
 /// <summary>The home page: each part is filled in only for those who have the role (null for the others).</summary>
 public sealed record DashboardDto(
     string DisplayName,
     IReadOnlyList<StatusTotal> MyExpenses,
-    IReadOnlyList<ExpenseListItem> RecentExpenses,
+    IReadOnlyList<ExpenseNewsDto> News,
     IReadOnlyList<AttentionItemDto> Attention,
     MenuCounts Counts,
     ManagerDashboard? Manager,
     AccountantDashboard? Accountant,
     AdminDashboard? Admin);
 
-/// <summary>A row of the audit log. The log has only WHAT changed, without personal data (no IBAN or file name).</summary>
+/// <summary>
+/// A row of the audit log. The log has only WHAT changed, without personal data (no IBAN or file name).
+/// UserName – the person, or the email of an account that belongs to nobody.
+/// </summary>
 public sealed record AuditLogDto(
     long Id,
     DateTime OccurredAt,
     string? UserId,
-    string? UserEmail,
+    string? UserName,
     string Action,
     string EntityType,
     string EntityId,
     string? Details);
 
 /// <summary>A user who has at least one entry in the audit log (for the "User" filter).</summary>
-public sealed record AuditUserDto(string Id, string Email);
+public sealed record AuditUserDto(string Id, string Name);
 
 public sealed record AuditPage(IReadOnlyList<AuditLogDto> Items, int TotalCount, int Page, int PageSize);
 

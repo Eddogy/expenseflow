@@ -3,9 +3,16 @@
 React Native + Expo (TypeScript). It talks to the same API as the website (`/api/v1`) and signs in with JWT tokens.
 The code is in `src/`: screens in `src/app/` (Expo Router), the look in `src/theme.tsx`, texts in `src/i18n/`.
 
-What an employee can do here: photograph a receipt (the phone reads it and fills in the form), submit an expense or per
-diems for a trip, answer the manager's question, correct a rejected expense, search, and see when the money comes back.
-Approvals, payments and reports are on the website: they need a big screen.
+Everybody can do their work here. What a person sees under *Your work* depends on their rights:
+
+- **Everyone**: photograph a receipt (the phone reads it and fills in the form), submit an expense or per diems for a trip, answer
+  the manager's question, correct a rejected expense, search, and see when the money comes back.
+- **Manager**: look at the document, approve, ask or reject, approve everything without remarks at once, and see what the team spent.
+- **Accountant**: choose whom to pay, confirm the order in the bank, send an expense back, and see the month as one receipt.
+- **Administrator**: add people, invite them, give rights, and read the audit log.
+
+What needs a big screen stays on the website: files for accounting, importing people from Excel, vendors, projects and the data of
+the company.
 
 ## Without a connection
 
@@ -34,7 +41,8 @@ or home may do without it (`http://192.168.1.20:8080`), and then the sign-in scr
 
 Whoever has no company presses *Try it with a made-up company*. The app then opens `phone.html` of the demonstration in a page nobody sees
 (`src/demo/DemoServer.tsx`), the C# server starts there, and every request goes to it instead of the network (`src/api/reach.ts`).
-Nothing is kept: when the app is closed, everything begins again.
+The visitor chooses which of five people to be. The test bank works in the phone too: its pages are shown in `phone-bank.html`
+(`src/demo/DemoBank.tsx`). To try a version of the demonstration that is not published yet, set `EXPO_PUBLIC_DEMONSTRATION` to its address.
 
 To skip the question, build the address into the app: `EXPO_PUBLIC_API_URL` in `.env` (see `.env.example`) or in the environment.
 It is not a secret, but `.env` stays out of git.

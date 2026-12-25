@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -33,7 +33,8 @@ function SheetBody({ onClose, title, children }: Omit<SheetProps, 'open'>) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   return (
-    <View style={styles.page}>
+    // The keyboard must not cover the field that is written in
+    <KeyboardAvoidingView style={styles.page} behavior="padding">
       <Pressable style={styles.shade} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Close')} />
       <Animated.View entering={SlideInDown.duration(240)} style={[styles.sheet, { maxHeight: height - insets.top - 24 }]}>
         <View style={styles.grip} />
@@ -45,14 +46,14 @@ function SheetBody({ onClose, title, children }: Omit<SheetProps, 'open'>) {
           {children}
         </ScrollView>
       </Animated.View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const useStyles = makeStyles((t) => ({
   page: { flex: 1, justifyContent: 'flex-end' },
   shade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(4,12,8,0.6)' },
-  sheet: { width: '100%', maxWidth: 560, alignSelf: 'center', borderTopLeftRadius: 18, borderTopRightRadius: 18, backgroundColor: t.colors.surface },
+  sheet: { flexShrink: 1, width: '100%', maxWidth: 560, alignSelf: 'center', borderTopLeftRadius: 18, borderTopRightRadius: 18, backgroundColor: t.colors.surface },
   grip: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, marginTop: 10, backgroundColor: t.colors.borderStrong },
   content: { paddingHorizontal: 20, paddingTop: 16, gap: 14 },
   title: { fontSize: 21, fontWeight: '700', letterSpacing: -0.3, lineHeight: 27, color: t.colors.textStrong },

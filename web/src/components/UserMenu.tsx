@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon.tsx';
+import { Initials } from './Initials.tsx';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/useAuth.ts';
 import { roleLabel } from '../lib/labels.ts';
@@ -68,6 +69,7 @@ export function UserMenu({ roles, onNavigate }: { roles: readonly Role[]; onNavi
       <div className="user-menu" ref={ref}>
         {/* The first name is enough for the eyes; a screen reader hears the full name */}
         <button type="button" className="user-trigger" onClick={toggle} aria-expanded={open} aria-controls={PANEL_ID}>
+          <Initials name={name} />
           <span aria-hidden="true">{name.split(' ')[0]}</span>
           <Icon name="chevronDown" />
           <span className="visually-hidden">{t('User menu: {{name}}', { name: name })}</span>

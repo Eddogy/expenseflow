@@ -10,6 +10,8 @@ public sealed class PaymentBook(TimeProvider time)
     // No look-alikes (O and 0, I and 1), so that a number can be read out loud
     private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static readonly TimeSpan KeepFor = TimeSpan.FromDays(1);
+    // The date in the number is the one on the wall: after midnight in Vilnius it is still yesterday in UTC
+    private static readonly TimeZoneInfo Vilnius = TimeZoneInfo.FindSystemTimeZoneById("Europe/Vilnius");
 
     private readonly ConcurrentDictionary<string, Payment> _payments = new();
     private readonly ConcurrentDictionary<string, string> _idByMessage = new();
@@ -26,7 +28,7 @@ public sealed class PaymentBook(TimeProvider time)
 
     /// <summary>For example BNK-20261204-K7P2QX.</summary>
     public string NewReference() =>
-        $"BNK-{time.GetUtcNow().ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-{RandomNumberGenerator.GetString(Alphabet, 6)}";
+        $"BNK-{TimeZoneInfo.ConvertTime(time.GetUtcNow(), Vilnius).ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-{RandomNumberGenerator.GetString(Alphabet, 6)}";
 
     private void ForgetOldOnes()
     {

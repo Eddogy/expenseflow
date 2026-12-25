@@ -1,3 +1,4 @@
+using System.Globalization;
 using ExpenseFlow.Application.Common;
 using ExpenseFlow.Application.Enums;
 using ExpenseFlow.Application.Interfaces;
@@ -44,6 +45,43 @@ public class SampleDocumentTests
         Assert.Equal(first, Documents.Create(Sale(DocumentType.CashReceipt), photoSeed: 1).Content);
         Assert.NotEqual(first, Documents.Create(Sale(DocumentType.CashReceipt), photoSeed: 2).Content);
     }
+
+    [Theory]
+    [InlineData(ExpenseCategory.Accommodation, "Vienvietis kambarys, naktis", 2)]
+    [InlineData(ExpenseCategory.Meals, "Lašišos kepsnys", 1)]
+    [InlineData(ExpenseCategory.Transport, "Skrydis Kaunas–Dublinas–Kaunas", 2)]
+    [InlineData(ExpenseCategory.Transport, "Skrydis į miestą, kurio nėra sąraše", 1)] // no such airport: an ordinary ride, not an error
+    [InlineData(ExpenseCategory.Transport, "Kelionė: Laisvės al. – Kauno oro uostas", 1)]
+    [InlineData(ExpenseCategory.Transport, "Automobilio nuoma, min.", 26)]
+    [InlineData(ExpenseCategory.Communications, "Planas „Verslas L“", 2)]
+    [InlineData(ExpenseCategory.Equipment, "Išorinis diskas, 1 TB", 1)]
+    public void Create_EveryTradeHasItsOwnInvoice(ExpenseCategory category, string product, int quantity)
+    {
+        var sale = Sale(DocumentType.VatInvoice) with { Category = category, Lines = [new SampleLine(product, quantity, 68m, null)], Person = "Paulius Jankauskas" };
+
+        Assert.Equal("application/pdf", FileSignature.Detect(Documents.Create(sale, photoSeed: 1).Content)?.ContentType);
+    }
+
+    [Fact]
+    public async Task EverySellerWithAMark_HasItsDrawing()
+    {
+        var data = await SeedData.LoadAsync(TestContext.Current.CancellationToken);
+
+        Assert.All(data.Vendors.Where(v => v.Mark is not null), v =>
+            Assert.NotNull(typeof(SeedData).Assembly.GetManifestResourceInfo($"ExpenseFlow.Seed.Documents.mark-{v.Mark}.svg")));
+    }
+
+    [Theory]
+    [InlineData("0.05", "Nulis eurų, 5 ct")]
+    [InlineData("1", "Vienas euras, 0 ct")]
+    [InlineData("12.40", "Dvylika eurų, 40 ct")]
+    [InlineData("21.99", "Dvidešimt vienas euras, 99 ct")]
+    [InlineData("110", "Šimtas dešimt eurų, 0 ct")]
+    [InlineData("342.02", "Trys šimtai keturiasdešimt du eurai, 2 ct")]
+    [InlineData("1000", "Tūkstantis eurų, 0 ct")]
+    [InlineData("21911.10", "Dvidešimt vienas tūkstantis devyni šimtai vienuolika eurų, 10 ct")]
+    public void AmountInWords_FollowsLithuanianEndings(string amount, string words) =>
+        Assert.Equal(words, AmountInWords.Lithuanian(decimal.Parse(amount, CultureInfo.InvariantCulture)));
 
     [Fact]
     public async Task EveryExpense_AmountEqualsSumOfItsLines()

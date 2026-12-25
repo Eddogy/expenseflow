@@ -6,7 +6,8 @@ For somebody who wants to understand the system in twenty minutes: what happens 
 who sees what, and why it was built this way. Names in `this font` can be found in the code.
 
 The order of the chapters follows [arc42](https://arc42.org/overview), shortened, and the diagrams go from the whole to the parts, as in the
-[C4 model](https://c4model.com). They are text (Mermaid), so a change of the system and a change of its picture go in one commit.
+[C4 model](https://c4model.com). An arrow goes from the one who asks to the one who is
+asked. The diagrams are text (Mermaid, SVG), so a change of the system and a change of its picture go in one commit.
 
 ## 1. What matters most
 
@@ -26,31 +27,35 @@ What could not be chosen: the rules of Lithuania (VAT, per diems, how long docum
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
 flowchart LR
-  E(["Employee"]) --> X
-  M(["Manager"]) --> X
-  A(["Accountant"]) --> X
-  D(["Administrator"]) --> X
+  E(["Employee"]) -->|"hands in a receipt"| X
+  M(["Manager, director"]) -->|"approves"| X
+  A(["Accountant"]) -->|"pays, closes the month"| X
+  D(["Administrator"]) -->|"looks after people"| X
   X["ExpenseFlow<br/>expenses from a receipt<br/>to the money in the account"]
-  X -->|"payment order or SEPA file"| B["Bank"]
+  X -->|"payment order"| B["Bank"]
   X -->|"who is this?"| I["Accounts of the company<br/>Microsoft, Google"]
   X -->|"VAT number"| V["VIES<br/>the EU register"]
-  X -->|"CSV, XML, PDF"| P["Accounting program"]
+  X -.->|"a file the accountant carries over"| P["Accounting program"]
 ```
 
-Only the first two are needed every day, and both can be missing: without a bank the accountant downloads a file, without company accounts people have
+The dotted line is not a connection: the accountant downloads a CSV, XML or PDF file and opens it in the other program.
+
+Of the systems on the right only the bank and the accounts are needed every day, and both can be missing: without a bank the accountant downloads a file, without company accounts people have
 passwords. If VIES does not answer, the seller is typed in by hand. Nothing outside can stop an employee from submitting an expense.
 
 ## 3. How the code is divided
 
+An arrow here means "needs": without the part it points to, this one cannot be built.
+
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
 flowchart LR
-  W["web/<br/>React"] --> A["Api<br/>addresses, signing in, errors"]
-  M["mobile/<br/>React Native"] --> A
+  W["web/<br/>React"] -->|"openapi.json"| A["Api<br/>addresses, signing in, errors"]
+  M["mobile/<br/>React Native"] -->|"openapi.json"| A
   X["Demo<br/>the same server in a browser"] --> A
   A --> P["Application<br/>rules: entities and services"]
   A --> I["Infrastructure<br/>database, files, PDF, bank, VIES"]
-  I --> P
+  I -->|"implements its interfaces"| P
 ```
 
 `Application` knows nothing about SQL Server, the network or the disk. It has interfaces such as `IBankGateway`, `IPaymentFile` or `IVatRegistry`, and
@@ -62,19 +67,7 @@ if the file and the server do not agree.
 
 ## 4. The life of an expense
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
-stateDiagram-v2
-  [*] --> Submitted: the employee submits
-  Submitted --> Submitted: the manager asks, the employee answers
-  Submitted --> Approved: the manager approves
-  Submitted --> Rejected: the manager rejects, with a reason
-  Rejected --> Submitted: the employee corrects
-  Approved --> Rejected: the accountant sends it back
-  Approved --> Paid: the bank confirms
-  Submitted --> Paid: approved, paid with the company's card
-  Paid --> [*]
-```
+![An expense is submitted; the manager approves or rejects it, or asks a question; an approved one is paid or sent back; one paid with the company's card is paid at once and can still be sent back; a rejected one is corrected and submitted again](diagrams/expense-states.svg)
 
 Only the methods of [`Expense`](../src/ExpenseFlow.Application/Entities/Expense.cs) change the state: `Approve`, `Reject`, `SendBack`, `StartTransfer`,
 `ConfirmTransfer`. There is no way to write `Status = Paid` from outside, so a new page or a new service cannot forget a rule.
@@ -248,18 +241,10 @@ and does not see what they buy. All of this is in one place, [`ExpenseAccess`](.
 
 ## 10. Where it runs
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
-flowchart LR
-  U["Browser, phone"] -->|HTTPS| C
-  subgraph S["One computer with Docker"]
-    C["Caddy<br/>certificate"] --> W["nginx<br/>the finished website"]
-    W -->|"/api"| A["API"]
-    A --> D[("SQL Server")]
-    A --> F[("receipts, keys")]
-  end
-  A -.->|"only to try it out"| T["Test bank,<br/>test accounts"]
-```
+![A browser and the Android app call nginx; nginx gives the website and passes /api on to the API; the API uses SQL Server and files, and calls the bank, the company accounts and VIES](diagrams/architecture.svg)
+
+This is the system in a company. While trying it out, the bank and the accounts are test programs in the same Docker. On the internet Caddy stands in front of nginx and
+looks after the certificate.
 
 | | Started by | What is different |
 |---|---|---|

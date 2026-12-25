@@ -11,6 +11,7 @@ import { useFieldPlace } from './fieldPlaces';
 import { Icon } from './Icon';
 import { OptionList, type Option } from './OptionList';
 import { Sheet } from './Sheet';
+import { Tick } from './Tick';
 
 /** A sheet of paper with a few fields that belong together. */
 export function FormSheet({ title, children }: { title: string; children: ReactNode }) {
@@ -60,7 +61,7 @@ function Labelled({ label, required = false, error, hint, focused, children }: L
   );
 }
 
-type InputOptions = Pick<TextInputProps, 'keyboardType' | 'autoCapitalize' | 'autoCorrect' | 'secureTextEntry' | 'autoComplete' | 'multiline' | 'maxLength' | 'placeholder' | 'autoFocus' | 'returnKeyType' | 'onSubmitEditing'>;
+type InputOptions = Pick<TextInputProps, 'keyboardType' | 'autoCapitalize' | 'autoCorrect' | 'secureTextEntry' | 'autoComplete' | 'multiline' | 'maxLength' | 'placeholder' | 'autoFocus' | 'returnKeyType' | 'onSubmitEditing' | 'editable'>;
 
 interface PlainFieldProps {
   label: string;
@@ -243,13 +244,13 @@ type CheckFieldProps<T extends FieldValues, N extends FieldPath<T>> = UseControl
 
 /** Yes or no: a box that gets a tick. The whole line can be tapped. */
 export function CheckField<T extends FieldValues, N extends FieldPath<T>>({ label, hint, ...controller }: CheckFieldProps<T, N>) {
-  const { colors, type } = useTheme();
+  const { type } = useTheme();
   const styles = useStyles();
   const { field } = useController(controller);
   const checked = field.value === true;
   return (
     <Pressable onPress={() => field.onChange(!checked)} accessibilityRole="checkbox" accessibilityState={{ checked }} accessibilityLabel={label} accessibilityHint={hint} style={styles.check}>
-      <View style={[styles.checkBox, checked && styles.checkBoxOn]}>{checked && <Icon name="tick" size={18} color={colors.onPrimary} />}</View>
+      <Tick checked={checked} />
       <View style={styles.checkWords}>
         <Text style={styles.checkLabel}>{label}</Text>
         {hint && <Text style={type.meta}>{hint}</Text>}
@@ -284,8 +285,6 @@ const useStyles = makeStyles((t) => ({
   chosen: { flex: 1, fontSize: 16, lineHeight: 22, includeFontPadding: false, color: t.colors.textStrong, paddingVertical: 12 },
   empty: { color: t.colors.placeholder },
   check: { flexDirection: 'row', gap: 12, paddingVertical: 4 },
-  checkBox: { width: 26, height: 26, borderRadius: 6, borderWidth: 1.5, borderColor: t.colors.inputBorder, backgroundColor: t.colors.inputBg, alignItems: 'center', justifyContent: 'center' },
-  checkBoxOn: { borderColor: t.colors.primary, backgroundColor: t.colors.primary },
   checkWords: { flex: 1, gap: 2 },
   checkLabel: { fontSize: 16, lineHeight: 23, color: t.colors.textStrong },
 }));

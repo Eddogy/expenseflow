@@ -143,6 +143,26 @@
 }
 
 /* A small word next to a name: "You", "Locked", "Inactive", "Waiting for activation" */
+/* The first letters of a person, see Initials.tsx */
+.initials {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 50%;
+  background: var(--picked);
+  color: var(--link);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+td .initials {
+  margin: -0.4rem 0.7rem -0.4rem -0.2rem; /* taller than the text, but the row stays as high as it was */
+  vertical-align: middle;
+}
+
 .tag {
   display: inline-block;
   padding: 0.05rem 0.45rem;

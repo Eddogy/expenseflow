@@ -9,13 +9,13 @@ public interface IAuditQueryService
 /// <summary>Reading the audit log. Only for the administrator.</summary>
 public sealed class AuditQueryService(IAppDbContext db, ICurrentUser currentUser, IUserDirectory users) : IAuditQueryService
 {
-    /// <summary>Everyone who has entries, for the list of the filter (by email).</summary>
+    /// <summary>Everyone who has entries, for the list of the filter.</summary>
     public async Task<IReadOnlyList<AuditUserDto>> UsersAsync(CancellationToken ct)
     {
         await currentUser.EnsureRoleAsync(ct, AppRoles.Administrator);
         var ids = await db.AuditLogs.AsNoTracking().Where(a => a.UserId != null).Select(a => a.UserId!).Distinct().ToListAsync(ct);
-        var emails = await users.GetEmailsAsync(ids, ct);
-        return emails.Select(e => new AuditUserDto(e.Key, e.Value)).OrderBy(u => u.Email).ToList();
+        var names = await NamesAsync(ids, ct);
+        return names.Select(n => new AuditUserDto(n.Key, n.Value)).OrderBy(u => u.Name, StringComparer.CurrentCulture).ToList();
     }
 
     public async Task<AuditPage> ListAsync(AuditFilter filter, CancellationToken ct)
@@ -53,15 +53,30 @@ public sealed class AuditQueryService(IAppDbContext db, ICurrentUser currentUser
             .Skip((page - 1) * size).Take(size)
             .ToListAsync(ct);
 
-        // The log has only the Id of the account; people see the email
-        var emails = await users.GetEmailsAsync(rows.Where(r => r.UserId != null).Select(r => r.UserId!).Distinct(), ct);
+        var names = await NamesAsync(rows.Where(r => r.UserId != null).Select(r => r.UserId!).Distinct().ToList(), ct);
         var items = rows
             .Select(a => new AuditLogDto(
                 a.Id, a.OccurredAt, a.UserId,
-                a.UserId != null && emails.TryGetValue(a.UserId, out var email) ? email : null,
+                a.UserId != null && names.TryGetValue(a.UserId, out var name) ? name : null,
                 a.Action, a.EntityType, a.EntityId, LocalizedText.Read(a.Details, a.DetailsArgs)))
             .ToList();
         return new AuditPage(items, total, page, size);
+    }
+
+    /// <summary>The log has only the Id of the account. People see a name, or the email while no employee has this account.</summary>
+    private async Task<Dictionary<string, string>> NamesAsync(IReadOnlyCollection<string> ids, CancellationToken ct)
+    {
+        var names = (await users.GetEmailsAsync(ids, ct)).ToDictionary();
+        var people = await db.Employees.AsNoTracking()
+            .Where(e => e.IdentityUserId != null && ids.Contains(e.IdentityUserId))
+            .Select(e => new { e.IdentityUserId, Name = e.FirstName + " " + e.LastName })
+            .ToListAsync(ct);
+        foreach (var person in people)
+        {
+            names[person.IdentityUserId!] = person.Name;
+        }
+
+        return names;
     }
 }
 

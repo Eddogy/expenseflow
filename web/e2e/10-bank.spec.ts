@@ -35,6 +35,12 @@ async function goToBank(): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Confirm the payment' })).toBeVisible();
 }
 
+/** Unfolds what a real bank does not have and picks how this one will answer. */
+async function tellBank(ending: string): Promise<void> {
+  await page.getByText('Try another ending').click();
+  await page.getByLabel(ending).check();
+}
+
 async function expectAccessible(): Promise<void> {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations.map((v) => `${page.url()}: ${v.id} – ${v.help} (${v.nodes[0]?.target.join(' ')})`)).toEqual([]);
@@ -44,7 +50,7 @@ test('the bank refuses one account: the rest is paid, the refused expense comes 
   const [refused, paid] = await choose(2);
   await goToBank();
   await expectAccessible(); // the page of the bank
-  await page.getByLabel('Refuse the first one: wrong account').check();
+  await tellBank('Refuse the first one: wrong account');
   await page.getByRole('button', { name: 'Confirm' }).click();
 
   await expect(now()).toHaveText('The bank paid only a part');
@@ -60,7 +66,7 @@ test('the bank refuses one account: the rest is paid, the refused expense comes 
 test('there is no money in the account: nothing is paid and everything is back in the list', async () => {
   const ids = await choose(2);
   await goToBank();
-  await page.getByLabel('Refuse all: not enough money').check();
+  await tellBank('Refuse all: not enough money');
   await page.getByRole('button', { name: 'Confirm' }).click();
 
   await expect(now()).toHaveText('The bank refused the order');
@@ -99,7 +105,7 @@ test('the page of the bank was closed: the order waits in the list and can be co
 test('a slow bank: the page waits and shows the answer by itself', async () => {
   await choose(1);
   await goToBank();
-  await page.getByLabel('Take your time').check();
+  await tellBank('Take your time');
   await page.getByRole('button', { name: 'Confirm' }).click();
 
   await expect(now()).toHaveText('The bank is paying');

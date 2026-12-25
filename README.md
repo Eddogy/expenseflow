@@ -29,12 +29,14 @@ An employee pays for fuel with their own money. The receipt lies in a wallet for
   </picture>
 </a>
 
-The film with sound, 57 seconds: **[in English](https://eddogy.github.io/expenseflow/film.mp4)** or **[in Lithuanian](https://eddogy.github.io/expenseflow/film-lt.mp4)**.
+The film with sound, 69 seconds: **[in English](https://eddogy.github.io/expenseflow/film.mp4)** or **[in Lithuanian](https://eddogy.github.io/expenseflow/film-lt.mp4)**.
 
 ## The phone reads the receipt
 
 The shop, the date, the amount and the VAT are filled in from the photo, without a connection too. Before anything is submitted, the app says whether the company
 will get the VAT back and, if not, what to ask the seller for. Per diems for a trip are counted from the official Lithuanian rates.
+
+The same app is for everybody else too: the manager approves in it, accounting pays through the bank and sees the month, the administrator looks after people.
 
 ![Three screens of the app: what the company still owes, an expense filled in from a photo of the receipt, and a warning about the VAT](docs/screenshots/v3/phones.webp)
 
@@ -144,7 +146,8 @@ There is no server behind the link, so it works day and night and costs nothing.
 | PDF of a report | None, a browser cannot draw it; CSV and XML work |
 | Seller by VAT number, company account | None, they need the internet and a real server |
 
-In the phone you are always Paulius, the employee. To see one expense travel from the phone to the manager's screen, start the whole system on your own computer.
+In the phone it works the same way: choose who you are, and later press the person at the top and *Be another person*. To see one expense travel from a real phone to a manager's computer, start the
+whole system on your own computer.
 
 ## Whose work this is
 
@@ -160,17 +163,7 @@ needs my written permission: see [`LICENSE`](LICENSE).
 [How ExpenseFlow works](docs/ARCHITECTURE.md) explains it with diagrams: the life of an expense, how the money goes out, the database, who sees what, where it runs
 and why it was built this way. The same as a file to print or send: [ExpenseFlow.pdf](docs/ExpenseFlow.pdf).
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
-flowchart LR
-  W["Web app<br/>React, TypeScript"] -->|cookie + CSRF token| A
-  M["Android app<br/>React Native, Expo"] -->|JWT| A
-  A["API<br/>ASP.NET Core, .NET 10"] --> D[("SQL Server 2025")]
-  A --> F["Receipt files"]
-  A -->|payment order, signed page| B["Test bank"]
-  A -->|OpenID Connect| I["Test company accounts"]
-  A --> V["VIES, the EU VAT register"]
-```
+![The parts of ExpenseFlow and who calls whom](docs/diagrams/architecture.svg)
 
 | Part | Technology | Why |
 |---|---|---|
@@ -203,10 +196,10 @@ Code worth opening first:
 
 | Tests | Number | Run |
 |---|---|---|
-| Server: rules and services | 552 | `dotnet test --project tests/ExpenseFlow.Tests --filter-not-trait "Category=Integration"` |
+| Server: rules and services | 572 | `dotnet test --project tests/ExpenseFlow.Tests --filter-not-trait "Category=Integration"` |
 | Server: against a real SQL Server in a container | 100 | the same with `--filter-trait "Category=Integration"`, needs Docker |
-| Web | 245 | `cd web && npm ci && npm test` |
-| Android | 176 | `cd mobile && npm ci && npm test` |
+| Web | 250 | `cd web && npm ci && npm test` |
+| Android | 210 | `cd mobile && npm ci && npm test` |
 | The whole system in a browser, with accessibility checks | 49 | `cd web && npm run e2e`, needs Docker |
 | The demonstration without a server | 10 | `cd web && npm run build:demo && npm run e2e:demo` |
 

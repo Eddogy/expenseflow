@@ -469,6 +469,11 @@ html.has-selection .toast {
     display: none;
   }
 
+  /* Here every name begins a card of its own, so it is found without the initials */
+  table.data.table-cards .initials {
+    display: none;
+  }
+
   table.data.table-cards .card-main {
     grid-area: 1 / 2 / 3 / 3;
     color: var(--text-strong);

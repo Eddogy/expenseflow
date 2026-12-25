@@ -5,6 +5,7 @@ import { Linking, Text, View } from 'react-native';
 
 import { serverAddress } from '@/api/serverAddress';
 import { useAuth } from '@/auth/useAuth';
+import { isDemonstration } from '@/demo/server';
 import { chooseLanguage, currentLanguage, languages, type Language } from '@/i18n';
 import { makeStyles, useTheme, type Preference } from '@/theme';
 
@@ -27,7 +28,7 @@ export function AccountSheet({ open, onClose, name, signOutWarning }: AccountShe
   const { t } = useTranslation();
   const { colors, type, preference, choose } = useTheme();
   const styles = useStyles();
-  const { signOut } = useAuth();
+  const { signOut, changePerson } = useAuth();
   const { confirm } = useFeedback();
   const queryClient = useQueryClient();
 
@@ -36,10 +37,10 @@ export function AccountSheet({ open, onClose, name, signOutWarning }: AccountShe
     void queryClient.invalidateQueries(); // some sentences come from the server
   }
 
-  async function leave() {
+  async function leave(how: () => Promise<void>) {
     onClose();
     if (signOutWarning && !(await confirm({ title: t('Sign out?'), text: signOutWarning, confirmLabel: t('Sign out'), danger: true }))) return;
-    await signOut();
+    await how();
   }
 
   const themes: readonly { value: Preference; label: string }[] = [
@@ -59,7 +60,8 @@ export function AccountSheet({ open, onClose, name, signOutWarning }: AccountShe
         <Choice label={t('Appearance')} options={themes} value={preference} onChange={choose} />
       </View>
       <Dash color={colors.borderStrong} style={styles.line} />
-      <Button title={t('Sign out')} variant="second" icon="logout" onPress={() => void leave()} />
+      {isDemonstration(serverAddress()) && <Button title={t('Be another person')} variant="second" icon="user" onPress={() => void leave(changePerson)} />}
+      <Button title={t('Sign out')} variant="second" icon="logout" onPress={() => void leave(signOut)} />
       <View style={styles.foot}>
         <Text style={type.link} onPress={() => void Linking.openURL(`${serverAddress()}/privacy`)} accessibilityRole="link">
           {t('Privacy notice')}

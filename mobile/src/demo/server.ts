@@ -6,10 +6,8 @@ import { useSyncExternalStore } from 'react';
 import type { Answer, News, Question } from './messages';
 
 /** Where the page is. It stands in the place of a company's address, so the rest of the app sees no difference. */
-export const DEMONSTRATION = 'https://eddogy.github.io/expenseflow';
-
-/** The person a visitor becomes. */
-export const SAMPLE_EMPLOYEE = 'paulius.jankauskas@logitera.lt';
+// Another address is only for trying a version that is not published yet
+export const DEMONSTRATION = process.env.EXPO_PUBLIC_DEMONSTRATION || 'https://eddogy.github.io/expenseflow';
 
 export const isDemonstration = (address: string) => address.startsWith(DEMONSTRATION);
 

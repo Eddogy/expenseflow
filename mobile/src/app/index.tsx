@@ -20,6 +20,7 @@ import { Notice } from '@/components/Notice';
 import { StateMessage } from '@/components/StateMessage';
 import { ToFix } from '@/components/ToFix';
 import { WaitingExpenses } from '@/components/WaitingExpenses';
+import { Work } from '@/components/Work';
 import { formatDateTimeLt, formatMoney, greetingName } from '@/lib/format';
 import { monthTitle } from '@/lib/labels';
 import { photoTakenBeforeRestart } from '@/lib/photo';
@@ -105,6 +106,7 @@ export default function HomeScreen() {
                 )}
               </View>
             )}
+            {dashboard.data && <Work dashboard={dashboard.data} />}
             <WaitingExpenses />
           </>
         }

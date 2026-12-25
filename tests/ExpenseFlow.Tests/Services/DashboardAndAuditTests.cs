@@ -42,6 +42,27 @@ public class DashboardAndAuditTests
         Assert.Null(dashboard.Admin);
     }
 
+    [Fact]
+    public async Task Dashboard_News_TellWhatOthersDid_NewestFirst_AndOnlyAboutOwnExpenses()
+    {
+        using var w = new TestWorld();
+        var now = TestWorld.Now.UtcDateTime;
+        var paid = w.AddExpense(w.Worker, w.Details(receipt: "CK-1"));
+        paid.Approve(w.Manager.Id, null, now.AddDays(-5));
+        paid.MarkPaid(w.Accountant.Id, "EF-1", now.AddDays(-3));
+        var rejected = w.AddExpense(w.Worker, w.Details(receipt: "CK-2"));
+        rejected.Reject(w.Manager.Id, "State the purpose", now.AddDays(-4));
+        w.AddExpense(w.Accountant, w.Details(receipt: "CK-3")).Approve(w.Director.Id, null, now); // somebody else's
+        w.Db.SaveChanges();
+
+        w.LoginAs(w.Worker, AppRoles.Employee);
+        var news = (await w.DashboardService().GetAsync(CancellationToken.None)).News;
+
+        Assert.Equal([ExpenseNewsKind.Paid, ExpenseNewsKind.Rejected, ExpenseNewsKind.Approved], news.Select(n => n.Kind));
+        Assert.Equal(w.Accountant.FullName, news[0].ByName);
+        Assert.Equal("State the purpose", news[1].Words);
+    }
+
     // The director pays the accountant's expense, so it counts only in the director's "Payments"
     [Fact]
     public async Task Dashboard_Director_CountsAccountantsApprovedExpenses_ToPay()
@@ -157,6 +178,22 @@ public class DashboardAndAuditTests
         Assert.Equal("2", byAction.Items[0].EntityId); // the newest first
         Assert.Equal(3, today.TotalCount);
         Assert.Equal(0, otherDay.TotalCount);
+    }
+
+    [Fact]
+    public async Task Audit_NamesThePerson_NotTheAccount()
+    {
+        using var w = new TestWorld();
+        w.LoginAs(w.Manager, AppRoles.Manager);
+        w.Audit.Add(AuditActions.ExpenseApproved, "Expense", "1", null);
+        w.Db.SaveChanges();
+
+        w.LoginAs(w.Admin, AppRoles.Administrator);
+        var page = await w.AuditQueryService().ListAsync(new AuditFilter(null, null, null, null), CancellationToken.None);
+        var users = await w.AuditQueryService().UsersAsync(CancellationToken.None);
+
+        Assert.Equal(w.Manager.FullName, page.Items[0].UserName);
+        Assert.Equal(w.Manager.FullName, Assert.Single(users).Name);
     }
 
     [Fact]

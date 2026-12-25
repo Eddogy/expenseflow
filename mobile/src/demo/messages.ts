@@ -18,3 +18,6 @@ export type News =
   | { kind: 'filling' } // the sample data is being created
   | { kind: 'ready'; password: string }
   | { kind: 'failed' };
+
+/** What the page that shows the test bank says (web/src/demo/phoneBank.ts): it is open, or a link or a button was pressed in it. */
+export type FromBank = { kind: 'ready' } | { kind: 'go'; url: string; form?: string };

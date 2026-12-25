@@ -13931,7 +13931,7 @@
           "id",
           "occurredAt",
           "userId",
-          "userEmail",
+          "userName",
           "action",
           "entityType",
           "entityId",
@@ -13953,7 +13953,7 @@
               "string"
             ]
           },
-          "userEmail": {
+          "userName": {
             "type": [
               "null",
               "string"
@@ -14008,14 +14008,14 @@
       "AuditUserDto": {
         "required": [
           "id",
-          "email"
+          "name"
         ],
         "type": "object",
         "properties": {
           "id": {
             "type": "string"
           },
-          "email": {
+          "name": {
             "type": "string"
           }
         }
@@ -14243,7 +14243,7 @@
         "required": [
           "displayName",
           "myExpenses",
-          "recentExpenses",
+          "news",
           "attention",
           "counts",
           "manager",
@@ -14261,10 +14261,10 @@
               "$ref": "#/components/schemas/StatusTotal"
             }
           },
-          "recentExpenses": {
+          "news": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ExpenseListItem"
+              "$ref": "#/components/schemas/ExpenseNewsDto"
             }
           },
           "attention": {
@@ -14892,6 +14892,55 @@
             "type": "boolean"
           }
         }
+      },
+      "ExpenseNewsDto": {
+        "required": [
+          "expenseId",
+          "title",
+          "amount",
+          "kind",
+          "byName",
+          "words",
+          "at"
+        ],
+        "type": "object",
+        "properties": {
+          "expenseId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ExpenseNewsKind"
+          },
+          "byName": {
+            "type": "string"
+          },
+          "words": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ExpenseNewsKind": {
+        "enum": [
+          "Question",
+          "Approved",
+          "Rejected",
+          "Paid"
+        ]
       },
       "ExpensePage": {
         "required": [

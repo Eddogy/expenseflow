@@ -1,18 +1,19 @@
 @page "/"
 @model IndexModel
 @{ ViewData["Title"] = Model.Say("How it works", "Kaip tai veikia"); }
-<article class="order">
+<article class="sheet message">
     <h1>@Model.Say("There is no payment here", "Čia mokėjimo nėra")</h1>
     <p>@Model.Say(
         "A payment begins in ExpenseFlow: an accountant presses “Pay”, and the browser opens this bank with the payment already filled in.",
         "Mokėjimas prasideda „ExpenseFlow“: buhalteris paspaudžia „Mokėti“, ir naršyklė atveria šį banką su jau užpildytu mokėjimu.")</p>
     <h2>@Model.Say("What the bank can be told to do", "Ką bankui galima liepti")</h2>
-    <ul class="transfers">
+    <ul class="rows">
         @foreach (var scenario in Model.Scenarios)
         {
             <li>
-                <span>@scenario.Title.In(Model.Language)<small>@scenario.Explanation.In(Model.Language)</small></span>
+                <span>@scenario.Title.In(Model.Language)</span>
                 <code>@scenario.Codes</code>
+                <small>@scenario.Explanation.In(Model.Language)</small>
             </li>
         }
     </ul>

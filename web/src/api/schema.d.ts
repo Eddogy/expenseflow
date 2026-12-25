@@ -7547,7 +7547,7 @@ export interface components {
             /** Format: date-time */
             occurredAt: string;
             userId: null | string;
-            userEmail: null | string;
+            userName: null | string;
             action: string;
             entityType: string;
             entityId: string;
@@ -7564,7 +7564,7 @@ export interface components {
         };
         AuditUserDto: {
             id: string;
-            email: string;
+            name: string;
         };
         /** @enum {unknown} */
         BankContact: "Answered" | "Silent" | "Unknown";
@@ -7626,7 +7626,7 @@ export interface components {
         DashboardDto: {
             displayName: string;
             myExpenses: components["schemas"]["StatusTotal"][];
-            recentExpenses: components["schemas"]["ExpenseListItem"][];
+            news: components["schemas"]["ExpenseNewsDto"][];
             attention: components["schemas"]["AttentionItemDto"][];
             counts: components["schemas"]["MenuCounts"];
             manager: null | components["schemas"]["ManagerDashboard"];
@@ -7791,6 +7791,20 @@ export interface components {
             receiptNumber: string;
             waitsForAnswer: boolean;
         };
+        ExpenseNewsDto: {
+            /** Format: int32 */
+            expenseId: number;
+            title: string;
+            /** Format: double */
+            amount: number;
+            kind: components["schemas"]["ExpenseNewsKind"];
+            byName: string;
+            words: null | string;
+            /** Format: date-time */
+            at: string;
+        };
+        /** @enum {unknown} */
+        ExpenseNewsKind: "Question" | "Approved" | "Rejected" | "Paid";
         ExpensePage: {
             items: components["schemas"]["ExpenseListItem"][];
             /** Format: int32 */

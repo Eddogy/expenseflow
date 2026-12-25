@@ -62,9 +62,8 @@ foreach (var item in toTry)
 {
     var vendor = seed.Vendors.Single(v => v.Id == item.VendorId);
     var sale = new SampleSale(
-        new SampleParty(vendor.Name, vendor.Brand, $"{vendor.Address}, {vendor.City}", vendor.CompanyCode, vendor.VatCode),
-        new SampleParty(seed.Company.Name, seed.Company.Name, seed.Company.Address, seed.Company.CompanyCode, seed.Company.VatCode),
-        vendor.Logo, item.Number, yesterday.ToDateTime(item.SoldAt), item.Lines, item.VatRate, item.Type, item.BuyerNamed);
+        vendor.ToParty(), seed.Company.ToParty(), vendor.Logo, item.Number, yesterday.ToDateTime(item.SoldAt),
+        item.Lines, item.VatRate, item.Type, item.BuyerNamed, item.Category, Person: "Paulius Jankauskas"); // the employee a visitor becomes first
     var file = drawing.Create(sale, photoSeed: 900 + offered.Count);
     await File.WriteAllBytesAsync(Path.Combine(folder, item.Name + file.Extension), file.Content);
     offered.Add(new

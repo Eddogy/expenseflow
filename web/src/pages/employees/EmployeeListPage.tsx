@@ -8,6 +8,7 @@ import { ClickableRow } from '../../components/ClickableRow.tsx';
 import { Email } from '../../components/Email.tsx';
 import { Empty, ErrorNotice, Loading } from '../../components/Feedback.tsx';
 import { Icon } from '../../components/Icon.tsx';
+import { Initials } from '../../components/Initials.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { Pagination } from '../../components/Pagination.tsx';
 import { CatalogFilters } from '../../features/catalog/CatalogFilters.tsx';
@@ -77,6 +78,7 @@ export function EmployeeListPage() {
                     {list.visible.map((e) => (
                       <ClickableRow key={e.id} to={`/employees/${e.id}`}>
                         <td className="card-main">
+                          <Initials name={`${e.firstName} ${e.lastName}`} />
                           <Link to={`/employees/${e.id}`} className="id-link">
                             {e.firstName} {e.lastName}
                           </Link>

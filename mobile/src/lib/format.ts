@@ -21,6 +21,9 @@ export function formatAmount(value: number): string {
   return value.toLocaleString(currentLanguage() === 'lt' ? 'lt-LT' : 'en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+/** An account in groups of four, as banks write it. The spaces are ordinary, so with large letters it breaks between the groups. */
+export const formatIban = (iban: string): string => iban.replace(/(.{4})(?=.)/g, '$1 ');
+
 /** Number → form field: 12.4 → "12,40" in Lithuanian, "12.40" in English. Both are accepted when typed. */
 export function amountToInput(value: number): string {
   return currentLanguage() === 'lt' ? value.toFixed(2).replace('.', ',') : value.toFixed(2);

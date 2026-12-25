@@ -4,48 +4,70 @@
     ViewData["Title"] = Model.Say("Confirm the payment", "Mokėjimo patvirtinimas");
     var request = Model.Payment.Request;
 }
-<article class="order">
-    @if (!Model.IsOpen)
-    {
+@if (!Model.IsOpen)
+{
+    <article class="sheet message">
         <h1>@Model.Say("This payment is already decided", "Dėl šio mokėjimo jau nuspręsta")</h1>
         <p>@Model.Say(
             "It was confirmed or cancelled earlier, or the link is older than 30 minutes.",
             "Jis anksčiau patvirtintas arba atšauktas, o gal nuoroda senesnė nei 30 minučių.")</p>
         <p><a class="button" href="@Model.ReturnUrl">@Model.Say("Go back to ExpenseFlow", "Grįžti į „ExpenseFlow“")</a></p>
-    }
-    else
-    {
-        <h1>@Model.Say("Confirm the payment", "Patvirtinkite mokėjimą")</h1>
-        <p class="total">@BankText.Euro(Model.Payment.Total, Model.Language)</p>
-        <dl>
-            <div>
+    </article>
+}
+else
+{
+    <h1>@Model.Say("Confirm the payment", "Patvirtinkite mokėjimą")</h1>
+    <p class="lead">@Model.Say("ExpenseFlow asks to pay from your company account.", "„ExpenseFlow“ prašo sumokėti iš jūsų įmonės sąskaitos.")</p>
+
+    <form method="post" class="payment">
+        <input type="hidden" name="lang" value="@Model.Language">
+
+        <div class="account">
+            <p class="total">@BankText.Euro(Model.Payment.Total, Model.Language)</p>
+            <dl>
                 <dt>@Model.Say("From", "Moka")</dt>
-                <dd>@request.PayerName<small>@Iban.Grouped(request.PayerIban)</small></dd>
-            </div>
-            <div>
+                <dd>@request.PayerName<span>@Iban.Grouped(request.PayerIban)</span></dd>
                 <dt>@Model.Say("Payment no.", "Mokėjimo Nr.")</dt>
                 <dd>@request.MessageId</dd>
-            </div>
-        </dl>
+            </dl>
+        </div>
 
-        <h2>@Model.Say("Who gets the money", "Kas gauna pinigus")</h2>
-        <ul class="transfers">
-            @foreach (var transfer in request.Transfers)
-            {
-                <li>
-                    <span>@transfer.Name<small>@Iban.Grouped(transfer.Iban)</small><small>@transfer.Purpose</small></span>
-                    <b>@BankText.Euro(transfer.Amount, Model.Language)</b>
-                </li>
-            }
-        </ul>
+        <section class="sheet recipients">
+            <h2>@Model.Say("Who gets the money", "Kas gauna pinigus")</h2>
+            <ul class="rows">
+                @foreach (var transfer in request.Transfers)
+                {
+                    <li>
+                        <span>@transfer.Name</span>
+                        <b>@BankText.Euro(transfer.Amount, Model.Language)</b>
+                        <small>@Iban.Grouped(transfer.Iban)</small>
+                        <small>@transfer.Purpose</small>
+                    </li>
+                }
+            </ul>
+            <dl class="sums">
+                <dt>@Model.Say("Fee", "Mokestis")</dt>
+                <dd>@BankText.Euro(0, Model.Language)</dd>
+                <dt>@Model.Say("Total", "Iš viso")</dt>
+                <dd>@BankText.Euro(Model.Payment.Total, Model.Language)</dd>
+            </dl>
+        </section>
 
-        <form method="post">
-            <input type="hidden" name="lang" value="@Model.Language">
+        <div class="decide">
+            <button type="submit" class="button" asp-page-handler="Confirm">@Model.Say("Confirm", "Patvirtinti")</button>
+            <button type="submit" class="button quiet" asp-page-handler="Cancel">@Model.Say("Cancel the payment", "Atšaukti mokėjimą")</button>
+            <p>@Model.Say(
+                "Confirm only if you started this payment yourself. The link works for 30 minutes.",
+                "Tvirtinkite tik tada, jei šį mokėjimą pradėjote patys. Nuoroda galioja 30 minučių.")</p>
+        </div>
+
+        @* A real bank has nothing like this, so it stays folded and does not look like a part of the payment *@
+        <details class="endings">
+            <summary>@Model.Say("Try another ending", "Išbandyti kitą pabaigą")<small>@Model.Say(
+                "A slow bank, a wrong account, not enough money or silence",
+                "Lėtas bankas, neteisinga sąskaita, trūksta pinigų ar tyla")</small></summary>
             <fieldset>
                 <legend>@Model.Say("What should the bank do?", "Ką bankui daryti?")</legend>
-                <p>@Model.Say(
-                    "A real bank would not ask. Here you choose, so that every ending can be tried.",
-                    "Tikras bankas to neklaustų. Čia renkatės jūs, kad būtų galima išbandyti kiekvieną pabaigą.")</p>
                 @for (var i = 0; i < Model.Scenarios.Count; i++)
                 {
                     var scenario = Model.Scenarios[i];
@@ -57,10 +79,6 @@
                     </div>
                 }
             </fieldset>
-            <div class="actions">
-                <button type="submit" class="button" asp-page-handler="Confirm">@Model.Say("Confirm", "Patvirtinti")</button>
-                <button type="submit" class="button quiet" asp-page-handler="Cancel">@Model.Say("Cancel the payment", "Atšaukti mokėjimą")</button>
-            </div>
-        </form>
-    }
-</article>
+        </details>
+    </form>
+}
