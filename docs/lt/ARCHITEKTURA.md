@@ -6,8 +6,10 @@ Tam, kas nori suprasti sistemą per dvidešimt minučių: kas vyksta su išlaida
 ir kodėl padaryta būtent taip. `Tokiu šriftu` parašytus vardus rasite kode.
 
 Skyrių tvarka – sutrumpinta [arc42](https://arc42.org/overview), o schemos eina nuo visumos prie dalių, kaip [C4 modelyje](https://c4model.com).
-Rodyklė eina nuo to, kas
-kreipiasi, į tą, į ką kreipiasi. Schemos parašytos tekstu („Mermaid“, SVG), todėl sistemos ir jos schemos pakeitimas telpa į vieną commit'ą.
+Jos nubraižytos įprastu žymėjimu: duomenų srautų, UML, o duomenų bazė – „varnos kojelėmis“.
+
+Kiekvienas vaidmuo visur turi savo spalvą – ir schemose, ir langų nuotraukų numeriuose: darbuotojas mėlynas, vadovas oranžinis, buhalteris violetinis,
+administratorius pilkas. Sistemos dalys: žalia – ką mato žmogus, geltona – taisyklės, mėlyna – duomenys. Punktyru apvesta svetima programa.
 
 ## 1. Kas svarbiausia
 
@@ -24,48 +26,41 @@ Ko rinktis nebuvo galima: Lietuvos taisyklės (PVM, dienpinigiai, kiek saugomi d
 
 ## 2. Visas vaizdas
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
-flowchart LR
-  E(["Darbuotojas"]) -->|"pateikia čekį"| X
-  M(["Vadovas, direktorius"]) -->|"tvirtina"| X
-  A(["Buhalteris"]) -->|"apmoka, uždaro mėnesį"| X
-  D(["Administratorius"]) -->|"tvarko žmones"| X
-  X["ExpenseFlow<br/>išlaidos nuo čekio<br/>iki pinigų sąskaitoje"]
-  X -->|"mokėjimo pavedimas"| B["Bankas"]
-  X -->|"kas šis žmogus?"| I["Įmonės paskyros<br/>„Microsoft“, „Google“"]
-  X -->|"PVM kodas"| V["VIES<br/>ES registras"]
-  X -.->|"failas, kurį perkelia buhalteris"| P["Apskaitos programa"]
-```
+![Duomenų srautų schema: kairėje keturi vaidmenys, dešinėje bankas, įmonės paskyros, VIES ir apskaitos programa, ir ką kiekvienas siunčia „ExpenseFlow“ bei gauna atgal](../diagrams/context.lt.svg)
 
-Punktyras nėra ryšys: buhalteris atsisiunčia CSV, XML ar PDF failą ir atidaro jį kitoje programoje.
+Apskaitos programa neprijungta: buhalteris atsisiunčia CSV, XML ar PDF failą ir atidaro jį ten.
 
 Iš dešinėje esančių sistemų kasdien reikia tik banko ir paskyrų, bet ir jų gali nebūti: be banko buhalteris atsisiunčia failą, be įmonės paskyrų žmonės turi slaptažodžius.
 Jei VIES neatsako, pardavėjas įrašomas ranka. Niekas iš šalies negali sutrukdyti darbuotojui pateikti išlaidą.
 
+Ką su sistema daro kiekvienas vaidmuo:
+
+![Aštuoniolika panaudos atvejų: penki darbuotojo, keturi vadovo, penki buhalterio ir keturi administratoriaus](../diagrams/use-cases.lt.svg)
+
+Vadovas, buhalteris ir administratorius taip pat yra darbuotojai, todėl viskas, kas mėlyna, priklauso ir jiems.
+
 ## 3. Kaip padalytas kodas
 
-Čia rodyklė reiškia „reikia“: be tos dalies, į kurią ji rodo, šios surinkti nepavyks.
+Trys sluoksniai ir viena rodyklė aukštyn: duomenų sluoksnis įgyvendina taisyklių sąsajas, todėl pačios taisyklės nuo nieko nepriklauso.
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
-flowchart LR
-  W["web/<br/>React"] -->|"openapi.json"| A["Api<br/>adresai, prisijungimas, klaidos"]
-  M["mobile/<br/>React Native"] -->|"openapi.json"| A
-  X["Demo<br/>tas pats serveris naršyklėje"] --> A
-  A --> P["Application<br/>taisyklės: esybės ir servisai"]
-  A --> I["Infrastructure<br/>duomenų bazė, failai, PDF, bankas, VIES"]
-  I -->|"įgyvendina jos sąsajas"| P
-```
+![Trys sluoksniai: naudotojo sąsaja, verslo logika ir duomenys; Infrastructure įgyvendina Application sąsajas](../diagrams/layers.lt.svg)
 
 `Application` nieko nežino apie „SQL Server“, tinklą ar diską. Joje yra sąsajos, pvz., `IBankGateway`, `IPaymentFile`, `IVatRegistry`, o jas įgyvendina
 `Infrastructure`. Todėl tos pačios taisyklės veikia testuose su duomenų baze atmintyje, konteineryje su „SQL Server“ ir lankytojo naršyklėje („WebAssembly“).
+
+Viduje kiekvienam darbui skirtas servisas, o kiekvienam dalykui iš išorės – sąsaja:
+
+![Komponentų schema: svetainė ir programėlė naudoja REST API; Application aplanke aštuoni servisai; penkias sąsajas įgyvendina Infrastructure komponentai](../diagrams/components.lt.svg)
 
 `openapi.json` yra sutartis tarp serverio ir abiejų programų. Iš jo sugeneruojami „TypeScript“ tipai, o jei failas ir serveris nesutampa, patikra sustabdo pakeitimą.
 
 ## 4. Išlaidos gyvenimas
 
-![Išlaida pateikiama; vadovas ją patvirtina, atmeta arba paklausia; patvirtinta apmokama arba grąžinama taisyti; mokėta įmonės kortele iškart tampa apmokėta, bet ją dar galima grąžinti; atmesta pataisoma ir pateikiama iš naujo](../diagrams/expense-states.lt.svg)
+![Veiklos schema su darbuotojo, vadovo, buhalterio ir banko takeliais](../diagrams/expense-path.lt.svg)
+
+Tas pats vienos išlaidos būsenomis. Rodyklės spalva sako, kieno tai žingsnis:
+
+![Išlaidos būsenos: pateikta, patvirtinta, apmokėta ir atmesta, ir kas ją perkelia iš vienos į kitą](../diagrams/expense-states.lt.svg)
 
 Būseną keičia tik [`Expense`](../../src/ExpenseFlow.Application/Entities/Expense.cs) metodai: `Approve`, `Reject`, `SendBack`, `StartTransfer`,
 `ConfirmTransfer`. Iš šalies parašyti `Status = Paid` neįmanoma, todėl naujas puslapis ar servisas taisyklės pamiršti negali.
@@ -80,30 +75,25 @@ Svarbiausios taisyklės:
 - Pinigams išėjus, niekas nebesikeičia. Grąžinti taisyti galima tik įmonės kortele mokėtą išlaidą, nes ten niekam nieko nepervesta.
 - Klausimas nieko neatmeta. Kol jis atviras, eilė darbuotojui, ir prie vadovo darbų ta išlaida neskaičiuojama.
 
-## 5. Kaip išeina pinigai
+## 5. Kada grįžta PVM
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
-sequenceDiagram
-  participant A as Buhalteris
-  participant W as Svetainė
-  participant S as Serveris
-  participant D as Duomenų bazė
-  participant B as Bankas
-  A->>W: pažymi tris išlaidas, „Mokėti“
-  W->>S: išlaidos ir jų versijos
-  S->>D: įrašo pavedimą su jo numeriu
-  Note over S,D: vienai išlaidai – tik vienas atviras pervedimas
-  S->>B: pavedimas ir jo numeris
-  B-->>S: puslapio, kuriame patvirtinti, adresas
-  W->>B: buhalteris nukreipiamas į banką
-  A->>B: patvirtina
-  B-->>W: atgal į ExpenseFlow
-  W->>S: kuo baigėsi?
-  S->>B: klausia paties banko
-  B-->>S: apmokėta, atmesta arba dar vykdoma
-  S->>D: kiekviena išlaida: apmokėta arba vėl patvirtinta
-```
+PVM įmonei grįžta tik su tinkamu dokumentu. Kai netinkamą po mėnesio pastebi buhalteris, nieko padaryti nebegalima. Čia forma tai pasako, kol žmogus dar stovi prie kasos:
+
+![Sprendimų schema: ar pardavėjas – Lietuvos PVM mokėtojas, ar dokumentas – PVM sąskaita faktūra arba degalų kvitas iki 150 eurų su įmonės pavadinimu; už klientų vaišinimą grįžta pusė](../diagrams/vat.lt.svg)
+
+| Sumokėta 121,00 €, iš jų PVM 21,00 € | Grįžta | Prarandama |
+|---|---|---|
+| PVM sąskaita faktūra, įranga | 21,00 € | 0,00 € |
+| PVM sąskaita faktūra, pietūs su klientu | 10,50 € | 0,00 € |
+| Kasos kvitas, įranga | 0,00 € | 21,00 € |
+| Degalų kvitas su įmonės pavadinimu | 21,00 € | 0,00 € |
+| Degalų kvitas be jo | 0,00 € | 21,00 € |
+
+Sprendžia viena klasė – [`VatCalculator`](../../src/ExpenseFlow.Application/Common/VatCalculator.cs). Mėnesio ataskaita sudeda, kiek prarasta, pas kurį pardavėją ir kodėl.
+
+## 6. Kaip išeina pinigai
+
+![Sekų schema: pavedimas įrašomas, išsiunčiamas bankui, ten patvirtinamas, ir serveris klausia banko, kuo baigėsi](../diagrams/payment.lt.svg)
 
 Pavedimas įrašomas **anksčiau**, nei apie jį sužino bankas. Jei vėliau kas nors nutrūks, pavedimas liks ir sakys, kad pinigai galbūt jau pakeliui.
 
@@ -123,59 +113,28 @@ vienas pavedimas. Banko atsakymo paklausus 20 kartų iš karto, pinigai vis tiek
 Testinis bankas yra atskira programa. Kas įvyks, pasirenkama jo puslapyje, o kiekvienas pasirinkimas yra maža klasė aplanke
 [`Scenarios`](../../src/ExpenseFlow.TestBank/Scenarios): apmokėta, neteisinga sąskaita, trūksta pinigų, lėtas, tylintis.
 
-## 6. Prisijungimas
+## 7. Prisijungimas
 
 Svetainė gauna slapuką, kurio „JavaScript“ neperskaito, o kiekvienas pakeitimas neša dar vieną raktą – apsaugą nuo svetimų svetainių. Programėlė gauna raktą
 15 minučių ir kitą jam atnaujinti; antrasis laikomas saugioje telefono saugykloje ir veikia vieną kartą.
 
 Su paskyra, kurią įmonė jau turi („Microsoft“, „Google“), telefonas eina per savo naršyklę:
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
-sequenceDiagram
-  participant P as Programėlė
-  participant B as Telefono naršyklė
-  participant S as Serveris
-  participant C as Įmonės paskyros
-  P->>P: sugalvoja paslaptį ir pasilaiko
-  P->>B: atidaro prisijungimą su paslapties maiša
-  B->>S: pradžia
-  S->>C: kas šis žmogus?
-  C-->>S: paskyra, patvirtinta
-  S-->>B: expenseflow://sign-in su kodu vienai minutei
-  B-->>P: atidaro programėlę
-  P->>S: kodas ir paslaptis
-  S-->>P: programėlės raktai
-```
+![Sekų schema: programėlė pasilaiko paslaptį, naršyklė parneša kodą vienai minutei, o serveris raktus duoda tik už kodą kartu su paslaptimi](../diagrams/signing-in.lt.svg)
 
 Nuorodą `expenseflow://` gali pagauti ir kita programėlė, bet be paslapties kodas nieko vertas (PKCE).
 Įleidžiami tik žmonės iš įmonės sąrašo, o el. paštu tikima tik tada, kai jį patvirtino paskyrų tarnyba.
 
-## 7. Be ryšio ir be perkrovimo
+## 8. Be ryšio ir be perkrovimo
 
 - **Telefone** nauja išlaida su nuotrauka palaukia faile ir išsiunčiama, kai atsiranda ryšys. Jei serveris ją įrašė, bet atsakymas dingo, antras bandymas
   atpažįstamas iš pardavėjo ir dokumento numerio, todėl dviejų niekada nebūna.
 - **Svetainėje** naršyklė laiko vieną atvirą ryšį, o serveris juo pasako tik „kažkas pasikeitė“: be numerių ir vardų. Tada puslapis įprastai, su įprastomis
   teisėmis paprašo sąrašo. Vadovo atidaryta išlaida pati nesikeičia: kitaip jis patvirtintų ne tą sumą, kurią perskaitė.
 
-## 8. Kas yra duomenų bazėje
+## 9. Kas yra duomenų bazėje
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
-erDiagram
-  Employee ||--o{ Expense : "pateikia"
-  Employee |o--o{ Employee : "vadovauja"
-  Employee ||--o{ Project : "vadovauja"
-  Project ||--o{ Expense : "tenka"
-  Vendor |o--o{ Expense : "pardavė"
-  Expense ||--o{ Receipt : "turi"
-  Expense ||--o{ Approval : "sprendimai"
-  Expense ||--o{ ExpenseMessage : "klausimai"
-  Expense ||--o| BusinessTrip : "dienpinigiai"
-  Expense ||--o{ BankTransfer : "apmokama"
-  PaymentOrder ||--|{ BankTransfer : "sudarytas iš"
-  Employee ||--o{ PaymentOrder : "pradeda"
-```
+![Duomenų bazės lentelės, svarbiausi jų stulpeliai ir ryšiai](../diagrams/database.lt.svg)
 
 Schemoje nėra `Company` (viena eilutė), `AuditLog`, `RefreshToken` ir „ASP.NET Core Identity“ lentelių.
 Visa schema – [`db/ExpenseFlow_schema.sql`](../../db/ExpenseFlow_schema.sql).
@@ -188,7 +147,7 @@ Kai kurias taisykles saugo ir duomenų bazė, nes dvi užklausos tą pačią aki
 
 Pervedimas turi savo vardo ir sąskaitos kopiją. Žmogui pakeitus banką, seni mokėjimai ir toliau rodo, kur pinigai iš tikrųjų nuėjo.
 
-## 9. Kas ką mato
+## 10. Kas ką mato
 
 | | Darbuotojas | Vadovas | Buhalteris | Administratorius |
 |---|---|---|---|---|
@@ -215,9 +174,112 @@ Telefone kiekviena rolė turi savo kasdienius darbus, o failai ir ilgi sąrašai
 
 Programėlė tik neparodo to, kas ne jums. Neleidžia serveris, ir abiem programoms jis atsako vienodai.
 
-## 10. Kur ji veikia
+## 11. Langai ir jų formos
 
-![Naršyklė ir „Android“ programėlė kreipiasi į nginx; nginx atiduoda svetainę ir perduoda /api serveriui; serveris naudoja „SQL Server“ ir failus, kreipiasi į banką, įmonės paskyras ir VIES](../diagrams/architecture.lt.svg)
+Svetainėje yra 23 langai. Kiekvienas turi numerį, vieną darbą ir savo vaidmenį; meniu rodo tik tai, ką žmogus gali atidaryti.
+
+![Langų žemėlapis pagal vaidmenį: kas bendra visiems ir kokie langai priklauso darbuotojui, vadovui, buhalteriui bei administratoriui; telefono ženklas žymi langus, kurie yra ir programėlėje](../diagrams/pages.lt.svg)
+
+Langai, pažymėti telefono ženklu, yra ir programėlėje. Tai tas pats darbas siaurame ekrane: vietoj lentelių – kortelės, o svarbiausias mygtukas – apačioje, po nykščiu.
+
+![Trys programėlės langai: pradžia, čekis, užpildęs formą, ir įspėjimas dėl PVM](../screenshots/v3/lt/phones.webp)
+
+Toliau – penki langai, kuriuose žmonės praleidžia daugiausia laiko. Numeriai paveiksle sutampa su numeriais po juo esančioje lentelėje.
+
+### Nauja išlaida (L6)
+
+Čekis lieka šalia formos, todėl niekas nerašo iš atminties.
+
+![Naujos išlaidos forma su numeriais nuo 1 iki 17](../screenshots/v3/lt/pages/new.webp)
+
+| Nr. | Užrašas | Objektas | Kam skirta |
+|---|---|---|---|
+| 1 | Pirkinys, Dienpinigiai | Jungiklis | Pirkinys turi dokumentą, kelionė apskaičiuojama |
+| 2 | – | Paveikslas | Dokumentas; paspaudus atidaromas visas |
+| 3 | Pašalinti | Mygtukas | Pašalina failą, kol išlaida nepateikta |
+| 4 | Pridėti dar vieną failą | Failų laukas | JPG, PNG arba PDF iki 5 MB, ne daugiau kaip 5 failai |
+| 5 | Pardavėjas | Sąrašas | Parenkamas arba pridedamas pagal PVM kodą |
+| 6 | Data | Data | Ne vėlesnė kaip šiandien |
+| 7 | Suma su PVM | Skaičius | Galutinė čekio suma |
+| 8 | Dokumento tipas | Sąrašas | Kasos kvitas, PVM sąskaita faktūra ir kiti |
+| 9 | Dokumento Nr. | Tekstas | Pagal jį randami dublikatai |
+| 10 | PVM tarifas | Sąrašas | 21, 12, 5 arba 0 % |
+| 11 | PVM suma | Skaičius | Palikus tuščią, apskaičiuojama |
+| 12 | 2,22 € PVM negrįš | Pranešimas | Paaiškina kodėl ir duoda įmonės duomenis sąskaitai |
+| 13 | Kategorija | Sąrašas | Maitinimas, transportas, įranga ir kitos |
+| 14 | Projektas | Sąrašas | Iš kurio biudžeto mokama |
+| 15 | Aprašymas | Tekstas | Kam ir kodėl išleista |
+| 16 | Mokėta įmonės banko kortele | Varnelė | Tada darbuotojui nieko grąžinti nereikia |
+| 17 | Pateikti | Mygtukas | Patikrina laukus ir siunčia vadovui |
+
+### Tvirtinimas (L10)
+
+Eilė, dokumentas ir sprendimas – viename lange, todėl vadovas pereina visą eilę iš jo neišeidamas.
+
+![Tvirtinimo langas su numeriais nuo 1 iki 12](../screenshots/v3/lt/pages/approvals.webp)
+
+| Nr. | Užrašas | Objektas | Kam skirta |
+|---|---|---|---|
+| 1 | Paieška | Tekstas | Pagal numerį, darbuotoją, pardavėją ar projektą |
+| 2 | Darbuotojas | Sąrašas | Vieno žmogaus išlaidos |
+| 3 | Rikiuoti | Sąrašas | Pagal datą arba sumą |
+| 4 | Tik su įspėjimais | Varnelė | Palieka tik tas, kurias verta patikrinti |
+| 5 | 13 išlaidų | Varnelė | Pažymi visas, kurios be įspėjimų |
+| 6 | Pardavėjas, suma, įspėjimas | Eilės įrašas | Atidaro išlaidą dešinėje |
+| 7 | – | Paveikslas | Dokumentas; paspaudus atidaromas visas |
+| 8 | Darbuotojas, Pardavėjas, Data … | Duomenys | Viskas, ką įrašė darbuotojas |
+| 9 | Komentaras | Tekstas | Būtinas klausiant arba atmetant |
+| 10 | Atmesti | Mygtukas | Grąžina darbuotojui su priežastimi |
+| 11 | Klausti | Mygtukas | Klausimas, kuris nieko neatmeta |
+| 12 | Patvirtinti | Mygtukas | Perduoda išlaidą buhalterijai |
+
+### Apmokėjimai (L12)
+
+Kas pažymėta kairėje, surašyta pavedime dešinėje, ir lygiai tai keliauja į banką.
+
+![Apmokėjimų langas su numeriais nuo 1 iki 9](../screenshots/v3/lt/pages/payments.webp)
+
+| Nr. | Užrašas | Objektas | Kam skirta |
+|---|---|---|---|
+| 1 | Paieška | Tekstas | Pagal numerį, darbuotoją, IBAN ar pardavėją |
+| 2 | Darbuotojas | Sąrašas | Vieno žmogaus išlaidos |
+| 3 | Rikiuoti | Sąrašas | Kas laukia ilgiausiai, tas pirmas |
+| 4 | Tik su įspėjimais | Varnelė | Palieka tik tas, kurias verta patikrinti |
+| 5 | 22 išlaidos | Varnelė | Pažymi visas rodomas išlaidas |
+| 6 | Vardas, IBAN, numeris, suma | Pažymėta išlaida | Įtraukiama į pavedimą |
+| 7 | Mokėjimo pavedimas | Lapelis | Kas ir kiek gaus; dvi vieno žmogaus išlaidos – viena eilutė |
+| 8 | Mokėti 196,95 € | Mygtukas | Įrašo pavedimą ir atidaro banką |
+| 9 | Failas bankui | Mygtukas | Tas pats pavedimas SEPA failu |
+
+### Mėnesio ataskaita (L14)
+
+![Mėnesio ataskaita su numeriais nuo 1 iki 7](../screenshots/v3/lt/pages/monthly.webp)
+
+| Nr. | Užrašas | Objektas | Kam skirta |
+|---|---|---|---|
+| 1 | 2026, 2025 | Metai | Pereina į ankstesnius metus |
+| 2 | Sau … Gru | Mėnesių eilutė | Kiekvieno mėnesio suma; paspaudus jis atidaromas |
+| 3 | Gruodis 2026 | Lapelis | Sumos pagal kategoriją, PVM ir iš viso |
+| 4 | PDF, CSV, XML | Mygtukai | Spausdinti, „Excel“ programai, apskaitos programai |
+| 5 | Pagal žmogų | Lentelė | Kiek išleido kiekvienas žmogus ir skyrius |
+| 6 | PVM, kuris negrįžo | Lentelė | Pas kurį pardavėją ir kodėl |
+| 7 | Išlaidos | Lentelė | Kiekviena mėnesio išlaida su PVM |
+
+### Žmonės (L18)
+
+![Žmonių sąrašas su numeriais nuo 1 iki 5](../screenshots/v3/lt/pages/people.webp)
+
+| Nr. | Užrašas | Objektas | Kam skirta |
+|---|---|---|---|
+| 1 | Paieška | Tekstas | Pagal vardą, el. paštą, skyrių ar pareigas |
+| 2 | Rodyti | Sąrašas | Visi, tik aktyvūs arba tik neaktyvūs |
+| 3 | Naujas darbuotojas | Mygtukas | Atidaro tuščią žmogaus formą |
+| 4 | Vardas, pavardė, Pareigos … | Lentelė | Paspaudus vardą, atidaromas žmogus |
+| 5 | Teisės | Stulpelis | Darbuotojas, vadovas, buhalteris ar administratorius |
+
+## 12. Kur ji veikia
+
+![Kur veikia kiekviena dalis: naudotojo kompiuteris ir telefonas, o įmonės kompiuterio „Docker“ – „Caddy“, „nginx“, API ir duomenų bazė](../diagrams/deployment.lt.svg)
 
 Taip sistema atrodo įmonėje. Išbandant bankas ir paskyros yra testinės programos tame pačiame „Docker“. Internete prieš „nginx“ stovi „Caddy“ ir rūpinasi sertifikatu.
 
@@ -234,7 +296,7 @@ serveris. Naršyklė kalbasi tik su vienu adresu: „nginx“ atiduoda svetainę
 Demonstracijoje „nginx“ vietą užima pati naršyklė (`service-worker.ts`): `/api` užklausas ji perduoda tame pačiame puslapyje veikiančiam serveriui, o failus, pvz.,
 filmą, atiduoda tokius, kokie yra.
 
-## 11. Kodėl taip
+## 13. Kodėl taip
 
 | Sprendimas | Kodėl | Kiek tai kainuoja |
 |---|---|---|
@@ -247,7 +309,7 @@ filmą, atiduoda tokius, kokie yra.
 | Po „?“ – paruošti klausimai ir atsakymai, o ne pokalbis su DI | Nekainuoja, nieko niekur nesiunčia ir negali sugalvoti taisyklės | Atsakymus kažkas turi parašyti |
 | Nėra eilių, „GraphQL“ ir podėlio serverio | Matavimai jų neprašo | Atsirastų kartu su keliais serveriais |
 
-## 12. Saugumas
+## 14. Saugumas
 
 Grėsmė, kas nuo jos saugo, ir testas, kuris tai įrodo. Testai – `tests/ExpenseFlow.Tests`.
 
@@ -266,13 +328,13 @@ Grėsmė, kas nuo jos saugo, ir testas, kuris tai įrodo. Testai – `tests/Expe
 
 Ko nėra: antro žingsnio (2FA) jungiantis slaptažodžiu. Nepriklausomas specialistas sistemos netikrino.
 
-## 13. Ar greita
+## 15. Ar greita
 
 Matuota viename nešiojamajame kompiuteryje, „Docker“ paleista sistema. Svetainės eilutės – penkių bandymų vidurinė reikšmė, serverio – šešiasdešimties.
 
 | Kas | Kiek |
 |---|---|
-| Serverio atsakymas | 4–9 ms, 95 iš 100 atsakymų – iki 11 ms |
+| Serverio atsakymas | 5–9 ms, 95 iš 100 atsakymų – iki 11 ms |
 | Sąrašas, kai bazėje 10 000 išlaidų | 0,5 s arba greičiau |
 | Lėčiausias dalykas: mėnesio su 6 000 išlaidų PDF | apie 2,5 s |
 | Svetainė kompiuteryje: turinys ekrane | 0,2 s, antrą kartą 0,1 s |
@@ -284,14 +346,14 @@ Matuota viename nešiojamajame kompiuteryje, „Docker“ paleista sistema. Svet
 Kas padėjo: puslapio juosta yra pačiame HTML ir matoma anksčiau, nei atsisiunčia „JavaScript“; kiekvienas puslapis atsineša tik savo kodą;
 o pradžios puslapio sąrašų prašoma kartu su skaičiais, ne po jų.
 
-## 14. Ribos ir rizikos
+## 16. Ribos ir rizikos
 
 - Vienas serveris. Gyvi pranešimai ir vienos minutės kodai laikomi jo atmintyje.
 - Tik Lietuvos taisyklės: PVM, dienpinigiai ir kasos kvitų ribos.
 - Viena valiuta – euras.
 - Nebandyta su tikru banku, tikra „Microsoft“ ar „Google“ įmone ir „iPhone“ telefonu.
 
-## 15. Žodynėlis
+## 17. Žodynėlis
 
 | Žodis | Ką čia reiškia |
 |---|---|

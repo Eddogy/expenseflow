@@ -6,8 +6,10 @@ For somebody who wants to understand the system in twenty minutes: what happens 
 who sees what, and why it was built this way. Names in `this font` can be found in the code.
 
 The order of the chapters follows [arc42](https://arc42.org/overview), shortened, and the diagrams go from the whole to the parts, as in the
-[C4 model](https://c4model.com). An arrow goes from the one who asks to the one who is
-asked. The diagrams are text (Mermaid, SVG), so a change of the system and a change of its picture go in one commit.
+[C4 model](https://c4model.com). They use the usual notation: data flows, UML, and crow's feet for the database.
+
+A role has the same colour everywhere, in the diagrams and in the numbers on the pictures of the pages: the employee is blue, the manager orange, the accountant purple and the
+administrator grey. Boxes of the system are green for what a person sees, yellow for the rules and blue for the data. A dashed box is somebody else's program.
 
 ## 1. What matters most
 
@@ -24,50 +26,43 @@ What could not be chosen: the rules of Lithuania (VAT, per diems, how long docum
 
 ## 2. The whole picture
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
-flowchart LR
-  E(["Employee"]) -->|"hands in a receipt"| X
-  M(["Manager, director"]) -->|"approves"| X
-  A(["Accountant"]) -->|"pays, closes the month"| X
-  D(["Administrator"]) -->|"looks after people"| X
-  X["ExpenseFlow<br/>expenses from a receipt<br/>to the money in the account"]
-  X -->|"payment order"| B["Bank"]
-  X -->|"who is this?"| I["Accounts of the company<br/>Microsoft, Google"]
-  X -->|"VAT number"| V["VIES<br/>the EU register"]
-  X -.->|"a file the accountant carries over"| P["Accounting program"]
-```
+![A data flow diagram: four roles on the left, the bank, company accounts, VIES and an accounting program on the right, and what each of them sends to ExpenseFlow and gets back](diagrams/context.svg)
 
-The dotted line is not a connection: the accountant downloads a CSV, XML or PDF file and opens it in the other program.
+The accounting program is not connected: the accountant downloads a CSV, XML or PDF file and opens it there.
 
 Of the systems on the right only the bank and the accounts are needed every day, and both can be missing: without a bank the accountant downloads a file, without company accounts people have
 passwords. If VIES does not answer, the seller is typed in by hand. Nothing outside can stop an employee from submitting an expense.
 
+What each role can do with it:
+
+![Eighteen use cases: five of the employee, four of the manager, five of the accountant and four of the administrator](diagrams/use-cases.svg)
+
+A manager, an accountant and an administrator are employees too, so everything in blue belongs to them as well.
+
 ## 3. How the code is divided
 
-An arrow here means "needs": without the part it points to, this one cannot be built.
+Three layers, and one arrow that goes up: the layer of data implements the interfaces of the rules, so the rules depend on nothing.
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
-flowchart LR
-  W["web/<br/>React"] -->|"openapi.json"| A["Api<br/>addresses, signing in, errors"]
-  M["mobile/<br/>React Native"] -->|"openapi.json"| A
-  X["Demo<br/>the same server in a browser"] --> A
-  A --> P["Application<br/>rules: entities and services"]
-  A --> I["Infrastructure<br/>database, files, PDF, bank, VIES"]
-  I -->|"implements its interfaces"| P
-```
+![Three layers: the user interface, the business logic and the data; Infrastructure implements the interfaces of Application](diagrams/layers.svg)
 
 `Application` knows nothing about SQL Server, the network or the disk. It has interfaces such as `IBankGateway`, `IPaymentFile` or `IVatRegistry`, and
 `Infrastructure` implements them. That is why the same rules run in tests with a database in memory, in a container with SQL Server, and in a
 visitor's browser as WebAssembly.
+
+Inside, each kind of work has its own service, and each thing outside has its own interface:
+
+![A component diagram: the website and the app use the REST API; eight services in Application; five interfaces, each implemented by a component of Infrastructure](diagrams/components.svg)
 
 `openapi.json` is the contract between the server and the two apps. Types for TypeScript are generated from it, and a check on every pull request stops the build
 if the file and the server do not agree.
 
 ## 4. The life of an expense
 
-![An expense is submitted; the manager approves or rejects it, or asks a question; an approved one is paid or sent back; one paid with the company's card is paid at once and can still be sent back; a rejected one is corrected and submitted again](diagrams/expense-states.svg)
+![An activity diagram with a lane for the employee, the manager, the accountant and the bank](diagrams/expense-path.svg)
+
+The same as states, for one expense. The colour of an arrow says whose step it is:
+
+![The states of an expense: submitted, approved, paid and rejected, and who moves it from one to another](diagrams/expense-states.svg)
 
 Only the methods of [`Expense`](../src/ExpenseFlow.Application/Entities/Expense.cs) change the state: `Approve`, `Reject`, `SendBack`, `StartTransfer`,
 `ConfirmTransfer`. There is no way to write `Status = Paid` from outside, so a new page or a new service cannot forget a rule.
@@ -82,30 +77,26 @@ The rules that matter most:
 - After the money has left, nothing changes any more. Only an expense paid with the company's card can still be sent back, because there was nobody to pay.
 - A question does not reject anything. While it is open, it is the employee's turn, and the expense is not counted among the things the manager has to do.
 
-## 5. How the money goes out
+## 5. When the VAT comes back
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
-sequenceDiagram
-  participant A as Accountant
-  participant W as Website
-  participant S as API
-  participant D as Database
-  participant B as Bank
-  A->>W: ticks three expenses, "Pay"
-  W->>S: expenses and their versions
-  S->>D: saves the order with its own number
-  Note over S,D: a unique index lets one open transfer per expense in
-  S->>B: order and its number
-  B-->>S: address of the page to confirm on
-  W->>B: the accountant is taken to the bank
-  A->>B: confirms
-  B-->>W: back to ExpenseFlow
-  W->>S: how did it end?
-  S->>B: asks the bank itself
-  B-->>S: paid, refused or still working
-  S->>D: each expense: paid, or approved again
-```
+A company gets VAT back only with the right document. When the accountant notices a wrong one a month later, nothing can be done any more. Here the form says it while the person
+is still at the till:
+
+![A decision diagram: the vendor is registered for Lithuanian VAT, the document is a VAT invoice or a fuel receipt up to 150 euros with the name of the company, and client entertainment gives back half](diagrams/vat.svg)
+
+| Paid €121.00, of which VAT €21.00 | Comes back | Lost |
+|---|---|---|
+| VAT invoice, equipment | €21.00 | €0.00 |
+| VAT invoice, lunch with a client | €10.50 | €0.00 |
+| Till receipt, equipment | €0.00 | €21.00 |
+| Fuel receipt with the name of the company | €21.00 | €0.00 |
+| Fuel receipt without it | €0.00 | €21.00 |
+
+One class decides it, [`VatCalculator`](../src/ExpenseFlow.Application/Common/VatCalculator.cs). The report of the month adds up what was lost, at which vendor and why.
+
+## 6. How the money goes out
+
+![A sequence diagram: the order is saved, sent to the bank, confirmed there, and the server asks the bank how it ended](diagrams/payment.svg)
 
 The order is saved **before** the bank hears about it. If anything breaks later, the order is still there and says that money may be on its way.
 
@@ -125,92 +116,28 @@ A company without a bank connection downloads the same order as a SEPA file (`pa
 The test bank is a separate program. What it does is chosen on its page, and each choice is one small class in
 [`Scenarios`](../src/ExpenseFlow.TestBank/Scenarios): paid, wrong account, no money, slow, silent.
 
-## 6. Signing in
+## 7. Signing in
 
 The website gets a cookie that JavaScript cannot read, and every change carries a token against requests from other websites. The app gets a key for 15 minutes and
 another one to renew it; the second is kept in the secure storage of the phone and works once.
 
 With an account the company already has (Microsoft, Google) the phone goes through its browser:
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
-sequenceDiagram
-  participant P as App
-  participant B as Browser of the phone
-  participant S as API
-  participant C as Company accounts
-  P->>P: makes a secret and keeps it
-  P->>B: opens the sign-in page, with a hash of the secret
-  B->>S: start
-  S->>C: who is this?
-  C-->>S: the account, confirmed
-  S-->>B: expenseflow://sign-in with a code for one minute
-  B-->>P: opens the app
-  P->>S: the code and the secret
-  S-->>P: keys of the app
-```
+![A sequence diagram: the app keeps a secret, the browser brings back a code for one minute, and the server gives the keys only for the code together with the secret](diagrams/signing-in.svg)
 
 Another app may catch the `expenseflow://` link, but the code is worth nothing without the secret (PKCE).
 Only people from the company's list get in, and an email is believed only if the account service has confirmed it.
 
-## 7. Without a connection, and without refreshing
+## 8. Without a connection, and without refreshing
 
 - **On the phone** a new expense with its photo waits in a file and is sent when there is a connection. If the server saved it but the answer got lost, a second try
   is recognised by the seller and the number of the document, so there are never two.
 - **On the website** the browser keeps one connection open, and the server says only "something changed": no numbers, no names. The page then asks for
   its list in the usual way, with the usual rights. An expense that is open in front of the manager does not change by itself: the manager could approve another amount than the one they read.
 
-## 8. What is in the database
+## 9. What is in the database
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
-erDiagram
-  Employee ||--o{ Expense : submits
-  Employee |o--o{ Employee : manages
-  Employee ||--o{ Project : leads
-  Project ||--o{ Expense : "is charged"
-  Vendor |o--o{ Expense : "sold it"
-  Expense ||--o{ Receipt : has
-  Expense ||--o{ Approval : "was decided in"
-  Expense ||--o{ ExpenseMessage : "was asked about in"
-  Expense ||--o| BusinessTrip : "is a per diem for"
-  Expense ||--o{ BankTransfer : "is paid by"
-  PaymentOrder ||--|{ BankTransfer : contains
-  Employee ||--o{ PaymentOrder : starts
-
-  Expense {
-    int Id
-    date ExpenseDate
-    decimal Amount
-    int VatRate
-    decimal VatAmount
-    enum Status
-    bool CompanyCard
-    rowversion RowVersion
-  }
-  Receipt {
-    string StoredName
-    string ContentType
-    char Sha256
-  }
-  PaymentOrder {
-    string Number
-    enum Channel
-    enum Status
-  }
-  BankTransfer {
-    string EndToEndId
-    string BeneficiaryIban
-    decimal Amount
-    enum Status
-  }
-  BusinessTrip {
-    string CountryCode
-    date From
-    date To
-    int OfficialRate
-  }
-```
+![The tables of the database, their most important columns and how they are related](diagrams/database.svg)
 
 Not in the picture: `Company` (one row), `AuditLog`, `RefreshToken` and the tables of ASP.NET Core Identity.
 The whole schema is in [`db/ExpenseFlow_schema.sql`](../db/ExpenseFlow_schema.sql).
@@ -223,7 +150,7 @@ Some rules are kept by the database too, because two requests at the same moment
 
 A transfer keeps its own copy of the name and the account. When a person changes the bank, old payments still show where the money really went.
 
-## 9. Who sees what
+## 10. Who sees what
 
 | | Employee | Manager | Accountant | Administrator |
 |---|---|---|---|---|
@@ -250,9 +177,112 @@ On the phone every role has its everyday work; files and long lists are on the w
 
 The app only leaves out what is not yours. The server is the one that refuses, and it answers both programs the same.
 
-## 10. Where it runs
+## 11. The pages and their forms
 
-![A browser and the Android app call nginx; nginx gives the website and passes /api on to the API; the API uses SQL Server and files, and calls the bank, the company accounts and VIES](diagrams/architecture.svg)
+The website has 23 pages. Each has a number, one job, and belongs to a role; the menu shows only what the person may open.
+
+![A map of the pages by role: what everybody has, and the pages of the employee, the manager, the accountant and the administrator; a small phone marks those that are in the app too](diagrams/pages.svg)
+
+The pages marked with a small phone are in the app too. It is the same work on a narrow screen: cards in place of tables, and the main button at the bottom, under the thumb.
+
+![Three screens of the app: the home page, a receipt that has filled in the form, and a warning about VAT](screenshots/v3/phones.webp)
+
+The five pages below are the ones people spend their time on. The numbers on a picture are the numbers in the table under it.
+
+### New expense (P6)
+
+The receipt stays next to the form, so nobody types from memory.
+
+![The form of a new expense with numbers from 1 to 17](screenshots/v3/pages/new.webp)
+
+| No. | Label | Kind | What it is for |
+|---|---|---|---|
+| 1 | Purchase, Per diem | Switch | A purchase has a document, a trip is calculated |
+| 2 | – | Picture | The document; a click opens it whole |
+| 3 | Remove | Button | Takes the file away while the expense is not submitted |
+| 4 | Add another file | File field | JPG, PNG or PDF, up to 5 MB each, at most 5 files |
+| 5 | Vendor | List | Chosen from the list, or added by its VAT number |
+| 6 | Date | Date | Not later than today |
+| 7 | Amount incl. VAT | Number | The total on the receipt |
+| 8 | Document type | List | Till receipt, VAT invoice and others |
+| 9 | Document no. | Text | Duplicates are found by it |
+| 10 | VAT rate | List | 21, 12, 5 or 0 % |
+| 11 | VAT amount | Number | Left empty, it is calculated |
+| 12 | €2.22 of VAT will not come back | Message | Says why, and gives the company details for an invoice |
+| 13 | Category | List | Meals, transport, equipment and others |
+| 14 | Project | List | Whose budget it comes from |
+| 15 | Description | Text | For what and why |
+| 16 | Paid with the company's bank card | Tick box | Then nothing is paid back to the employee |
+| 17 | Submit | Button | Checks the fields and sends it to the manager |
+
+### Approvals (P10)
+
+The queue, the document and the decision are on one page, so a manager goes through the queue without leaving it.
+
+![The page of approvals with numbers from 1 to 12](screenshots/v3/pages/approvals.webp)
+
+| No. | Label | Kind | What it is for |
+|---|---|---|---|
+| 1 | Search | Text | By number, employee, vendor or project |
+| 2 | Employee | List | Expenses of one person |
+| 3 | Sort by | List | By date or by amount |
+| 4 | Only with warnings | Tick box | Leaves only what is worth a look |
+| 5 | 13 expenses | Tick box | Ticks everything that has no warning |
+| 6 | Vendor, amount, warning | Row of the queue | Opens the expense on the right |
+| 7 | – | Picture | The document; a click opens it whole |
+| 8 | Employee, Vendor, Date … | Details | Everything the employee has written |
+| 9 | Comment | Text | Needed when you ask or reject |
+| 10 | Reject | Button | Back to the employee, with the reason |
+| 11 | Ask | Button | A question that rejects nothing |
+| 12 | Approve | Button | Passes the expense on to accounting |
+
+### Payments (P12)
+
+What is ticked on the left is written on the order on the right, and that is exactly what goes to the bank.
+
+![The page of payments with numbers from 1 to 9](screenshots/v3/pages/payments.webp)
+
+| No. | Label | Kind | What it is for |
+|---|---|---|---|
+| 1 | Search | Text | By number, employee, IBAN or vendor |
+| 2 | Employee | List | Expenses of one person |
+| 3 | Sort by | List | Whoever waits longest comes first |
+| 4 | Only with warnings | Tick box | Leaves only what is worth a look |
+| 5 | 22 expenses | Tick box | Ticks everything on the page |
+| 6 | Name, IBAN, number, amount | Ticked expense | Goes into the order |
+| 7 | Payment order | Slip | Who gets how much; two expenses of one person are one line |
+| 8 | Pay €196.95 | Button | Saves the order and opens the bank |
+| 9 | File for the bank | Button | The same order as a SEPA file |
+
+### Monthly report (P14)
+
+![The report of a month with numbers from 1 to 7](screenshots/v3/pages/monthly.webp)
+
+| No. | Label | Kind | What it is for |
+|---|---|---|---|
+| 1 | 2026, 2025 | Year | Goes to the year before |
+| 2 | Jan … Dec | Row of months | The sum of each month; a click opens it |
+| 3 | December 2026 | Slip | Sums by category, VAT and the total |
+| 4 | PDF, CSV, XML | Buttons | To print, for Excel, for the accounting program |
+| 5 | By person | Table | What each person and each department has spent |
+| 6 | VAT that did not come back | Table | At which vendor and why |
+| 7 | Expenses | Table | Every expense of the month with its VAT |
+
+### People (P18)
+
+![The list of people with numbers from 1 to 5](screenshots/v3/pages/people.webp)
+
+| No. | Label | Kind | What it is for |
+|---|---|---|---|
+| 1 | Search | Text | By name, email, department or position |
+| 2 | Show | List | Everybody, only active or only inactive people |
+| 3 | New employee | Button | Opens an empty form of a person |
+| 4 | Name and surname, Position … | Table | A click on a name opens the person |
+| 5 | Rights | Column | Employee, manager, accountant or administrator |
+
+## 12. Where it runs
+
+![Where each part runs: the computer and the phone of a user, and Caddy, nginx, the API and the database in Docker on the computer of the company](diagrams/deployment.svg)
 
 This is the system in a company. While trying it out, the bank and the accounts are test programs in the same Docker. On the internet Caddy stands in front of nginx and
 looks after the certificate.
@@ -270,7 +300,7 @@ API starts. The browser talks to one address only: nginx gives the website and p
 In the demonstration the browser itself takes the place of nginx (`service-worker.ts`): it passes `/api` requests to the server running in the same page and gives
 files, such as the film, as they are.
 
-## 11. Why it was done this way
+## 13. Why it was done this way
 
 | Decision | Why | What it costs |
 |---|---|---|
@@ -283,7 +313,7 @@ files, such as the film, as they are.
 | Ready questions and answers under the "?", no chat with AI | It costs nothing, sends nothing out and cannot invent a rule | Somebody has to write the answers |
 | No message queue, GraphQL or cache server | Nothing in the measurements asks for them | They would come with several servers |
 
-## 12. Security
+## 14. Security
 
 A threat, what stands against it, and the test that proves it. The tests are in `tests/ExpenseFlow.Tests`.
 
@@ -302,13 +332,13 @@ A threat, what stands against it, and the test that proves it. The tests are in 
 
 What is not done: there is no second step (2FA) for signing in with a password, and no independent specialist has looked at the system.
 
-## 13. How fast it is
+## 15. How fast it is
 
 Measured on one laptop, on the system started with Docker. The lines about the website are the middle of five runs, the line about the server of sixty.
 
 | What | Result |
 |---|---|
-| An answer of the server | 4–9 ms, 95 of 100 within 11 ms |
+| An answer of the server | 5–9 ms, 95 of 100 within 11 ms |
 | A list, with 10,000 expenses in the database | 0.5 s or less |
 | The slowest thing: a PDF of a month with 6,000 expenses | about 2.5 s |
 | Website on a computer: content on the screen | 0.2 s, the second time 0.1 s |
@@ -320,14 +350,14 @@ Measured on one laptop, on the system started with Docker. The lines about the w
 What made the difference: the bar of the page is in the HTML and shows before any JavaScript arrives, each page brings only its own code, and the lists of the home page are asked for
 together with the numbers and not after them.
 
-## 14. Limits and risks
+## 16. Limits and risks
 
 - One server. Live updates and the one-minute codes are kept in its memory.
 - Lithuanian rules only: VAT, per diems and the limits for till receipts are written for Lithuania.
 - One currency, the euro.
 - Not tried with a real bank, a real Microsoft or Google company, or an iPhone.
 
-## 15. Words
+## 17. Words
 
 | Word | Here it means |
 |---|---|

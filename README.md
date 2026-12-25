@@ -163,7 +163,7 @@ needs my written permission: see [`LICENSE`](LICENSE).
 [How ExpenseFlow works](docs/ARCHITECTURE.md) explains it with diagrams: the life of an expense, how the money goes out, the database, who sees what, where it runs
 and why it was built this way. The same as a file to print or send: [ExpenseFlow.pdf](docs/ExpenseFlow.pdf).
 
-![The parts of ExpenseFlow and who calls whom](docs/diagrams/architecture.svg)
+![The parts of ExpenseFlow and who calls whom](docs/diagrams/layers.svg)
 
 | Part | Technology | Why |
 |---|---|---|
@@ -203,9 +203,9 @@ Code worth opening first:
 | The whole system in a browser, with accessibility checks | 49 | `cd web && npm run e2e`, needs Docker |
 | The demonstration without a server | 13 | `cd web && npm run build:demo && npm run e2e:demo` |
 
-The server answers in 4–9 ms. With 10,000 expenses in the database the lists open in half a second or less; the slowest thing, a PDF of a month
+The server answers in 5–9 ms. With 10,000 expenses in the database the lists open in half a second or less; the slowest thing, a PDF of a month
 with 6,000 expenses, takes about 2.5 s. On a slow phone with slow 4G there is something to look at after 1.2 s
-([all measurements](docs/ARCHITECTURE.md#13-how-fast-it-is), one laptop, one user).
+([all measurements](docs/ARCHITECTURE.md#15-how-fast-it-is), one laptop, one user).
 
 ## What broke and how it was fixed
 

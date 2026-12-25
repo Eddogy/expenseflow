@@ -162,7 +162,7 @@ galima tik gavus mano raštišką leidimą: žr. [`LICENSE`](LICENSE) (anglų ka
 [Kaip veikia ExpenseFlow](docs/lt/ARCHITEKTURA.md) paaiškina schemomis: išlaidos gyvenimas, kaip išeina pinigai, duomenų bazė, kas ką mato, kur sistema veikia
 ir kodėl padaryta būtent taip. Tas pats spausdinti ar siųsti: [ExpenseFlow.pdf](docs/lt/ExpenseFlow.pdf).
 
-![Iš ko sudaryta „ExpenseFlow“ ir kas į ką kreipiasi](docs/diagrams/architecture.lt.svg)
+![Iš ko sudaryta „ExpenseFlow“ ir kas į ką kreipiasi](docs/diagrams/layers.lt.svg)
 
 | Dalis | Technologija | Kodėl |
 |---|---|---|
@@ -202,8 +202,8 @@ Kodas, kurį verta atsidaryti pirmiausia:
 | Visa sistema naršyklėje, kartu su prieinamumo patikra | 49 | `cd web && npm run e2e`, reikia „Docker“ |
 | Demonstracija be serverio | 13 | `cd web && npm run build:demo && npm run e2e:demo` |
 
-Serveris atsako per 4–9 ms. Kai bazėje 10 000 išlaidų, sąrašai atsidaro per pusę sekundės ar greičiau; ilgiausiai, apie 2,5 s, trunka mėnesio
-su 6 000 išlaidų PDF. Lėtame telefone su lėtu 4G jau po 1,2 s yra į ką žiūrėti ([visi matavimai](docs/lt/ARCHITEKTURA.md#13-ar-greita), vienas nešiojamasis
+Serveris atsako per 5–9 ms. Kai bazėje 10 000 išlaidų, sąrašai atsidaro per pusę sekundės ar greičiau; ilgiausiai, apie 2,5 s, trunka mėnesio
+su 6 000 išlaidų PDF. Lėtame telefone su lėtu 4G jau po 1,2 s yra į ką žiūrėti ([visi matavimai](docs/lt/ARCHITEKTURA.md#15-ar-greita), vienas nešiojamasis
 kompiuteris, vienas naudotojas).
 
 ## Kas sugedo ir kaip pataisyta
