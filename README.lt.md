@@ -243,7 +243,8 @@ kompiuteris, vienas naudotojas).
   Dabar pavedimas pirmiausia įrašomas ir turi savo numerį, o bankas tą patį numerį apmoka vieną kartą.
 - **Čekio skaitymas veikė kuriant, o išleistoje programėlėje – ne.** Galutinis surinkimas išmeta nenaudojamą kodą ir kartu išmetė dalį „ML Kit“.
   Nuo tada emuliatoriuje bandoma pati galutinė versija.
-- **2022 m. „Firefox“ lūždavo puslapis.** Viskas buvo tikrinta tik naujose naršyklėse. Dabar tikrinami ir 2022 m. varikliai, o naujesnės funkcijos sustabdo surinkimą.
+- **Pigų pirkinį programėlė perskaitydavo kaip 21,00 €, o visi testai buvo žali.** Didžiausias skaičius čekyje buvo PVM tarifas, 21,00 %, ir programėlė jį palaikė suma.
+  Tai parodė bandymas su 240 nuotraukų: klydo 12 iš 40 ryškių čekių. Dabar procentai suma nelaikomi, suma palyginama su PVM, o jei nuotrauka neryški, laukas lieka tuščias.
 
 Daugiau DI klaidų kuriant 3 versiją ir kaip jos rastos: [`docs/DI_KLAIDOS.md`](docs/DI_KLAIDOS.md).
 

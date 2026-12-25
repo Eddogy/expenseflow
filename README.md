@@ -244,8 +244,8 @@ with 6,000 expenses, takes about 2.5 s. On a slow phone with slow 4G there is so
   Now the order is saved first and has its own number, and the bank pays one number once.
 - **Receipt reading worked in development and failed in the released app.** The release build removes unused code, and it removed parts of ML Kit too.
   Since then the release build itself is tried on a phone emulator.
-- **A page broke in Firefox from 2022.** Everything had been checked only in current browsers. Now the engines of 2022 are part of the check, and newer
-  functions are an error in the build.
+- **A cheap purchase was read as €21.00, and every test passed.** The largest number on the receipt was the VAT rate, 21.00%, and the app took it for the amount.
+  A trial with 240 photos showed it: wrong for 12 of 40 clear receipts. Now a percentage is never an amount, the amount is checked against its VAT, and if the photo is blurred, the field stays empty.
 
 More of what AI got wrong in version 3, and how it was found: [`docs/AI_MISTAKES.md`](docs/AI_MISTAKES.md).
 
