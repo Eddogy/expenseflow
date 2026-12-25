@@ -9,6 +9,7 @@ const folder = new URL(self.registration.scope).pathname; // "/expenseflow/"
 
 const isApi = (path: string) => path.startsWith('api/');
 const isBankPage = (path: string) => path.startsWith('bank/') && !path.includes('.'); // its pictures and styles are ordinary files
+const isFile = (path: string) => /\.[a-z0-9]+$/i.test(path); // the film, a picture: they are opened as they are
 
 const pathOf = (address: string) => new URL(address).pathname.slice(folder.length);
 
@@ -25,7 +26,7 @@ self.addEventListener('fetch', (event) => {
   // The bank sends the person back: the page notices it and closes the frame, so there is nothing to show in it
   else if (event.request.destination === 'iframe') event.respondWith(new Response('', { headers: { 'Content-Type': 'text/html' } }));
   // Any address of the website is the same file, the rest is done by the router
-  else if (event.request.mode === 'navigate') event.respondWith(fetch(`${folder}index.html`));
+  else if (event.request.mode === 'navigate' && !isFile(path)) event.respondWith(fetch(`${folder}index.html`, { cache: 'no-cache' })); // asks whether there is a newer one
 });
 
 /** The page with the server: the one that asks or, for a receipt in a new tab and for the frame of the bank, the last one used. */
