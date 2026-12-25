@@ -66,6 +66,23 @@ People sign in with the account they already have (OpenID Connect). A seller is 
 like everything else, only nobody gets money back for it. Everything is in English and Lithuanian, for light and dark screens, from a small phone to a wide monitor.
 A company keeps the system on its own computer, and its receipts go to nobody else.
 
+## What version 3 added
+
+Version 2.0 could submit, approve and mark as paid. The next ideas came from other programs, from a lecturer, and from what was uncomfortable in 2.0.
+
+![The test bank: who gets the money, how much, and the buttons to confirm or cancel](docs/screenshots/v3/bank.webp)
+
+| Added | Why, and where the idea comes from |
+|---|---|
+| **A test bank** that pays, refuses, is late or does not answer | A lecturer's suggestion. A real bank needs a licence, and it does not break when you want to see what happens then |
+| **An expense is locked before it is paid**, then marked as paid or released | The way the games marketplace Eneba sells a key: reserve it, take the money, hand it over |
+| **A SEPA file** | For a company whose bank is not connected: the file is uploaded in its own internet bank |
+| ***Ask* instead of rejecting** | Pleo and Expensify have it. Most of the time only one detail is missing |
+| **One PDF** with the receipt, who approved it and who paid | Vecticum, a Lithuanian program. Accounting keeps one file instead of three |
+| **Whether the VAT comes back**, said before submitting | Usually accounting notices a wrong receipt a week later, when the shop is far away |
+| **Work without a connection**, and lists that refresh by themselves | Receipts come from petrol stations and trips, and a manager should not have to press refresh |
+| **A demonstration without a server** | Nobody installs a database to look at a stranger's project |
+
 ## Try it now
 
 **In the browser.** [Open the demonstration](https://eddogy.github.io/expenseflow/) and choose who you are: the employee, the manager, the accountant.
@@ -171,7 +188,21 @@ and why it was built this way. The same as a file to print or send: [ExpenseFlow
 | Web | React 19, TypeScript, Vite, TanStack Query | API types are generated from the OpenAPI document, so a change on the server is an error in the build and not on the screen |
 | Android | React Native, Expo, ML Kit | One language with the web; the receipt is read without a server |
 | Demonstration | The same C# server compiled to WebAssembly | A visitor can try it without any server |
+| Database | SQL Server | It holds the last line: two people press *Pay* at the same moment, and it lets one order in |
 | Checks | xUnit, Testcontainers, Vitest, Jest, Playwright, axe, gitleaks | On every pull request |
+
+**Why the parts are so different.** Two subjects of my third semester asked for a system made of at least three different parts, so C#, TypeScript and SQL meet here on purpose.
+It is useful too, because each part does what it is good at: the phone has the camera and reads the receipt, the browser has room for the tables of accounting, and only the server
+decides about money. The price is that the parts can misunderstand each other. That is why they share one contract, `openapi.json`, and every pull request checks it.
+
+**What makes it fast**
+
+- A page brings only its own code. The files travel compressed, and the browser keeps them: about 500 KB the first time, 9 KB the second.
+- While the manager reads one expense, the next one is already being loaded (TanStack Query).
+- The database has an index for each question asked often: my expenses, waiting for approval, a possible duplicate.
+- The phone reads the receipt itself, so nobody waits for a photo to reach a server and come back.
+
+How fast that is in numbers: [below](#rules-and-the-tests-that-hold-them).
 
 Code worth opening first:
 
@@ -213,8 +244,8 @@ with 6,000 expenses, takes about 2.5 s. On a slow phone with slow 4G there is so
   Now the order is saved first and has its own number, and the bank pays one number once.
 - **Receipt reading worked in development and failed in the released app.** The release build removes unused code, and it removed parts of ML Kit too.
   Since then the release build itself is tried on a phone emulator.
-- **A page broke in Firefox from 2022.** Everything had been checked only in current browsers. Now the engines of 2022 are part of the check, and newer
-  functions are an error in the build.
+- **A cheap purchase was read as €21.00, and every test passed.** The largest number on the receipt was the VAT rate, 21.00%, and the app took it for the amount.
+  A trial with 240 photos showed it: wrong for 12 of 40 clear receipts. Now a percentage is never an amount, the amount is checked against its VAT, and if the photo is blurred, the field stays empty.
 
 More of what AI got wrong in version 3, and how it was found: [`docs/AI_MISTAKES.md`](docs/AI_MISTAKES.md).
 
