@@ -41,16 +41,22 @@ public sealed class SeedData
 }
 
 /// <summary>The company that uses ExpenseFlow; invoices are issued to it.</summary>
-public sealed record SeedCompany(string Name, string CompanyCode, string VatCode, string Address);
+public sealed record SeedCompany(string Name, string CompanyCode, string VatCode, string Address)
+{
+    public SampleParty ToParty() => new(Name, Name, Address, CompanyCode, VatCode);
+}
 
 public sealed record SeedEmployee(
     int Id, string FirstName, string LastName, string Email, string Phone, string Position,
     string Department, string Iban, DateOnly HireDate, bool IsActive, int? ManagerId);
 
-// Brand, Logo and Address are used only on generated receipts and invoices
+// Brand, Logo, Mark, Colour and Address are used only on generated receipts and invoices
 public sealed record SeedVendor(
     int Id, string Name, string Brand, SampleLogo Logo, string Address, string VatCode, string CompanyCode,
-    string City, ExpenseCategory Category, bool IsActive);
+    string City, ExpenseCategory Category, bool IsActive, string? Mark = null, string Colour = "#17201c")
+{
+    public SampleParty ToParty() => new(Name, Brand, $"{Address}, {City}", CompanyCode, VatCode, Mark, Colour);
+}
 
 public sealed record SeedProject(
     int Id, string Code, string Name, string ClientName, decimal BudgetLimit,

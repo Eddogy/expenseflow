@@ -20,12 +20,7 @@ public sealed class SampleDocuments
             return new SampleFile(InvoicePdf.Create(sale), "application/pdf", ".pdf");
         }
 
-        using var print = _printer.Value.Print(sale, PrintSeed(sale));
+        using var print = _printer.Value.Print(sale, sale.Details());
         return new SampleFile(_photographer.Value.Photograph(print, photoSeed), "image/jpeg", ".jpg");
     }
-
-    // Card and terminal numbers belong to the receipt, so they must not change between photos.
-    // string.GetHashCode is different on every start, therefore a simple hash of our own.
-    private static int PrintSeed(SampleSale sale) =>
-        (sale.Seller.CompanyCode + sale.Number).Aggregate(17, (hash, c) => unchecked(hash * 31 + c));
 }

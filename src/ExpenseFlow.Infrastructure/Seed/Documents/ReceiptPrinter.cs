@@ -27,9 +27,9 @@ internal sealed class ReceiptPrinter
 
     private sealed record Row(RowKind Kind, string Text = "", string Right = "");
 
-    public SKBitmap Print(SampleSale sale, int seed)
+    public SKBitmap Print(SampleSale sale, Random random)
     {
-        var rows = Layout(sale, new Random(seed));
+        var rows = Layout(sale, random);
         var bitmap = new SKBitmap(PaperWidth, 84 + rows.Sum(HeightOf), SKColorType.Bgra8888, SKAlphaType.Opaque);
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.White);
@@ -39,7 +39,6 @@ internal sealed class ReceiptPrinter
         using var font = new SKFont(_text, 25) { Edging = SKFontEdging.Alias, Hinting = SKFontHinting.Full };
 
         var y = 40f;
-        var stampY = 0f;
         foreach (var row in rows)
         {
             switch (row.Kind)
@@ -52,7 +51,6 @@ internal sealed class ReceiptPrinter
                     break;
                 case RowKind.Big:
                     DrawBig(canvas, row, y, font, ink);
-                    stampY = y + 158; // over the card slip: the amounts and the QR code stay readable
                     break;
                 case RowKind.Rule:
                     for (var x = Margin; x < PaperWidth - Margin; x += 12)
@@ -72,7 +70,6 @@ internal sealed class ReceiptPrinter
             y += HeightOf(row);
         }
 
-        RubberStamp.Draw(canvas, PaperWidth / 2f, stampY, new Random(seed));
         return bitmap;
     }
 
