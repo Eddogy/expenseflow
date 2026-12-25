@@ -29,12 +29,14 @@ Darbuotojas už degalus sumoka savo pinigais. Čekis mėnesį guli piniginėje, 
   </picture>
 </a>
 
-Filmas su garsu, 57 sekundės: **[lietuviškai](https://eddogy.github.io/expenseflow/film-lt.mp4)** arba **[angliškai](https://eddogy.github.io/expenseflow/film.mp4)**.
+Filmas su garsu, 69 sekundės: **[lietuviškai](https://eddogy.github.io/expenseflow/film-lt.mp4)** arba **[angliškai](https://eddogy.github.io/expenseflow/film.mp4)**.
 
 ## Čekį perskaito telefonas
 
 Parduotuvė, data, suma ir PVM užpildomi iš nuotraukos, net ir be ryšio. Dar prieš pateikiant aišku, ar įmonė atgaus PVM ir ko paprašyti pardavėjo, jei ne.
 Kelionės dienpinigiai suskaičiuojami pagal oficialius dydžius.
+
+Ta pati programėlė tinka ir kitiems: vadovas joje tvirtina, buhalterija moka per banką ir mato mėnesį, administratorius tvarko žmones.
 
 ![Trys programėlės ekranai: kiek įmonė dar skolinga, iš čekio nuotraukos užpildyta išlaida ir įspėjimas dėl PVM](docs/screenshots/v3/lt/phones.webp)
 
@@ -143,7 +145,8 @@ Už nuorodos nėra jokio serverio, todėl ji veikia dieną ir naktį ir nieko ne
 | Ataskaitos PDF | Nėra, naršyklė jo nupiešti negali; CSV ir XML veikia |
 | Pardavėjas pagal PVM kodą, įmonės paskyra | Nėra, jiems reikia interneto ir tikro serverio |
 
-Telefone visada esate darbuotojas Paulius. Norėdami pamatyti, kaip viena išlaida iš telefono nukeliauja į vadovės ekraną, paleiskite visą sistemą savo kompiuteryje.
+Telefone viskas taip pat: pasirenkate, kuo būsite, o vėliau paspaudžiate žmogų viršuje ir „Pasirinkti kitą žmogų“. Norėdami pamatyti, kaip viena išlaida iš tikro telefono nukeliauja į vadovės
+kompiuterį, paleiskite visą sistemą savo kompiuteryje.
 
 ## Kieno tai darbas
 
@@ -159,17 +162,7 @@ galima tik gavus mano raštišką leidimą: žr. [`LICENSE`](LICENSE) (anglų ka
 [Kaip veikia ExpenseFlow](docs/lt/ARCHITEKTURA.md) paaiškina schemomis: išlaidos gyvenimas, kaip išeina pinigai, duomenų bazė, kas ką mato, kur sistema veikia
 ir kodėl padaryta būtent taip. Tas pats spausdinti ar siųsti: [ExpenseFlow.pdf](docs/lt/ExpenseFlow.pdf).
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
-flowchart LR
-  W["Svetainė<br/>React, TypeScript"] -->|slapukas ir CSRF žetonas| A
-  M["„Android“ programėlė<br/>React Native, Expo"] -->|JWT| A
-  A["Serveris (API)<br/>ASP.NET Core, .NET 10"] --> D[("SQL Server 2025")]
-  A --> F["Čekių failai"]
-  A -->|mokėjimo pavedimas| B["Testinis bankas"]
-  A -->|OpenID Connect| I["Testinės įmonės paskyros"]
-  A --> V["VIES, ES PVM registras"]
-```
+![Iš ko sudaryta „ExpenseFlow“ ir kas į ką kreipiasi](docs/diagrams/architecture.lt.svg)
 
 | Dalis | Technologija | Kodėl |
 |---|---|---|
@@ -202,10 +195,10 @@ Kodas, kurį verta atsidaryti pirmiausia:
 
 | Testai | Kiek | Kaip paleisti |
 |---|---|---|
-| Serveris: taisyklės ir servisai | 552 | `dotnet test --project tests/ExpenseFlow.Tests --filter-not-trait "Category=Integration"` |
+| Serveris: taisyklės ir servisai | 572 | `dotnet test --project tests/ExpenseFlow.Tests --filter-not-trait "Category=Integration"` |
 | Serveris su tikru „SQL Server“ konteineryje | 100 | tas pats su `--filter-trait "Category=Integration"`, reikia „Docker“ |
-| Svetainė | 245 | `cd web && npm ci && npm test` |
-| „Android“ | 176 | `cd mobile && npm ci && npm test` |
+| Svetainė | 250 | `cd web && npm ci && npm test` |
+| „Android“ | 210 | `cd mobile && npm ci && npm test` |
 | Visa sistema naršyklėje, kartu su prieinamumo patikra | 49 | `cd web && npm run e2e`, reikia „Docker“ |
 | Demonstracija be serverio | 10 | `cd web && npm run build:demo && npm run e2e:demo` |
 

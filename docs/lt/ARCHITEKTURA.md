@@ -6,7 +6,8 @@ Tam, kas nori suprasti sistemą per dvidešimt minučių: kas vyksta su išlaida
 ir kodėl padaryta būtent taip. `Tokiu šriftu` parašytus vardus rasite kode.
 
 Skyrių tvarka – sutrumpinta [arc42](https://arc42.org/overview), o schemos eina nuo visumos prie dalių, kaip [C4 modelyje](https://c4model.com).
-Jos parašytos tekstu („Mermaid“), todėl sistemos ir jos schemos pakeitimas telpa į vieną commit'ą.
+Rodyklė eina nuo to, kas
+kreipiasi, į tą, į ką kreipiasi. Schemos parašytos tekstu („Mermaid“, SVG), todėl sistemos ir jos schemos pakeitimas telpa į vieną commit'ą.
 
 ## 1. Kas svarbiausia
 
@@ -26,31 +27,35 @@ Ko rinktis nebuvo galima: Lietuvos taisyklės (PVM, dienpinigiai, kiek saugomi d
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
 flowchart LR
-  E(["Darbuotojas"]) --> X
-  M(["Vadovas"]) --> X
-  A(["Buhalteris"]) --> X
-  D(["Administratorius"]) --> X
+  E(["Darbuotojas"]) -->|"pateikia čekį"| X
+  M(["Vadovas, direktorius"]) -->|"tvirtina"| X
+  A(["Buhalteris"]) -->|"apmoka, uždaro mėnesį"| X
+  D(["Administratorius"]) -->|"tvarko žmones"| X
   X["ExpenseFlow<br/>išlaidos nuo čekio<br/>iki pinigų sąskaitoje"]
-  X -->|"pavedimas arba SEPA failas"| B["Bankas"]
+  X -->|"mokėjimo pavedimas"| B["Bankas"]
   X -->|"kas šis žmogus?"| I["Įmonės paskyros<br/>„Microsoft“, „Google“"]
   X -->|"PVM kodas"| V["VIES<br/>ES registras"]
-  X -->|"CSV, XML, PDF"| P["Apskaitos programa"]
+  X -.->|"failas, kurį perkelia buhalteris"| P["Apskaitos programa"]
 ```
 
-Kasdien reikia tik pirmųjų dviejų, bet ir jų gali nebūti: be banko buhalteris atsisiunčia failą, be įmonės paskyrų žmonės turi slaptažodžius.
+Punktyras nėra ryšys: buhalteris atsisiunčia CSV, XML ar PDF failą ir atidaro jį kitoje programoje.
+
+Iš dešinėje esančių sistemų kasdien reikia tik banko ir paskyrų, bet ir jų gali nebūti: be banko buhalteris atsisiunčia failą, be įmonės paskyrų žmonės turi slaptažodžius.
 Jei VIES neatsako, pardavėjas įrašomas ranka. Niekas iš šalies negali sutrukdyti darbuotojui pateikti išlaidą.
 
 ## 3. Kaip padalytas kodas
 
+Čia rodyklė reiškia „reikia“: be tos dalies, į kurią ji rodo, šios surinkti nepavyks.
+
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
 flowchart LR
-  W["web/<br/>React"] --> A["Api<br/>adresai, prisijungimas, klaidos"]
-  M["mobile/<br/>React Native"] --> A
+  W["web/<br/>React"] -->|"openapi.json"| A["Api<br/>adresai, prisijungimas, klaidos"]
+  M["mobile/<br/>React Native"] -->|"openapi.json"| A
   X["Demo<br/>tas pats serveris naršyklėje"] --> A
   A --> P["Application<br/>taisyklės: esybės ir servisai"]
   A --> I["Infrastructure<br/>duomenų bazė, failai, PDF, bankas, VIES"]
-  I --> P
+  I -->|"įgyvendina jos sąsajas"| P
 ```
 
 `Application` nieko nežino apie „SQL Server“, tinklą ar diską. Joje yra sąsajos, pvz., `IBankGateway`, `IPaymentFile`, `IVatRegistry`, o jas įgyvendina
@@ -60,23 +65,7 @@ flowchart LR
 
 ## 4. Išlaidos gyvenimas
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
-stateDiagram-v2
-  state "Pateikta" as Submitted
-  state "Patvirtinta" as Approved
-  state "Atmesta" as Rejected
-  state "Apmokėta" as Paid
-  [*] --> Submitted: darbuotojas pateikia
-  Submitted --> Submitted: vadovas klausia, darbuotojas atsako
-  Submitted --> Approved: vadovas patvirtina
-  Submitted --> Rejected: vadovas atmeta ir parašo kodėl
-  Rejected --> Submitted: darbuotojas pataiso
-  Approved --> Rejected: buhalteris grąžina taisyti
-  Approved --> Paid: bankas patvirtina
-  Submitted --> Paid: patvirtinta, mokėta įmonės kortele
-  Paid --> [*]
-```
+![Išlaida pateikiama; vadovas ją patvirtina, atmeta arba paklausia; patvirtinta apmokama arba grąžinama taisyti; mokėta įmonės kortele iškart tampa apmokėta, bet ją dar galima grąžinti; atmesta pataisoma ir pateikiama iš naujo](../diagrams/expense-states.lt.svg)
 
 Būseną keičia tik [`Expense`](../../src/ExpenseFlow.Application/Entities/Expense.cs) metodai: `Approve`, `Reject`, `SendBack`, `StartTransfer`,
 `ConfirmTransfer`. Iš šalies parašyti `Status = Paid` neįmanoma, todėl naujas puslapis ar servisas taisyklės pamiršti negali.
@@ -217,18 +206,9 @@ ką jie perka. Visa tai vienoje vietoje – [`ExpenseAccess`](../../src/ExpenseF
 
 ## 10. Kur ji veikia
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e4f7ee','primaryTextColor':'#08140f','primaryBorderColor':'#1aae72','lineColor':'#4f8f76','secondaryColor':'#ffffff','tertiaryColor':'#f3f7f5','tertiaryBorderColor':'#9cc7b5','tertiaryTextColor':'#08140f','textColor':'#3b8265','mainBkg':'#e4f7ee','nodeBorder':'#1aae72','edgeLabelBackground':'#eef4f1','labelBackgroundColor':'#eef4f1','transitionLabelColor':'#08140f','actorBkg':'#0f2a20','actorTextColor':'#ffffff','actorBorder':'#1aae72','actorLineColor':'#4f8f76','signalColor':'#4f8f76','signalTextColor':'#3b8265','noteBkgColor':'#eef4f1','noteBorderColor':'#9cc7b5','noteTextColor':'#08140f','attributeBackgroundColorOdd':'#ffffff','attributeBackgroundColorEven':'#f3f7f5','fontSize':'15px'}}}%%
-flowchart LR
-  U["Naršyklė, telefonas"] -->|HTTPS| C
-  subgraph S["Vienas kompiuteris su „Docker“"]
-    C["Caddy<br/>sertifikatas"] --> W["nginx<br/>paruošta svetainė"]
-    W -->|"/api"| A["Serveris (API)"]
-    A --> D[("SQL Server")]
-    A --> F[("čekiai, raktai")]
-  end
-  A -.->|"tik išbandyti"| T["Testinis bankas,<br/>testinės paskyros"]
-```
+![Naršyklė ir „Android“ programėlė kreipiasi į nginx; nginx atiduoda svetainę ir perduoda /api serveriui; serveris naudoja „SQL Server“ ir failus, kreipiasi į banką, įmonės paskyras ir VIES](../diagrams/architecture.lt.svg)
+
+Taip sistema atrodo įmonėje. Išbandant bankas ir paskyros yra testinės programos tame pačiame „Docker“. Internete prieš „nginx“ stovi „Caddy“ ir rūpinasi sertifikatu.
 
 | | Kuo paleidžiama | Kuo skiriasi |
 |---|---|---|
