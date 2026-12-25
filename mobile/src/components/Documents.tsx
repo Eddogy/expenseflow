@@ -24,7 +24,7 @@ import { PictureViewer } from './PictureViewer';
 export const MAX_RECEIPTS = 5;
 
 /** The documents of an expense. A missing one can be photographed right here, without opening the form. */
-export function Documents({ expense }: { expense: ExpenseDetails }) {
+export function Documents({ expense, isMine }: { expense: ExpenseDetails; isMine: boolean }) {
   const { t } = useTranslation();
   const styles = useStyles();
   const { toast } = useFeedback();
@@ -50,7 +50,7 @@ export function Documents({ expense }: { expense: ExpenseDetails }) {
       {receipts.map((receipt) => (
         <Document key={receipt.id} receipt={receipt} />
       ))}
-      {receipts.length === 0 && <Notice tone="warning" text={t('There is no document yet, and without one your manager cannot approve the expense.')} />}
+      {receipts.length === 0 && <Notice tone="warning" text={isMine ? t('There is no document yet, and without one your manager cannot approve the expense.') : t('There is no document, so the expense cannot be approved. Ask for it.')} />}
       {expense.permissions.canEdit && receipts.length < MAX_RECEIPTS && (
         <View style={styles.add}>
           <Button

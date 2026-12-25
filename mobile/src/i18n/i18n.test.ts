@@ -30,8 +30,8 @@ describe('translations', () => {
   });
 
   it('leave no Lithuanian text in the code', () => {
-    // Words of paper receipts, names of months and days are Lithuanian on purpose
-    const allowed = /receiptParser|labels\.ts|format\.ts/;
+    // Words of paper receipts, names of months, days and people are Lithuanian on purpose
+    const allowed = /receiptParser|labels\.ts|format\.ts|demo.people\.ts/;
     const strings = /(['"`])(?:(?!\1)[^\\\n]|\\.)*\1|>[^<>{}\n]+</g;
     const left = code
       .filter((c) => !allowed.test(c.file))
@@ -70,8 +70,8 @@ describe('numbers of things', () => {
   it('English has two forms', () => {
     expect(t('{{count}} expenses', { count: 1 })).toBe('1 expense');
     expect(t('{{count}} expenses', { count: 0 })).toBe('0 expenses');
-    // Every sentence with a number has both, and the English file has nothing else
-    expect(Object.keys(en).filter((key) => !/_(one|other)$/.test(key))).toEqual([]);
+    // Every sentence with a number has both. The English file has nothing else, only the jobs that in Lithuanian differ for a woman
+    expect(Object.keys(en).filter((key) => !/_(one|other|she)$/.test(key))).toEqual([]);
     expect(Object.keys(translations).filter((key) => key.endsWith('_one') && !(key in en))).toEqual([]);
   });
 

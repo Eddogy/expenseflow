@@ -35,3 +35,6 @@ export interface PhoneQuestion {
 
 /** What the app hears back. The same is written in mobile/src/demo/messages.ts. */
 export type ToPhone = News | ({ kind: 'answer'; id: number; status: number; headers: Record<string, string> } & ({ text: string } | { base64: string }));
+
+/** The page that shows the test bank in the app (phoneBank.ts): it is open, or a link or a button was pressed in it. */
+export type FromBank = { kind: 'ready' } | { kind: 'go'; url: string; form?: string };

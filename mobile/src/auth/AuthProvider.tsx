@@ -81,12 +81,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (answer) await auth.signInWithCode(answer.code, answer.secret, welcome);
   }, []);
 
-  const signOut = useCallback(async () => {
+  const changePerson = useCallback(async () => {
     clearOutbox();
     rememberEmail(null);
     await auth.signOut();
-    if (isDemonstration(serverAddress())) rememberServer(null); // otherwise the same sample person would be signed in again
   }, []);
+
+  const signOut = useCallback(async () => {
+    await changePerson();
+    if (isDemonstration(serverAddress())) rememberServer(null); // a visitor leaves the made-up company
+  }, [changePerson]);
 
   const chooseServer = useCallback(
     (address: string | null) => {
@@ -100,8 +104,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<AuthState>(
-    () => ({ status, signIn, signInWithCompany, signOut, chooseServer, retry }),
-    [status, signIn, signInWithCompany, signOut, chooseServer, retry],
+    () => ({ status, signIn, signInWithCompany, signOut, changePerson, chooseServer, retry }),
+    [status, signIn, signInWithCompany, signOut, changePerson, chooseServer, retry],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

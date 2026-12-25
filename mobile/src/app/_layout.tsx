@@ -89,6 +89,16 @@ function RootStack() {
           <Stack.Screen name="trip" />
           <Stack.Screen name="expenses/[id]" />
           <Stack.Screen name="edit-expense/[id]" />
+          <Stack.Screen name="approvals" />
+          <Stack.Screen name="team-report" />
+          <Stack.Screen name="payments" />
+          <Stack.Screen name="orders/[id]" />
+          <Stack.Screen name="month-report" />
+          <Stack.Screen name="people/index" />
+          <Stack.Screen name="people/new" />
+          <Stack.Screen name="people/[id]" />
+          <Stack.Screen name="edit-person/[id]" />
+          <Stack.Screen name="audit" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn && server !== '' && !isTrying}>
           <Stack.Screen name="login" />

@@ -9,6 +9,8 @@ export interface AuthState {
   /** In the browser of the phone, with the account the company has given. */
   signInWithCompany: () => Promise<void>;
   signOut: () => Promise<void>;
+  /** In the made-up company: the server and its data stay, and a visitor becomes somebody else. */
+  changePerson: () => Promise<void>;
   /** Another company: nothing of the previous one may go there. Null – the app asks for the address. */
   chooseServer: (address: string | null) => void;
   /** Restore the session again ("Try again" in the state `offline`). */
