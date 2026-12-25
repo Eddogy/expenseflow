@@ -65,6 +65,23 @@ Pagal žmones, pagal kategorijas, su grįžtančiu ir prarastu PVM. Į apskaitos
 tik pinigų už ją niekam grąžinti nereikia. Viskas lietuviškai ir angliškai, šviesiam ir tamsiam ekranui, nuo mažo telefono iki plataus monitoriaus.
 Sistemą įmonė laiko savo kompiuteryje, ir čekiai niekam kitam nesiunčiami.
 
+## Kas pridėta 3 versijoje
+
+2.0 versijoje buvo galima pateikti, patvirtinti ir pažymėti, kad apmokėta. Kitos idėjos atėjo iš kitų programų, iš dėstytojo ir iš to, kas 2.0 versijoje buvo nepatogu.
+
+![Testinis bankas: kas gauna pinigus, kiek, ir mygtukai patvirtinti arba atšaukti](docs/screenshots/v3/lt/bank.webp)
+
+| Kas pridėta | Kodėl ir iš kur idėja |
+|---|---|
+| **Testinis bankas**, kuris apmoka, atmeta, vėluoja arba neatsako | Dėstytojo pasiūlymas. Tikram bankui reikia licencijos, be to, jis nesugenda tada, kai nori pamatyti, kas tada nutiks |
+| **Išlaida užrakinama prieš mokėjimą**, o po jo pažymima apmokėta arba atlaisvinama | Taip žaidimų prekyvietė „Eneba“ parduoda raktą: rezervuoja, paima pinigus, atiduoda |
+| **SEPA failas** | Įmonei, kurios bankas neprijungtas: failas įkeliamas į jos pačios internetinį banką |
+| **„Klausti“ užuot atmetus** | Tai turi „Pleo“ ir „Expensify“. Dažniausiai trūksta tik vienos smulkmenos |
+| **Vienas PDF** su čekiu, kas patvirtino ir kas apmokėjo | Lietuviška programa „Vecticum“. Buhalterija saugo vieną failą, o ne tris |
+| **Ar grįš PVM**, pasakoma dar prieš pateikiant | Paprastai netinkamą čekį buhalterija pastebi po savaitės, kai parduotuvė jau toli |
+| **Darbas be ryšio** ir patys atsinaujinantys sąrašai | Čekiai atsiranda degalinėse ir kelionėse, o vadovui neturi reikėti spausti „Atnaujinti“ |
+| **Demonstracija be serverio** | Niekas nediegs duomenų bazės tam, kad pažiūrėtų svetimą projektą |
+
 ## Išbandykite dabar
 
 **Naršyklėje.** [Atidarykite demonstraciją](https://eddogy.github.io/expenseflow/) ir pasirinkite, kas esate: darbuotojas, vadovė ar buhalterė.
@@ -170,7 +187,21 @@ ir kodėl padaryta būtent taip. Tas pats spausdinti ar siųsti: [ExpenseFlow.pd
 | Svetainė | React 19, TypeScript, Vite, TanStack Query | API tipai sugeneruojami iš OpenAPI aprašo, todėl serverio pakeitimas sustabdo surinkimą, o ne sugadina ekraną |
 | „Android“ | React Native, Expo, ML Kit | Ta pati kalba kaip svetainėje; čekis perskaitomas be serverio |
 | Demonstracija | Tas pats C# serveris, surinktas į WebAssembly | Lankytojas gali išbandyti be jokio serverio |
+| Duomenų bazė | SQL Server | Paskutinė apsauga: dviem žmonėms tą pačią akimirką paspaudus „Mokėti“, ji įleidžia vieną pavedimą |
 | Patikros | xUnit, Testcontainers, Vitest, Jest, Playwright, axe, gitleaks | Kiekvienam pakeitimui |
+
+**Kodėl dalys tokios skirtingos.** Du trečio semestro dalykai prašė sistemos bent iš trijų skirtingų dalių (heterogeninės), todėl C#, TypeScript ir SQL čia susitinka sąmoningai.
+Tai ir naudinga, nes kiekviena dalis daro tai, ką moka geriausiai: telefonas turi kamerą ir perskaito čekį, naršyklėje telpa buhalterijos lentelės, o apie pinigus sprendžia
+tik serveris. Kaina ta, kad dalys gali viena kitos nesuprasti. Todėl jos turi bendrą sutartį `openapi.json`, ir ji tikrinama su kiekvienu pakeitimu.
+
+**Kas duoda greitį**
+
+- Puslapis atsisiunčia tik savo kodą. Failai keliauja suspausti, o naršyklė juos pasilieka: pirmą kartą apie 500 KB, antrą – 9 KB.
+- Kol vadovas skaito vieną išlaidą, kita jau kraunama (TanStack Query).
+- Duomenų bazė turi indeksus dažniausiems klausimams: mano išlaidos, laukia tvirtinimo, galimas dublikatas.
+- Čekį perskaito pats telefonas, todėl nereikia laukti, kol nuotrauka nukeliaus į serverį ir grįš atsakymas.
+
+Kiek tai skaičiais: [žemiau](#taisyklės-ir-jas-saugantys-testai).
 
 Kodas, kurį verta atsidaryti pirmiausia:
 
