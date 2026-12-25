@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { liveOn } from '../lib/clock.ts';
 import type { Answer, News, Question } from './messages.ts';
+import { reopenFile } from './reopenFile.ts';
 
 // The page's part of the demonstration: starts the server, hands questions over to it and remembers what was asked.
 
@@ -50,6 +51,8 @@ export const password = new Promise<string>((resolve) => {
 
 /** Starts everything; ready when requests of the page no longer go to the network. False – this browser cannot do it. */
 export async function start(): Promise<boolean> {
+  if (await reopenFile()) return new Promise(() => undefined); // the browser is already leaving this page
+
   try {
     await controlRequests();
   } catch {

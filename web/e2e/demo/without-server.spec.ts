@@ -108,9 +108,36 @@ test('a document opens in a tab of its own, answered by the server of the first 
   await tab.close();
 });
 
+test('a file of the site opens as a file for somebody who has been here before', async () => {
+  const tab = await page.context().newPage();
+  const answer = await tab.goto('./share.jpg'); // the film is opened the same way; it is added only when the site is published
+  expect(answer?.headers()['content-type']).toBe('image/jpeg');
+  await tab.close();
+});
+
+test('whoever the visitor becomes on the page of an expense, there is a page for them', async () => {
+  for (const name of ['Eglė', 'Gabija', 'Tomas', 'Lukas', 'Paulius']) {
+    await page.getByRole('link', { name: 'ExpenseFlow' }).first().click();
+    await become('Paulius');
+    await page.getByRole('link', { name: 'My expenses' }).first().click();
+    await page.getByRole('link', { name: `Expense #${expense}` }).click();
+    await become(name);
+    await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Page not found');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  }
+});
+
 test('after a reload everything begins from the start', async () => {
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Who will you be today?' })).toBeVisible();
+});
+
+test('an address that does not exist does not greet the accountant with "not found"', async () => {
+  await page.goto('./nothing-here');
+  await page.getByRole('button', { name: /^Gabija/ }).click();
+  await expect(page.getByRole('button', { name: /User menu: Gabija/ })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Page not found');
+  await expect(page).toHaveURL(/\/expenseflow\/$/);
 });
 
 test('nothing broke on the way', () => {
