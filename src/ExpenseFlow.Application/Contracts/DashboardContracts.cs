@@ -57,19 +57,22 @@ public sealed record DashboardDto(
     AccountantDashboard? Accountant,
     AdminDashboard? Admin);
 
-/// <summary>A row of the audit log. The log has only WHAT changed, without personal data (no IBAN or file name).</summary>
+/// <summary>
+/// A row of the audit log. The log has only WHAT changed, without personal data (no IBAN or file name).
+/// UserName – the person, or the email of an account that belongs to nobody.
+/// </summary>
 public sealed record AuditLogDto(
     long Id,
     DateTime OccurredAt,
     string? UserId,
-    string? UserEmail,
+    string? UserName,
     string Action,
     string EntityType,
     string EntityId,
     string? Details);
 
 /// <summary>A user who has at least one entry in the audit log (for the "User" filter).</summary>
-public sealed record AuditUserDto(string Id, string Email);
+public sealed record AuditUserDto(string Id, string Name);
 
 public sealed record AuditPage(IReadOnlyList<AuditLogDto> Items, int TotalCount, int Page, int PageSize);
 

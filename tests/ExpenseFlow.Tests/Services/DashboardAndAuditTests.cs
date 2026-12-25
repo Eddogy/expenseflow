@@ -181,6 +181,22 @@ public class DashboardAndAuditTests
     }
 
     [Fact]
+    public async Task Audit_NamesThePerson_NotTheAccount()
+    {
+        using var w = new TestWorld();
+        w.LoginAs(w.Manager, AppRoles.Manager);
+        w.Audit.Add(AuditActions.ExpenseApproved, "Expense", "1", null);
+        w.Db.SaveChanges();
+
+        w.LoginAs(w.Admin, AppRoles.Administrator);
+        var page = await w.AuditQueryService().ListAsync(new AuditFilter(null, null, null, null), CancellationToken.None);
+        var users = await w.AuditQueryService().UsersAsync(CancellationToken.None);
+
+        Assert.Equal(w.Manager.FullName, page.Items[0].UserName);
+        Assert.Equal(w.Manager.FullName, Assert.Single(users).Name);
+    }
+
+    [Fact]
     public void StartOfDayUtc_IsLithuanianMidnight()
     {
         // In September Lithuania is UTC+3: 2026-09-15 00:00 there = 2026-09-14 21:00 UTC

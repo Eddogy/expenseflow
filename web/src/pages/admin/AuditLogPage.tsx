@@ -37,7 +37,7 @@ export function AuditLogPage() {
 
   const users = useQuery(auditUsersQuery());
   const audit = useQuery(auditQuery({ from: from || undefined, to: to || undefined, userId: user || undefined, action: action || undefined, page, pageSize }));
-  const userOptions = (users.data ?? []).map((u) => ({ value: u.id, label: u.email }));
+  const userOptions = (users.data ?? []).map((u) => ({ value: u.id, label: u.name }));
   const userLabel = (id: string) => userOptions.find((o) => o.value === id)?.label ?? id;
 
   // A changed filter returns to page 1; only filled in values are written to the address
@@ -113,10 +113,10 @@ export function AuditLogPage() {
                   {audit.data.items.map((e) => (
                     <tr key={e.id}>
                       <td className="nowrap card-side">{formatDateTime(e.occurredAt)}</td>
-                      <td>{e.userEmail ?? <span className="muted">{t('system')}</span>}</td>
+                      <td>{e.userName ?? <span className="muted">{t('system')}</span>}</td>
                       <td className="card-main">
                         {auditActionLabel(e.action)}
-                        <span className="card-sub">{e.userEmail ?? t('system')}</span>
+                        <span className="card-sub">{e.userName ?? t('system')}</span>
                       </td>
                       <td className="nowrap card-value">
                         {entityTypeLabel(e.entityType)} #{e.entityId}
