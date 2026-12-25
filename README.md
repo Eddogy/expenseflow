@@ -201,7 +201,7 @@ Code worth opening first:
 | Web | 250 | `cd web && npm ci && npm test` |
 | Android | 210 | `cd mobile && npm ci && npm test` |
 | The whole system in a browser, with accessibility checks | 49 | `cd web && npm run e2e`, needs Docker |
-| The demonstration without a server | 10 | `cd web && npm run build:demo && npm run e2e:demo` |
+| The demonstration without a server | 13 | `cd web && npm run build:demo && npm run e2e:demo` |
 
 The server answers in 4–9 ms. With 10,000 expenses in the database the lists open in half a second or less; the slowest thing, a PDF of a month
 with 6,000 expenses, takes about 2.5 s. On a slow phone with slow 4G there is something to look at after 1.2 s

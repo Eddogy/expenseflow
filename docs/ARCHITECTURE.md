@@ -239,6 +239,17 @@ A transfer keeps its own copy of the name and the account. When a person changes
 One person can have several roles. An expense that is not yours answers `404` and not `403`, so its number says nothing. The administrator takes care of people
 and does not see what they buy. All of this is in one place, [`ExpenseAccess`](../src/ExpenseFlow.Application/Services/ServiceHelpers.cs), and the database does the filtering.
 
+On the phone every role has its everyday work; files and long lists are on the website:
+
+| | On the phone and on the website | Only on the website |
+|---|---|---|
+| Employee | A new expense, a per diem, an answer to the manager, search in own expenses | A new password, all own data in one file |
+| Manager | Approve, reject, ask, the sums of the team for a month | Search and filters in the queue, the sum of the year |
+| Accountant | Pay through the bank, send back to fix, the sums of a month | PDF, CSV, XML and SEPA files, all expenses, sellers, projects |
+| Administrator | People, their rights, the audit log | Company details, a list of people from Excel |
+
+The app only leaves out what is not yours. The server is the one that refuses, and it answers both programs the same.
+
 ## 10. Where it runs
 
 ![A browser and the Android app call nginx; nginx gives the website and passes /api on to the API; the API uses SQL Server and files, and calls the bank, the company accounts and VIES](diagrams/architecture.svg)
@@ -255,6 +266,9 @@ looks after the certificate.
 
 The database and the receipts are in Docker volumes, outside the containers, so a new version does not touch them. The database is changed by EF Core migrations when the
 API starts. The browser talks to one address only: nginx gives the website and passes `/api` on, so there are no rules for foreign origins (CORS) to get wrong.
+
+In the demonstration the browser itself takes the place of nginx (`service-worker.ts`): it passes `/api` requests to the server running in the same page and gives
+files, such as the film, as they are.
 
 ## 11. Why it was done this way
 

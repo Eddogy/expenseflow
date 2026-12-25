@@ -204,6 +204,17 @@ Pervedimas turi savo vardo ir sąskaitos kopiją. Žmogui pakeitus banką, seni 
 Vienas žmogus gali turėti kelias roles. Svetima išlaida atsako `404`, o ne `403`, todėl iš numerio nieko nesužinosi. Administratorius tvarko žmones, bet nemato,
 ką jie perka. Visa tai vienoje vietoje – [`ExpenseAccess`](../../src/ExpenseFlow.Application/Services/ServiceHelpers.cs), o atrenka pati duomenų bazė.
 
+Telefone kiekviena rolė turi savo kasdienius darbus, o failai ir ilgi sąrašai yra svetainėje:
+
+| | Telefone ir svetainėje | Tik svetainėje |
+|---|---|---|
+| Darbuotojas | Nauja išlaida, dienpinigiai, atsakymas vadovui, savo išlaidų paieška | Slaptažodžio keitimas, visi savo duomenys viename faile |
+| Vadovas | Patvirtinti, atmesti, paklausti, komandos mėnesio sumos | Paieška ir filtrai eilėje, visų metų suma |
+| Buhalteris | Apmokėti per banką, grąžinti taisyti, mėnesio sumos | PDF, CSV, XML ir SEPA failai, visos išlaidos, pardavėjai, projektai |
+| Administratorius | Žmonės, jų teisės, veiksmų žurnalas | Įmonės duomenys, žmonių sąrašas iš „Excel“ |
+
+Programėlė tik neparodo to, kas ne jums. Neleidžia serveris, ir abiem programoms jis atsako vienodai.
+
 ## 10. Kur ji veikia
 
 ![Naršyklė ir „Android“ programėlė kreipiasi į nginx; nginx atiduoda svetainę ir perduoda /api serveriui; serveris naudoja „SQL Server“ ir failus, kreipiasi į banką, įmonės paskyras ir VIES](../diagrams/architecture.lt.svg)
@@ -219,6 +230,9 @@ Taip sistema atrodo įmonėje. Išbandant bankas ir paskyros yra testinės progr
 
 Duomenų bazė ir čekiai laikomi „Docker“ tomuose, ne konteineriuose, todėl nauja versija jų neliečia. Duomenų bazę pakeičia „EF Core“ migracijos, kai pasileidžia
 serveris. Naršyklė kalbasi tik su vienu adresu: „nginx“ atiduoda svetainę ir perduoda `/api`, todėl nėra svetimų adresų taisyklių (CORS), kurias būtų galima supainioti.
+
+Demonstracijoje „nginx“ vietą užima pati naršyklė (`service-worker.ts`): `/api` užklausas ji perduoda tame pačiame puslapyje veikiančiam serveriui, o failus, pvz.,
+filmą, atiduoda tokius, kokie yra.
 
 ## 11. Kodėl taip
 

@@ -200,7 +200,7 @@ Kodas, kurį verta atsidaryti pirmiausia:
 | Svetainė | 250 | `cd web && npm ci && npm test` |
 | „Android“ | 210 | `cd mobile && npm ci && npm test` |
 | Visa sistema naršyklėje, kartu su prieinamumo patikra | 49 | `cd web && npm run e2e`, reikia „Docker“ |
-| Demonstracija be serverio | 10 | `cd web && npm run build:demo && npm run e2e:demo` |
+| Demonstracija be serverio | 13 | `cd web && npm run build:demo && npm run e2e:demo` |
 
 Serveris atsako per 4–9 ms. Kai bazėje 10 000 išlaidų, sąrašai atsidaro per pusę sekundės ar greičiau; ilgiausiai, apie 2,5 s, trunka mėnesio
 su 6 000 išlaidų PDF. Lėtame telefone su lėtu 4G jau po 1,2 s yra į ką žiūrėti ([visi matavimai](docs/lt/ARCHITEKTURA.md#13-ar-greita), vienas nešiojamasis
