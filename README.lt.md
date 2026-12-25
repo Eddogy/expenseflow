@@ -29,7 +29,7 @@ Darbuotojas už degalus sumoka savo pinigais. Čekis mėnesį guli piniginėje, 
   </picture>
 </a>
 
-Filmas su garsu, 69 sekundės: **[lietuviškai](https://eddogy.github.io/expenseflow/film-lt.mp4)** arba **[angliškai](https://eddogy.github.io/expenseflow/film.mp4)**.
+Filmas su garsu, 57 sekundės: **[lietuviškai](https://eddogy.github.io/expenseflow/film-lt.mp4)** arba **[angliškai](https://eddogy.github.io/expenseflow/film.mp4)**.
 
 ## Čekį perskaito telefonas
 

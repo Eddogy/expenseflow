@@ -29,7 +29,7 @@ An employee pays for fuel with their own money. The receipt lies in a wallet for
   </picture>
 </a>
 
-The film with sound, 69 seconds: **[in English](https://eddogy.github.io/expenseflow/film.mp4)** or **[in Lithuanian](https://eddogy.github.io/expenseflow/film-lt.mp4)**.
+The film with sound, 57 seconds: **[in English](https://eddogy.github.io/expenseflow/film.mp4)** or **[in Lithuanian](https://eddogy.github.io/expenseflow/film-lt.mp4)**.
 
 ## The phone reads the receipt
 
