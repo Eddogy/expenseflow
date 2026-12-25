@@ -1,7 +1,7 @@
 @page "/not-found"
 @model NotFoundModel
 @{ ViewData["Title"] = Model.Say("No such payment", "Tokio mokėjimo nėra"); }
-<article class="order">
+<article class="sheet message">
     <h1>@Model.Say("The bank does not know this payment", "Bankas tokio mokėjimo nežino")</h1>
     <p>@Model.Say(
         "It keeps payments for one day and forgets them when it is restarted. Go back to ExpenseFlow and start the payment again.",

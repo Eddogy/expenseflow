@@ -1,15 +1,16 @@
-/* The test bank. Another company, so nothing here looks like ExpenseFlow: blue ink on cool paper, and the fine lines
-   that are engraved on banknotes. */
+/* The test bank. Another company, so nothing here looks like ExpenseFlow: a white strip with the name, as every internet
+   bank has, and one dark card with the account that pays and the fine lines that are engraved on banknotes. */
 
 :root {
-  --ink: #1c2c6e;
-  --ink-dark: #121d4d;
-  --text: #20263d;
-  --muted: #565e7a;
-  --line: #cfd5e6;
-  --page: #e9edf6;
-  --paper: #fdfdff;
-  --chosen: #eef1fb;
+  --blue: #17349c;
+  --deep: #0f2269;
+  --text: #171c2e;
+  --muted: #59617a;
+  --line: #dde1ea;
+  --page: #f2f4f8;
+  --paper: #fff;
+  --chosen: #eef2fd;
+  --radius: 14px;
 
   color-scheme: light;
 }
@@ -29,83 +30,139 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- The top: a strip of banknote lines ---- */
-
-header {
-  background: var(--ink-dark) url("lines.svg") center / auto 100% repeat-x;
-  color: #fff;
-}
-
 .bar,
 main,
 footer {
-  width: min(100% - 2rem, 40rem);
+  width: min(100% - 2rem, 58rem);
   margin-inline: auto;
+}
+
+/* ---- The top ---- */
+
+header {
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
 }
 
 .bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem 0.8rem;
-  padding: 1.4rem 0 4.6rem;
+  gap: 0.7rem;
+  min-height: 4rem;
 }
 
 .name {
   margin-right: auto;
-  font: 700 1.35rem/1.2 Georgia, "Times New Roman", serif;
+  color: var(--deep);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 nav {
   display: flex;
-  gap: 1rem;
+  gap: 0.2rem;
 }
 
 nav a {
-  padding: 0.3rem 0;
-  color: #dbe2fb;
-}
-
-nav a[aria-current] {
-  color: #fff;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.95rem;
   font-weight: 600;
   text-decoration: none;
 }
 
-/* ---- The payment lies over the strip ---- */
+nav a:hover {
+  background: var(--page);
+}
+
+nav a[aria-current] {
+  color: var(--blue);
+}
+
+/* ---- The payment ---- */
 
 main {
   flex: 1;
-  margin-top: -3.2rem;
-}
-
-.order {
-  padding: clamp(1.3rem, 5vw, 2.4rem);
-  border-radius: 4px;
-  background: var(--paper);
-  box-shadow: 0 1px 2px rgb(18 29 77 / 18%), 0 18px 40px -20px rgb(18 29 77 / 45%);
+  padding: clamp(1.4rem, 5vw, 2.6rem) 0 1rem;
 }
 
 h1 {
   margin: 0;
-  color: var(--ink);
-  font: 700 1.55rem/1.2 Georgia, "Times New Roman", serif;
+  color: var(--deep);
+  font-size: clamp(1.5rem, 5vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   text-wrap: balance;
 }
 
 h2 {
-  margin: 2rem 0 0.4rem;
-  color: var(--ink);
+  margin: 0;
   font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.lead {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+}
+
+.payment {
+  display: grid;
+  gap: 1.2rem;
+  margin-top: 1.6rem;
+}
+
+.sheet {
+  padding: clamp(1.1rem, 4vw, 1.6rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.message h2 {
+  margin-top: 1.6rem;
+}
+
+.account {
+  padding: clamp(1.1rem, 4vw, 1.5rem);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(90deg, var(--deep) 45%, rgb(15 34 105 / 35%)),
+    var(--deep) url("lines.svg") right bottom / auto 100% no-repeat;
+  color: #fff;
 }
 
 .total {
-  margin: 0.5rem 0 1.2rem;
-  color: var(--text);
-  font-size: clamp(2.2rem, 9vw, 3rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  margin: 0;
+  font-size: clamp(2rem, 9vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.account dl {
+  margin: 1.4rem 0 0;
+}
+
+.account dt {
+  color: #c3d0fa;
+  font-size: 0.92rem;
+}
+
+.account dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.account dd + dt {
+  margin-top: 0.7rem;
+}
+
+.account dd span {
+  display: block;
 }
 
 small {
@@ -115,64 +172,122 @@ small {
   font-weight: 400;
 }
 
-code {
-  color: var(--ink);
-  font: 600 0.88rem/1.6 Consolas, monospace;
+.rows {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 1.2rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.rows b {
   white-space: nowrap;
 }
 
-dl {
+.rows small {
+  grid-column: 1 / -1;
+}
+
+.sums {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 1.2rem;
   margin: 0;
-}
-
-dl > div,
-.transfers li {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1.5rem;
-  padding: 0.7rem 0;
-  border-top: 1px solid var(--line);
-}
-
-dt {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--text);
   color: var(--muted);
 }
 
-dd {
+.sums dd {
   margin: 0;
   text-align: right;
 }
 
-.transfers {
-  margin: 0;
-  padding: 0;
-  border-bottom: 1px solid var(--line);
-  list-style: none;
+.sums :nth-last-child(-n + 2) {
+  color: var(--text);
+  font-weight: 700;
 }
 
-.transfers b {
-  white-space: nowrap;
+/* ---- Buttons ---- */
+
+.decide {
+  display: grid;
+  gap: 0.7rem;
 }
 
-/* ---- What the bank will do ---- */
+.decide p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.button {
+  display: inline-block;
+  min-height: 3.1rem;
+  padding: 0.7rem 1.6rem;
+  border: 1px solid var(--blue);
+  border-radius: 10px;
+  background: var(--blue);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--deep);
+}
+
+.quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--blue);
+}
+
+.quiet:hover {
+  background: #e4e9f6;
+}
+
+:is(a, .button, summary):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* ---- For the person who tries the program ---- */
+
+.endings {
+  border: 1px dashed #a9b2ca;
+  border-radius: var(--radius);
+}
+
+summary {
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--radius);
+  color: var(--blue);
+  font-weight: 600;
+  cursor: pointer;
+}
 
 fieldset {
-  margin: 2rem 0 0;
-  padding: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0 1.1rem 1.1rem;
   border: 0;
 }
 
 legend {
-  padding: 0;
-  color: var(--ink);
-  font-size: 1.05rem;
+  padding: 0 0 0.6rem;
   font-weight: 700;
-}
-
-fieldset p {
-  margin: 0.2rem 0 0.9rem;
-  color: var(--muted);
 }
 
 .choice {
@@ -184,17 +299,18 @@ fieldset p {
   margin-top: -1px;
   padding: 0.75rem 0.9rem;
   border: 1px solid var(--line);
+  background: var(--paper);
 }
 
 .choice:has(:checked) {
   z-index: 1;
-  border-color: var(--ink);
+  border-color: var(--blue);
   background: var(--chosen);
 }
 
 .choice:has(:focus-visible) {
   z-index: 2;
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
 
@@ -205,7 +321,7 @@ fieldset p {
   height: 1.15rem;
   margin: 0;
   outline: 0;
-  accent-color: var(--ink);
+  accent-color: var(--blue);
 }
 
 .choice label {
@@ -224,53 +340,14 @@ fieldset p {
   grid-column: 2 / -1;
 }
 
-/* ---- Buttons ---- */
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem;
-  margin-top: 1.6rem;
-}
-
-.button {
-  display: inline-block;
-  min-height: 3rem;
-  padding: 0.7rem 1.6rem;
-  border: 1px solid var(--ink);
-  border-radius: 4px;
-  background: var(--ink);
-  color: #fff;
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.button:hover {
-  background: var(--ink-dark);
-}
-
-.quiet {
-  background: transparent;
-  color: var(--ink);
-}
-
-.quiet:hover {
-  background: var(--chosen);
-}
-
-:is(a, .button):focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
-}
-
-header a:focus-visible {
-  outline-color: #fff;
+code {
+  color: var(--blue);
+  font: 600 0.88rem/1.6 Consolas, monospace;
+  white-space: nowrap;
 }
 
 footer {
-  padding: 1.4rem 0 2rem;
+  padding: 1rem 0 2rem;
   color: var(--muted);
   font-size: 0.95rem;
 }
@@ -279,11 +356,31 @@ footer p {
   margin: 0;
 }
 
-@media (max-width: 30rem) {
-  .actions .button {
-    flex: 1 1 100%;
+/* The recipients on the left, the account and the decision beside them */
+@media (min-width: 48rem) {
+  .payment {
+    grid-template: "recipients account" auto "recipients decide" 1fr "endings endings" auto / minmax(0, 1fr) 20rem;
   }
 
+  .account {
+    grid-area: account;
+  }
+
+  .recipients {
+    grid-area: recipients;
+  }
+
+  .decide {
+    grid-area: decide;
+    align-content: start;
+  }
+
+  .endings {
+    grid-area: endings;
+  }
+}
+
+@media (max-width: 30rem) {
   /* The codes go under the name, so that the name keeps its line */
   .choice code {
     grid-area: 3 / 2 / 4 / -1;
