@@ -8,9 +8,6 @@ who sees what, and why it was built this way. Names in `this font` can be found 
 The order of the chapters follows [arc42](https://arc42.org/overview), shortened, and the diagrams go from the whole to the parts, as in the
 [C4 model](https://c4model.com). They use the usual notation: data flows, UML, and crow's feet for the database.
 
-A role has the same colour everywhere, in the diagrams and in the numbers on the pictures of the pages: the employee is blue, the manager orange, the accountant purple and the
-administrator grey. Boxes of the system are green for what a person sees, yellow for the rules and blue for the data. A dashed box is somebody else's program.
-
 ## 1. What matters most
 
 When two good things get in the way of each other, the one that stands higher wins.
@@ -60,7 +57,7 @@ if the file and the server do not agree.
 
 ![An activity diagram with a lane for the employee, the manager, the accountant and the bank](diagrams/expense-path.svg)
 
-The same as states, for one expense. The colour of an arrow says whose step it is:
+The same as states, for one expense:
 
 ![The states of an expense: submitted, approved, paid and rejected, and who moves it from one to another](diagrams/expense-states.svg)
 
@@ -84,7 +81,7 @@ is still at the till:
 
 ![A decision diagram: the vendor is registered for Lithuanian VAT, the document is a VAT invoice or a fuel receipt up to 150 euros with the name of the company, and client entertainment gives back half](diagrams/vat.svg)
 
-| Paid €121.00, of which VAT €21.00 | Comes back | Lost |
+| Paid €121.00, of which VAT €21.00 | Comes back | Lost because of the document |
 |---|---|---|
 | VAT invoice, equipment | €21.00 | €0.00 |
 | VAT invoice, lunch with a client | €10.50 | €0.00 |

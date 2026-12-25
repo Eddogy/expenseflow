@@ -8,9 +8,6 @@ ir kodėl padaryta būtent taip. `Tokiu šriftu` parašytus vardus rasite kode.
 Skyrių tvarka – sutrumpinta [arc42](https://arc42.org/overview), o schemos eina nuo visumos prie dalių, kaip [C4 modelyje](https://c4model.com).
 Jos nubraižytos įprastu žymėjimu: duomenų srautų, UML, o duomenų bazė – „varnos kojelėmis“.
 
-Kiekvienas vaidmuo visur turi savo spalvą – ir schemose, ir langų nuotraukų numeriuose: darbuotojas mėlynas, vadovas oranžinis, buhalteris violetinis,
-administratorius pilkas. Sistemos dalys: žalia – ką mato žmogus, geltona – taisyklės, mėlyna – duomenys. Punktyru apvesta svetima programa.
-
 ## 1. Kas svarbiausia
 
 Kai du geri dalykai trukdo vienas kitam, laimi tas, kuris aukščiau.
@@ -58,7 +55,7 @@ Viduje kiekvienam darbui skirtas servisas, o kiekvienam dalykui iš išorės –
 
 ![Veiklos schema su darbuotojo, vadovo, buhalterio ir banko takeliais](../diagrams/expense-path.lt.svg)
 
-Tas pats vienos išlaidos būsenomis. Rodyklės spalva sako, kieno tai žingsnis:
+Tas pats vienos išlaidos būsenomis:
 
 ![Išlaidos būsenos: pateikta, patvirtinta, apmokėta ir atmesta, ir kas ją perkelia iš vienos į kitą](../diagrams/expense-states.lt.svg)
 
@@ -81,7 +78,7 @@ PVM įmonei grįžta tik su tinkamu dokumentu. Kai netinkamą po mėnesio pasteb
 
 ![Sprendimų schema: ar pardavėjas – Lietuvos PVM mokėtojas, ar dokumentas – PVM sąskaita faktūra arba degalų kvitas iki 150 eurų su įmonės pavadinimu; už klientų vaišinimą grįžta pusė](../diagrams/vat.lt.svg)
 
-| Sumokėta 121,00 €, iš jų PVM 21,00 € | Grįžta | Prarandama |
+| Sumokėta 121,00 €, iš jų PVM 21,00 € | Grįžta | Prarandama dėl dokumento |
 |---|---|---|
 | PVM sąskaita faktūra, įranga | 21,00 € | 0,00 € |
 | PVM sąskaita faktūra, pietūs su klientu | 10,50 € | 0,00 € |
