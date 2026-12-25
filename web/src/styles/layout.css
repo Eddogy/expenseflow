@@ -265,6 +265,10 @@
   cursor: pointer;
 }
 
+.user-trigger .initials {
+  margin-right: 0.35rem;
+}
+
 .user-trigger:hover {
   background: rgb(255 255 255 / 12%);
 }

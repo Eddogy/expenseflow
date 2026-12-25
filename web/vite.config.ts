@@ -9,6 +9,18 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
 // The browser tests that run at the same time have their own API
 const api = { target: process.env.API_URL ?? 'https://localhost:7080', secure: false } // the development certificate is signed by the computer itself
 
+// Where the demonstration lives. A picture in the preview of a link needs a full address.
+const demoAddress = process.env.DEMO_URL ?? 'https://eddogy.github.io/expenseflow/'
+const preview = {
+  'og:type': 'website',
+  'og:url': demoAddress,
+  'og:title': 'ExpenseFlow: receipt in your phone, money in your pocket',
+  'og:description': 'Expenses of a small company, from the photo of a receipt to the payment. Try it in the browser as an employee, a manager or an accountant.',
+  'og:image': `${demoAddress}share.jpg`,
+  'og:image:width': '1200',
+  'og:image:height': '630',
+}
+
 // The demonstration without a server (src/demo) is a set of plain files, so what nginx says in headers is said by the page itself.
 const demoPage: Plugin = {
   name: 'demo-page',
@@ -21,6 +33,9 @@ const demoPage: Plugin = {
         content: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'",
       },
     },
+    // What LinkedIn, Messenger and others show when somebody sends the link
+    ...Object.entries(preview).map(([property, content]) => ({ tag: 'meta', injectTo: 'head' as const, attrs: { property, content } })),
+    { tag: 'meta', injectTo: 'head', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
   ],
 }
 
