@@ -21,11 +21,13 @@ internal static class SampleAssets
         return SKBitmap.Decode(stream);
     }
 
-    public static string[] Lines(string name)
+    public static string Text(string name)
     {
         using var reader = new StreamReader(Open(name));
-        return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return reader.ReadToEnd();
     }
+
+    public static string[] Lines(string name) => Text(name).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     public static string LogoFont(SampleLogo logo) => logo switch
     {

@@ -100,10 +100,9 @@ public sealed class SampleDocumentWriter(
             return null;
         }
 
+        var person = seed.Employees.Single(e => e.Id == source.EmployeeId);
         return new SampleSale(
-            new SampleParty(vendor.Name, vendor.Brand, $"{vendor.Address}, {vendor.City}", vendor.CompanyCode, vendor.VatCode),
-            new SampleParty(seed.Company.Name, seed.Company.Name, seed.Company.Address, seed.Company.CompanyCode, seed.Company.VatCode),
-            vendor.Logo, source.ReceiptNumber, expense.ExpenseDate.ToDateTime(source.SoldAt ?? TimeOnly.MinValue),
-            source.Items, expense.VatRate, expense.DocumentType, expense.BuyerNamed);
+            vendor.ToParty(), seed.Company.ToParty(), vendor.Logo, source.ReceiptNumber, expense.ExpenseDate.ToDateTime(source.SoldAt ?? TimeOnly.MinValue),
+            source.Items, expense.VatRate, expense.DocumentType, expense.BuyerNamed, expense.Category, $"{person.FirstName} {person.LastName}");
     }
 }
