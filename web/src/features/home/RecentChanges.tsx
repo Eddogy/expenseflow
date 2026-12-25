@@ -31,7 +31,7 @@ export function RecentChanges() {
                   </small>
                 </span>
                 <span className="muted">
-                  {e.userEmail ?? t('system')}
+                  {e.userName ?? t('system')}
                   <small>{formatDateTime(e.occurredAt)}</small>
                 </span>
               </li>

@@ -7547,7 +7547,7 @@ export interface components {
             /** Format: date-time */
             occurredAt: string;
             userId: null | string;
-            userEmail: null | string;
+            userName: null | string;
             action: string;
             entityType: string;
             entityId: string;
@@ -7564,7 +7564,7 @@ export interface components {
         };
         AuditUserDto: {
             id: string;
-            email: string;
+            name: string;
         };
         /** @enum {unknown} */
         BankContact: "Answered" | "Silent" | "Unknown";

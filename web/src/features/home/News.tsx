@@ -21,14 +21,10 @@ export function News({ items }: { items: readonly NewsItem[] }) {
             <li key={`${item.kind}-${item.expenseId}-${item.at}`}>
               <Link to={`/expenses/${item.expenseId}`}>
                 {item.kind === 'Question' ? <Icon name="talk" /> : <StatusMark status={item.kind} />}
-                <span>
-                  {said(item)}
-                  <small>{item.words ? t('{{title}}: "{{words}}"', { title: item.title, words: item.words }) : item.title}</small>
-                </span>
-                <span>
-                  <b>{formatMoney(item.amount)}</b>
-                  <small>{formatDay(item.at)}</small>
-                </span>
+                <span>{said(item)}</span>
+                <b>{formatMoney(item.amount)}</b>
+                <small>{item.words ? t('{{title}}: "{{words}}"', { title: item.title, words: item.words }) : item.title}</small>
+                <small className="news-day">{formatDay(item.at)}</small>
               </Link>
             </li>
           ))}
