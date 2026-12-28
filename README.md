@@ -68,17 +68,17 @@ A company keeps the system on its own computer, and its receipts go to nobody el
 
 ## What version 3 added
 
-Version 2.0 could submit, approve and mark as paid. The next ideas came from other programs, from a lecturer, and from what was uncomfortable in 2.0.
+Version 2.0 could submit, approve and mark as paid. Version 3 adds what was missing or uncomfortable.
 
 ![The test bank: who gets the money, how much, and the buttons to confirm or cancel](docs/screenshots/v3/bank.webp)
 
-| Added | Why, and where the idea comes from |
+| Added | Why |
 |---|---|
 | **A test bank** that pays, refuses, is late or does not answer | A lecturer's suggestion. A real bank needs a licence, and it does not break when you want to see what happens then |
-| **An expense is locked before it is paid**, then marked as paid or released | The way the games marketplace Eneba sells a key: reserve it, take the money, hand it over |
+| **An expense is locked before it is paid**, then marked as paid or released | Two accountants cannot pay the same expense, and if the bank refuses, it can be paid again |
 | **A SEPA file** | For a company whose bank is not connected: the file is uploaded in its own internet bank |
-| ***Ask* instead of rejecting** | Pleo and Expensify have it. Most of the time only one detail is missing |
-| **One PDF** with the receipt, who approved it and who paid | Vecticum, a Lithuanian program. Accounting keeps one file instead of three |
+| ***Ask* instead of rejecting** | Most of the time only one detail is missing |
+| **One PDF** with the receipt, who approved it and who paid | Accounting keeps one file instead of three |
 | **Whether the VAT comes back**, said before submitting | Usually accounting notices a wrong receipt a week later, when the shop is far away |
 | **Work without a connection**, and lists that refresh by themselves | Receipts come from petrol stations and trips, and a manager should not have to press refresh |
 | **A demonstration without a server** | Nobody installs a database to look at a stranger's project |

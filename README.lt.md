@@ -67,17 +67,17 @@ Sistemą įmonė laiko savo kompiuteryje, ir čekiai niekam kitam nesiunčiami.
 
 ## Kas pridėta 3 versijoje
 
-2.0 versijoje buvo galima pateikti, patvirtinti ir pažymėti, kad apmokėta. Kitos idėjos atėjo iš kitų programų, iš dėstytojo ir iš to, kas 2.0 versijoje buvo nepatogu.
+2.0 versijoje buvo galima pateikti, patvirtinti ir pažymėti, kad apmokėta. 3 versijoje pridėta tai, ko trūko arba kas buvo nepatogu.
 
 ![Testinis bankas: kas gauna pinigus, kiek, ir mygtukai patvirtinti arba atšaukti](docs/screenshots/v3/lt/bank.webp)
 
-| Kas pridėta | Kodėl ir iš kur idėja |
+| Kas pridėta | Kodėl |
 |---|---|
 | **Testinis bankas**, kuris apmoka, atmeta, vėluoja arba neatsako | Dėstytojo pasiūlymas. Tikram bankui reikia licencijos, be to, jis nesugenda tada, kai nori pamatyti, kas tada nutiks |
-| **Išlaida užrakinama prieš mokėjimą**, o po jo pažymima apmokėta arba atlaisvinama | Taip žaidimų prekyvietė „Eneba“ parduoda raktą: rezervuoja, paima pinigus, atiduoda |
+| **Išlaida užrakinama prieš mokėjimą**, o po jo pažymima apmokėta arba atlaisvinama | Dvi buhalterės neapmokės tos pačios išlaidos, o bankui atmetus ją galima apmokėti iš naujo |
 | **SEPA failas** | Įmonei, kurios bankas neprijungtas: failas įkeliamas į jos pačios internetinį banką |
-| **„Klausti“ užuot atmetus** | Tai turi „Pleo“ ir „Expensify“. Dažniausiai trūksta tik vienos smulkmenos |
-| **Vienas PDF** su čekiu, kas patvirtino ir kas apmokėjo | Lietuviška programa „Vecticum“. Buhalterija saugo vieną failą, o ne tris |
+| **„Klausti“ užuot atmetus** | Dažniausiai trūksta tik vienos smulkmenos |
+| **Vienas PDF** su čekiu, kas patvirtino ir kas apmokėjo | Buhalterija saugo vieną failą, o ne tris |
 | **Ar grįš PVM**, pasakoma dar prieš pateikiant | Paprastai netinkamą čekį buhalterija pastebi po savaitės, kai parduotuvė jau toli |
 | **Darbas be ryšio** ir patys atsinaujinantys sąrašai | Čekiai atsiranda degalinėse ir kelionėse, o vadovui neturi reikėti spausti „Atnaujinti“ |
 | **Demonstracija be serverio** | Niekas nediegs duomenų bazės tam, kad pažiūrėtų svetimą projektą |
