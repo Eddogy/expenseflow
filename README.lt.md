@@ -74,7 +74,7 @@ Sistemą įmonė laiko savo kompiuteryje, ir čekiai niekam kitam nesiunčiami.
 | Kas pridėta | Kodėl ir iš kur idėja |
 |---|---|
 | **Testinis bankas**, kuris apmoka, atmeta, vėluoja arba neatsako | Dėstytojo pasiūlymas. Tikram bankui reikia licencijos, be to, jis nesugenda tada, kai nori pamatyti, kas tada nutiks |
-| **Išlaida užrakinama prieš mokėjimą**, o po jo pažymima apmokėta arba atlaisvinama | Taip žaidimų prekyvietė „Eneba“ parduoda raktą: rezervuoja, paima pinigus, atiduoda |
+| **Išlaida užrakinama prieš mokėjimą**, o po jo pažymima apmokėta arba atlaisvinama | Dvi buhalterės neapmokės tos pačios išlaidos, o bankui atmetus ją galima apmokėti iš naujo |
 | **SEPA failas** | Įmonei, kurios bankas neprijungtas: failas įkeliamas į jos pačios internetinį banką |
 | **„Klausti“ užuot atmetus** | Tai turi „Pleo“ ir „Expensify“. Dažniausiai trūksta tik vienos smulkmenos |
 | **Vienas PDF** su čekiu, kas patvirtino ir kas apmokėjo | Lietuviška programa „Vecticum“. Buhalterija saugo vieną failą, o ne tris |
